@@ -72,6 +72,7 @@ interface SpeechRecognitionResultEvent {
 interface VoiceRange {
   start: number;
   end: number;
+  value: string;
 }
 
 function extractTrailingMathExpression(beforeCursor: string): string {
@@ -114,8 +115,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   onSelectKeyForSizing,
   imeOnlyMode = false,
 }) => {
-  const [text, setText] = useState('TalGol বাংলা ');
-  const [cursor, setCursor] = useState('TalGol বাংলা '.length);
+  const [text, setText] = useState(imeOnlyMode ? '' : 'TalGol বাংলা ');
+  const [cursor, setCursor] = useState(imeOnlyMode ? 0 : 'TalGol বাংলা '.length);
   const [selectionAnchor, setSelectionAnchor] = useState<number | null>(null);
   const [selectionMode, setSelectionMode] = useState(false);
   const [undoStack, setUndoStack] = useState<string[]>([]);
@@ -261,7 +262,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       let finalText = combined;
 
       if (isVoice) {
-        setVoiceRanges((prev) => [...prev, { start: selStart, end: selStart + str.length }]);
+        setVoiceRanges((prev) => [
+          ...prev,
+          { start: selStart, end: selStart + str.length, value: str },
+        ]);
       } else {
         // Apply multi-character key rules
         const ruled = applyCombinationRules(combined, nextCursor);
@@ -491,24 +495,70 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
   const eraseVoiceTypedText = useCallback(() => {
     playVoiceCueSound(state.sound, 'erase');
+    if (isListening) {
+      stopVoiceInput();
+    }
+
     if (voiceRanges.length === 0) {
-      showToast('No voice-typed text to erase');
+      showToast('ভয়েস দিয়ে লেখা কোনো টেক্সট নেই');
       return;
     }
 
-    // Remove all recorded voice-inserted segments cleanly from end to start
-    const sorted = [...voiceRanges].sort((a, b) => b.start - a.start);
-    let updated = text;
-    for (const range of sorted) {
-      const s = Math.max(0, Math.min(updated.length, range.start));
-      const e = Math.max(s, Math.min(updated.length, range.end));
-      updated = updated.slice(0, s) + updated.slice(e);
+    const newestFirst = [...voiceRanges].reverse();
+
+    if (imeOnlyMode) {
+      const conn = getNativeImeConnection();
+      if (conn?.deleteVoiceChunks) {
+        conn.deleteVoiceChunks(JSON.stringify(newestFirst.map((r) => r.value)));
+      } else if (conn?.deleteSurrounding) {
+        const totalLen = newestFirst.reduce((acc, r) => acc + r.value.length, 0);
+        if (totalLen > 0) conn.deleteSurrounding(totalLen, 0);
+      }
     }
+
+    // Remove all recorded voice-inserted segments cleanly in reverse chronological order
+    let updated = text;
+    let nextCursorPos = cursor;
+    for (const range of newestFirst) {
+      const sliceMatch = updated.slice(range.start, range.end) === range.value;
+      if (sliceMatch) {
+        updated = updated.slice(0, range.start) + updated.slice(range.end);
+        if (nextCursorPos > range.start) {
+          nextCursorPos = Math.max(range.start, nextCursorPos - range.value.length);
+        }
+      } else {
+        let idx = updated.lastIndexOf(range.value);
+        let matchLen = range.value.length;
+        if (idx < 0 && range.value.trim()) {
+          const trimmed = range.value.trim();
+          idx = updated.lastIndexOf(trimmed);
+          matchLen = trimmed.length;
+        }
+        if (idx >= 0) {
+          updated = updated.slice(0, idx) + updated.slice(idx + matchLen);
+          if (nextCursorPos > idx) {
+            nextCursorPos = Math.max(idx, nextCursorPos - matchLen);
+          }
+        }
+      }
+    }
+
     setVoiceRanges([]);
     setVoiceInterim('');
-    commitTextChange(updated, updated.length);
-    showToast('Voice text erased');
-  }, [voiceRanges, text, commitTextChange, state.sound, showToast]);
+    setVoiceError(null);
+    commitTextChange(updated, nextCursorPos);
+    showToast('ভয়েস লেখা মুছে ফেলা হয়েছে');
+  }, [
+    voiceRanges,
+    text,
+    cursor,
+    isListening,
+    stopVoiceInput,
+    imeOnlyMode,
+    commitTextChange,
+    state.sound,
+    showToast,
+  ]);
 
   const switchLayoutByCategory = useCallback(
     (category: 'main' | 'numpad' | 'symbol' | 'phone' | 'calculator' | 'edit') => {

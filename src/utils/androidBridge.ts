@@ -22,6 +22,7 @@ export interface TalGolIMEConnectionBridge {
   syncConfig?: (jsonConfig: string) => void;
   startVoiceRecognition?: (lang: string) => void;
   stopVoiceRecognition?: () => void;
+  deleteVoiceChunks?: (chunksJson: string) => number;
 }
 
 declare global {
