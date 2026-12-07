@@ -19,7 +19,7 @@ jobs:
 
       - name: Install dependencies & sync web bundle
         run: |
-          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          if [ -f package-lock.json ]; then npm ci --legacy-peer-deps; else npm install --legacy-peer-deps; fi
           npm run build:android
 
       - name: Setup Java 17
