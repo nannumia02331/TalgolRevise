@@ -7,6 +7,8 @@ export interface TalGolNativeBridge {
   isTalGolSelected?: () => boolean;
   syncConfig?: (jsonConfig: string) => void;
   getPackageVersion?: () => string;
+  startVoiceRecognition?: (lang: string) => void;
+  stopVoiceRecognition?: () => void;
 }
 
 export interface TalGolIMEConnectionBridge {
@@ -17,12 +19,19 @@ export interface TalGolIMEConnectionBridge {
   hideKeyboard?: () => void;
   switchNextIme?: () => void;
   getSavedConfig?: () => string;
+  startVoiceRecognition?: (lang: string) => void;
+  stopVoiceRecognition?: () => void;
 }
 
 declare global {
   interface Window {
     TalGolNativeIME?: TalGolNativeBridge;
     TalGolIMEConnection?: TalGolIMEConnectionBridge;
+    __talgolVoicePartial?: (text: string) => void;
+    __talgolVoiceResult?: (text: string) => void;
+    __talgolVoiceError?: (message: string) => void;
+    __talgolVoiceEnd?: () => void;
+    __talgolVoiceRms?: (rmsdB: number) => void;
   }
 }
 
@@ -71,5 +80,28 @@ export function syncConfigToNativeAndroid(state: TalGolState): void {
     window.TalGolNativeIME.syncConfig(JSON.stringify(state));
   } catch {
     // Ignore bridge serialization errors
+  }
+}
+
+export function startNativeAndroidVoice(lang: string): boolean {
+  if (typeof window === 'undefined') return false;
+  if (window.TalGolIMEConnection?.startVoiceRecognition) {
+    window.TalGolIMEConnection.startVoiceRecognition(lang);
+    return true;
+  }
+  if (window.TalGolNativeIME?.startVoiceRecognition) {
+    window.TalGolNativeIME.startVoiceRecognition(lang);
+    return true;
+  }
+  return false;
+}
+
+export function stopNativeAndroidVoice(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.TalGolIMEConnection?.stopVoiceRecognition?.();
+    window.TalGolNativeIME?.stopVoiceRecognition?.();
+  } catch {
+    // ignore
   }
 }

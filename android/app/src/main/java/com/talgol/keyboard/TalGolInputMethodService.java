@@ -23,12 +23,14 @@ import android.webkit.WebViewClient;
 public class TalGolInputMethodService extends InputMethodService {
 
     private WebView imeWebView;
+    private NativeVoiceRecognizer voiceRecognizer;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     public View onCreateInputView() {
         imeWebView = new WebView(this);
+        voiceRecognizer = new NativeVoiceRecognizer(this, imeWebView);
         imeWebView.setBackgroundColor(Color.TRANSPARENT);
         int heightPx = Math.round(350 * getResources().getDisplayMetrics().density);
         imeWebView.setLayoutParams(new ViewGroup.LayoutParams(
@@ -67,6 +69,10 @@ public class TalGolInputMethodService extends InputMethodService {
 
     @Override
     public void onDestroy() {
+        if (voiceRecognizer != null) {
+            voiceRecognizer.destroy();
+            voiceRecognizer = null;
+        }
         if (imeWebView != null) {
             imeWebView.destroy();
             imeWebView = null;
@@ -191,6 +197,20 @@ public class TalGolInputMethodService extends InputMethodService {
         public String getSavedConfig() {
             SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE);
             return prefs.getString(MainActivity.KEY_STUDIO_CONFIG, "");
+        }
+
+        @JavascriptInterface
+        public void startVoiceRecognition(String lang) {
+            if (voiceRecognizer != null) {
+                voiceRecognizer.start(lang);
+            }
+        }
+
+        @JavascriptInterface
+        public void stopVoiceRecognition() {
+            if (voiceRecognizer != null) {
+                voiceRecognizer.stop();
+            }
         }
     }
 }

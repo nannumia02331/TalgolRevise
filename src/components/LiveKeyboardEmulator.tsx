@@ -26,7 +26,11 @@ import {
   LongPressAction,
   TalGolState,
 } from '../types/keyboard';
-import { getNativeImeConnection } from '../utils/androidBridge';
+import {
+  getNativeImeConnection,
+  startNativeAndroidVoice,
+  stopNativeAndroidVoice,
+} from '../utils/androidBridge';
 import { parseCustomCss } from '../utils/cssParser';
 import { playBuiltInSound, playKeySound, playVoiceCueSound } from '../utils/soundEngine';
 import { ThemeBackgroundLayer } from './ThemeBackgroundLayer';
@@ -69,9 +73,35 @@ interface VoiceRange {
   end: number;
 }
 
+function extractTrailingMathExpression(beforeCursor: string): string {
+  const match = beforeCursor.match(/([0-9+\-*/×÷().%\s]+)$/);
+  if (!match) return '';
+  return match[1].trim();
+}
+
+function evaluateMathExpression(rawExpr: string): string | null {
+  const cleaned = rawExpr
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-')
+    .replace(/\s+/g, '');
+  if (!cleaned || !/^[0-9+\-*/().%]+$/.test(cleaned)) return null;
+  if (!/[+\-*/%]/.test(cleaned) && !cleaned.includes('(')) return null;
+  try {
+    const sanitized = cleaned.replace(/%/g, '/100');
+    const result = Function(`"use strict"; return (${sanitized})`)();
+    if (typeof result === 'number' && Number.isFinite(result)) {
+      return String(Number(result.toPrecision(12)));
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 const BANGLA_SUGGESTIONS = ['আমি', 'বাংলা', 'কিভাবে', 'ধন্যবাদ', 'সুন্দর', 'গাইবান্ধা', 'তালগোল', 'ভালোবাসা'];
 const ENGLISH_SUGGESTIONS = ['TalGol', 'Keyboard', 'Custom', 'Bangla', 'Hello', 'Awesome', 'Today', 'Settings'];
-const EMOJI_LIST = ['😀', '😂', '🥰', '😎', '👍', '🙏', '🔥', '✨', '🇧🇩', '❤️', '🎉', '💡', '⌨️', '🎙️', '🌟', '💯'];
+const EMOJI_LIST = ['😀', '😂', '🥰', '😎', '👍', '🙏', '🔥', '✨', '🇧🇩', '❤️', '🎉', '💡', '⌨️', '🎙️', '🌟', '💯', '🤩', '🙌', '🥳', '🫶', '✅', '🚀', '💬', '🎵'];
 
 export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   state,
@@ -109,9 +139,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   // Voice input state (renders strictly inside suggestion bar)
   const [isListening, setIsListening] = useState(false);
   const [voiceInterim, setVoiceInterim] = useState('');
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceRms, setVoiceRms] = useState(0);
   const [voiceRanges, setVoiceRanges] = useState<VoiceRange[]>([]);
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const simVoiceTimerRef = useRef<number | null>(null);
+  const textRef = useRef(text);
+  const insertStringRef = useRef<(str: string, replaceBeforeCount?: number, isVoice?: boolean) => void>(() => {});
 
   // Key interaction state
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
@@ -302,7 +336,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     [text, cursor, selectionAnchor, commitTextChange, imeOnlyMode]
   );
 
-  // Built-in Bengali & English Voice Input Engine
+  useEffect(() => {
+    textRef.current = text;
+    insertStringRef.current = insertStringAtCursor;
+  }, [text, insertStringAtCursor]);
+
+  // Built-in Bengali & English Voice Input Engine (Web Speech API + Native Android SpeechRecognizer)
   const stopVoiceInput = useCallback(() => {
     if (recognitionRef.current) {
       try {
@@ -316,8 +355,50 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       window.clearTimeout(simVoiceTimerRef.current);
       simVoiceTimerRef.current = null;
     }
+    stopNativeAndroidVoice();
     setIsListening(false);
     setVoiceInterim('');
+    setVoiceRms(0);
+  }, []);
+
+  useEffect(() => {
+    window.__talgolVoicePartial = (partialText: string) => {
+      setVoiceError(null);
+      setVoiceInterim(partialText || '');
+    };
+    window.__talgolVoiceResult = (finalText: string) => {
+      const clean = (finalText || '').trim();
+      if (clean) {
+        const curText = textRef.current;
+        const prefix = curText && !curText.endsWith(' ') && !curText.endsWith('\n') ? ' ' : '';
+        insertStringRef.current(`${prefix}${clean} `, 0, true);
+      }
+      setVoiceInterim('');
+      setVoiceError(null);
+      setIsListening(false);
+      setVoiceRms(0);
+    };
+    window.__talgolVoiceError = (msg: string) => {
+      setVoiceError(msg || 'ভয়েস ইনপুট পাওয়া যায়নি');
+      setVoiceInterim('');
+      setIsListening(false);
+      setVoiceRms(0);
+    };
+    window.__talgolVoiceEnd = () => {
+      setIsListening(false);
+      setVoiceInterim('');
+      setVoiceRms(0);
+    };
+    window.__talgolVoiceRms = (db: number) => {
+      setVoiceRms(Math.max(0, Math.min(10, db)));
+    };
+    return () => {
+      delete window.__talgolVoicePartial;
+      delete window.__talgolVoiceResult;
+      delete window.__talgolVoiceError;
+      delete window.__talgolVoiceEnd;
+      delete window.__talgolVoiceRms;
+    };
   }, []);
 
   const startVoiceInput = useCallback(() => {
@@ -327,80 +408,85 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     }
 
     playVoiceCueSound(state.sound, 'start');
-    setIsListening(true);
+    setVoiceError(null);
     setVoiceInterim('');
+    setIsListening(true);
 
+    // 1. Native Android APK SpeechRecognizer bridge (works reliably in WebView & IME)
+    if (startNativeAndroidVoice(state.settings.voiceLang)) {
+      return;
+    }
+
+    // 2. Web Speech API in modern browsers
     const w = window as unknown as {
       SpeechRecognition?: new () => SpeechRecognitionInstance;
       webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
     };
     const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
 
-    if (SpeechRec) {
-      try {
-        const rec = new SpeechRec();
-        rec.lang = state.settings.voiceLang;
-        rec.continuous = true;
-        rec.interimResults = true;
-
-        rec.onresult = (event) => {
-          let interim = '';
-          let finalTranscript = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const res = event.results[i];
-            const chunk = res[0]?.transcript ?? '';
-            if (res.isFinal) {
-              finalTranscript += chunk;
-            } else {
-              interim += chunk;
-            }
-          }
-          setVoiceInterim(interim);
-          if (finalTranscript.trim()) {
-            const toInsert = (text && !text.endsWith(' ') ? ' ' : '') + finalTranscript.trim() + ' ';
-            insertStringAtCursor(toInsert, 0, true);
-          }
-        };
-
-        rec.onerror = () => {
-          // Graceful fallback demo dictation if mic blocked or offline
-          const sample =
-            state.settings.voiceLang === 'bn-BD'
-              ? 'আসসালামু আলাইকুম, তালগোল কীবোর্ড ভয়েস টাইপিং চালু আছে।'
-              : 'Hello, TalGol Keyboard voice typing is active.';
-          setVoiceInterim(sample);
-          simVoiceTimerRef.current = window.setTimeout(() => {
-            insertStringAtCursor((text && !text.endsWith(' ') ? ' ' : '') + sample + ' ', 0, true);
-            setIsListening(false);
-            setVoiceInterim('');
-          }, 1400);
-        };
-
-        rec.onend = () => {
-          setIsListening(false);
-          setVoiceInterim('');
-        };
-
-        recognitionRef.current = rec;
-        rec.start();
-        return;
-      } catch {
-        // Fallback below
-      }
+    if (!SpeechRec) {
+      setIsListening(false);
+      setVoiceError('এই ব্রাউজারে Voice API সাপোর্ট নেই (Chrome / TalGol APK ব্যবহার করুন)');
+      return;
     }
 
-    // Fallback live voice dictation simulation if Web Speech API unavailable
-    const sample =
-      state.settings.voiceLang === 'bn-BD'
-        ? 'তালগোল বাংলা ভয়েস ইনপুট সফল হয়েছে।'
-        : 'TalGol voice dictation ready.';
-    setVoiceInterim(sample);
-    simVoiceTimerRef.current = window.setTimeout(() => {
-      insertStringAtCursor((text && !text.endsWith(' ') ? ' ' : '') + sample + ' ', 0, true);
+    try {
+      const rec = new SpeechRec();
+      rec.lang = state.settings.voiceLang;
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      rec.onresult = (event) => {
+        let interim = '';
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const chunk = res[0]?.transcript ?? '';
+          if (res.isFinal) {
+            finalTranscript += chunk;
+          } else {
+            interim += chunk;
+          }
+        }
+        setVoiceError(null);
+        setVoiceInterim(interim);
+        if (finalTranscript.trim()) {
+          const curText = textRef.current;
+          const prefix = curText && !curText.endsWith(' ') && !curText.endsWith('\n') ? ' ' : '';
+          insertStringRef.current(`${prefix}${finalTranscript.trim()} `, 0, true);
+          setVoiceInterim('');
+        }
+      };
+
+      rec.onerror = (ev?: unknown) => {
+        const errCode = (ev as { error?: string } | undefined)?.error;
+        let msg = 'ভয়েস ইনপুট চালু করা যায়নি, আবার চেষ্টা করুন';
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          msg = 'মাইক্রোফোন অনুমতি দিন (Site Settings > Microphone)';
+        } else if (errCode === 'no-speech') {
+          msg = 'কোনো কথা শোনা যায়নি, আবার বলুন';
+        } else if (errCode === 'audio-capture') {
+          msg = 'মাইক্রোফোন পাওয়া যায়নি';
+        } else if (errCode === 'network') {
+          msg = 'ভয়েস শনাক্তকরণের জন্য ইন্টারনেট সংযোগ প্রয়োজন';
+        }
+        setVoiceError(msg);
+        setIsListening(false);
+        setVoiceInterim('');
+      };
+
+      rec.onend = () => {
+        setIsListening(false);
+        setVoiceInterim('');
+      };
+
+      recognitionRef.current = rec;
+      rec.start();
+    } catch {
       setIsListening(false);
-      setVoiceInterim('');
-    }, 1500);
-  }, [isListening, stopVoiceInput, state.sound, state.settings.voiceLang, text, insertStringAtCursor]);
+      setVoiceError('মাইক্রোফোন চালু করা যায়নি');
+    }
+  }, [isListening, stopVoiceInput, state.sound, state.settings.voiceLang]);
 
   const eraseVoiceTypedText = useCallback(() => {
     playVoiceCueSound(state.sound, 'erase');
@@ -812,24 +898,35 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         return;
       }
 
-      if (key.role === 'action') {
-        // Calculator '=' special support
-        if (activeLayout.category === 'calculator' && key.singlePress === '=') {
-          try {
-            const lineStart = text.lastIndexOf('\n', cursor - 1) + 1;
-            const expr = text.slice(lineStart, cursor).trim();
-            if (/^[0-9+\-*/().\s%]+$/.test(expr) && expr.length > 0) {
-              const sanitized = expr.replace(/%/g, '/100');
-              const result = Function(`"use strict"; return (${sanitized})`)();
-              if (typeof result === 'number' && Number.isFinite(result)) {
-                insertStringAtCursor(` = ${result}`);
-                return;
-              }
-            }
-          } catch {
-            // fallback to inserting '='
-          }
+      // Calculator '=' and smart '( )' parenthesis handling
+      if (
+        activeLayout.category === 'calculator' &&
+        (key.id === 'calc-eq' || key.singlePress === '=' || key.label === '=')
+      ) {
+        const expr = extractTrailingMathExpression(text.slice(0, cursor));
+        const res = expr ? evaluateMathExpression(expr) : null;
+        if (res !== null) {
+          insertStringAtCursor(` = ${res}`);
+        } else {
+          insertStringAtCursor('=');
         }
+        return;
+      }
+
+      if (
+        activeLayout.category === 'calculator' &&
+        (key.id === 'calc-lp' || key.singlePress === '()')
+      ) {
+        const expr = extractTrailingMathExpression(text.slice(0, cursor));
+        const openCount = (expr.match(/\(/g) || []).length;
+        const closeCount = (expr.match(/\)/g) || []).length;
+        const lastChar = expr.slice(-1);
+        const shouldClose = openCount > closeCount && /[0-9%)]/.test(lastChar);
+        insertStringAtCursor(shouldClose ? ')' : '(');
+        return;
+      }
+
+      if (key.role === 'action') {
         const tapToRun = key.tapAction && key.tapAction !== 'None' ? key.tapAction : key.longPressAction;
         if (tapToRun && tapToRun !== 'None') {
           executeAction(tapToRun);
@@ -973,6 +1070,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   };
 
   const suggestions = activeLayout.languageTag === 'bn' ? BANGLA_SUGGESTIONS : ENGLISH_SUGGESTIONS;
+
+  const liveCalcState = useMemo(() => {
+    if (activeLayout.category !== 'calculator') return null;
+    const expr = extractTrailingMathExpression(text.slice(0, cursor));
+    if (!expr) return { expr: '', result: null as string | null };
+    return { expr, result: evaluateMathExpression(expr) };
+  }, [activeLayout.category, text, cursor]);
 
   const handleMatrixPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!state.effect.swipeTrailEnabled || !isPointerDownMatrix || !matrixRef.current) return;
@@ -1201,7 +1305,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               <div className="relative z-10 flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
                 {isListening ? (
                   /* Voice Input Active: Animated wave strictly inside Suggestion Bar, zero keyboard change */
-                  <div className="flex items-center gap-2.5 w-full min-w-max px-1">
+                  <div className="flex items-center gap-2 w-full min-w-max px-1">
                     <button
                       type="button"
                       onClick={stopVoiceInput}
@@ -1222,13 +1326,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     </button>
 
                     {/* Live Voice Animation inside Suggestion Bar */}
-                    <div className="flex items-center gap-0.5 h-5 px-1.5">
+                    <div className="flex items-center gap-0.5 h-5 px-1">
                       {[0, 1, 2, 3, 4, 5, 6].map((bar) => (
                         <span
                           key={bar}
                           className="w-1 rounded-full animate-talgol-wave"
                           style={{
-                            height: '16px',
+                            height: `${Math.min(18, 12 + Math.round(voiceRms * 0.6))}px`,
                             backgroundColor: activeTheme.accentColor,
                             animationDelay: `${bar * 90}ms`,
                           }}
@@ -1236,7 +1340,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       ))}
                     </div>
 
-                    <span className="text-xs font-medium truncate max-w-[170px] opacity-90">
+                    <span className="text-xs font-medium truncate max-w-[165px] opacity-95">
                       {voiceInterim ||
                         (state.settings.voiceLang === 'bn-BD'
                           ? 'বলুন (বাংলা)...'
@@ -1258,6 +1362,29 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     >
                       {state.settings.voiceLang === 'bn-BD' ? 'বাংলা' : 'ENG'}
                     </button>
+                  </div>
+                ) : voiceError ? (
+                  /* Voice Error / Permission Banner inside Suggestion Bar with quick Retry + Close */
+                  <div className="flex items-center justify-between gap-2 w-full px-1">
+                    <span className="text-[11px] font-medium text-amber-300 truncate">
+                      {voiceError}
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={startVoiceInput}
+                        className="px-2 py-0.5 rounded bg-teal-600 text-white text-[10px] font-semibold"
+                      >
+                        Retry
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setVoiceError(null)}
+                        className="px-1.5 py-0.5 rounded bg-white/15 text-[10px]"
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </div>
                 ) : toolsVisible ? (
                   /* Revealed Tools Strip (Horizontally Scrollable) */
@@ -1375,6 +1502,58 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       <Settings className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
                     </button>
                   </div>
+                ) : activeLayout.category === 'calculator' ? (
+                  /* Live Calculator Strip inside Suggestion Bar */
+                  <div className="flex items-center justify-between gap-2 w-full min-w-max px-1">
+                    <div className="flex items-center gap-1.5 text-xs font-mono-tabular truncate max-w-[200px]">
+                      <Calculator className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                      {liveCalcState?.expr ? (
+                        <>
+                          <span className="opacity-85 truncate">{liveCalcState.expr}</span>
+                          {liveCalcState.result !== null && (
+                            <span className="font-bold text-teal-300 shrink-0">
+                              = {liveCalcState.result}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <span className="opacity-70">Calculator: যেমন 25×4</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {liveCalcState?.result !== null && liveCalcState?.result !== undefined && (
+                        <button
+                          type="button"
+                          onClick={() => insertStringAtCursor(` = ${liveCalcState.result}`)}
+                          className="px-2 py-0.5 rounded bg-teal-600 text-white text-[11px] font-semibold"
+                        >
+                          = {liveCalcState.result}
+                        </button>
+                      )}
+                      {liveCalcState?.expr && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const trailingLen = liveCalcState.expr.length;
+                            const before = text.slice(0, cursor);
+                            const idx = before.lastIndexOf(liveCalcState.expr);
+                            if (idx >= 0) {
+                              if (imeOnlyMode) {
+                                getNativeImeConnection()?.deleteSurrounding?.(before.length - idx, 0);
+                              }
+                              const next = text.slice(0, idx) + text.slice(cursor);
+                              commitTextChange(next, idx);
+                            } else if (trailingLen > 0) {
+                              deleteOneChar(false);
+                            }
+                          }}
+                          className="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] font-semibold"
+                        >
+                          C
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 ) : (
                   /* Default Clean Typing State: Horizontally Scrollable Predictions + Quick Voice Mic */
                   <div className="flex items-center gap-1.5 min-w-max">
@@ -1398,7 +1577,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               </div>
 
               {/* Always accessible subtle mic trigger on right when tools are collapsed */}
-              {!isListening && !toolsVisible && (
+              {!isListening && !voiceError && !toolsVisible && (
                 <div className="relative z-10 flex items-center gap-0.5 shrink-0">
                   <button
                     type="button"
@@ -1423,113 +1602,117 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             </div>
           )}
 
-          {/* Optional Sub-Panel (Emoji, Clipboard, Shortcuts, Layout Picker, IME Picker) */}
-          {activeSubPanel !== 'none' && (
-            <div className="relative z-20 bg-slate-900/95 text-white p-3 border-b border-white/10 max-h-44 overflow-y-auto thin-scrollbar">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold capitalize">
-                  {activeSubPanel.replace('_', ' ')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveSubPanel('none')}
-                  className="text-[11px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-white/10"
-                >
-                  Close
-                </button>
+          {/* Key Matrix Container with Overlay Panels (preserves exact keyboard height) */}
+          <div className="relative z-10">
+            {/* Overlay Sub-Panel (Emoji, Clipboard, Shortcuts, Layout Picker, IME Picker) */}
+            {activeSubPanel !== 'none' && (
+              <div className="absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-md text-white p-3 flex flex-col overflow-hidden">
+                <div className="flex items-center justify-between pb-2 border-b border-white/10 shrink-0">
+                  <span className="text-xs font-semibold capitalize">
+                    {activeSubPanel.replace('_', ' ')}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubPanel('none')}
+                    className="text-[11px] text-slate-200 hover:text-white px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-medium"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto thin-scrollbar pt-2">
+                  {activeSubPanel === 'emoji' && (
+                    <div className="grid grid-cols-8 gap-1.5">
+                      {EMOJI_LIST.map((em) => (
+                        <button
+                          key={em}
+                          type="button"
+                          onClick={() => insertStringAtCursor(em)}
+                          className="h-9 rounded-lg hover:bg-white/15 text-lg flex items-center justify-center"
+                        >
+                          {em}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeSubPanel === 'clipboard' && (
+                    <div className="space-y-1.5">
+                      {clipboard.map((clip, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            insertStringAtCursor(clip);
+                            setActiveSubPanel('none');
+                          }}
+                          className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs truncate"
+                        >
+                          {clip}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeSubPanel === 'shortcuts' && (
+                    <div className="space-y-1.5">
+                      {state.textShortcuts.map((sc) => (
+                        <button
+                          key={sc.id}
+                          type="button"
+                          onClick={() => {
+                            insertStringAtCursor(sc.expansion + ' ');
+                            setActiveSubPanel('none');
+                          }}
+                          className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex justify-between gap-2"
+                        >
+                          <span className="font-mono-tabular text-teal-300">{sc.trigger}</span>
+                          <span className="truncate">{sc.expansion}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeSubPanel === 'layout_picker' && (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {state.layouts.map((lay) => (
+                        <button
+                          key={lay.id}
+                          type="button"
+                          onClick={() => {
+                            setCurrentLayoutId(lay.id);
+                            onChangeActivePreviewLayout?.(lay.id);
+                            setActiveSubPanel('none');
+                          }}
+                          className={`px-2.5 py-2 rounded-lg text-left text-xs font-medium ${
+                            lay.id === activeLayout.id ? 'bg-teal-600 text-white' : 'bg-white/10 hover:bg-white/20'
+                          }`}
+                        >
+                          <div className="truncate">{lay.name}</div>
+                          <div className="text-[10px] opacity-70">{lay.category}</div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeSubPanel === 'ime_picker' && (
+                    <div className="space-y-1.5 text-xs">
+                      <div className="px-3 py-2 rounded-lg bg-teal-600 text-white font-semibold flex items-center justify-between">
+                        <span>TalGol Keyboard</span>
+                        <span>Active</span>
+                      </div>
+                      <div className="px-3 py-2 rounded-lg bg-white/10 text-slate-300">
+                        System Default Keyboard
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
+            )}
 
-              {activeSubPanel === 'emoji' && (
-                <div className="grid grid-cols-8 gap-1.5">
-                  {EMOJI_LIST.map((em) => (
-                    <button
-                      key={em}
-                      type="button"
-                      onClick={() => insertStringAtCursor(em)}
-                      className="h-9 rounded-lg hover:bg-white/15 text-lg flex items-center justify-center"
-                    >
-                      {em}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {activeSubPanel === 'clipboard' && (
-                <div className="space-y-1.5">
-                  {clipboard.map((clip, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => {
-                        insertStringAtCursor(clip);
-                        setActiveSubPanel('none');
-                      }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs truncate"
-                    >
-                      {clip}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {activeSubPanel === 'shortcuts' && (
-                <div className="space-y-1.5">
-                  {state.textShortcuts.map((sc) => (
-                    <button
-                      key={sc.id}
-                      type="button"
-                      onClick={() => {
-                        insertStringAtCursor(sc.expansion + ' ');
-                        setActiveSubPanel('none');
-                      }}
-                      className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex justify-between gap-2"
-                    >
-                      <span className="font-mono-tabular text-teal-300">{sc.trigger}</span>
-                      <span className="truncate">{sc.expansion}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {activeSubPanel === 'layout_picker' && (
-                <div className="grid grid-cols-2 gap-1.5">
-                  {state.layouts.map((lay) => (
-                    <button
-                      key={lay.id}
-                      type="button"
-                      onClick={() => {
-                        setCurrentLayoutId(lay.id);
-                        onChangeActivePreviewLayout?.(lay.id);
-                        setActiveSubPanel('none');
-                      }}
-                      className={`px-2.5 py-2 rounded-lg text-left text-xs font-medium ${
-                        lay.id === activeLayout.id ? 'bg-teal-600 text-white' : 'bg-white/10 hover:bg-white/20'
-                      }`}
-                    >
-                      <div className="truncate">{lay.name}</div>
-                      <div className="text-[10px] opacity-70">{lay.category}</div>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {activeSubPanel === 'ime_picker' && (
-                <div className="space-y-1.5 text-xs">
-                  <div className="px-3 py-2 rounded-lg bg-teal-600 text-white font-semibold flex items-center justify-between">
-                    <span>TalGol Keyboard</span>
-                    <span>Active</span>
-                  </div>
-                  <div className="px-3 py-2 rounded-lg bg-white/10 text-slate-300">
-                    System Default Keyboard
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Keyboard Key Matrix */}
-          <div
-            ref={matrixRef}
+            {/* Keyboard Key Matrix */}
+            <div
+              ref={matrixRef}
             onPointerDown={() => setIsPointerDownMatrix(true)}
             onPointerUp={() => {
               setIsPointerDownMatrix(false);
@@ -1876,6 +2059,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 </div>
               );
             })}
+            </div>
           </div>
         </div>
       )}

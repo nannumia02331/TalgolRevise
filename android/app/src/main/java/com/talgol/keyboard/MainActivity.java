@@ -29,6 +29,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private PermissionRequest pendingWebPermission;
+    private NativeVoiceRecognizer voiceRecognizer;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -37,6 +38,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         setContentView(webView);
+        voiceRecognizer = new NativeVoiceRecognizer(this, webView);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -120,6 +122,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    protected void onDestroy() {
+        if (voiceRecognizer != null) {
+            voiceRecognizer.destroy();
+            voiceRecognizer = null;
+        }
+        if (webView != null) {
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
     private class NativeImeBridge {
 
         @JavascriptInterface
@@ -174,6 +189,32 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getPackageVersion() {
             return "1.0.0";
+        }
+
+        @JavascriptInterface
+        public void startVoiceRecognition(String lang) {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_RECORD_AUDIO);
+                    if (voiceRecognizer != null) {
+                        webView.evaluateJavascript(
+                                "window.__talgolVoiceError && window.__talgolVoiceError('মাইক্রোফোন অনুমতি দিয়ে আবার ট্যাপ করুন');",
+                                null
+                        );
+                    }
+                    return;
+                }
+                if (voiceRecognizer != null) {
+                    voiceRecognizer.start(lang);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopVoiceRecognition() {
+            if (voiceRecognizer != null) {
+                voiceRecognizer.stop();
+            }
         }
     }
 }
