@@ -33,7 +33,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     { key: 'main', title: 'Default Main Keyboard Layout', categoryFilter: 'custom' },
     { key: 'numpad', title: 'Default Numpad Layout', categoryFilter: 'numpad' },
     { key: 'symbol', title: 'Default Symbol Layout', categoryFilter: 'symbol' },
-    { key: 'phone', title: 'Default Phone Dialer Layout', categoryFilter: 'phone' },
+    { key: 'phone', title: 'Default Theme Switcher Slot', categoryFilter: 'phone' },
     { key: 'calculator', title: 'Default Simple Calculator Layout', categoryFilter: 'calculator' },
     { key: 'edit', title: 'Default Edit Pad Layout', categoryFilter: 'edit' },
   ];

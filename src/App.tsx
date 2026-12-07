@@ -82,10 +82,10 @@ export default function App() {
   }, [isImeMode]);
 
   useEffect(() => {
-    if (!hydrated || isImeMode) return;
+    if (!hydrated) return;
     saveTalGolState(state);
     syncConfigToNativeAndroid(state);
-  }, [state, hydrated, isImeMode]);
+  }, [state, hydrated]);
 
   const handleResetAll = async () => {
     const fresh = await resetTalGolState();

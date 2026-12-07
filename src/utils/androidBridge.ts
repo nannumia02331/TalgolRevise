@@ -19,6 +19,7 @@ export interface TalGolIMEConnectionBridge {
   hideKeyboard?: () => void;
   switchNextIme?: () => void;
   getSavedConfig?: () => string;
+  syncConfig?: (jsonConfig: string) => void;
   startVoiceRecognition?: (lang: string) => void;
   stopVoiceRecognition?: () => void;
 }
@@ -75,9 +76,11 @@ export function checkNativeImeStatus(): { enabled: boolean; selected: boolean } 
 }
 
 export function syncConfigToNativeAndroid(state: TalGolState): void {
-  if (typeof window === 'undefined' || !window.TalGolNativeIME?.syncConfig) return;
+  if (typeof window === 'undefined') return;
   try {
-    window.TalGolNativeIME.syncConfig(JSON.stringify(state));
+    const serialized = JSON.stringify(state);
+    window.TalGolNativeIME?.syncConfig?.(serialized);
+    window.TalGolIMEConnection?.syncConfig?.(serialized);
   } catch {
     // Ignore bridge serialization errors
   }

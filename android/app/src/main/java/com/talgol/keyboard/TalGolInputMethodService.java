@@ -200,6 +200,13 @@ public class TalGolInputMethodService extends InputMethodService {
         }
 
         @JavascriptInterface
+        public void syncConfig(String jsonConfig) {
+            if (jsonConfig == null) return;
+            SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE);
+            prefs.edit().putString(MainActivity.KEY_STUDIO_CONFIG, jsonConfig).apply();
+        }
+
+        @JavascriptInterface
         public void startVoiceRecognition(String lang) {
             if (voiceRecognizer != null) {
                 voiceRecognizer.start(lang);

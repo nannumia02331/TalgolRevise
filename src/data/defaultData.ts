@@ -268,7 +268,7 @@ export const DEFAULT_SYMBOL_LAYOUT: KeyboardLayout = {
 
 export const DEFAULT_PHONE_LAYOUT: KeyboardLayout = {
   id: 'layout-phone-default',
-  name: 'Phone Dialer',
+  name: 'Theme Switcher',
   category: 'phone',
   languageTag: 'universal',
   isBuiltIn: true,

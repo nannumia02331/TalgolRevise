@@ -36,7 +36,7 @@ const CATEGORIES: Array<{ id: LayoutCategory; label: string }> = [
   { id: 'custom', label: 'Custom / Main' },
   { id: 'numpad', label: 'Numpad' },
   { id: 'symbol', label: 'Symbol' },
-  { id: 'phone', label: 'Phone' },
+  { id: 'phone', label: 'Theme Switcher' },
   { id: 'calculator', label: 'Simple Calculator' },
   { id: 'edit', label: 'Edit Layout' },
 ];
@@ -92,7 +92,7 @@ const FUNCTIONAL_KEY_PRESETS: FunctionalKeyPreset[] = [
   { id: 'clipboard', title: 'Clipboard', group: 'tools', label: '📋', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open Clipboard', longPressAction: 'Paste' },
   { id: 'edit-pad', title: 'Text Editing Pad', group: 'tools', label: 'Edit', role: 'action', width: 1.2, singlePress: '', tapAction: 'Open text editing', longPressAction: 'None' },
   { id: 'calc-pad', title: 'Calculator Mode', group: 'tools', label: 'Calc', role: 'action', width: 1.2, singlePress: '', tapAction: 'Open calculator', longPressAction: 'None' },
-  { id: 'phone-pad', title: 'Phone Dialer', group: 'tools', label: 'Phone', role: 'action', width: 1.2, singlePress: '', tapAction: 'Open phone', longPressAction: 'None' },
+  { id: 'phone-pad', title: 'Theme Switcher', group: 'tools', label: '🎨 Themes', role: 'action', width: 1.3, singlePress: '', tapAction: 'Open phone', longPressAction: 'None' },
   { id: 'layout-picker', title: 'Layout Picker', group: 'tools', label: '⊞', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open layout picker', longPressAction: 'None' },
   { id: 'layout-switch', title: 'Layout Switcher', group: 'tools', label: '⇄', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open layout switcher', longPressAction: 'None' },
   { id: 'shortcuts', title: 'Text Shortcuts', group: 'tools', label: '⚡', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open text shortcuts', longPressAction: 'None' },

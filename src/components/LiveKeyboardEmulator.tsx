@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calculator,
+  Check,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
@@ -11,8 +12,8 @@ import {
   Keyboard as KeyboardIcon,
   Mic,
   MicOff,
+  Palette,
   PenTool,
-  Phone,
   Settings,
   Smile,
   Sparkles,
@@ -1455,11 +1456,17 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => switchLayoutByCategory('phone')}
-                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Phone Dialer"
+                      onClick={() =>
+                        switchLayoutByCategory(
+                          activeLayout.category === 'phone' ? 'main' : 'phone'
+                        )
+                      }
+                      className={`w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                        activeLayout.category === 'phone' ? 'bg-white/25' : 'hover:bg-white/15'
+                      }`}
+                      title="Keyboard Themes"
                     >
-                      <Phone className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                      <Palette className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
                     </button>
                     <button
                       type="button"
@@ -1604,6 +1611,111 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
           {/* Key Matrix Container with Overlay Panels (preserves exact keyboard height) */}
           <div className="relative z-10">
+            {/* Interactive Theme Switcher Layout (replaces Phone Dialer mode) */}
+            {activeLayout.category === 'phone' && activeSubPanel === 'none' && (
+              <div className="absolute inset-0 z-20 bg-slate-950/92 backdrop-blur-md text-white p-3 flex flex-col overflow-hidden">
+                <div className="flex items-center justify-between pb-2 border-b border-white/10 shrink-0">
+                  <div className="flex items-center gap-1.5">
+                    <Palette className="w-3.5 h-3.5 text-teal-400" />
+                    <span className="text-xs font-semibold">
+                      Keyboard Themes ({state.themes.length})
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {!imeOnlyMode && (
+                      <button
+                        type="button"
+                        onClick={() => onNavigateTab('theme')}
+                        className="text-[11px] text-teal-300 hover:text-teal-200 px-2 py-1 rounded-lg bg-white/10 font-medium"
+                      >
+                        Customize
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => switchLayoutByCategory('main')}
+                      className="text-[11px] text-white px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 font-semibold"
+                    >
+                      ← Keyboard
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex-1 overflow-y-auto thin-scrollbar pt-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    {state.themes.map((theme) => {
+                      const isActive = theme.id === state.activeThemeId;
+                      const bgPreview =
+                        theme.defaultBackground.type === 'gradient'
+                          ? `linear-gradient(${theme.defaultBackground.gradientAngle}deg, ${theme.defaultBackground.gradientFrom}, ${theme.defaultBackground.gradientTo})`
+                          : theme.defaultBackground.mediaUrl
+                          ? `url(${theme.defaultBackground.mediaUrl}) center/cover`
+                          : theme.defaultBackground.solidColor;
+
+                      return (
+                        <button
+                          key={theme.id}
+                          type="button"
+                          onClick={() => {
+                            onUpdateState((prev) => ({
+                              ...prev,
+                              activeThemeId: theme.id,
+                            }));
+                            showToast(`Theme: ${theme.name}`);
+                          }}
+                          className={`rounded-xl p-2 text-left transition-all border flex flex-col gap-1.5 ${
+                            isActive
+                              ? 'border-teal-400 bg-teal-500/20 ring-1 ring-teal-400'
+                              : 'border-white/10 bg-white/5 hover:bg-white/10'
+                          }`}
+                        >
+                          <div
+                            className="h-9 w-full rounded-lg p-1.5 flex items-center justify-between gap-1 border border-white/10"
+                            style={{ background: bgPreview }}
+                          >
+                            <div className="flex items-center gap-1">
+                              {['অ', 'ক', 'A'].map((ch) => (
+                                <span
+                                  key={ch}
+                                  className="px-1.5 py-0.5 rounded text-[9px] font-bold shadow-sm"
+                                  style={{
+                                    backgroundColor: theme.keyStyle.backgroundColor,
+                                    color: theme.keyStyle.textColor,
+                                  }}
+                                >
+                                  {ch}
+                                </span>
+                              ))}
+                            </div>
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0"
+                              style={{ backgroundColor: theme.accentColor }}
+                            />
+                          </div>
+
+                          <div className="flex items-center justify-between gap-1">
+                            <div className="min-w-0">
+                              <div className="text-[11px] font-semibold truncate text-white">
+                                {theme.name}
+                              </div>
+                              <div className="text-[9px] text-slate-400 capitalize">
+                                {theme.source === 'playstore' ? 'Play Store' : theme.source}
+                              </div>
+                            </div>
+                            {isActive && (
+                              <span className="w-5 h-5 rounded-full bg-teal-500 text-white flex items-center justify-center shrink-0">
+                                <Check className="w-3 h-3" />
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Overlay Sub-Panel (Emoji, Clipboard, Shortcuts, Layout Picker, IME Picker) */}
             {activeSubPanel !== 'none' && (
               <div className="absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-md text-white p-3 flex flex-col overflow-hidden">
