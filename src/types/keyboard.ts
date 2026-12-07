@@ -1,0 +1,339 @@
+export type HomeTab =
+  | 'home'
+  | 'settings'
+  | 'layouts'
+  | 'keyrules'
+  | 'theme'
+  | 'size'
+  | 'effect'
+  | 'sound';
+
+export type LayoutCategory =
+  | 'custom'
+  | 'numpad'
+  | 'symbol'
+  | 'phone'
+  | 'calculator'
+  | 'edit';
+
+export const LONG_PRESS_ACTIONS = [
+  'None',
+  'Tab',
+  'Symbol switch',
+  'numpad toggle',
+  'Undo',
+  'Redo',
+  'Cut',
+  'Copy',
+  'Copy all',
+  'Paste',
+  'Select all',
+  'Forward delete',
+  'delete all',
+  'Toggle selection',
+  'Left',
+  'Right',
+  'Up',
+  'Down',
+  'Move HOME',
+  'Move END',
+  'Hide keyboard',
+  'Open Clipboard',
+  'Voice input',
+  'Open emoji',
+  'Open numpad',
+  'Open calculator',
+  'Open phone',
+  'Open text editing',
+  'TOGGLE_FLOATING',
+  'TOGGLE_ONE_HANDED',
+  'TOGGLE_RESIZE',
+  'SWITCH_NEXT_LANG',
+  'Open layout picker',
+  'Open layout switcher',
+  'IME picker',
+  'OPEN_SETTINGS',
+  'Open text shortcuts',
+] as const;
+
+export type LongPressAction = (typeof LONG_PRESS_ACTIONS)[number];
+
+export type KeyRole =
+  | 'char'
+  | 'shift'
+  | 'backspace'
+  | 'enter'
+  | 'space'
+  | 'symbol'
+  | 'numpad'
+  | 'lang'
+  | 'action';
+
+export interface KeyboardKey {
+  id: string;
+  label: string;
+  role?: KeyRole;
+  singlePress: string;
+  doublePress: string;
+  triplePress: string;
+  shiftOutput: string;
+  tapAction?: LongPressAction;
+  longPressAction: LongPressAction;
+  longPressOutput?: string;
+  // Per-key geometry overrides (optional; falls back to row/global defaults)
+  width?: number; // flex weight or px width if widthUnit === 'px'; default weight 1 (e.g. 1 = standard, 1.5 = wide, 4 = spacebar)
+  widthPx?: number; // explicit px width when customized in Size/Layout tab
+  heightPx?: number; // explicit px height override
+  marginLeft?: number;
+  marginRight?: number;
+}
+
+export interface KeyboardRow {
+  id: string;
+  heightPx?: number; // per-row height override
+  verticalGap?: number; // gap below/around row (ventricle/vertical gap)
+  horizontalGap?: number; // gap between keys in this row
+  keys: KeyboardKey[];
+}
+
+export interface KeyboardLayout {
+  id: string;
+  name: string;
+  category: LayoutCategory;
+  languageTag?: 'bn' | 'en' | 'universal';
+  isBuiltIn?: boolean;
+  rows: KeyboardRow[];
+}
+
+export interface KeyCombinationRule {
+  id: string;
+  layoutId: string;
+  inputs: string[]; // 2, 3, 4+ sequential characters
+  output: string;
+  enabled: boolean;
+}
+
+export interface KeyRuleSettings {
+  doublePressDelayMs: number;
+  tripleTapTimeoutMs: number;
+  longPressDelayMs: number;
+  doubleTapShiftCapsLock: boolean;
+  repeatBackspaceHold: boolean;
+}
+
+export type BackgroundMediaType =
+  | 'solid'
+  | 'gradient'
+  | 'image'
+  | 'gif'
+  | 'video'
+  | 'live_wallpaper'
+  | 'animation';
+
+export type LiveWallpaperPreset =
+  | 'aurora_waves'
+  | 'floating_bokeh'
+  | 'matrix_rain'
+  | 'starfield'
+  | 'ripple_grid';
+
+export interface LayoutBackgroundConfig {
+  type: BackgroundMediaType;
+  solidColor: string;
+  gradientFrom: string;
+  gradientTo: string;
+  gradientAngle: number;
+  mediaUrl?: string; // image / gif / video dataUrl or asset path
+  livePreset?: LiveWallpaperPreset;
+  animationStyle?: 'aurora' | 'pulse' | 'shimmer';
+  overlayOpacity?: number;
+}
+
+export type SuggestionAnimationType = 'none' | 'shimmer' | 'slide' | 'pulse_glow' | 'wave';
+export type SuggestionIconStyle = 'minimal' | 'duotone' | 'outline' | 'classic';
+
+export interface SuggestionBarStyle {
+  backgroundColor: string;
+  textColor: string;
+  animation: SuggestionAnimationType;
+  iconStyle: SuggestionIconStyle;
+  mediaType: 'none' | 'gif' | 'video';
+  mediaUrl?: string;
+  soundId?: string;
+}
+
+export interface KeyVisualStyle {
+  backgroundColor: string;
+  textColor: string;
+  cornerRadius: number;
+  fontSize: number;
+  shadowColor: string;
+  shadowRadius: number;
+  textShadowColor: string;
+  textShadowRadius: number;
+  glossy: boolean;
+  keyImageUrl?: string;
+  customCss: string;
+  tapSoundId?: string;
+  widthOverride?: number;
+  heightOverride?: number;
+  verticalGapOverride?: number;
+  horizontalGapOverride?: number;
+  // Modern design properties
+  useGradient?: boolean;
+  gradientFrom?: string;
+  gradientTo?: string;
+  gradientAngle?: number;
+  borderWidth?: number;
+  borderColor?: string;
+  backdropBlurPx?: number;
+  keyDepth3dPx?: number;
+  keyDepthColor?: string;
+  opacity?: number;
+  fontWeight?: number;
+  letterSpacing?: number;
+}
+
+export interface KeyboardTheme {
+  id: string;
+  name: string;
+  source: 'ready' | 'custom' | 'playstore';
+  externalPackageId?: string;
+  isFavorite: boolean;
+  defaultBackground: LayoutBackgroundConfig;
+  perLayoutBackgrounds: Record<string, LayoutBackgroundConfig>; // keyed by layoutId or category
+  keyStyle: KeyVisualStyle;
+  perKeyStyles?: Record<string, Partial<KeyVisualStyle>>; // keyed by key.id for independent per-key theme design
+  specialKeyBgColor: string;
+  specialKeyTextColor: string;
+  accentColor: string;
+  suggestionBar: SuggestionBarStyle;
+}
+
+export interface SizeSettings {
+  rowHeightPx: number;
+  keyWidthScale: number; // percentage 60-140 or base key width
+  fontSizePx: number;
+  horizontalGapPx: number;
+  verticalGapPx: number;
+  suggestionBarHeightPx: number;
+  marginBottomPx: number;
+  marginLeftPx: number;
+  marginRightPx: number;
+  doubleTripleTapWindowMs: number;
+}
+
+export type PressEffectType =
+  | 'ripple'
+  | 'glow'
+  | 'bounce'
+  | 'ink'
+  | 'spark'
+  | 'confetti_burst'
+  | 'shockwave_ring'
+  | 'laser_cross'
+  | 'none';
+
+export type PressAnimationType =
+  | 'bounce'
+  | 'spring_pop'
+  | 'jelly'
+  | 'press_sink'
+  | 'flip_x'
+  | 'pulse_zoom'
+  | 'none';
+
+export type Effect3DType =
+  | 'none'
+  | 'tactile_keycap'
+  | 'tilt_perspective'
+  | 'floating_elevate'
+  | 'isometric_block'
+  | 'flip_card';
+
+export type PopupEffectType =
+  | 'bubble'
+  | 'slide_up'
+  | 'teardrop_3d'
+  | 'glass_pill'
+  | 'neon_card'
+  | 'none';
+
+export interface EffectSettings {
+  pressEffect: PressEffectType;
+  pressAnimation?: PressAnimationType;
+  effect3d?: Effect3DType;
+  depth3dPx?: number;
+  perspective3dPx?: number;
+  popupEffect: PopupEffectType;
+  popupColor: string;
+  popupScale: number;
+  swipeTrailEnabled: boolean;
+  swipeTrailColor: string;
+  swipeTrailStyle?: 'glow_line' | 'spark_dots' | 'ribbon';
+  animationDurationMs: number;
+  voiceWaveStyle: 'bars' | 'pulse' | 'ribbon';
+}
+
+export type BuiltInSoundProfile = 'mechanical' | 'membrane' | 'typewriter' | 'water' | 'pop' | 'silent';
+
+export interface CustomSoundAsset {
+  id: string;
+  name: string;
+  mimeType: string;
+  dataUrl: string; // persisted base64 audio data url (mp3/ogg/wav)
+}
+
+export interface SoundSettings {
+  enabled: boolean;
+  volume: number; // 0 to 100
+  defaultProfile: BuiltInSoundProfile;
+  perKeySoundIds: Record<string, string>; // keyId or keyLabel -> soundAssetId or builtInProfile
+  suggestionSoundId: string;
+  voiceSoundEnabled: boolean;
+}
+
+export interface DefaultLayoutAssignments {
+  main: string;
+  numpad: string;
+  symbol: string;
+  phone: string;
+  calculator: string;
+  edit: string;
+}
+
+export interface AppSettings {
+  imeEnabledInAndroid: boolean;
+  imeSelectedAsActive: boolean;
+  skipIntro: boolean;
+  hapticFeedback: boolean;
+  hapticStrength: number;
+  keyPopupPreview: boolean;
+  autoCapitalize: boolean;
+  showSuggestionBar: boolean;
+  hideToolsWhileTyping: boolean;
+  floatingMode: boolean;
+  oneHandedMode: 'off' | 'left' | 'right';
+  voiceLang: 'bn-BD' | 'en-US';
+  defaultLayouts: DefaultLayoutAssignments;
+}
+
+export interface TextShortcut {
+  id: string;
+  trigger: string;
+  expansion: string;
+}
+
+export interface TalGolState {
+  settings: AppSettings;
+  layouts: KeyboardLayout[];
+  rules: KeyCombinationRule[];
+  ruleSettings: KeyRuleSettings;
+  themes: KeyboardTheme[];
+  activeThemeId: string;
+  size: SizeSettings;
+  effect: EffectSettings;
+  sound: SoundSettings;
+  customSounds: CustomSoundAsset[];
+  textShortcuts: TextShortcut[];
+}

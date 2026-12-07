@@ -1,0 +1,146 @@
+import { INITIAL_TALGOL_STATE } from '../data/defaultData';
+import { TalGolState } from '../types/keyboard';
+
+const DB_NAME = 'talgol_keyboard_db';
+const STORE_NAME = 'state_store';
+const STATE_KEY = 'talgol_app_state_v1';
+const LS_FALLBACK_KEY = 'talgol_app_state_ls_v1';
+
+function openDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function loadTalGolState(): Promise<TalGolState> {
+  try {
+    const db = await openDB();
+    const loaded = await new Promise<TalGolState | null>((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.get(STATE_KEY);
+      req.onsuccess = () => resolve((req.result as TalGolState) ?? null);
+      req.onerror = () => resolve(null);
+    });
+    if (loaded) {
+      return mergeWithDefaults(loaded);
+    }
+  } catch {
+    // Fallback to localStorage below
+  }
+
+  try {
+    const raw = localStorage.getItem(LS_FALLBACK_KEY);
+    if (raw) {
+      return mergeWithDefaults(JSON.parse(raw) as Partial<TalGolState>);
+    }
+  } catch {
+    // Ignore parse error
+  }
+  return INITIAL_TALGOL_STATE;
+}
+
+export async function saveTalGolState(state: TalGolState): Promise<void> {
+  try {
+    const db = await openDB();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.put(state, STATE_KEY);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    try {
+      localStorage.setItem(LS_FALLBACK_KEY, JSON.stringify(state));
+    } catch {
+      // Quota exceeded on localStorage fallback
+    }
+  }
+}
+
+export async function resetTalGolState(): Promise<TalGolState> {
+  try {
+    const db = await openDB();
+    await new Promise<void>((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(STATE_KEY);
+      tx.oncomplete = () => resolve();
+    });
+  } catch {
+    // Ignore
+  }
+  try {
+    localStorage.removeItem(LS_FALLBACK_KEY);
+  } catch {
+    // Ignore
+  }
+  return INITIAL_TALGOL_STATE;
+}
+
+function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
+  return {
+    ...INITIAL_TALGOL_STATE,
+    ...partial,
+    settings: {
+      ...INITIAL_TALGOL_STATE.settings,
+      ...(partial.settings ?? {}),
+      defaultLayouts: {
+        ...INITIAL_TALGOL_STATE.settings.defaultLayouts,
+        ...(partial.settings?.defaultLayouts ?? {}),
+      },
+    },
+    ruleSettings: {
+      ...INITIAL_TALGOL_STATE.ruleSettings,
+      ...(partial.ruleSettings ?? {}),
+    },
+    size: {
+      ...INITIAL_TALGOL_STATE.size,
+      ...(partial.size ?? {}),
+    },
+    effect: {
+      ...INITIAL_TALGOL_STATE.effect,
+      ...(partial.effect ?? {}),
+    },
+    sound: {
+      ...INITIAL_TALGOL_STATE.sound,
+      ...(partial.sound ?? {}),
+    },
+    layouts: partial.layouts?.length ? partial.layouts : INITIAL_TALGOL_STATE.layouts,
+    rules: partial.rules ?? INITIAL_TALGOL_STATE.rules,
+    themes: partial.themes?.length ? partial.themes : INITIAL_TALGOL_STATE.themes,
+    customSounds: partial.customSounds ?? INITIAL_TALGOL_STATE.customSounds,
+    textShortcuts: partial.textShortcuts ?? INITIAL_TALGOL_STATE.textShortcuts,
+  };
+}
+
+export function downloadJsonFile(data: unknown, filename: string): void {
+  const safeName = filename.trim().replace(/[\\/:*?"<>|]+/g, '_') || 'talgol_export';
+  const finalName = safeName.toLowerCase().endsWith('.json') ? safeName : `${safeName}.json`;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = finalName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}

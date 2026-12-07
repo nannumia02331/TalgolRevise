@@ -1,0 +1,196 @@
+package com.talgol.keyboard;
+
+import android.annotation.SuppressLint;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.inputmethodservice.InputMethodService;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
+import android.view.inputmethod.InputMethodManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+public class TalGolInputMethodService extends InputMethodService {
+
+    private WebView imeWebView;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    public View onCreateInputView() {
+        imeWebView = new WebView(this);
+        imeWebView.setBackgroundColor(Color.TRANSPARENT);
+        int heightPx = Math.round(350 * getResources().getDisplayMetrics().density);
+        imeWebView.setLayoutParams(new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                heightPx
+        ));
+
+        WebSettings settings = imeWebView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setAllowFileAccess(true);
+
+        imeWebView.addJavascriptInterface(new ImeConnectionBridge(), "TalGolIMEConnection");
+
+        imeWebView.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                WebResourceResponse local = LocalAssetHelper.intercept(TalGolInputMethodService.this, request);
+                return local != null ? local : super.shouldInterceptRequest(view, request);
+            }
+        });
+
+        imeWebView.loadUrl(LocalAssetHelper.IME_URL);
+        return imeWebView;
+    }
+
+    @Override
+    public void onStartInputView(EditorInfo info, boolean restarting) {
+        super.onStartInputView(info, restarting);
+        if (imeWebView != null) {
+            imeWebView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (imeWebView != null) {
+            imeWebView.destroy();
+            imeWebView = null;
+        }
+        super.onDestroy();
+    }
+
+    private class ImeConnectionBridge {
+
+        @JavascriptInterface
+        public void commitText(String text) {
+            if (text == null) return;
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            if ("\n".equals(text)) {
+                sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);
+            } else {
+                ic.commitText(text, 1);
+            }
+        }
+
+        @JavascriptInterface
+        public void deleteSurrounding(int beforeLength, int afterLength) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            CharSequence selected = ic.getSelectedText(0);
+            if (!TextUtils.isEmpty(selected)) {
+                ic.commitText("", 1);
+            } else {
+                ic.deleteSurroundingText(Math.max(0, beforeLength), Math.max(0, afterLength));
+            }
+        }
+
+        @JavascriptInterface
+        public void replaceText(int beforeCount, String newText) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return;
+            ic.beginBatchEdit();
+            if (beforeCount > 0) {
+                ic.deleteSurroundingText(beforeCount, 0);
+            }
+            if (newText != null && !newText.isEmpty()) {
+                ic.commitText(newText, 1);
+            }
+            ic.endBatchEdit();
+        }
+
+        @JavascriptInterface
+        public void performEditAction(String action) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null || action == null) return;
+            switch (action) {
+                case "Undo":
+                    ic.performContextMenuAction(android.R.id.undo);
+                    break;
+                case "Redo":
+                    ic.performContextMenuAction(android.R.id.redo);
+                    break;
+                case "Cut":
+                    ic.performContextMenuAction(android.R.id.cut);
+                    break;
+                case "Copy":
+                    ic.performContextMenuAction(android.R.id.copy);
+                    break;
+                case "Copy all":
+                    ic.beginBatchEdit();
+                    ic.performContextMenuAction(android.R.id.selectAll);
+                    ic.performContextMenuAction(android.R.id.copy);
+                    ic.endBatchEdit();
+                    break;
+                case "Paste":
+                    ic.performContextMenuAction(android.R.id.paste);
+                    break;
+                case "Select all":
+                    ic.performContextMenuAction(android.R.id.selectAll);
+                    break;
+                case "delete all":
+                    ic.beginBatchEdit();
+                    ic.performContextMenuAction(android.R.id.selectAll);
+                    ic.commitText("", 1);
+                    ic.endBatchEdit();
+                    break;
+                case "Left":
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT);
+                    break;
+                case "Right":
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT);
+                    break;
+                case "Up":
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_UP);
+                    break;
+                case "Down":
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_DOWN);
+                    break;
+                case "Move HOME":
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_MOVE_HOME);
+                    break;
+                case "Move END":
+                    sendDownUpKeyEvents(KeyEvent.KEYCODE_MOVE_END);
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        @JavascriptInterface
+        public void hideKeyboard() {
+            mainHandler.post(() -> requestHideSelf(0));
+        }
+
+        @JavascriptInterface
+        public void switchNextIme() {
+            mainHandler.post(() -> {
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) {
+                    imm.showInputMethodPicker();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getSavedConfig() {
+            SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE);
+            return prefs.getString(MainActivity.KEY_STUDIO_CONFIG, "");
+        }
+    }
+}

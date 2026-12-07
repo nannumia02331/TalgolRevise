@@ -1,0 +1,1076 @@
+import React, { useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CopyPlus,
+  Download,
+  Plus,
+  Save,
+  Star,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import {
+  KeyboardKey,
+  KeyboardLayout,
+  KeyboardRow,
+  KeyRole,
+  LayoutCategory,
+  LONG_PRESS_ACTIONS,
+  LongPressAction,
+  TalGolState,
+} from '../../types/keyboard';
+import { downloadJsonFile } from '../../utils/storage';
+
+interface LayoutsTabProps {
+  state: TalGolState;
+  activePreviewLayoutId: string;
+  onSelectPreviewLayout: (layoutId: string) => void;
+  onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
+}
+
+const CATEGORIES: Array<{ id: LayoutCategory; label: string }> = [
+  { id: 'custom', label: 'Custom / Main' },
+  { id: 'numpad', label: 'Numpad' },
+  { id: 'symbol', label: 'Symbol' },
+  { id: 'phone', label: 'Phone' },
+  { id: 'calculator', label: 'Simple Calculator' },
+  { id: 'edit', label: 'Edit Layout' },
+];
+
+type FunctionalPresetGroup = 'core' | 'editing' | 'tools';
+
+interface FunctionalKeyPreset {
+  id: string;
+  title: string;
+  group: FunctionalPresetGroup;
+  label: string;
+  role: KeyRole;
+  width: number;
+  singlePress: string;
+  tapAction?: LongPressAction;
+  longPressAction: LongPressAction;
+}
+
+const FUNCTIONAL_KEY_PRESETS: FunctionalKeyPreset[] = [
+  // Core Keyboard & Switching Keys
+  { id: 'enter', title: 'Enter Key', group: 'core', label: '↵', role: 'enter', width: 1.5, singlePress: '\n', longPressAction: 'None' },
+  { id: 'backspace', title: 'Delete / Backspace', group: 'core', label: '⌫', role: 'backspace', width: 1.4, singlePress: '', longPressAction: 'delete all' },
+  { id: 'fwd-del', title: 'Forward Delete', group: 'core', label: '⌦', role: 'action', width: 1.2, singlePress: '', tapAction: 'Forward delete', longPressAction: 'delete all' },
+  { id: 'shift', title: 'Shift Key', group: 'core', label: '⇧', role: 'shift', width: 1.4, singlePress: '', longPressAction: 'None' },
+  { id: 'space', title: 'Spacebar', group: 'core', label: 'Space', role: 'space', width: 4, singlePress: ' ', longPressAction: 'IME picker' },
+  { id: 'tab', title: 'Tab Key', group: 'core', label: '⇥ Tab', role: 'action', width: 1.2, singlePress: '', tapAction: 'Tab', longPressAction: 'None' },
+  { id: 'symbol-123', title: '?123 Switch', group: 'core', label: '?123', role: 'symbol', width: 1.3, singlePress: '', longPressAction: 'Open layout picker' },
+  { id: 'numpad-123', title: '123 Numpad Switch', group: 'core', label: '123', role: 'numpad', width: 1.3, singlePress: '', longPressAction: 'Open numpad' },
+  { id: 'lang-globe', title: 'Lang / Back', group: 'core', label: '🌐', role: 'lang', width: 1.2, singlePress: '', longPressAction: 'IME picker' },
+  { id: 'next-lang', title: 'Next Language', group: 'core', label: 'Lang', role: 'action', width: 1.2, singlePress: '', tapAction: 'SWITCH_NEXT_LANG', longPressAction: 'Open layout switcher' },
+  { id: 'hide-kb', title: 'Hide Keyboard', group: 'core', label: '⌄', role: 'action', width: 1.1, singlePress: '', tapAction: 'Hide keyboard', longPressAction: 'None' },
+
+  // Text Editing & Cursor Keys
+  { id: 'undo', title: 'Undo', group: 'editing', label: '↶ Undo', role: 'action', width: 1.15, singlePress: '', tapAction: 'Undo', longPressAction: 'None' },
+  { id: 'redo', title: 'Redo', group: 'editing', label: '↷ Redo', role: 'action', width: 1.15, singlePress: '', tapAction: 'Redo', longPressAction: 'None' },
+  { id: 'cut', title: 'Cut', group: 'editing', label: '✂ Cut', role: 'action', width: 1.1, singlePress: '', tapAction: 'Cut', longPressAction: 'None' },
+  { id: 'copy', title: 'Copy', group: 'editing', label: 'Copy', role: 'action', width: 1.1, singlePress: '', tapAction: 'Copy', longPressAction: 'Copy all' },
+  { id: 'copy-all', title: 'Copy All', group: 'editing', label: 'Copy All', role: 'action', width: 1.25, singlePress: '', tapAction: 'Copy all', longPressAction: 'None' },
+  { id: 'paste', title: 'Paste', group: 'editing', label: 'Paste', role: 'action', width: 1.1, singlePress: '', tapAction: 'Paste', longPressAction: 'Open Clipboard' },
+  { id: 'select-all', title: 'Select All', group: 'editing', label: 'Sel All', role: 'action', width: 1.2, singlePress: '', tapAction: 'Select all', longPressAction: 'None' },
+  { id: 'toggle-sel', title: 'Toggle Selection', group: 'editing', label: 'Sel', role: 'action', width: 1.15, singlePress: '', tapAction: 'Toggle selection', longPressAction: 'Select all' },
+  { id: 'delete-all', title: 'Delete All', group: 'editing', label: 'Clear', role: 'action', width: 1.2, singlePress: '', tapAction: 'delete all', longPressAction: 'None' },
+  { id: 'left', title: 'Cursor Left', group: 'editing', label: '◀', role: 'action', width: 1, singlePress: '', tapAction: 'Left', longPressAction: 'Move HOME' },
+  { id: 'right', title: 'Cursor Right', group: 'editing', label: '▶', role: 'action', width: 1, singlePress: '', tapAction: 'Right', longPressAction: 'Move END' },
+  { id: 'up', title: 'Cursor Up', group: 'editing', label: '▲', role: 'action', width: 1, singlePress: '', tapAction: 'Up', longPressAction: 'None' },
+  { id: 'down', title: 'Cursor Down', group: 'editing', label: '▼', role: 'action', width: 1, singlePress: '', tapAction: 'Down', longPressAction: 'None' },
+  { id: 'home', title: 'Move HOME', group: 'editing', label: '⇤ Home', role: 'action', width: 1.15, singlePress: '', tapAction: 'Move HOME', longPressAction: 'None' },
+  { id: 'end', title: 'Move END', group: 'editing', label: 'End ⇥', role: 'action', width: 1.15, singlePress: '', tapAction: 'Move END', longPressAction: 'None' },
+
+  // Panels, Modes & Tools
+  { id: 'emoji', title: 'Open Emoji', group: 'tools', label: '😊', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open emoji', longPressAction: 'None' },
+  { id: 'voice', title: 'Voice Input', group: 'tools', label: '🎙', role: 'action', width: 1.15, singlePress: '', tapAction: 'Voice input', longPressAction: 'None' },
+  { id: 'clipboard', title: 'Clipboard', group: 'tools', label: '📋', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open Clipboard', longPressAction: 'Paste' },
+  { id: 'edit-pad', title: 'Text Editing Pad', group: 'tools', label: 'Edit', role: 'action', width: 1.2, singlePress: '', tapAction: 'Open text editing', longPressAction: 'None' },
+  { id: 'calc-pad', title: 'Calculator Mode', group: 'tools', label: 'Calc', role: 'action', width: 1.2, singlePress: '', tapAction: 'Open calculator', longPressAction: 'None' },
+  { id: 'phone-pad', title: 'Phone Dialer', group: 'tools', label: 'Phone', role: 'action', width: 1.2, singlePress: '', tapAction: 'Open phone', longPressAction: 'None' },
+  { id: 'layout-picker', title: 'Layout Picker', group: 'tools', label: '⊞', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open layout picker', longPressAction: 'None' },
+  { id: 'layout-switch', title: 'Layout Switcher', group: 'tools', label: '⇄', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open layout switcher', longPressAction: 'None' },
+  { id: 'shortcuts', title: 'Text Shortcuts', group: 'tools', label: '⚡', role: 'action', width: 1.15, singlePress: '', tapAction: 'Open text shortcuts', longPressAction: 'None' },
+  { id: 'floating', title: 'Toggle Floating', group: 'tools', label: 'Float', role: 'action', width: 1.2, singlePress: '', tapAction: 'TOGGLE_FLOATING', longPressAction: 'None' },
+  { id: 'one-handed', title: 'One-Handed Mode', group: 'tools', label: '1-Hand', role: 'action', width: 1.2, singlePress: '', tapAction: 'TOGGLE_ONE_HANDED', longPressAction: 'None' },
+  { id: 'resize', title: 'Resize Keyboard', group: 'tools', label: 'Resize', role: 'action', width: 1.2, singlePress: '', tapAction: 'TOGGLE_RESIZE', longPressAction: 'None' },
+  { id: 'ime-picker', title: 'IME Picker', group: 'tools', label: '⌨', role: 'action', width: 1.15, singlePress: '', tapAction: 'IME picker', longPressAction: 'None' },
+  { id: 'settings', title: 'Open Settings', group: 'tools', label: '⚙', role: 'action', width: 1.15, singlePress: '', tapAction: 'OPEN_SETTINGS', longPressAction: 'None' },
+];
+
+export const LayoutsTab: React.FC<LayoutsTabProps> = ({
+  state,
+  activePreviewLayoutId,
+  onSelectPreviewLayout,
+  onUpdateState,
+}) => {
+  const [selectedCategory, setSelectedCategory] = useState<LayoutCategory | 'all'>('all');
+  const [editingLayoutId, setEditingLayoutId] = useState<string>(
+    activePreviewLayoutId || state.layouts[0]?.id
+  );
+  const [selectedRowId, setSelectedRowId] = useState<string | null>(null);
+  const [selectedKeyId, setSelectedKeyId] = useState<string | null>(null);
+  const [newLayoutName, setNewLayoutName] = useState('');
+  const [newLayoutCategory, setNewLayoutCategory] = useState<LayoutCategory>('custom');
+  const [funcGroupFilter, setFuncGroupFilter] = useState<FunctionalPresetGroup | 'all'>('all');
+  const [saveBanner, setSaveBanner] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const funcPaletteRef = useRef<HTMLDivElement | null>(null);
+
+  const editingLayout =
+    state.layouts.find((l) => l.id === editingLayoutId) || state.layouts[0];
+
+  const filteredLayouts =
+    selectedCategory === 'all'
+      ? state.layouts
+      : state.layouts.filter((l) => l.category === selectedCategory);
+
+  const selectedRow: KeyboardRow | undefined =
+    editingLayout.rows.find((r) => r.id === selectedRowId) || editingLayout.rows[0];
+
+  const selectedKey: KeyboardKey | undefined = (() => {
+    for (const r of editingLayout.rows) {
+      const found = r.keys.find((k) => k.id === selectedKeyId);
+      if (found) return found;
+    }
+    return selectedRow?.keys[0];
+  })();
+
+  const flashBanner = (msg: string) => {
+    setSaveBanner(msg);
+    window.setTimeout(() => setSaveBanner((c) => (c === msg ? null : c)), 2200);
+  };
+
+  const updateEditingLayout = (updater: (lay: KeyboardLayout) => KeyboardLayout) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      layouts: prev.layouts.map((l) => (l.id === editingLayout.id ? updater(l) : l)),
+    }));
+  };
+
+  const handleCreateLayout = () => {
+    const cleanName = newLayoutName.trim() || `Custom ${newLayoutCategory} ${state.layouts.length + 1}`;
+    const newId = `layout-custom-${Date.now()}`;
+    const created: KeyboardLayout = {
+      id: newId,
+      name: cleanName,
+      category: newLayoutCategory,
+      languageTag: 'bn',
+      rows: [
+        {
+          id: `row-${Date.now()}-1`,
+          heightPx: state.size.rowHeightPx,
+          verticalGap: state.size.verticalGapPx,
+          horizontalGap: state.size.horizontalGapPx,
+          keys: [
+            {
+              id: `key-${Date.now()}-1`,
+              label: 'অ',
+              role: 'char',
+              singlePress: 'অ',
+              doublePress: 'আ',
+              triplePress: '',
+              shiftOutput: 'আ',
+              longPressAction: 'None',
+              width: 1,
+              marginLeft: 0,
+              marginRight: 0,
+            },
+            {
+              id: `key-${Date.now()}-2`,
+              label: 'ক',
+              role: 'char',
+              singlePress: 'ক',
+              doublePress: 'খ',
+              triplePress: '',
+              shiftOutput: 'খ',
+              longPressAction: 'None',
+              width: 1,
+              marginLeft: 0,
+              marginRight: 0,
+            },
+            {
+              id: `key-${Date.now()}-3`,
+              label: '⌫',
+              role: 'backspace',
+              singlePress: '',
+              doublePress: '',
+              triplePress: '',
+              shiftOutput: '',
+              longPressAction: 'delete all',
+              width: 1.2,
+              marginLeft: 0,
+              marginRight: 0,
+            },
+          ],
+        },
+      ],
+    };
+
+    onUpdateState((prev) => ({
+      ...prev,
+      layouts: [...prev.layouts, created],
+    }));
+    setEditingLayoutId(newId);
+    onSelectPreviewLayout(newId);
+    setNewLayoutName('');
+    flashBanner(`Created layout "${cleanName}"`);
+  };
+
+  const handleSetAsDefaultForCategory = (layout: KeyboardLayout) => {
+    const slotKey = layout.category === 'custom' ? 'main' : layout.category;
+    onUpdateState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        defaultLayouts: {
+          ...prev.settings.defaultLayouts,
+          [slotKey]: layout.id,
+        },
+      },
+    }));
+    onSelectPreviewLayout(layout.id);
+    flashBanner(`Set "${layout.name}" as default ${slotKey} layout`);
+  };
+
+  const isDefaultForItsCategory = (layout: KeyboardLayout): boolean => {
+    const slotKey = layout.category === 'custom' ? 'main' : layout.category;
+    return state.settings.defaultLayouts[slotKey] === layout.id;
+  };
+
+  const handleAddRow = () => {
+    const newRowId = `row-${Date.now()}`;
+    const newKeyId = `key-${Date.now()}`;
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: [
+        ...lay.rows,
+        {
+          id: newRowId,
+          heightPx: state.size.rowHeightPx,
+          verticalGap: state.size.verticalGapPx,
+          horizontalGap: state.size.horizontalGapPx,
+          keys: [
+            {
+              id: newKeyId,
+              label: 'New',
+              role: 'char',
+              singlePress: 'a',
+              doublePress: '',
+              triplePress: '',
+              shiftOutput: 'A',
+              longPressAction: 'None',
+              width: 1,
+              marginLeft: 0,
+              marginRight: 0,
+            },
+          ],
+        },
+      ],
+    }));
+    setSelectedRowId(newRowId);
+    setSelectedKeyId(newKeyId);
+  };
+
+  const handleDeleteRow = (rowId: string) => {
+    if (editingLayout.rows.length <= 1) return;
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.filter((r) => r.id !== rowId),
+    }));
+  };
+
+  const handleAddKeyToRow = (rowId: string) => {
+    const newKeyId = `key-${Date.now()}`;
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) =>
+        r.id === rowId
+          ? {
+              ...r,
+              keys: [
+                ...r.keys,
+                {
+                  id: newKeyId,
+                  label: 'ক',
+                  role: 'char',
+                  singlePress: 'ক',
+                  doublePress: 'খ',
+                  triplePress: '',
+                  shiftOutput: 'খ',
+                  longPressAction: 'None',
+                  width: 1,
+                  marginLeft: 0,
+                  marginRight: 0,
+                },
+              ],
+            }
+          : r
+      ),
+    }));
+    setSelectedRowId(rowId);
+    setSelectedKeyId(newKeyId);
+  };
+
+  const handleAddFunctionalKey = (preset: FunctionalKeyPreset, targetRowId?: string) => {
+    const rowId = targetRowId || selectedRow?.id || editingLayout.rows[0]?.id;
+    if (!rowId) return;
+    const newKeyId = `key-fn-${preset.id}-${Date.now()}`;
+    const newKey: KeyboardKey = {
+      id: newKeyId,
+      label: preset.label,
+      role: preset.role,
+      singlePress: preset.singlePress,
+      doublePress: '',
+      triplePress: '',
+      shiftOutput: '',
+      tapAction: preset.tapAction,
+      longPressAction: preset.longPressAction,
+      width: preset.width,
+      marginLeft: 0,
+      marginRight: 0,
+    };
+
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) =>
+        r.id === rowId ? { ...r, keys: [...r.keys, newKey] } : r
+      ),
+    }));
+    setSelectedRowId(rowId);
+    setSelectedKeyId(newKeyId);
+    flashBanner(`Added "${preset.title}" to row`);
+  };
+
+  const handleMoveKey = (rowId: string, keyId: string, direction: -1 | 1) => {
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) => {
+        if (r.id !== rowId) return r;
+        const idx = r.keys.findIndex((k) => k.id === keyId);
+        const targetIdx = idx + direction;
+        if (idx < 0 || targetIdx < 0 || targetIdx >= r.keys.length) return r;
+        const copy = [...r.keys];
+        const [moved] = copy.splice(idx, 1);
+        copy.splice(targetIdx, 0, moved);
+        return { ...r, keys: copy };
+      }),
+    }));
+  };
+
+  const handleDuplicateKey = (rowId: string, key: KeyboardKey) => {
+    const dupId = `key-dup-${Date.now()}`;
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) => {
+        if (r.id !== rowId) return r;
+        const idx = r.keys.findIndex((k) => k.id === key.id);
+        const copy = [...r.keys];
+        copy.splice(idx + 1, 0, { ...key, id: dupId });
+        return { ...r, keys: copy };
+      }),
+    }));
+    setSelectedRowId(rowId);
+    setSelectedKeyId(dupId);
+  };
+
+  const handleDeleteKey = (rowId: string, keyId: string) => {
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) =>
+        r.id === rowId
+          ? { ...r, keys: r.keys.length > 1 ? r.keys.filter((k) => k.id !== keyId) : r.keys }
+          : r
+      ),
+    }));
+  };
+
+  const updateKeyField = <K extends keyof KeyboardKey>(field: K, value: KeyboardKey[K]) => {
+    if (!selectedKey) return;
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) => ({
+        ...r,
+        keys: r.keys.map((k) => (k.id === selectedKey.id ? { ...k, [field]: value } : k)),
+      })),
+    }));
+  };
+
+  const updateRowField = <K extends keyof KeyboardRow>(rowId: string, field: K, value: KeyboardRow[K]) => {
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) => (r.id === rowId ? { ...r, [field]: value } : r)),
+    }));
+  };
+
+  const handleExportLayout = () => {
+    downloadJsonFile(editingLayout, editingLayout.name || 'talgol_layout');
+    flashBanner(`Exported ${editingLayout.name}.json`);
+  };
+
+  const handleImportLayout = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as KeyboardLayout;
+      if (!parsed.rows || !Array.isArray(parsed.rows)) {
+        flashBanner('Invalid layout JSON file');
+        return;
+      }
+      const imported: KeyboardLayout = {
+        ...parsed,
+        id: `layout-import-${Date.now()}`,
+        name: parsed.name || file.name.replace(/\.json$/i, ''),
+        category: parsed.category || 'custom',
+        isBuiltIn: false,
+      };
+      onUpdateState((prev) => ({
+        ...prev,
+        layouts: [...prev.layouts, imported],
+      }));
+      setEditingLayoutId(imported.id);
+      onSelectPreviewLayout(imported.id);
+      flashBanner(`Imported "${imported.name}"`);
+    } catch {
+      flashBanner('Could not parse layout JSON');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Create Custom Layout & JSON Backup/Import Bar */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Custom &amp; Built-in Layouts</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Create custom layouts, edit Numpad / Symbol / Phone / Calculator / Edit layouts, and export JSON backups
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportLayout}
+              className="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Backup ({editingLayout.name}.json)
+            </button>
+            <button
+              type="button"
+              onClick={() => importInputRef.current?.click()}
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              Import JSON
+            </button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportLayout}
+              className="hidden"
+            />
+          </div>
+        </div>
+
+        {/* Create New Layout Form */}
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 pt-2 border-t border-slate-100">
+          <input
+            type="text"
+            value={newLayoutName}
+            onChange={(e) => setNewLayoutName(e.target.value)}
+            placeholder="New layout name (e.g. TalGol Pro Bangla)"
+            className="sm:col-span-6 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+          />
+          <select
+            value={newLayoutCategory}
+            onChange={(e) => setNewLayoutCategory(e.target.value as LayoutCategory)}
+            className="sm:col-span-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleCreateLayout}
+            className="sm:col-span-3 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+          >
+            <Plus className="w-4 h-4" />
+            Create Layout
+          </button>
+        </div>
+
+        {saveBanner && (
+          <div className="text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2 flex items-center gap-2">
+            <Check className="w-4 h-4" />
+            {saveBanner}
+          </div>
+        )}
+      </div>
+
+      {/* Category Filter + Saved Layouts Selector */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              selectedCategory === 'all' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            All ({state.layouts.length})
+          </button>
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setSelectedCategory(c.id)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                selectedCategory === c.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {filteredLayouts.map((lay) => {
+            const isEditing = lay.id === editingLayout.id;
+            const isDefault = isDefaultForItsCategory(lay);
+            return (
+              <div
+                key={lay.id}
+                onClick={() => {
+                  setEditingLayoutId(lay.id);
+                  onSelectPreviewLayout(lay.id);
+                  setSelectedRowId(lay.rows[0]?.id ?? null);
+                  setSelectedKeyId(lay.rows[0]?.keys[0]?.id ?? null);
+                }}
+                className={`cursor-pointer rounded-xl border p-3.5 transition-all flex flex-col justify-between gap-2 ${
+                  isEditing
+                    ? 'border-teal-600 bg-teal-50/50'
+                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-slate-900 truncate">{lay.name}</div>
+                    <div className="text-[11px] text-slate-500">
+                      {lay.category} · {lay.rows.length} rows
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSetAsDefaultForCategory(lay);
+                    }}
+                    title="Set as Default for this category"
+                    className={`p-1.5 rounded-lg transition-colors ${
+                      isDefault
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'text-slate-400 hover:text-amber-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    <Star className="w-3.5 h-3.5 fill-current" />
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className={isDefault ? 'text-amber-700 font-semibold' : 'text-slate-400'}>
+                    {isDefault ? 'Default Active' : 'Click to edit'}
+                  </span>
+                  {!lay.isBuiltIn && state.layouts.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onUpdateState((prev) => ({
+                          ...prev,
+                          layouts: prev.layouts.filter((x) => x.id !== lay.id),
+                        }));
+                      }}
+                      className="text-rose-600 hover:underline"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Layout Identity & Visual Row/Key Matrix Editor */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <label className="sm:col-span-5">
+            <span className="text-xs font-medium text-slate-700 block mb-1">Layout Name</span>
+            <input
+              type="text"
+              value={editingLayout.name}
+              onChange={(e) =>
+                updateEditingLayout((lay) => ({ ...lay, name: e.target.value }))
+              }
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-teal-600"
+            />
+          </label>
+          <label className="sm:col-span-3">
+            <span className="text-xs font-medium text-slate-700 block mb-1">Category</span>
+            <select
+              value={editingLayout.category}
+              onChange={(e) =>
+                updateEditingLayout((lay) => ({ ...lay, category: e.target.value as LayoutCategory }))
+              }
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="sm:col-span-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleSetAsDefaultForCategory(editingLayout)}
+              className="flex-1 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-800 flex items-center justify-center gap-1.5"
+            >
+              <Save className="w-3.5 h-3.5 text-teal-600" />
+              Save &amp; Set Default
+            </button>
+            <button
+              type="button"
+              onClick={handleAddRow}
+              className="px-3 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1 whitespace-nowrap"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Row
+            </button>
+          </div>
+        </div>
+
+        {/* Interactive Row & Key Picker Grid */}
+        <div className="bg-slate-900 rounded-2xl p-3 space-y-2">
+          {editingLayout.rows.map((row, rowIdx) => {
+            const isRowSelected = selectedRow?.id === row.id;
+            return (
+              <div
+                key={row.id}
+                className={`rounded-xl p-1.5 transition-colors ${
+                  isRowSelected ? 'bg-slate-800/90 ring-1 ring-teal-500/50' : 'bg-slate-800/40'
+                }`}
+              >
+                <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 mb-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRowId(row.id)}
+                    className="font-mono-tabular hover:text-white"
+                  >
+                    Row {rowIdx + 1} · H:{row.heightPx ?? state.size.rowHeightPx}px · V-Gap:{row.verticalGap ?? state.size.verticalGapPx}px · H-Gap:{row.horizontalGap ?? state.size.horizontalGapPx}px
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleAddKeyToRow(row.id)}
+                      className="text-teal-400 hover:text-teal-300 font-semibold flex items-center gap-0.5"
+                    >
+                      <Plus className="w-3 h-3" /> Char Key
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedRowId(row.id);
+                        funcPaletteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                      }}
+                      className="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-0.5"
+                    >
+                      <Plus className="w-3 h-3" /> Functional
+                    </button>
+                    {editingLayout.rows.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteRow(row.id)}
+                        className="text-rose-400 hover:text-rose-300"
+                        title="Delete Row"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-1">
+                  {row.keys.map((key) => {
+                    const active = selectedKey?.id === key.id;
+                    const isFunctional = key.role && key.role !== 'char';
+                    return (
+                      <button
+                        key={key.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedRowId(row.id);
+                          setSelectedKeyId(key.id);
+                        }}
+                        style={{ flex: `${key.width ?? 1} 1 34px` }}
+                        className={`h-10 px-1.5 rounded-lg text-xs font-semibold transition-all truncate ${
+                          active
+                            ? 'bg-teal-600 text-white ring-2 ring-teal-300'
+                            : isFunctional
+                            ? 'bg-slate-600 text-amber-200 hover:bg-slate-500'
+                            : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
+                        }`}
+                      >
+                        {key.label || key.singlePress || 'Key'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Add Functional, Editing & Navigation Key Palette */}
+        <div ref={funcPaletteRef} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold text-slate-900">
+                Add Functional &amp; Editing Keys
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                Target Row:{' '}
+                <strong className="text-slate-800">
+                  Row {Math.max(1, editingLayout.rows.findIndex((r) => r.id === selectedRow?.id) + 1)}
+                </strong>{' '}
+                — যেকোনো বাটনে ক্লিক করলেই সেই Functional Key রো-তে যুক্ত হবে
+              </p>
+            </div>
+            <div className="flex items-center gap-1 flex-wrap">
+              {(
+                [
+                  { id: 'all', label: 'All Keys' },
+                  { id: 'core', label: 'Core (Enter, Delete, Shift, Space)' },
+                  { id: 'editing', label: 'Editing & Cursor' },
+                  { id: 'tools', label: 'Panels & Modes' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFuncGroupFilter(tab.id)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                    funcGroupFilter === tab.id
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {FUNCTIONAL_KEY_PRESETS.filter(
+              (p) => funcGroupFilter === 'all' || p.group === funcGroupFilter
+            ).map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => handleAddFunctionalKey(preset)}
+                className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-teal-600 hover:bg-teal-50/50 text-xs font-medium text-slate-800 flex items-center gap-1.5 transition-colors"
+                title={`Add ${preset.title} (${preset.role})`}
+              >
+                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 font-semibold text-[11px]">
+                  {preset.label}
+                </span>
+                <span className="text-[11px] text-slate-600">{preset.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Selected Row Geometry Controls */}
+        {selectedRow && (
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div className="text-xs font-bold text-slate-800">
+              Selected Row Dimensions (Per-Row Control)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label>
+                <span className="text-xs text-slate-600 block mb-1">Row Height (px)</span>
+                <input
+                  type="number"
+                  min={28}
+                  max={100}
+                  value={selectedRow.heightPx ?? state.size.rowHeightPx}
+                  onChange={(e) =>
+                    updateRowField(selectedRow.id, 'heightPx', Number(e.target.value))
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-mono-tabular"
+                />
+              </label>
+              <label>
+                <span className="text-xs text-slate-600 block mb-1">Vertical / Ventricle Gap (px)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={28}
+                  value={selectedRow.verticalGap ?? state.size.verticalGapPx}
+                  onChange={(e) =>
+                    updateRowField(selectedRow.id, 'verticalGap', Number(e.target.value))
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-mono-tabular"
+                />
+              </label>
+              <label>
+                <span className="text-xs text-slate-600 block mb-1">Horizontal Gap (px)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={24}
+                  value={selectedRow.horizontalGap ?? state.size.horizontalGapPx}
+                  onChange={(e) =>
+                    updateRowField(selectedRow.id, 'horizontalGap', Number(e.target.value))
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-mono-tabular"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+
+        {/* Selected Key Complete Editor */}
+        {selectedKey && selectedRow && (
+          <div className="border border-slate-200 rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Edit Key: &ldquo;{selectedKey.label}&rdquo;
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Configure single, double, triple press, Shift output, tap/long-press functional actions, position, and size
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => handleMoveKey(selectedRow.id, selectedKey.id, -1)}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1"
+                  title="Move Key Left"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Left
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMoveKey(selectedRow.id, selectedKey.id, 1)}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1"
+                  title="Move Key Right"
+                >
+                  Right
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDuplicateKey(selectedRow.id, selectedKey)}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1"
+                  title="Duplicate Key"
+                >
+                  <CopyPlus className="w-3.5 h-3.5" />
+                  Duplicate
+                </button>
+                {selectedRow.keys.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteKey(selectedRow.id, selectedKey.id)}
+                    className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold flex items-center gap-1"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete Key
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">Key Label</span>
+                <input
+                  type="text"
+                  value={selectedKey.label}
+                  onChange={(e) => updateKeyField('label', e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                />
+              </label>
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">Key Role</span>
+                <select
+                  value={selectedKey.role ?? 'char'}
+                  onChange={(e) => updateKeyField('role', e.target.value as KeyRole)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                >
+                  <option value="char">Character</option>
+                  <option value="shift">Shift</option>
+                  <option value="backspace">Backspace / Delete</option>
+                  <option value="space">Spacebar</option>
+                  <option value="enter">Enter</option>
+                  <option value="symbol">Symbol Switch (?123)</option>
+                  <option value="numpad">Numpad Toggle (123)</option>
+                  <option value="lang">Language / Back</option>
+                  <option value="action">Tool / Functional Action Key</option>
+                </select>
+              </label>
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">Shift Press Output</span>
+                <input
+                  type="text"
+                  value={selectedKey.shiftOutput}
+                  onChange={(e) => updateKeyField('shiftOutput', e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                />
+              </label>
+
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">Single Press Output</span>
+                <input
+                  type="text"
+                  value={selectedKey.singlePress}
+                  onChange={(e) => updateKeyField('singlePress', e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                />
+              </label>
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">Double Press Output</span>
+                <input
+                  type="text"
+                  value={selectedKey.doublePress}
+                  onChange={(e) => updateKeyField('doublePress', e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                />
+              </label>
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">Triple Press Output</span>
+                <input
+                  type="text"
+                  value={selectedKey.triplePress}
+                  onChange={(e) => updateKeyField('triplePress', e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
+
+            {/* Single Tap Functional Action + Long Press Action */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">
+                  Single Tap Functional Action
+                </span>
+                <select
+                  value={selectedKey.tapAction ?? 'None'}
+                  onChange={(e) => updateKeyField('tapAction', e.target.value as LongPressAction)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                >
+                  {LONG_PRESS_ACTIONS.map((action) => (
+                    <option key={action} value={action}>
+                      {action}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">Long Press Action</span>
+                <select
+                  value={selectedKey.longPressAction}
+                  onChange={(e) => updateKeyField('longPressAction', e.target.value as LongPressAction)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                >
+                  {LONG_PRESS_ACTIONS.map((action) => (
+                    <option key={action} value={action}>
+                      {action}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span className="text-xs font-medium text-slate-700 block mb-1">
+                  Long Press Output (when Action is None)
+                </span>
+                <input
+                  type="text"
+                  value={selectedKey.longPressOutput ?? ''}
+                  onChange={(e) => updateKeyField('longPressOutput', e.target.value)}
+                  placeholder="Optional text/digit on long press"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
+
+            {/* Per-Key Width, Height, Left/Right Margin */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+              <label>
+                <span className="text-xs text-slate-600 block mb-1">Key Width (Flex)</span>
+                <input
+                  type="number"
+                  step={0.1}
+                  min={0.4}
+                  max={6}
+                  value={selectedKey.width ?? 1}
+                  onChange={(e) => updateKeyField('width', Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono-tabular"
+                />
+              </label>
+              <label>
+                <span className="text-xs text-slate-600 block mb-1">Key Height (px)</span>
+                <input
+                  type="number"
+                  min={24}
+                  max={110}
+                  value={selectedKey.heightPx ?? selectedRow.heightPx ?? state.size.rowHeightPx}
+                  onChange={(e) => updateKeyField('heightPx', Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono-tabular"
+                />
+              </label>
+              <label>
+                <span className="text-xs text-slate-600 block mb-1">Left Margin / Gap (px)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={32}
+                  value={selectedKey.marginLeft ?? 0}
+                  onChange={(e) => updateKeyField('marginLeft', Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono-tabular"
+                />
+              </label>
+              <label>
+                <span className="text-xs text-slate-600 block mb-1">Right Margin / Gap (px)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={32}
+                  value={selectedKey.marginRight ?? 0}
+                  onChange={(e) => updateKeyField('marginRight', Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono-tabular"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

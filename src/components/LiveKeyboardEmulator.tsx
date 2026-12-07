@@ -1,0 +1,1904 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Calculator,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  Eraser,
+  Globe,
+  Grid,
+  Hash,
+  Keyboard as KeyboardIcon,
+  Mic,
+  MicOff,
+  PenTool,
+  Phone,
+  Settings,
+  Smile,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
+import {
+  HomeTab,
+  KeyboardKey,
+  KeyboardLayout,
+  LayoutBackgroundConfig,
+  LongPressAction,
+  TalGolState,
+} from '../types/keyboard';
+import { getNativeImeConnection } from '../utils/androidBridge';
+import { parseCustomCss } from '../utils/cssParser';
+import { playBuiltInSound, playKeySound, playVoiceCueSound } from '../utils/soundEngine';
+import { ThemeBackgroundLayer } from './ThemeBackgroundLayer';
+
+interface LiveKeyboardEmulatorProps {
+  state: TalGolState;
+  activePreviewLayoutId?: string;
+  onChangeActivePreviewLayout?: (layoutId: string) => void;
+  onNavigateTab: (tab: HomeTab) => void;
+  onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
+  selectedKeyForSizing?: string | null;
+  onSelectKeyForSizing?: (keyId: string) => void;
+  imeOnlyMode?: boolean;
+}
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+interface SpeechRecognitionResultEvent {
+  resultIndex: number;
+  results: {
+    length: number;
+    [idx: number]: {
+      isFinal: boolean;
+      [alt: number]: { transcript: string };
+    };
+  };
+}
+
+interface VoiceRange {
+  start: number;
+  end: number;
+}
+
+const BANGLA_SUGGESTIONS = ['আমি', 'বাংলা', 'কিভাবে', 'ধন্যবাদ', 'সুন্দর', 'গাইবান্ধা', 'তালগোল', 'ভালোবাসা'];
+const ENGLISH_SUGGESTIONS = ['TalGol', 'Keyboard', 'Custom', 'Bangla', 'Hello', 'Awesome', 'Today', 'Settings'];
+const EMOJI_LIST = ['😀', '😂', '🥰', '😎', '👍', '🙏', '🔥', '✨', '🇧🇩', '❤️', '🎉', '💡', '⌨️', '🎙️', '🌟', '💯'];
+
+export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
+  state,
+  activePreviewLayoutId,
+  onChangeActivePreviewLayout,
+  onNavigateTab,
+  onUpdateState,
+  selectedKeyForSizing,
+  onSelectKeyForSizing,
+  imeOnlyMode = false,
+}) => {
+  const [text, setText] = useState('TalGol বাংলা ');
+  const [cursor, setCursor] = useState('TalGol বাংলা '.length);
+  const [selectionAnchor, setSelectionAnchor] = useState<number | null>(null);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [undoStack, setUndoStack] = useState<string[]>([]);
+  const [redoStack, setRedoStack] = useState<string[]>([]);
+  const [clipboard, setClipboard] = useState<string[]>(['TalGol Keyboard', 'রামনাথের ভিটা গাইবান্ধা।']);
+
+  const [currentLayoutId, setCurrentLayoutId] = useState<string>(
+    activePreviewLayoutId || state.settings.defaultLayouts.main
+  );
+  const [shiftOnce, setShiftOnce] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+  const [keyboardHidden, setKeyboardHidden] = useState(false);
+
+  // Panels opened from keyboard actions / suggestion bar
+  const [activeSubPanel, setActiveSubPanel] = useState<
+    'none' | 'emoji' | 'clipboard' | 'shortcuts' | 'layout_picker' | 'ime_picker'
+  >('none');
+
+  // Suggestion bar expanded tools vs hidden while typing
+  const [toolsVisible, setToolsVisible] = useState(false);
+
+  // Voice input state (renders strictly inside suggestion bar)
+  const [isListening, setIsListening] = useState(false);
+  const [voiceInterim, setVoiceInterim] = useState('');
+  const [voiceRanges, setVoiceRanges] = useState<VoiceRange[]>([]);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const simVoiceTimerRef = useRef<number | null>(null);
+
+  // Key interaction state
+  const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
+  const [burstKeyId, setBurstKeyId] = useState<string | null>(null);
+  const [popupKey, setPopupKey] = useState<{ id: string; label: string } | null>(null);
+  const [trailPoints, setTrailPoints] = useState<Array<{ x: number; y: number; t: number }>>([]);
+  const [isPointerDownMatrix, setIsPointerDownMatrix] = useState(false);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [resizeInlineOpen, setResizeInlineOpen] = useState(false);
+  const matrixRef = useRef<HTMLDivElement | null>(null);
+
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const lastTapRef = useRef<{
+    keyId: string;
+    time: number;
+    count: number;
+    insertedLen: number;
+  } | null>(null);
+  const lastShiftTapRef = useRef<number>(0);
+  const longPressTimerRef = useRef<number | null>(null);
+  const backspaceRepeatRef = useRef<number | null>(null);
+  const longPressTriggeredRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (activePreviewLayoutId) {
+      setCurrentLayoutId(activePreviewLayoutId);
+    }
+  }, [activePreviewLayoutId]);
+
+  const activeLayout: KeyboardLayout = useMemo(() => {
+    return (
+      state.layouts.find((l) => l.id === currentLayoutId) ||
+      state.layouts.find((l) => l.id === state.settings.defaultLayouts.main) ||
+      state.layouts[0]
+    );
+  }, [state.layouts, currentLayoutId, state.settings.defaultLayouts.main]);
+
+  const activeTheme = useMemo(() => {
+    return state.themes.find((t) => t.id === state.activeThemeId) || state.themes[0];
+  }, [state.themes, state.activeThemeId]);
+
+  const resolvedBackground: LayoutBackgroundConfig = useMemo(() => {
+    return (
+      activeTheme.perLayoutBackgrounds[activeLayout.id] ||
+      activeTheme.perLayoutBackgrounds[activeLayout.category] ||
+      activeTheme.defaultBackground
+    );
+  }, [activeTheme, activeLayout]);
+
+  const showToast = useCallback((msg: string) => {
+    setStatusNotice(msg);
+    window.setTimeout(() => {
+      setStatusNotice((curr) => (curr === msg ? null : curr));
+    }, 2000);
+  }, []);
+
+  const commitTextChange = useCallback(
+    (newText: string, newCursor: number, recordUndo = true) => {
+      if (recordUndo) {
+        setUndoStack((prev) => [...prev.slice(-30), text]);
+        setRedoStack([]);
+      }
+      setText(newText);
+      const clamped = Math.max(0, Math.min(newText.length, newCursor));
+      setCursor(clamped);
+      requestAnimationFrame(() => {
+        if (textareaRef.current) {
+          textareaRef.current.focus();
+          textareaRef.current.setSelectionRange(clamped, clamped);
+        }
+      });
+    },
+    [text]
+  );
+
+  // Apply multi-character combination rules for the active layout
+  const applyCombinationRules = useCallback(
+    (fullText: string, curPos: number): { text: string; cursor: number } => {
+      const layoutRules = state.rules
+        .filter((r) => r.enabled && r.layoutId === activeLayout.id && r.inputs.length >= 2)
+        .sort((a, b) => b.inputs.join('').length - a.inputs.join('').length);
+
+      const before = fullText.slice(0, curPos);
+      const after = fullText.slice(curPos);
+
+      for (const rule of layoutRules) {
+        const seq = rule.inputs.join('');
+        if (seq && before.endsWith(seq)) {
+          const updatedBefore = before.slice(0, before.length - seq.length) + rule.output;
+          return {
+            text: updatedBefore + after,
+            cursor: updatedBefore.length,
+          };
+        }
+      }
+      return { text: fullText, cursor: curPos };
+    },
+    [state.rules, activeLayout.id]
+  );
+
+  const insertStringAtCursor = useCallback(
+    (str: string, replaceBeforeCount = 0, isVoice = false) => {
+      const selStart =
+        selectionAnchor !== null ? Math.min(selectionAnchor, cursor) : Math.max(0, cursor - replaceBeforeCount);
+      const selEnd = selectionAnchor !== null ? Math.max(selectionAnchor, cursor) : cursor;
+
+      const prevBefore = text.slice(0, cursor);
+      const rawBefore = text.slice(0, selStart);
+      const rawAfter = text.slice(selEnd);
+      const combined = rawBefore + str + rawAfter;
+      let nextCursor = selStart + str.length;
+      let finalText = combined;
+
+      if (isVoice) {
+        setVoiceRanges((prev) => [...prev, { start: selStart, end: selStart + str.length }]);
+      } else {
+        // Apply multi-character key rules
+        const ruled = applyCombinationRules(combined, nextCursor);
+        if (ruled.text !== combined) {
+          finalText = ruled.text;
+          nextCursor = ruled.cursor;
+        }
+      }
+
+      if (imeOnlyMode) {
+        const conn = getNativeImeConnection();
+        if (conn) {
+          const newBefore = finalText.slice(0, nextCursor);
+          let commonPrefixLen = 0;
+          const maxCheck = Math.min(prevBefore.length, newBefore.length);
+          while (commonPrefixLen < maxCheck && prevBefore[commonPrefixLen] === newBefore[commonPrefixLen]) {
+            commonPrefixLen++;
+          }
+          const deleteCount = prevBefore.length - commonPrefixLen;
+          const commitChunk = newBefore.slice(commonPrefixLen);
+          if (deleteCount > 0 && conn.replaceText) {
+            conn.replaceText(deleteCount, commitChunk);
+          } else if (deleteCount > 0 && conn.deleteSurrounding) {
+            conn.deleteSurrounding(deleteCount, 0);
+            if (commitChunk) conn.commitText?.(commitChunk);
+          } else if (commitChunk) {
+            conn.commitText?.(commitChunk);
+          }
+        }
+      }
+
+      setSelectionAnchor(null);
+      commitTextChange(finalText, nextCursor);
+    },
+    [text, cursor, selectionAnchor, applyCombinationRules, commitTextChange, imeOnlyMode]
+  );
+
+  const deleteOneChar = useCallback(
+    (forward = false) => {
+      if (imeOnlyMode) {
+        const conn = getNativeImeConnection();
+        if (conn) {
+          if (forward) {
+            conn.deleteSurrounding?.(0, 1);
+          } else {
+            const chars = Array.from(text.slice(0, cursor));
+            const removed = chars.pop() ?? '';
+            conn.deleteSurrounding?.(Math.max(1, removed.length), 0);
+          }
+        }
+      }
+      if (selectionAnchor !== null && selectionAnchor !== cursor) {
+        const s = Math.min(selectionAnchor, cursor);
+        const e = Math.max(selectionAnchor, cursor);
+        const next = text.slice(0, s) + text.slice(e);
+        setSelectionAnchor(null);
+        commitTextChange(next, s);
+        return;
+      }
+      if (forward) {
+        if (cursor >= text.length) return;
+        const next = text.slice(0, cursor) + text.slice(cursor + 1);
+        commitTextChange(next, cursor);
+      } else {
+        if (cursor <= 0) return;
+        const chars = Array.from(text.slice(0, cursor));
+        const removed = chars.pop() ?? '';
+        const newBefore = chars.join('');
+        const next = newBefore + text.slice(cursor);
+        commitTextChange(next, cursor - removed.length);
+      }
+    },
+    [text, cursor, selectionAnchor, commitTextChange, imeOnlyMode]
+  );
+
+  // Built-in Bengali & English Voice Input Engine
+  const stopVoiceInput = useCallback(() => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore
+      }
+      recognitionRef.current = null;
+    }
+    if (simVoiceTimerRef.current) {
+      window.clearTimeout(simVoiceTimerRef.current);
+      simVoiceTimerRef.current = null;
+    }
+    setIsListening(false);
+    setVoiceInterim('');
+  }, []);
+
+  const startVoiceInput = useCallback(() => {
+    if (isListening) {
+      stopVoiceInput();
+      return;
+    }
+
+    playVoiceCueSound(state.sound, 'start');
+    setIsListening(true);
+    setVoiceInterim('');
+
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionInstance;
+      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+    };
+    const SpeechRec = w.SpeechRecognition || w.webkitSpeechRecognition;
+
+    if (SpeechRec) {
+      try {
+        const rec = new SpeechRec();
+        rec.lang = state.settings.voiceLang;
+        rec.continuous = true;
+        rec.interimResults = true;
+
+        rec.onresult = (event) => {
+          let interim = '';
+          let finalTranscript = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            const chunk = res[0]?.transcript ?? '';
+            if (res.isFinal) {
+              finalTranscript += chunk;
+            } else {
+              interim += chunk;
+            }
+          }
+          setVoiceInterim(interim);
+          if (finalTranscript.trim()) {
+            const toInsert = (text && !text.endsWith(' ') ? ' ' : '') + finalTranscript.trim() + ' ';
+            insertStringAtCursor(toInsert, 0, true);
+          }
+        };
+
+        rec.onerror = () => {
+          // Graceful fallback demo dictation if mic blocked or offline
+          const sample =
+            state.settings.voiceLang === 'bn-BD'
+              ? 'আসসালামু আলাইকুম, তালগোল কীবোর্ড ভয়েস টাইপিং চালু আছে।'
+              : 'Hello, TalGol Keyboard voice typing is active.';
+          setVoiceInterim(sample);
+          simVoiceTimerRef.current = window.setTimeout(() => {
+            insertStringAtCursor((text && !text.endsWith(' ') ? ' ' : '') + sample + ' ', 0, true);
+            setIsListening(false);
+            setVoiceInterim('');
+          }, 1400);
+        };
+
+        rec.onend = () => {
+          setIsListening(false);
+          setVoiceInterim('');
+        };
+
+        recognitionRef.current = rec;
+        rec.start();
+        return;
+      } catch {
+        // Fallback below
+      }
+    }
+
+    // Fallback live voice dictation simulation if Web Speech API unavailable
+    const sample =
+      state.settings.voiceLang === 'bn-BD'
+        ? 'তালগোল বাংলা ভয়েস ইনপুট সফল হয়েছে।'
+        : 'TalGol voice dictation ready.';
+    setVoiceInterim(sample);
+    simVoiceTimerRef.current = window.setTimeout(() => {
+      insertStringAtCursor((text && !text.endsWith(' ') ? ' ' : '') + sample + ' ', 0, true);
+      setIsListening(false);
+      setVoiceInterim('');
+    }, 1500);
+  }, [isListening, stopVoiceInput, state.sound, state.settings.voiceLang, text, insertStringAtCursor]);
+
+  const eraseVoiceTypedText = useCallback(() => {
+    playVoiceCueSound(state.sound, 'erase');
+    if (voiceRanges.length === 0) {
+      showToast('No voice-typed text to erase');
+      return;
+    }
+
+    // Remove all recorded voice-inserted segments cleanly from end to start
+    const sorted = [...voiceRanges].sort((a, b) => b.start - a.start);
+    let updated = text;
+    for (const range of sorted) {
+      const s = Math.max(0, Math.min(updated.length, range.start));
+      const e = Math.max(s, Math.min(updated.length, range.end));
+      updated = updated.slice(0, s) + updated.slice(e);
+    }
+    setVoiceRanges([]);
+    setVoiceInterim('');
+    commitTextChange(updated, updated.length);
+    showToast('Voice text erased');
+  }, [voiceRanges, text, commitTextChange, state.sound, showToast]);
+
+  const switchLayoutByCategory = useCallback(
+    (category: 'main' | 'numpad' | 'symbol' | 'phone' | 'calculator' | 'edit') => {
+      const targetId = state.settings.defaultLayouts[category];
+      const found = state.layouts.find((l) => l.id === targetId) || state.layouts.find((l) => l.category === category);
+      if (found) {
+        setCurrentLayoutId(found.id);
+        onChangeActivePreviewLayout?.(found.id);
+      }
+    },
+    [state.settings.defaultLayouts, state.layouts, onChangeActivePreviewLayout]
+  );
+
+  const executeAction = useCallback(
+    (action: LongPressAction) => {
+      if (action === 'None') return;
+      const nativeConn = imeOnlyMode ? getNativeImeConnection() : null;
+
+      switch (action) {
+        case 'Tab':
+          insertStringAtCursor('\t');
+          break;
+        case 'Symbol switch':
+          if (activeLayout.category === 'symbol') {
+            switchLayoutByCategory('main');
+          } else {
+            switchLayoutByCategory('symbol');
+          }
+          break;
+        case 'numpad toggle':
+        case 'Open numpad':
+          if (activeLayout.category === 'numpad') {
+            switchLayoutByCategory('main');
+          } else {
+            switchLayoutByCategory('numpad');
+          }
+          break;
+        case 'Open text editing':
+          if (activeLayout.category === 'edit') {
+            switchLayoutByCategory('main');
+          } else {
+            switchLayoutByCategory('edit');
+          }
+          break;
+        case 'Open calculator':
+          if (activeLayout.category === 'calculator') {
+            switchLayoutByCategory('main');
+          } else {
+            switchLayoutByCategory('calculator');
+          }
+          break;
+        case 'Open phone':
+          if (activeLayout.category === 'phone') {
+            switchLayoutByCategory('main');
+          } else {
+            switchLayoutByCategory('phone');
+          }
+          break;
+        case 'Undo':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Undo');
+          } else if (undoStack.length > 0) {
+            const prev = undoStack[undoStack.length - 1];
+            setRedoStack((r) => [...r, text]);
+            setUndoStack((u) => u.slice(0, -1));
+            setText(prev);
+            setCursor(prev.length);
+          }
+          break;
+        case 'Redo':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Redo');
+          } else if (redoStack.length > 0) {
+            const next = redoStack[redoStack.length - 1];
+            setUndoStack((u) => [...u, text]);
+            setRedoStack((r) => r.slice(0, -1));
+            setText(next);
+            setCursor(next.length);
+          }
+          break;
+        case 'Cut': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Cut');
+          } else if (selectionAnchor !== null && selectionAnchor !== cursor) {
+            const s = Math.min(selectionAnchor, cursor);
+            const e = Math.max(selectionAnchor, cursor);
+            const selected = text.slice(s, e);
+            setClipboard((c) => [selected, ...c.filter((x) => x !== selected)].slice(0, 15));
+            navigator.clipboard?.writeText(selected).catch(() => {});
+            setSelectionAnchor(null);
+            commitTextChange(text.slice(0, s) + text.slice(e), s);
+          } else if (text) {
+            setClipboard((c) => [text, ...c.filter((x) => x !== text)].slice(0, 15));
+            navigator.clipboard?.writeText(text).catch(() => {});
+            commitTextChange('', 0);
+          }
+          showToast('Cut to clipboard');
+          break;
+        }
+        case 'Copy': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Copy');
+          } else {
+            const toCopy =
+              selectionAnchor !== null && selectionAnchor !== cursor
+                ? text.slice(Math.min(selectionAnchor, cursor), Math.max(selectionAnchor, cursor))
+                : text;
+            if (toCopy) {
+              setClipboard((c) => [toCopy, ...c.filter((x) => x !== toCopy)].slice(0, 15));
+              navigator.clipboard?.writeText(toCopy).catch(() => {});
+              showToast('Copied');
+            }
+          }
+          break;
+        }
+        case 'Copy all':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Copy all');
+          } else if (text) {
+            setClipboard((c) => [text, ...c.filter((x) => x !== text)].slice(0, 15));
+            navigator.clipboard?.writeText(text).catch(() => {});
+            showToast('Copied all text');
+          }
+          break;
+        case 'Paste': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Paste');
+          } else {
+            const clip = clipboard[0];
+            if (clip) insertStringAtCursor(clip);
+          }
+          break;
+        }
+        case 'Select all':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Select all');
+          } else {
+            setSelectionAnchor(0);
+            setCursor(text.length);
+            requestAnimationFrame(() => {
+              textareaRef.current?.focus();
+              textareaRef.current?.setSelectionRange(0, text.length);
+            });
+          }
+          break;
+        case 'Forward delete':
+          deleteOneChar(true);
+          break;
+        case 'delete all':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('delete all');
+          }
+          setSelectionAnchor(null);
+          setVoiceRanges([]);
+          commitTextChange('', 0);
+          break;
+        case 'Toggle selection':
+          setSelectionMode((prev) => {
+            const next = !prev;
+            if (next) setSelectionAnchor(cursor);
+            else setSelectionAnchor(null);
+            showToast(next ? 'Selection Mode ON' : 'Selection Mode OFF');
+            return next;
+          });
+          break;
+        case 'Left': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Left');
+          }
+          const nextPos = Math.max(0, cursor - 1);
+          if (selectionMode && selectionAnchor === null) setSelectionAnchor(cursor);
+          setCursor(nextPos);
+          requestAnimationFrame(() => {
+            textareaRef.current?.focus();
+            const s = selectionMode && selectionAnchor !== null ? Math.min(selectionAnchor, nextPos) : nextPos;
+            const e = selectionMode && selectionAnchor !== null ? Math.max(selectionAnchor, nextPos) : nextPos;
+            textareaRef.current?.setSelectionRange(s, e);
+          });
+          break;
+        }
+        case 'Right': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Right');
+          }
+          const nextPos = Math.min(text.length, cursor + 1);
+          if (selectionMode && selectionAnchor === null) setSelectionAnchor(cursor);
+          setCursor(nextPos);
+          requestAnimationFrame(() => {
+            textareaRef.current?.focus();
+            const s = selectionMode && selectionAnchor !== null ? Math.min(selectionAnchor, nextPos) : nextPos;
+            const e = selectionMode && selectionAnchor !== null ? Math.max(selectionAnchor, nextPos) : nextPos;
+            textareaRef.current?.setSelectionRange(s, e);
+          });
+          break;
+        }
+        case 'Up':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Up');
+          }
+          setCursor(0);
+          break;
+        case 'Down':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Down');
+          }
+          setCursor(text.length);
+          break;
+        case 'Move HOME':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Move HOME');
+          }
+          setSelectionAnchor(null);
+          setCursor(0);
+          break;
+        case 'Move END':
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Move END');
+          }
+          setSelectionAnchor(null);
+          setCursor(text.length);
+          break;
+        case 'Hide keyboard':
+          if (nativeConn?.hideKeyboard) {
+            nativeConn.hideKeyboard();
+          } else {
+            setKeyboardHidden(true);
+          }
+          break;
+        case 'Open Clipboard':
+          setActiveSubPanel((p) => (p === 'clipboard' ? 'none' : 'clipboard'));
+          break;
+        case 'Voice input':
+          startVoiceInput();
+          break;
+        case 'Open emoji':
+          setActiveSubPanel((p) => (p === 'emoji' ? 'none' : 'emoji'));
+          break;
+        case 'TOGGLE_FLOATING':
+          onUpdateState((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, floatingMode: !prev.settings.floatingMode },
+          }));
+          showToast('Toggled Floating Mode');
+          break;
+        case 'TOGGLE_ONE_HANDED':
+          onUpdateState((prev) => {
+            const nextMode =
+              prev.settings.oneHandedMode === 'off'
+                ? 'right'
+                : prev.settings.oneHandedMode === 'right'
+                ? 'left'
+                : 'off';
+            return {
+              ...prev,
+              settings: { ...prev.settings, oneHandedMode: nextMode },
+            };
+          });
+          break;
+        case 'TOGGLE_RESIZE':
+          setResizeInlineOpen((r) => !r);
+          break;
+        case 'SWITCH_NEXT_LANG': {
+          const mainLayouts = state.layouts.filter((l) => l.category === 'custom');
+          if (mainLayouts.length > 0) {
+            const idx = mainLayouts.findIndex((l) => l.id === activeLayout.id);
+            const next = mainLayouts[(idx + 1) % mainLayouts.length];
+            setCurrentLayoutId(next.id);
+            onChangeActivePreviewLayout?.(next.id);
+            showToast(`Switched to ${next.name}`);
+          }
+          break;
+        }
+        case 'Open layout picker':
+        case 'Open layout switcher':
+          setActiveSubPanel((p) => (p === 'layout_picker' ? 'none' : 'layout_picker'));
+          break;
+        case 'IME picker':
+          if (nativeConn?.switchNextIme) {
+            nativeConn.switchNextIme();
+          } else {
+            setActiveSubPanel((p) => (p === 'ime_picker' ? 'none' : 'ime_picker'));
+          }
+          break;
+        case 'OPEN_SETTINGS':
+          onNavigateTab('settings');
+          break;
+        case 'Open text shortcuts':
+          setActiveSubPanel((p) => (p === 'shortcuts' ? 'none' : 'shortcuts'));
+          break;
+      }
+    },
+    [
+      activeLayout,
+      clipboard,
+      commitTextChange,
+      cursor,
+      deleteOneChar,
+      imeOnlyMode,
+      insertStringAtCursor,
+      onChangeActivePreviewLayout,
+      onNavigateTab,
+      onUpdateState,
+      redoStack,
+      selectionAnchor,
+      selectionMode,
+      showToast,
+      startVoiceInput,
+      state.layouts,
+      switchLayoutByCategory,
+      text,
+      undoStack,
+    ]
+  );
+
+  const handleKeyTap = useCallback(
+    (key: KeyboardKey) => {
+      onSelectKeyForSizing?.(key.id);
+
+      // Auto-hide suggestion toolbar while typing if configured
+      if (state.settings.hideToolsWhileTyping && toolsVisible && !isListening) {
+        setToolsVisible(false);
+      }
+
+      // Play sound (per-key theme sound > global per-key sound > theme sound > global default)
+      const perKeyThemeSound = activeTheme.perKeyStyles?.[key.id]?.tapSoundId;
+      playKeySound(
+        state.sound,
+        state.customSounds,
+        key.id,
+        perKeyThemeSound || activeTheme.keyStyle.tapSoundId
+      );
+
+      // Haptic simulation
+      if (state.settings.hapticFeedback && navigator.vibrate) {
+        navigator.vibrate(Math.max(5, Math.round(state.settings.hapticStrength / 3)));
+      }
+
+      // Role handling
+      if (key.role === 'shift') {
+        const now = Date.now();
+        if (state.ruleSettings.doubleTapShiftCapsLock && now - lastShiftTapRef.current <= state.ruleSettings.doublePressDelayMs) {
+          setCapsLock((prev) => !prev);
+          setShiftOnce(false);
+          lastShiftTapRef.current = 0;
+        } else {
+          if (capsLock) {
+            setCapsLock(false);
+            setShiftOnce(false);
+          } else {
+            setShiftOnce((prev) => !prev);
+          }
+          lastShiftTapRef.current = now;
+        }
+        return;
+      }
+
+      if (key.role === 'backspace') {
+        deleteOneChar(false);
+        return;
+      }
+
+      if (key.role === 'enter') {
+        insertStringAtCursor(key.singlePress || '\n');
+        return;
+      }
+
+      if (key.role === 'space') {
+        insertStringAtCursor(key.singlePress || ' ');
+        return;
+      }
+
+      if (key.role === 'symbol') {
+        executeAction('Symbol switch');
+        return;
+      }
+
+      if (key.role === 'numpad') {
+        executeAction('numpad toggle');
+        return;
+      }
+
+      if (key.role === 'lang') {
+        if (activeLayout.category !== 'custom') {
+          switchLayoutByCategory('main');
+        } else {
+          executeAction('SWITCH_NEXT_LANG');
+        }
+        return;
+      }
+
+      if (key.role === 'action') {
+        // Calculator '=' special support
+        if (activeLayout.category === 'calculator' && key.singlePress === '=') {
+          try {
+            const lineStart = text.lastIndexOf('\n', cursor - 1) + 1;
+            const expr = text.slice(lineStart, cursor).trim();
+            if (/^[0-9+\-*/().\s%]+$/.test(expr) && expr.length > 0) {
+              const sanitized = expr.replace(/%/g, '/100');
+              const result = Function(`"use strict"; return (${sanitized})`)();
+              if (typeof result === 'number' && Number.isFinite(result)) {
+                insertStringAtCursor(` = ${result}`);
+                return;
+              }
+            }
+          } catch {
+            // fallback to inserting '='
+          }
+        }
+        const tapToRun = key.tapAction && key.tapAction !== 'None' ? key.tapAction : key.longPressAction;
+        if (tapToRun && tapToRun !== 'None') {
+          executeAction(tapToRun);
+          return;
+        }
+      }
+
+      if (key.tapAction && key.tapAction !== 'None') {
+        executeAction(key.tapAction);
+        return;
+      }
+
+      // Multi-tap output calculation (Single / Double / Triple press)
+      const now = Date.now();
+      const windowMs = Math.max(
+        state.ruleSettings.doublePressDelayMs,
+        state.size.doubleTripleTapWindowMs
+      );
+      const isShiftActive = shiftOnce || capsLock;
+      const prev = lastTapRef.current;
+
+      let output = isShiftActive && key.shiftOutput ? key.shiftOutput : key.singlePress;
+      let replaceCount = 0;
+      let nextTapCount = 1;
+
+      if (prev && prev.keyId === key.id && now - prev.time <= windowMs) {
+        if (prev.count === 1 && key.doublePress) {
+          output = key.doublePress;
+          replaceCount = prev.insertedLen;
+          nextTapCount = 2;
+        } else if (prev.count === 2 && key.triplePress) {
+          output = key.triplePress;
+          replaceCount = prev.insertedLen;
+          nextTapCount = 3;
+        }
+      }
+
+      if (output) {
+        insertStringAtCursor(output, replaceCount, false);
+        lastTapRef.current = {
+          keyId: key.id,
+          time: now,
+          count: nextTapCount,
+          insertedLen: output.length,
+        };
+      }
+
+      if (shiftOnce && !capsLock) {
+        setShiftOnce(false);
+      }
+    },
+    [
+      onSelectKeyForSizing,
+      state.settings.hideToolsWhileTyping,
+      state.settings.hapticFeedback,
+      state.settings.hapticStrength,
+      state.sound,
+      state.customSounds,
+      state.ruleSettings.doubleTapShiftCapsLock,
+      state.ruleSettings.doublePressDelayMs,
+      state.size.doubleTripleTapWindowMs,
+      toolsVisible,
+      isListening,
+      activeTheme.keyStyle.tapSoundId,
+      capsLock,
+      deleteOneChar,
+      executeAction,
+      activeLayout.category,
+      switchLayoutByCategory,
+      shiftOnce,
+      text,
+      cursor,
+      insertStringAtCursor,
+    ]
+  );
+
+  const handleKeyPointerDown = (key: KeyboardKey) => {
+    setPressedKeyId(key.id);
+    if (state.effect.pressEffect !== 'none') {
+      setBurstKeyId(key.id);
+      window.setTimeout(
+        () => setBurstKeyId((r) => (r === key.id ? null : r)),
+        Math.max(220, state.effect.animationDurationMs + 160)
+      );
+    }
+
+    if (state.settings.keyPopupPreview && state.effect.popupEffect !== 'none' && key.role !== 'space') {
+      setPopupKey({ id: key.id, label: (shiftOnce || capsLock) && key.shiftOutput ? key.shiftOutput : key.label });
+    }
+
+    longPressTriggeredRef.current = false;
+
+    if (key.role === 'backspace' && state.ruleSettings.repeatBackspaceHold) {
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTriggeredRef.current = true;
+        backspaceRepeatRef.current = window.setInterval(() => {
+          deleteOneChar(false);
+          playKeySound(state.sound, state.customSounds, key.id, activeTheme.keyStyle.tapSoundId);
+        }, 78);
+      }, state.ruleSettings.longPressDelayMs);
+      return;
+    }
+
+    if ((key.longPressAction && key.longPressAction !== 'None') || key.longPressOutput) {
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTriggeredRef.current = true;
+        if (key.longPressOutput && (!key.longPressAction || key.longPressAction === 'None')) {
+          insertStringAtCursor(key.longPressOutput);
+        } else if (key.longPressAction && key.longPressAction !== 'None') {
+          executeAction(key.longPressAction);
+        }
+        setPopupKey(null);
+      }, state.ruleSettings.longPressDelayMs);
+    }
+  };
+
+  const clearPointerTimers = () => {
+    if (longPressTimerRef.current) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    if (backspaceRepeatRef.current) {
+      window.clearInterval(backspaceRepeatRef.current);
+      backspaceRepeatRef.current = null;
+    }
+  };
+
+  const handleKeyPointerUp = (key: KeyboardKey) => {
+    clearPointerTimers();
+    setPressedKeyId(null);
+    setPopupKey(null);
+    if (!longPressTriggeredRef.current) {
+      handleKeyTap(key);
+    }
+  };
+
+  const handleKeyPointerLeave = () => {
+    clearPointerTimers();
+    setPressedKeyId(null);
+    setPopupKey(null);
+  };
+
+  const suggestions = activeLayout.languageTag === 'bn' ? BANGLA_SUGGESTIONS : ENGLISH_SUGGESTIONS;
+
+  const handleMatrixPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!state.effect.swipeTrailEnabled || !isPointerDownMatrix || !matrixRef.current) return;
+    const rect = matrixRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const now = Date.now();
+    setTrailPoints((prev) => [...prev.filter((p) => now - p.t < 280), { x, y, t: now }]);
+  };
+
+  const iconStrokeClass =
+    activeTheme.suggestionBar.iconStyle === 'outline'
+      ? 'stroke-[2.2]'
+      : activeTheme.suggestionBar.iconStyle === 'minimal'
+      ? 'stroke-[1.5]'
+      : 'stroke-[1.85]';
+
+  const containerWidthClass = state.settings.floatingMode
+    ? 'max-w-[330px] mx-auto rounded-2xl shadow-2xl border border-white/15'
+    : state.settings.oneHandedMode === 'left'
+    ? 'w-[86%] mr-auto rounded-r-2xl'
+    : state.settings.oneHandedMode === 'right'
+    ? 'w-[86%] ml-auto rounded-l-2xl'
+    : 'w-full rounded-2xl';
+
+  const innerContainerWidthClass = imeOnlyMode
+    ? state.settings.floatingMode
+      ? 'max-w-[340px] mx-auto rounded-2xl shadow-2xl border border-white/15'
+      : state.settings.oneHandedMode === 'left'
+      ? 'w-[86%] mr-auto rounded-r-2xl'
+      : state.settings.oneHandedMode === 'right'
+      ? 'w-[86%] ml-auto rounded-l-2xl'
+      : 'w-full'
+    : containerWidthClass;
+
+  return (
+    <div
+      className={
+        imeOnlyMode
+          ? 'w-full flex flex-col'
+          : 'bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 flex flex-col gap-4 sticky top-4'
+      }
+    >
+      {/* Sandbox Header */}
+      {!imeOnlyMode && (
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-slate-900">Live TalGol Preview</h3>
+            <p className="text-xs text-slate-500">
+              {activeLayout.name} · {capsLock ? 'CAPS LOCK' : shiftOnce ? 'Shift' : activeLayout.category}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => switchLayoutByCategory('main')}
+              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+                activeLayout.category === 'custom'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Main
+            </button>
+            <button
+              type="button"
+              onClick={() => switchLayoutByCategory('numpad')}
+              className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${
+                activeLayout.category === 'numpad'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              123
+            </button>
+            <button
+              type="button"
+              onClick={() => switchLayoutByCategory('calculator')}
+              className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${
+                activeLayout.category === 'calculator'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Calc
+            </button>
+            <button
+              type="button"
+              onClick={() => switchLayoutByCategory('edit')}
+              className={`px-2 py-1 rounded-lg text-xs font-medium transition-colors ${
+                activeLayout.category === 'edit'
+                  ? 'bg-slate-900 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              Edit
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Live Text Input Box */}
+      {!imeOnlyMode && (
+        <div className="relative">
+          <textarea
+            ref={textareaRef}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              setCursor(e.target.selectionStart ?? e.target.value.length);
+            }}
+            onSelect={(e) => {
+              const target = e.currentTarget;
+              setCursor(target.selectionStart ?? 0);
+            }}
+            rows={3}
+            placeholder="এখানে টাইপ করুন বা ভয়েস ইনপুট ব্যবহার করুন..."
+            className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 resize-none font-medium"
+          />
+          {statusNotice && (
+            <div className="absolute bottom-2.5 right-2.5 bg-slate-900/90 text-white text-[11px] px-2.5 py-1 rounded-lg pointer-events-none">
+              {statusNotice}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Inline Resize Bar when TOGGLE_RESIZE is active */}
+      {resizeInlineOpen && (
+        <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
+          <span className="font-medium text-slate-700">Row Height: {state.size.rowHeightPx}px</span>
+          <input
+            type="range"
+            min={34}
+            max={74}
+            value={state.size.rowHeightPx}
+            onChange={(e) =>
+              onUpdateState((prev) => ({
+                ...prev,
+                size: { ...prev.size, rowHeightPx: Number(e.target.value) },
+              }))
+            }
+            className="flex-1 accent-teal-600"
+          />
+          <button
+            type="button"
+            onClick={() => setResizeInlineOpen(false)}
+            className="px-2.5 py-1 bg-slate-900 text-white rounded-md font-medium"
+          >
+            Done
+          </button>
+        </div>
+      )}
+
+      {/* Hidden Keyboard Restore Bar */}
+      {keyboardHidden ? (
+        <button
+          type="button"
+          onClick={() => setKeyboardHidden(false)}
+          className="w-full py-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+        >
+          Show TalGol Keyboard
+        </button>
+      ) : (
+        <div
+          className={`relative overflow-hidden transition-all duration-200 select-none ${innerContainerWidthClass}`}
+          style={{
+            paddingBottom: `${state.size.marginBottomPx}px`,
+            paddingLeft: `${state.size.marginLeftPx}px`,
+            paddingRight: `${state.size.marginRightPx}px`,
+          }}
+        >
+          {/* Theme Background Layer */}
+          <ThemeBackgroundLayer config={resolvedBackground} />
+
+          {/* Suggestion Bar */}
+          {state.settings.showSuggestionBar && (
+            <div
+              className={`relative z-10 flex items-center gap-1.5 px-2 border-b border-white/10 overflow-hidden ${
+                activeTheme.suggestionBar.animation === 'shimmer'
+                  ? 'animate-talgol-shimmer'
+                  : activeTheme.suggestionBar.animation === 'pulse_glow'
+                  ? 'animate-pulse'
+                  : ''
+              }`}
+              style={{
+                height: `${state.size.suggestionBarHeightPx}px`,
+                backgroundColor: activeTheme.suggestionBar.backgroundColor,
+                color: activeTheme.suggestionBar.textColor,
+              }}
+            >
+              {/* Suggestion Bar Media (GIF / Video) */}
+              {activeTheme.suggestionBar.mediaType === 'gif' && activeTheme.suggestionBar.mediaUrl && (
+                <img
+                  src={activeTheme.suggestionBar.mediaUrl}
+                  alt="Suggestion bar animation"
+                  className="absolute inset-0 h-full w-full object-cover opacity-35 pointer-events-none"
+                />
+              )}
+              {activeTheme.suggestionBar.mediaType === 'video' && activeTheme.suggestionBar.mediaUrl && (
+                <video
+                  src={activeTheme.suggestionBar.mediaUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="absolute inset-0 h-full w-full object-cover opacity-35 pointer-events-none"
+                />
+              )}
+
+              {/* Far-left Icon to Toggle Suggestion Bar Tools / Voice Controls */}
+              <button
+                type="button"
+                onClick={() => setToolsVisible((v) => !v)}
+                title="Toggle Suggestion Bar Tools & Voice Input"
+                className="relative z-10 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
+              >
+                {toolsVisible ? (
+                  <ChevronLeft className={`w-4 h-4 ${iconStrokeClass}`} />
+                ) : (
+                  <ChevronRight className={`w-4 h-4 ${iconStrokeClass}`} />
+                )}
+              </button>
+
+              {/* Horizontally Scrollable Suggestion Bar Content */}
+              <div className="relative z-10 flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+                {isListening ? (
+                  /* Voice Input Active: Animated wave strictly inside Suggestion Bar, zero keyboard change */
+                  <div className="flex items-center gap-2.5 w-full min-w-max px-1">
+                    <button
+                      type="button"
+                      onClick={stopVoiceInput}
+                      className="w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0"
+                      title="Stop Voice Input"
+                    >
+                      <MicOff className="w-3.5 h-3.5" />
+                    </button>
+
+                    {/* Voice Text Eraser button right beside the Voice Icon */}
+                    <button
+                      type="button"
+                      onClick={eraseVoiceTypedText}
+                      className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 transition-colors"
+                      title="Erase voice-typed text"
+                    >
+                      <Eraser className="w-3.5 h-3.5" />
+                    </button>
+
+                    {/* Live Voice Animation inside Suggestion Bar */}
+                    <div className="flex items-center gap-0.5 h-5 px-1.5">
+                      {[0, 1, 2, 3, 4, 5, 6].map((bar) => (
+                        <span
+                          key={bar}
+                          className="w-1 rounded-full animate-talgol-wave"
+                          style={{
+                            height: '16px',
+                            backgroundColor: activeTheme.accentColor,
+                            animationDelay: `${bar * 90}ms`,
+                          }}
+                        />
+                      ))}
+                    </div>
+
+                    <span className="text-xs font-medium truncate max-w-[170px] opacity-90">
+                      {voiceInterim ||
+                        (state.settings.voiceLang === 'bn-BD'
+                          ? 'বলুন (বাংলা)...'
+                          : 'Listening (English)...')}
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateState((prev) => ({
+                          ...prev,
+                          settings: {
+                            ...prev.settings,
+                            voiceLang: prev.settings.voiceLang === 'bn-BD' ? 'en-US' : 'bn-BD',
+                          },
+                        }))
+                      }
+                      className="px-2 py-0.5 rounded bg-white/15 text-[10px] font-semibold shrink-0"
+                    >
+                      {state.settings.voiceLang === 'bn-BD' ? 'বাংলা' : 'ENG'}
+                    </button>
+                  </div>
+                ) : toolsVisible ? (
+                  /* Revealed Tools Strip (Horizontally Scrollable) */
+                  <div className="flex items-center gap-1 min-w-max">
+                    {/* Voice Language Switch */}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateState((prev) => ({
+                          ...prev,
+                          settings: {
+                            ...prev.settings,
+                            voiceLang: prev.settings.voiceLang === 'bn-BD' ? 'en-US' : 'bn-BD',
+                          },
+                        }))
+                      }
+                      className="px-2 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold shrink-0"
+                      title="Switch Voice Language (Bangla / English)"
+                    >
+                      {state.settings.voiceLang === 'bn-BD' ? 'বাংলা' : 'ENG'}
+                    </button>
+
+                    {/* Built-in Voice Input Mic Icon */}
+                    <button
+                      type="button"
+                      onClick={startVoiceInput}
+                      className="w-8 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0"
+                      title="Start Voice Input (Bangla / English)"
+                    >
+                      <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+
+                    {/* Voice Input Text Eraser right next to Voice Icon */}
+                    <button
+                      type="button"
+                      onClick={eraseVoiceTypedText}
+                      className="w-8 h-7 rounded-lg bg-white/10 hover:bg-rose-500/30 flex items-center justify-center shrink-0"
+                      title="Voice Text Eraser (Delete voice-typed text)"
+                    >
+                      <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+
+                    <span className="w-px h-4 bg-white/15 mx-0.5 shrink-0" />
+
+                    <button
+                      type="button"
+                      onClick={() => executeAction('Open emoji')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Emoji"
+                    >
+                      <Smile className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => executeAction('Open Clipboard')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Clipboard"
+                    >
+                      <ClipboardList className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchLayoutByCategory('numpad')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Numpad"
+                    >
+                      <Hash className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchLayoutByCategory('phone')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Phone Dialer"
+                    >
+                      <Phone className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchLayoutByCategory('calculator')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Calculator"
+                    >
+                      <Calculator className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchLayoutByCategory('edit')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Text Edit Pad"
+                    >
+                      <PenTool className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => executeAction('Open layout picker')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Layout Picker"
+                    >
+                      <Grid className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => executeAction('Open text shortcuts')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Text Shortcuts"
+                    >
+                      <Zap className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab('settings')}
+                      className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                      title="Settings"
+                    >
+                      <Settings className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                  </div>
+                ) : (
+                  /* Default Clean Typing State: Horizontally Scrollable Predictions + Quick Voice Mic */
+                  <div className="flex items-center gap-1.5 min-w-max">
+                    {suggestions.map((word) => (
+                      <button
+                        key={word}
+                        type="button"
+                        onClick={() => {
+                          if (state.sound.enabled && state.sound.suggestionSoundId) {
+                            playBuiltInSound('pop', state.sound.volume / 100);
+                          }
+                          insertStringAtCursor(word + ' ');
+                        }}
+                        className="px-3 py-1 rounded-lg hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+                      >
+                        {word}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Always accessible subtle mic trigger on right when tools are collapsed */}
+              {!isListening && !toolsVisible && (
+                <div className="relative z-10 flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={startVoiceInput}
+                    className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center"
+                    title="Voice Input"
+                  >
+                    <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                  </button>
+                  {voiceRanges.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={eraseVoiceTypedText}
+                      className="w-7 h-7 rounded-lg hover:bg-rose-500/30 flex items-center justify-center"
+                      title="Erase voice-typed text"
+                    >
+                      <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Optional Sub-Panel (Emoji, Clipboard, Shortcuts, Layout Picker, IME Picker) */}
+          {activeSubPanel !== 'none' && (
+            <div className="relative z-20 bg-slate-900/95 text-white p-3 border-b border-white/10 max-h-44 overflow-y-auto thin-scrollbar">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold capitalize">
+                  {activeSubPanel.replace('_', ' ')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveSubPanel('none')}
+                  className="text-[11px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-white/10"
+                >
+                  Close
+                </button>
+              </div>
+
+              {activeSubPanel === 'emoji' && (
+                <div className="grid grid-cols-8 gap-1.5">
+                  {EMOJI_LIST.map((em) => (
+                    <button
+                      key={em}
+                      type="button"
+                      onClick={() => insertStringAtCursor(em)}
+                      className="h-9 rounded-lg hover:bg-white/15 text-lg flex items-center justify-center"
+                    >
+                      {em}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {activeSubPanel === 'clipboard' && (
+                <div className="space-y-1.5">
+                  {clipboard.map((clip, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        insertStringAtCursor(clip);
+                        setActiveSubPanel('none');
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs truncate"
+                    >
+                      {clip}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {activeSubPanel === 'shortcuts' && (
+                <div className="space-y-1.5">
+                  {state.textShortcuts.map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      onClick={() => {
+                        insertStringAtCursor(sc.expansion + ' ');
+                        setActiveSubPanel('none');
+                      }}
+                      className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex justify-between gap-2"
+                    >
+                      <span className="font-mono-tabular text-teal-300">{sc.trigger}</span>
+                      <span className="truncate">{sc.expansion}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {activeSubPanel === 'layout_picker' && (
+                <div className="grid grid-cols-2 gap-1.5">
+                  {state.layouts.map((lay) => (
+                    <button
+                      key={lay.id}
+                      type="button"
+                      onClick={() => {
+                        setCurrentLayoutId(lay.id);
+                        onChangeActivePreviewLayout?.(lay.id);
+                        setActiveSubPanel('none');
+                      }}
+                      className={`px-2.5 py-2 rounded-lg text-left text-xs font-medium ${
+                        lay.id === activeLayout.id ? 'bg-teal-600 text-white' : 'bg-white/10 hover:bg-white/20'
+                      }`}
+                    >
+                      <div className="truncate">{lay.name}</div>
+                      <div className="text-[10px] opacity-70">{lay.category}</div>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {activeSubPanel === 'ime_picker' && (
+                <div className="space-y-1.5 text-xs">
+                  <div className="px-3 py-2 rounded-lg bg-teal-600 text-white font-semibold flex items-center justify-between">
+                    <span>TalGol Keyboard</span>
+                    <span>Active</span>
+                  </div>
+                  <div className="px-3 py-2 rounded-lg bg-white/10 text-slate-300">
+                    System Default Keyboard
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Keyboard Key Matrix */}
+          <div
+            ref={matrixRef}
+            onPointerDown={() => setIsPointerDownMatrix(true)}
+            onPointerUp={() => {
+              setIsPointerDownMatrix(false);
+              window.setTimeout(() => setTrailPoints([]), 240);
+            }}
+            onPointerLeave={() => {
+              setIsPointerDownMatrix(false);
+              setTrailPoints([]);
+            }}
+            onPointerMove={handleMatrixPointerMove}
+            className="relative z-10 p-1.5 flex flex-col"
+            style={{
+              perspective:
+                state.effect.effect3d && state.effect.effect3d !== 'none'
+                  ? `${state.effect.perspective3dPx ?? 750}px`
+                  : undefined,
+              transform:
+                state.effect.effect3d === 'tilt_perspective'
+                  ? 'rotateX(10deg)'
+                  : undefined,
+              transformStyle: 'preserve-3d',
+            }}
+          >
+            {/* Touch / Swipe Trail Overlay */}
+            {state.effect.swipeTrailEnabled && trailPoints.length > 1 && (
+              <svg className="absolute inset-0 w-full h-full pointer-events-none z-20">
+                {state.effect.swipeTrailStyle === 'spark_dots' ? (
+                  trailPoints.map((pt, idx) => (
+                    <circle
+                      key={idx}
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={2 + (idx / trailPoints.length) * 3}
+                      fill={state.effect.swipeTrailColor}
+                      opacity={(idx + 1) / trailPoints.length}
+                    />
+                  ))
+                ) : (
+                  <polyline
+                    fill="none"
+                    stroke={state.effect.swipeTrailColor}
+                    strokeWidth={state.effect.swipeTrailStyle === 'ribbon' ? 6 : 3}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity={0.75}
+                    points={trailPoints.map((p) => `${p.x},${p.y}`).join(' ')}
+                  />
+                )}
+              </svg>
+            )}
+
+            {activeLayout.rows.map((row, rIdx) => {
+              const rowH = row.heightPx ?? state.size.rowHeightPx;
+              const hGap =
+                row.horizontalGap ??
+                activeTheme.keyStyle.horizontalGapOverride ??
+                state.size.horizontalGapPx;
+              const vGap =
+                row.verticalGap ??
+                activeTheme.keyStyle.verticalGapOverride ??
+                state.size.verticalGapPx;
+
+              return (
+                <div
+                  key={row.id}
+                  className="flex items-center justify-center w-full"
+                  style={{
+                    gap: `${hGap}px`,
+                    marginBottom: rIdx < activeLayout.rows.length - 1 ? `${vGap}px` : 0,
+                  }}
+                >
+                  {row.keys.map((key) => {
+                    const mergedKeyStyle = {
+                      ...activeTheme.keyStyle,
+                      ...(activeTheme.perKeyStyles?.[key.id] ?? {}),
+                    };
+                    const customCssForKey = parseCustomCss(mergedKeyStyle.customCss);
+
+                    const isSpecial = key.role && key.role !== 'char';
+                    const isShiftOn = key.role === 'shift' && (shiftOnce || capsLock);
+                    const isSelectedSizing = selectedKeyForSizing === key.id;
+                    const isPressed = pressedKeyId === key.id;
+                    const isBursting = burstKeyId === key.id;
+
+                    const hasKeyOverrideBg = Boolean(activeTheme.perKeyStyles?.[key.id]?.backgroundColor);
+                    const bg = isShiftOn
+                      ? activeTheme.accentColor
+                      : isSpecial && !hasKeyOverrideBg
+                      ? activeTheme.specialKeyBgColor
+                      : mergedKeyStyle.backgroundColor;
+
+                    const hasKeyOverrideFg = Boolean(activeTheme.perKeyStyles?.[key.id]?.textColor);
+                    const fg = isShiftOn
+                      ? '#FFFFFF'
+                      : isSpecial && !hasKeyOverrideFg
+                      ? activeTheme.specialKeyTextColor
+                      : mergedKeyStyle.textColor;
+
+                    const finalHeight =
+                      mergedKeyStyle.heightOverride ?? key.heightPx ?? rowH;
+                    const finalFont = mergedKeyStyle.fontSize || state.size.fontSizePx;
+                    const widthFlex = key.width ?? 1;
+                    const explicitWidthPx =
+                      mergedKeyStyle.widthOverride ?? key.widthPx;
+                    const extraH = mergedKeyStyle.horizontalGapOverride ?? 0;
+                    const extraV = mergedKeyStyle.verticalGapOverride ?? 0;
+
+                    // 3D & Press Animation Classes & Transforms
+                    const depth3d =
+                      mergedKeyStyle.keyDepth3dPx ??
+                      (state.effect.effect3d && state.effect.effect3d !== 'none'
+                        ? state.effect.depth3dPx ?? 4
+                        : 0);
+                    const depthColor =
+                      mergedKeyStyle.keyDepthColor || mergedKeyStyle.shadowColor || '#020617';
+
+                    let animClass = '';
+                    if (isPressed || isBursting) {
+                      const pa = state.effect.pressAnimation ?? 'bounce';
+                      if (pa === 'bounce') animClass = 'animate-talgol-bounce';
+                      else if (pa === 'spring_pop') animClass = 'animate-talgol-spring';
+                      else if (pa === 'jelly') animClass = 'animate-talgol-jelly';
+                      else if (pa === 'flip_x') animClass = 'animate-talgol-flip-x';
+                    }
+
+                    let transform3d = '';
+                    if (state.effect.effect3d === 'isometric_block') {
+                      transform3d = isPressed
+                        ? `translate3d(0, ${depth3d}px, 0)`
+                        : 'translate3d(0, -1px, 4px)';
+                    } else if (state.effect.effect3d === 'floating_elevate') {
+                      transform3d = isPressed
+                        ? 'translate3d(0, 2px, 0) scale(0.96)'
+                        : 'translate3d(0, -2px, 12px)';
+                    } else if (state.effect.effect3d === 'flip_card' && isPressed) {
+                      transform3d = 'rotateY(14deg) scale(0.96)';
+                    } else if (state.effect.pressAnimation === 'press_sink' && isPressed) {
+                      transform3d = `translateY(${Math.max(2, depth3d)}px) scale(0.95)`;
+                    } else if (state.effect.pressAnimation === 'pulse_zoom' && isPressed) {
+                      transform3d = 'scale(1.06)';
+                    } else if (isPressed) {
+                      transform3d = 'scale(0.95)';
+                    }
+
+                    const resolvedBgImage = mergedKeyStyle.keyImageUrl
+                      ? `url(${mergedKeyStyle.keyImageUrl})`
+                      : mergedKeyStyle.useGradient
+                      ? `linear-gradient(${mergedKeyStyle.gradientAngle ?? 145}deg, ${
+                          mergedKeyStyle.gradientFrom || bg
+                        }, ${mergedKeyStyle.gradientTo || activeTheme.accentColor})`
+                      : mergedKeyStyle.glossy
+                      ? 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,0.1) 100%)'
+                      : undefined;
+
+                    const boxShadowParts = [
+                      `0 2px ${mergedKeyStyle.shadowRadius}px ${mergedKeyStyle.shadowColor}`,
+                    ];
+                    if (depth3d > 0 && (state.effect.effect3d !== 'none' || mergedKeyStyle.keyDepth3dPx)) {
+                      const pressedDepth = isPressed ? 1 : depth3d;
+                      boxShadowParts.push(`0 ${pressedDepth}px 0 ${depthColor}`);
+                    }
+                    if (mergedKeyStyle.glossy) {
+                      boxShadowParts.push('inset 0 1px 0 rgba(255,255,255,0.42)');
+                    }
+
+                    // Popup Style Class
+                    const popupShapeClass =
+                      state.effect.popupEffect === 'teardrop_3d'
+                        ? 'rounded-t-full rounded-b-lg shadow-2xl border border-white/30'
+                        : state.effect.popupEffect === 'glass_pill'
+                        ? 'rounded-2xl backdrop-blur-md border border-white/35 shadow-xl'
+                        : state.effect.popupEffect === 'neon_card'
+                        ? 'rounded-xl ring-2 ring-white/70 shadow-2xl'
+                        : state.effect.popupEffect === 'slide_up'
+                        ? 'rounded-lg -translate-y-1 shadow-md'
+                        : 'rounded-xl shadow-lg';
+
+                    return (
+                      <div
+                        key={key.id}
+                        className="relative flex items-center justify-center"
+                        style={{
+                          flex: explicitWidthPx ? `0 0 ${explicitWidthPx}px` : `${widthFlex} 1 0%`,
+                          marginLeft:
+                            (key.marginLeft ?? 0) + extraH > 0
+                              ? `${(key.marginLeft ?? 0) + extraH}px`
+                              : undefined,
+                          marginRight:
+                            (key.marginRight ?? 0) + extraH > 0
+                              ? `${(key.marginRight ?? 0) + extraH}px`
+                              : undefined,
+                          marginTop: extraV > 0 ? `${extraV}px` : undefined,
+                          marginBottom: extraV > 0 ? `${extraV}px` : undefined,
+                        }}
+                      >
+                        {/* Key Press Floating Popup Preview */}
+                        {popupKey?.id === key.id && (
+                          <div
+                            className={`absolute -top-12 left-1/2 -translate-x-1/2 z-30 min-w-[40px] h-10 px-2.5 text-white font-bold flex items-center justify-center pointer-events-none transition-transform ${popupShapeClass}`}
+                            style={{
+                              backgroundColor:
+                                state.effect.popupEffect === 'glass_pill'
+                                  ? 'rgba(15, 23, 42, 0.72)'
+                                  : state.effect.popupColor,
+                              transform: `translateX(-50%) scale(${state.effect.popupScale})`,
+                              fontSize: `${finalFont + 4}px`,
+                            }}
+                          >
+                            {popupKey.label}
+                          </div>
+                        )}
+
+                        <button
+                          type="button"
+                          onPointerDown={() => handleKeyPointerDown(key)}
+                          onPointerUp={() => handleKeyPointerUp(key)}
+                          onPointerLeave={handleKeyPointerLeave}
+                          onContextMenu={(e) => e.preventDefault()}
+                          className={`relative w-full overflow-hidden flex flex-col items-center justify-center font-medium transition-all select-none ${animClass} ${
+                            !isPressed ? 'hover:brightness-105' : ''
+                          } ${isSelectedSizing ? 'ring-2 ring-teal-400' : ''}`}
+                          style={{
+                            height: `${finalHeight}px`,
+                            backgroundColor: bg,
+                            color: fg,
+                            borderRadius: `${mergedKeyStyle.cornerRadius}px`,
+                            fontSize: `${finalFont}px`,
+                            fontWeight: mergedKeyStyle.fontWeight ?? 500,
+                            letterSpacing: mergedKeyStyle.letterSpacing
+                              ? `${mergedKeyStyle.letterSpacing}px`
+                              : undefined,
+                            opacity: mergedKeyStyle.opacity ?? 1,
+                            border: mergedKeyStyle.borderWidth
+                              ? `${mergedKeyStyle.borderWidth}px solid ${
+                                  mergedKeyStyle.borderColor || 'rgba(255,255,255,0.2)'
+                                }`
+                              : undefined,
+                            backdropFilter: mergedKeyStyle.backdropBlurPx
+                              ? `blur(${mergedKeyStyle.backdropBlurPx}px)`
+                              : undefined,
+                            boxShadow: boxShadowParts.join(', '),
+                            textShadow:
+                              mergedKeyStyle.textShadowRadius > 0
+                                ? `0 1px ${mergedKeyStyle.textShadowRadius}px ${mergedKeyStyle.textShadowColor}`
+                                : undefined,
+                            backgroundImage: resolvedBgImage,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center',
+                            transform: transform3d || undefined,
+                            transitionDuration: `${state.effect.animationDurationMs}ms`,
+                            ...customCssForKey,
+                          }}
+                        >
+                          {/* Touch Burst Effects */}
+                          {isBursting && state.effect.pressEffect === 'ripple' && (
+                            <span
+                              className="absolute w-8 h-8 rounded-full pointer-events-none animate-talgol-ripple"
+                              style={{ backgroundColor: activeTheme.accentColor }}
+                            />
+                          )}
+
+                          {isBursting && state.effect.pressEffect === 'shockwave_ring' && (
+                            <span
+                              className="absolute w-7 h-7 rounded-full border-2 pointer-events-none animate-talgol-shockwave"
+                              style={{ borderColor: activeTheme.accentColor }}
+                            />
+                          )}
+
+                          {isBursting && state.effect.pressEffect === 'ink' && (
+                            <span
+                              className="absolute inset-0 pointer-events-none opacity-45 animate-talgol-ripple"
+                              style={{ backgroundColor: '#000000' }}
+                            />
+                          )}
+
+                          {isBursting &&
+                            (state.effect.pressEffect === 'spark' ||
+                              state.effect.pressEffect === 'confetti_burst') && (
+                              <>
+                                {[
+                                  { tx: '-16px', ty: '-16px', c: activeTheme.accentColor },
+                                  { tx: '16px', ty: '-16px', c: '#F59E0B' },
+                                  { tx: '-16px', ty: '14px', c: '#38BDF8' },
+                                  { tx: '16px', ty: '14px', c: '#F43F5E' },
+                                ].map((sp, sIdx) => (
+                                  <span
+                                    key={sIdx}
+                                    className="absolute w-1.5 h-1.5 rounded-full pointer-events-none animate-talgol-spark"
+                                    style={
+                                      {
+                                        backgroundColor:
+                                          state.effect.pressEffect === 'confetti_burst'
+                                            ? sp.c
+                                            : activeTheme.accentColor,
+                                        '--tx': sp.tx,
+                                        '--ty': sp.ty,
+                                      } as React.CSSProperties
+                                    }
+                                  />
+                                ))}
+                              </>
+                            )}
+
+                          {isBursting && state.effect.pressEffect === 'laser_cross' && (
+                            <>
+                              <span
+                                className="absolute inset-x-0 top-1/2 h-0.5 opacity-80 pointer-events-none"
+                                style={{ backgroundColor: activeTheme.accentColor }}
+                              />
+                              <span
+                                className="absolute inset-y-0 left-1/2 w-0.5 opacity-80 pointer-events-none"
+                                style={{ backgroundColor: activeTheme.accentColor }}
+                              />
+                            </>
+                          )}
+
+                          {isPressed && state.effect.pressEffect === 'glow' && (
+                            <span
+                              className="absolute inset-0 opacity-35 pointer-events-none"
+                              style={{ backgroundColor: activeTheme.accentColor }}
+                            />
+                          )}
+
+                          {/* Secondary hint (double press / long press) */}
+                          {(key.doublePress || key.longPressOutput) && key.role === 'char' && (
+                            <span className="absolute top-0.5 right-1 text-[9px] opacity-55 leading-none pointer-events-none">
+                              {key.doublePress || key.longPressOutput}
+                            </span>
+                          )}
+
+                          <span className="relative z-10 truncate px-0.5 leading-none">
+                            {key.role === 'lang' ? (
+                              <Globe className="w-4 h-4 mx-auto" />
+                            ) : (shiftOnce || capsLock) && key.shiftOutput && key.role === 'char' ? (
+                              key.shiftOutput
+                            ) : (
+                              key.label
+                            )}
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Quick-Rules Cheat Strip */}
+      {!imeOnlyMode && (
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500 border-t border-slate-100">
+          <span className="flex items-center gap-1">
+            <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+            Try: <span className="font-semibold text-slate-700">আ+আ=অ</span>,{' '}
+            <span className="font-semibold text-slate-700">ক+খ+খ=ক্ষ্ম</span>,{' '}
+            <span className="font-semibold text-slate-700">গ+ড+থ+জ</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => executeAction('Open layout picker')}
+            className="text-teal-700 hover:underline font-medium flex items-center gap-1"
+          >
+            <KeyboardIcon className="w-3 h-3" />
+            Switch Layout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
