@@ -94,7 +94,7 @@ public class VoicePromptActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_RECOGNIZE_SPEECH) {
             if (resultCode == RESULT_OK && data != null) {
-                ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.RESULTS_RECOGNITION);
+                ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
                 if (matches != null && !matches.isEmpty() && activeCallback != null) {
                     activeCallback.onResult(matches.get(0));
                     finishCleanly();
