@@ -6,7 +6,8 @@ export type HomeTab =
   | 'theme'
   | 'size'
   | 'effect'
-  | 'sound';
+  | 'sound'
+  | 'backup';
 
 export type LayoutCategory =
   | 'custom'
@@ -313,6 +314,10 @@ export interface AppSettings {
   showSuggestionBar: boolean;
   hideToolsWhileTyping: boolean;
   floatingMode: boolean;
+  floatingX?: number;
+  floatingY?: number;
+  floatingWidthPx?: number;
+  floatingHeightScale?: number;
   oneHandedMode: 'off' | 'left' | 'right';
   voiceLang: 'bn-BD' | 'en-US';
   defaultLayouts: DefaultLayoutAssignments;

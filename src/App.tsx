@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Combine,
+  HardDrive,
   Home,
   Keyboard,
   LayoutGrid,
@@ -14,6 +15,7 @@ import {
 import { HomeCardGrid } from './components/HomeCardGrid';
 import { IntroSetupView } from './components/IntroSetupView';
 import { LiveKeyboardEmulator } from './components/LiveKeyboardEmulator';
+import { BackupTab } from './components/tabs/BackupTab';
 import { EffectTab } from './components/tabs/EffectTab';
 import { KeyRulesTab } from './components/tabs/KeyRulesTab';
 import { LayoutsTab } from './components/tabs/LayoutsTab';
@@ -151,6 +153,7 @@ export default function App() {
     { id: 'size', label: 'Size', icon: Maximize2 },
     { id: 'effect', label: 'Effect', icon: Sparkles },
     { id: 'sound', label: 'Sound', icon: Volume2 },
+    { id: 'backup', label: 'Backup', icon: HardDrive },
   ];
 
   return (
@@ -294,6 +297,9 @@ export default function App() {
                 activePreviewLayoutId={activePreviewLayoutId}
                 onUpdateState={setState}
               />
+            )}
+            {activeTab === 'backup' && (
+              <BackupTab state={state} onUpdateState={setState} />
             )}
           </div>
 

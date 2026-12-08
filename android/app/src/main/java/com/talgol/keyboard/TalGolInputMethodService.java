@@ -3,6 +3,7 @@ package com.talgol.keyboard;
 import android.annotation.SuppressLint;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.Looper;
@@ -26,6 +27,8 @@ public class TalGolInputMethodService extends InputMethodService {
     private WebView imeWebView;
     private NativeVoiceRecognizer voiceRecognizer;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private boolean floatingActive = false;
+    private final Rect floatingTouchableRect = new Rect();
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -65,6 +68,28 @@ public class TalGolInputMethodService extends InputMethodService {
         super.onStartInputView(info, restarting);
         if (imeWebView != null) {
             imeWebView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
+        }
+    }
+
+    @Override
+    public void onComputeInsets(Insets outInsets) {
+        super.onComputeInsets(outInsets);
+        if (floatingActive && imeWebView != null) {
+            int decorHeight = getResources().getDisplayMetrics().heightPixels;
+            if (getWindow() != null && getWindow().getWindow() != null) {
+                int h = getWindow().getWindow().getDecorView().getHeight();
+                if (h > 0) decorHeight = h;
+            }
+            outInsets.contentTopInsets = decorHeight;
+            outInsets.visibleTopInsets = decorHeight;
+            outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION;
+            if (!floatingTouchableRect.isEmpty()) {
+                outInsets.touchableRegion.set(floatingTouchableRect);
+            } else {
+                int w = getResources().getDisplayMetrics().widthPixels;
+                int fallbackTop = Math.max(0, decorHeight - Math.round(320 * getResources().getDisplayMetrics().density));
+                outInsets.touchableRegion.set(0, fallbackTop, w, decorHeight);
+            }
         }
     }
 
@@ -279,6 +304,57 @@ public class TalGolInputMethodService extends InputMethodService {
                 }
             }
             return deletedCount;
+        }
+
+        @JavascriptInterface
+        public void setFloatingBounds(
+                boolean floating,
+                float leftCss,
+                float topCss,
+                float rightCss,
+                float bottomCss,
+                float viewportW,
+                float viewportH
+        ) {
+            mainHandler.post(() -> {
+                if (imeWebView == null) return;
+                boolean modeChanged = (floatingActive != floating);
+                floatingActive = floating;
+
+                int dockedHeight = Math.round(350 * getResources().getDisplayMetrics().density);
+                int screenHeight = getResources().getDisplayMetrics().heightPixels;
+                ViewGroup.LayoutParams lp = imeWebView.getLayoutParams();
+                int targetHeight = floating ? screenHeight : dockedHeight;
+
+                if (lp != null && lp.height != targetHeight) {
+                    lp.height = targetHeight;
+                    imeWebView.setLayoutParams(lp);
+                }
+
+                if (floating && rightCss > leftCss && bottomCss > topCss) {
+                    int[] loc = new int[2];
+                    imeWebView.getLocationInWindow(loc);
+                    float density = getResources().getDisplayMetrics().density;
+                    float scaleX = (viewportW > 0 && imeWebView.getWidth() > 0)
+                            ? (imeWebView.getWidth() / viewportW)
+                            : density;
+                    float scaleY = (viewportH > 0 && imeWebView.getHeight() > 0)
+                            ? (imeWebView.getHeight() / viewportH)
+                            : density;
+
+                    int l = loc[0] + Math.round(leftCss * scaleX);
+                    int t = loc[1] + Math.round(topCss * scaleY);
+                    int r = loc[0] + Math.round(rightCss * scaleX);
+                    int b = loc[1] + Math.round(bottomCss * scaleY);
+                    floatingTouchableRect.set(l, t, r, b);
+                } else {
+                    floatingTouchableRect.setEmpty();
+                }
+
+                if (modeChanged || floating) {
+                    imeWebView.requestLayout();
+                }
+            });
         }
     }
 }

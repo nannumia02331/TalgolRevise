@@ -117,6 +117,7 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
   const [selectedKeyId, setSelectedKeyId] = useState<string | null>(null);
   const [newLayoutName, setNewLayoutName] = useState('');
   const [newLayoutCategory, setNewLayoutCategory] = useState<LayoutCategory>('custom');
+  const [newLayoutLanguage, setNewLayoutLanguage] = useState<'bn' | 'en'>('bn');
   const [funcGroupFilter, setFuncGroupFilter] = useState<FunctionalPresetGroup | 'all'>('all');
   const [showFuncPalette, setShowFuncPalette] = useState(false);
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
@@ -157,11 +158,14 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
   const handleCreateLayout = () => {
     const cleanName = newLayoutName.trim() || `Custom ${newLayoutCategory} ${state.layouts.length + 1}`;
     const newId = `layout-custom-${Date.now()}`;
+    const langTag: 'bn' | 'en' | 'universal' =
+      newLayoutCategory === 'custom' ? newLayoutLanguage : 'universal';
+    const isEnglish = langTag === 'en';
     const created: KeyboardLayout = {
       id: newId,
       name: cleanName,
       category: newLayoutCategory,
-      languageTag: 'bn',
+      languageTag: langTag,
       rows: [
         {
           id: `row-${Date.now()}-1`,
@@ -171,12 +175,12 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
           keys: [
             {
               id: `key-${Date.now()}-1`,
-              label: 'অ',
+              label: isEnglish ? 'a' : 'অ',
               role: 'char',
-              singlePress: 'অ',
-              doublePress: 'আ',
+              singlePress: isEnglish ? 'a' : 'অ',
+              doublePress: isEnglish ? 'á' : 'আ',
               triplePress: '',
-              shiftOutput: 'আ',
+              shiftOutput: isEnglish ? 'A' : 'আ',
               longPressAction: 'None',
               width: 1,
               marginLeft: 0,
@@ -184,12 +188,12 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
             },
             {
               id: `key-${Date.now()}-2`,
-              label: 'ক',
+              label: isEnglish ? 's' : 'ক',
               role: 'char',
-              singlePress: 'ক',
-              doublePress: 'খ',
+              singlePress: isEnglish ? 's' : 'ক',
+              doublePress: isEnglish ? '$' : 'খ',
               triplePress: '',
-              shiftOutput: 'খ',
+              shiftOutput: isEnglish ? 'S' : 'খ',
               longPressAction: 'None',
               width: 1,
               marginLeft: 0,
@@ -490,7 +494,9 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
             value={newLayoutName}
             onChange={(e) => setNewLayoutName(e.target.value)}
             placeholder="New layout name (e.g. TalGol Pro Bangla)"
-            className="sm:col-span-6 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+            className={`${
+              newLayoutCategory === 'custom' ? 'sm:col-span-4' : 'sm:col-span-6'
+            } rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-600`}
           />
           <select
             value={newLayoutCategory}
@@ -503,6 +509,17 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
               </option>
             ))}
           </select>
+          {newLayoutCategory === 'custom' && (
+            <select
+              value={newLayoutLanguage}
+              onChange={(e) => setNewLayoutLanguage(e.target.value as 'bn' | 'en')}
+              aria-label="Layout Language"
+              className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+            >
+              <option value="bn">বাংলা</option>
+              <option value="en">English</option>
+            </select>
+          )}
           <button
             type="button"
             onClick={handleCreateLayout}
@@ -570,7 +587,15 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                   <div className="min-w-0">
                     <div className="text-sm font-bold text-slate-900 truncate">{lay.name}</div>
                     <div className="text-[11px] text-slate-500">
-                      {lay.category} · {lay.rows.length} rows
+                      {lay.category}
+                      {' · '}
+                      {lay.languageTag === 'bn'
+                        ? 'বাংলা'
+                        : lay.languageTag === 'en'
+                        ? 'English'
+                        : 'Universal'}
+                      {' · '}
+                      {lay.rows.length} rows
                     </div>
                   </div>
                   <button
@@ -619,7 +644,7 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
       {/* Layout Identity & Visual Row/Key Matrix Editor */}
       <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <label className="sm:col-span-5">
+          <label className="sm:col-span-4">
             <span className="text-xs font-medium text-slate-700 block mb-1">Layout Name</span>
             <input
               type="text"
@@ -630,7 +655,7 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
               className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-teal-600"
             />
           </label>
-          <label className="sm:col-span-3">
+          <label className="sm:col-span-2">
             <span className="text-xs font-medium text-slate-700 block mb-1">Category</span>
             <select
               value={editingLayout.category}
@@ -644,6 +669,23 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                   {c.label}
                 </option>
               ))}
+            </select>
+          </label>
+          <label className="sm:col-span-2">
+            <span className="text-xs font-medium text-slate-700 block mb-1">Language</span>
+            <select
+              value={editingLayout.languageTag ?? 'bn'}
+              onChange={(e) =>
+                updateEditingLayout((lay) => ({
+                  ...lay,
+                  languageTag: e.target.value as 'bn' | 'en' | 'universal',
+                }))
+              }
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+            >
+              <option value="bn">বাংলা</option>
+              <option value="en">English</option>
+              <option value="universal">Universal</option>
             </select>
           </label>
           <div className="sm:col-span-4 flex items-center gap-2">

@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ChevronRight,
   Combine,
+  HardDrive,
   LayoutGrid,
   Maximize2,
   Palette,
@@ -91,6 +92,15 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       icon: Volume2,
       accentBg: 'bg-rose-50',
       accentText: 'text-rose-700',
+    },
+    {
+      id: 'backup',
+      title: 'Backup',
+      subtitle: 'Save & restore Theme, Layout and Settings inside TalGol/ folder on storage',
+      metric: 'TalGol/',
+      icon: HardDrive,
+      accentBg: 'bg-cyan-50',
+      accentText: 'text-cyan-700',
     },
   ];
 

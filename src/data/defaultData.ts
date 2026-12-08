@@ -677,6 +677,10 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     showSuggestionBar: true,
     hideToolsWhileTyping: true,
     floatingMode: false,
+    floatingX: 16,
+    floatingY: 110,
+    floatingWidthPx: 320,
+    floatingHeightScale: 1,
     oneHandedMode: 'off',
     voiceLang: 'bn-BD',
     defaultLayouts: {

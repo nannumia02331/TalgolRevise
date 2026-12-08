@@ -3,32 +3,51 @@ package com.talgol.keyboard;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.inputmethod.InputMethodInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
 
     public static final String PREFS_NAME = "talgol_prefs";
     public static final String KEY_STUDIO_CONFIG = "studio_config_json";
     private static final int REQ_RECORD_AUDIO = 1001;
+    private static final int REQ_STORAGE_PERM = 1002;
+    private static final int REQ_FILE_CHOOSER = 1003;
 
     private WebView webView;
     private PermissionRequest pendingWebPermission;
+    private ValueCallback<Uri[]> fileChooserCallback;
     private NativeVoiceRecognizer voiceRecognizer;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -87,6 +106,26 @@ public class MainActivity extends Activity {
                 }
                 request.deny();
             }
+
+            @Override
+            public boolean onShowFileChooser(
+                    WebView view,
+                    ValueCallback<Uri[]> filePathCallback,
+                    FileChooserParams fileChooserParams
+            ) {
+                if (fileChooserCallback != null) {
+                    fileChooserCallback.onReceiveValue(null);
+                }
+                fileChooserCallback = filePathCallback;
+                try {
+                    Intent intent = fileChooserParams.createIntent();
+                    startActivityForResult(intent, REQ_FILE_CHOOSER);
+                    return true;
+                } catch (Exception e) {
+                    fileChooserCallback = null;
+                    return false;
+                }
+            }
         });
 
         webView.loadUrl(LocalAssetHelper.BASE_URL);
@@ -101,6 +140,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_FILE_CHOOSER && fileChooserCallback != null) {
+            Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            fileChooserCallback.onReceiveValue(results);
+            fileChooserCallback = null;
+        }
+    }
+
+    @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_RECORD_AUDIO && pendingWebPermission != null) {
@@ -110,6 +159,8 @@ public class MainActivity extends Activity {
                 pendingWebPermission.deny();
             }
             pendingWebPermission = null;
+        } else if (requestCode == REQ_STORAGE_PERM && webView != null) {
+            webView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
         }
     }
 
@@ -133,6 +184,36 @@ public class MainActivity extends Activity {
             webView = null;
         }
         super.onDestroy();
+    }
+
+    private boolean isMainStorageWritable() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return Environment.isExternalStorageManager();
+        }
+        return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private String sanitizeFolder(String folderType) {
+        if ("theme".equalsIgnoreCase(folderType)) return "theme";
+        if ("layout".equalsIgnoreCase(folderType)) return "layout";
+        return "settings";
+    }
+
+    private String sanitizeFileName(String fileName, String folder) {
+        String base = fileName == null ? "" : fileName.replaceAll("[\\\\/:*?\"<>|\\s]+", "_").replaceAll("^_+|_+$", "");
+        if (base.isEmpty()) base = "talgol_" + folder;
+        if (!base.toLowerCase().endsWith(".json")) base = base + ".json";
+        return base;
+    }
+
+    private String readAllBytes(InputStream is) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        byte[] buf = new byte[4096];
+        int len;
+        while ((len = is.read(buf)) != -1) {
+            bos.write(buf, 0, len);
+        }
+        return bos.toString(StandardCharsets.UTF_8.name());
     }
 
     private class NativeImeBridge {
@@ -215,6 +296,216 @@ public class MainActivity extends Activity {
             if (voiceRecognizer != null) {
                 voiceRecognizer.stop();
             }
+        }
+
+        @JavascriptInterface
+        public boolean hasMainStoragePermission() {
+            return isMainStorageWritable();
+        }
+
+        @JavascriptInterface
+        public void requestMainStoragePermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    try {
+                        Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                        intent.setData(Uri.parse("package:" + getPackageName()));
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Intent fallback = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                        startActivity(fallback);
+                    }
+                } else {
+                    requestPermissions(
+                            new String[]{
+                                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                                    Manifest.permission.READ_EXTERNAL_STORAGE
+                            },
+                            REQ_STORAGE_PERM
+                    );
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String saveBackupFile(String folderType, String fileName, String jsonContent) {
+            JSONObject res = new JSONObject();
+            String safeFolder = sanitizeFolder(folderType);
+            String safeName = sanitizeFileName(fileName, safeFolder);
+            String content = jsonContent == null ? "{}" : jsonContent;
+
+            try {
+                if (isMainStorageWritable()) {
+                    File rootDir = new File(Environment.getExternalStorageDirectory(), "TalGol/" + safeFolder);
+                    if (!rootDir.exists()) {
+                        rootDir.mkdirs();
+                    }
+                    File outFile = new File(rootDir, safeName);
+                    try (FileOutputStream fos = new FileOutputStream(outFile, false)) {
+                        fos.write(content.getBytes(StandardCharsets.UTF_8));
+                        fos.flush();
+                    }
+                    res.put("ok", true);
+                    res.put("path", "TalGol/" + safeFolder + "/" + safeName);
+                    return res.toString();
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentResolver resolver = getContentResolver();
+                    String relPath = Environment.DIRECTORY_DOCUMENTS + "/TalGol/" + safeFolder + "/";
+                    Uri collection = MediaStore.Files.getContentUri("external");
+
+                    try {
+                        resolver.delete(
+                                collection,
+                                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                                new String[]{relPath, safeName}
+                        );
+                    } catch (Exception ignored) {
+                    }
+
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                    values.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, relPath);
+
+                    Uri itemUri = resolver.insert(collection, values);
+                    if (itemUri != null) {
+                        try (OutputStream os = resolver.openOutputStream(itemUri)) {
+                            if (os != null) {
+                                os.write(content.getBytes(StandardCharsets.UTF_8));
+                                os.flush();
+                            }
+                        }
+                        res.put("ok", true);
+                        res.put("usedFallback", true);
+                        res.put("path", "Documents/TalGol/" + safeFolder + "/" + safeName);
+                        return res.toString();
+                    }
+                }
+
+                File appDir = new File(getExternalFilesDir(null), "TalGol/" + safeFolder);
+                if (!appDir.exists()) appDir.mkdirs();
+                File outFile = new File(appDir, safeName);
+                try (FileOutputStream fos = new FileOutputStream(outFile, false)) {
+                    fos.write(content.getBytes(StandardCharsets.UTF_8));
+                    fos.flush();
+                }
+                res.put("ok", true);
+                res.put("usedFallback", true);
+                res.put("path", "TalGol/" + safeFolder + "/" + safeName);
+                return res.toString();
+            } catch (Exception e) {
+                try {
+                    res.put("ok", false);
+                    res.put("error", e.getMessage() != null ? e.getMessage() : "Storage write failed");
+                } catch (Exception ignored) {
+                }
+                return res.toString();
+            }
+        }
+
+        @JavascriptInterface
+        public String listBackupFiles(String folderType) {
+            JSONArray arr = new JSONArray();
+            String safeFolder = sanitizeFolder(folderType);
+
+            try {
+                File rootDir = new File(Environment.getExternalStorageDirectory(), "TalGol/" + safeFolder);
+                if (rootDir.exists() && rootDir.isDirectory() && rootDir.canRead()) {
+                    File[] files = rootDir.listFiles((dir, name) -> name.toLowerCase().endsWith(".json"));
+                    if (files != null) {
+                        for (File f : files) {
+                            JSONObject obj = new JSONObject();
+                            obj.put("name", f.getName());
+                            obj.put("path", "TalGol/" + safeFolder + "/" + f.getName());
+                            obj.put("modifiedAt", f.lastModified());
+                            obj.put("size", f.length());
+                            arr.put(obj);
+                        }
+                    }
+                }
+
+                if (arr.length() == 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    String relPath = Environment.DIRECTORY_DOCUMENTS + "/TalGol/" + safeFolder + "/";
+                    Uri collection = MediaStore.Files.getContentUri("external");
+                    String[] projection = new String[]{
+                            MediaStore.MediaColumns.DISPLAY_NAME,
+                            MediaStore.MediaColumns.DATE_MODIFIED,
+                            MediaStore.MediaColumns.SIZE
+                    };
+                    try (Cursor cursor = getContentResolver().query(
+                            collection,
+                            projection,
+                            MediaStore.MediaColumns.RELATIVE_PATH + "=?",
+                            new String[]{relPath},
+                            MediaStore.MediaColumns.DATE_MODIFIED + " DESC"
+                    )) {
+                        if (cursor != null) {
+                            while (cursor.moveToNext()) {
+                                String name = cursor.getString(0);
+                                if (name != null && name.toLowerCase().endsWith(".json")) {
+                                    JSONObject obj = new JSONObject();
+                                    obj.put("name", name);
+                                    obj.put("path", "Documents/TalGol/" + safeFolder + "/" + name);
+                                    obj.put("modifiedAt", cursor.getLong(1) * 1000L);
+                                    obj.put("size", cursor.getLong(2));
+                                    arr.put(obj);
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+
+            return arr.toString();
+        }
+
+        @JavascriptInterface
+        public String readBackupFile(String folderType, String fileName) {
+            String safeFolder = sanitizeFolder(folderType);
+            String safeName = sanitizeFileName(fileName, safeFolder);
+
+            try {
+                File rootFile = new File(new File(Environment.getExternalStorageDirectory(), "TalGol/" + safeFolder), safeName);
+                if (rootFile.exists() && rootFile.canRead()) {
+                    try (FileInputStream fis = new FileInputStream(rootFile)) {
+                        return readAllBytes(fis);
+                    }
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    String relPath = Environment.DIRECTORY_DOCUMENTS + "/TalGol/" + safeFolder + "/";
+                    Uri collection = MediaStore.Files.getContentUri("external");
+                    try (Cursor cursor = getContentResolver().query(
+                            collection,
+                            new String[]{MediaStore.MediaColumns._ID},
+                            MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
+                            new String[]{relPath, safeName},
+                            null
+                    )) {
+                        if (cursor != null && cursor.moveToFirst()) {
+                            long id = cursor.getLong(0);
+                            Uri uri = Uri.withAppendedPath(collection, String.valueOf(id));
+                            try (InputStream is = getContentResolver().openInputStream(uri)) {
+                                if (is != null) {
+                                    return readAllBytes(is);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                File appFile = new File(new File(getExternalFilesDir(null), "TalGol/" + safeFolder), safeName);
+                if (appFile.exists() && appFile.canRead()) {
+                    try (FileInputStream fis = new FileInputStream(appFile)) {
+                        return readAllBytes(fis);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return "";
         }
     }
 }

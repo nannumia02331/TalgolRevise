@@ -8,12 +8,16 @@ import {
   Eraser,
   Globe,
   Grid,
+  GripHorizontal,
   Hash,
   Keyboard as KeyboardIcon,
   Mic,
   MicOff,
+  Minimize2,
+  Move,
   Palette,
   PenTool,
+  RotateCcw,
   Settings,
   Smile,
   Sparkles,
@@ -101,8 +105,50 @@ function evaluateMathExpression(rawExpr: string): string | null {
   return null;
 }
 
-const BANGLA_SUGGESTIONS = ['আমি', 'বাংলা', 'কিভাবে', 'ধন্যবাদ', 'সুন্দর', 'গাইবান্ধা', 'তালগোল', 'ভালোবাসা'];
-const ENGLISH_SUGGESTIONS = ['TalGol', 'Keyboard', 'Custom', 'Bangla', 'Hello', 'Awesome', 'Today', 'Settings'];
+const BANGLA_SUGGESTIONS = [
+  'আমি',
+  'বাংলা',
+  'আমরা',
+  'আমার',
+  'আপনি',
+  'আমাদের',
+  'কিভাবে',
+  'কেমন',
+  'ধন্যবাদ',
+  'সুন্দর',
+  'ভালো',
+  'ভালোবাসা',
+  'বাংলাদেশ',
+  'গাইবান্ধা',
+  'তালগোল',
+  'কিবোর্ড',
+  'আজ',
+  'এখন',
+  'হ্যাঁ',
+  'না',
+  'স্বাগতম',
+  'শুভ',
+];
+const ENGLISH_SUGGESTIONS = [
+  'TalGol',
+  'Keyboard',
+  'Custom',
+  'Bangla',
+  'Hello',
+  'How',
+  'Thanks',
+  'Awesome',
+  'Today',
+  'Please',
+  'Good',
+  'Great',
+  'Settings',
+  'Theme',
+  'Layout',
+  'Voice',
+  'Typing',
+  'Welcome',
+];
 const EMOJI_LIST = ['😀', '😂', '🥰', '😎', '👍', '🙏', '🔥', '✨', '🇧🇩', '❤️', '🎉', '💡', '⌨️', '🎙️', '🌟', '💯', '🤩', '🙌', '🥳', '🫶', '✅', '🚀', '💬', '🎵'];
 
 export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
@@ -158,6 +204,31 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [resizeInlineOpen, setResizeInlineOpen] = useState(false);
   const matrixRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const keyboardBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const [floatingRect, setFloatingRect] = useState({
+    x: state.settings.floatingX ?? 16,
+    y: state.settings.floatingY ?? 110,
+    width: state.settings.floatingWidthPx ?? 320,
+    heightScale: state.settings.floatingHeightScale ?? 1,
+  });
+  const floatingRectRef = useRef(floatingRect);
+  floatingRectRef.current = floatingRect;
+
+  useEffect(() => {
+    setFloatingRect({
+      x: state.settings.floatingX ?? 16,
+      y: state.settings.floatingY ?? 110,
+      width: state.settings.floatingWidthPx ?? 320,
+      heightScale: state.settings.floatingHeightScale ?? 1,
+    });
+  }, [
+    state.settings.floatingX,
+    state.settings.floatingY,
+    state.settings.floatingWidthPx,
+    state.settings.floatingHeightScale,
+  ]);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const lastTapRef = useRef<{
@@ -1120,7 +1191,31 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     setPopupKey(null);
   };
 
-  const suggestions = activeLayout.languageTag === 'bn' ? BANGLA_SUGGESTIONS : ENGLISH_SUGGESTIONS;
+  const resolvedLayoutLang: 'bn' | 'en' = useMemo(() => {
+    if (activeLayout.languageTag === 'bn') return 'bn';
+    if (activeLayout.languageTag === 'en') return 'en';
+    const hasBangla = activeLayout.rows.some((r) =>
+      r.keys.some((k) => /[\u0980-\u09FF]/.test(k.singlePress || k.label))
+    );
+    return hasBangla ? 'bn' : 'en';
+  }, [activeLayout]);
+
+  const currentTypedWord = useMemo(() => {
+    const before = text.slice(0, cursor);
+    const match = before.match(/([^\s\n]+)$/);
+    return match ? match[1] : '';
+  }, [text, cursor]);
+
+  const suggestions = useMemo(() => {
+    const pool = resolvedLayoutLang === 'bn' ? BANGLA_SUGGESTIONS : ENGLISH_SUGGESTIONS;
+    const prefix = currentTypedWord.trim();
+    if (!prefix) return pool.slice(0, 10);
+    const lowerPrefix = prefix.toLowerCase();
+    const matches = pool.filter((w) => w.toLowerCase().startsWith(lowerPrefix));
+    if (matches.length >= 4) return matches.slice(0, 10);
+    const remaining = pool.filter((w) => !matches.includes(w));
+    return [...matches, ...remaining].slice(0, 10);
+  }, [resolvedLayoutLang, currentTypedWord]);
 
   const liveCalcState = useMemo(() => {
     if (activeLayout.category !== 'calculator') return null;
@@ -1128,6 +1223,151 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     if (!expr) return { expr: '', result: null as string | null };
     return { expr, result: evaluateMathExpression(expr) };
   }, [activeLayout.category, text, cursor]);
+
+  const getStageSize = useCallback(() => {
+    if (imeOnlyMode) {
+      return {
+        width: typeof window !== 'undefined' ? window.innerWidth : 360,
+        height: typeof window !== 'undefined' ? window.innerHeight : 640,
+      };
+    }
+    const stageEl = stageRef.current;
+    if (stageEl) {
+      return {
+        width: stageEl.clientWidth || 380,
+        height: stageEl.clientHeight || 430,
+      };
+    }
+    return { width: 380, height: 430 };
+  }, [imeOnlyMode]);
+
+  const syncFloatingToAndroid = useCallback(() => {
+    if (!imeOnlyMode) return;
+    const conn = getNativeImeConnection();
+    if (!conn?.setFloatingBounds) return;
+    if (!state.settings.floatingMode || keyboardHidden) {
+      conn.setFloatingBounds(false, 0, 0, 0, 0, window.innerWidth, window.innerHeight);
+      return;
+    }
+    const box = keyboardBoxRef.current;
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    conn.setFloatingBounds(
+      true,
+      r.left,
+      r.top,
+      r.right,
+      r.bottom,
+      window.innerWidth,
+      window.innerHeight
+    );
+  }, [imeOnlyMode, state.settings.floatingMode, keyboardHidden]);
+
+  useEffect(() => {
+    if (!imeOnlyMode) return;
+    const id = requestAnimationFrame(() => syncFloatingToAndroid());
+    return () => cancelAnimationFrame(id);
+  }, [imeOnlyMode, syncFloatingToAndroid, floatingRect, activeLayout.id, state.size]);
+
+  // Clamp floating keyboard inside available bounds when floating mode turns on or window resizes
+  useEffect(() => {
+    if (!state.settings.floatingMode) return;
+    const clampToBounds = () => {
+      const stage = getStageSize();
+      const boxH = keyboardBoxRef.current?.offsetHeight ?? 270;
+      setFloatingRect((prev) => {
+        const w = Math.max(220, Math.min(Math.min(480, stage.width - 8), prev.width));
+        const x = Math.max(0, Math.min(Math.max(0, stage.width - w), prev.x));
+        const y = Math.max(0, Math.min(Math.max(0, stage.height - boxH), prev.y));
+        if (w === prev.width && x === prev.x && y === prev.y) return prev;
+        return { ...prev, width: w, x, y };
+      });
+    };
+    const raf = requestAnimationFrame(clampToBounds);
+    window.addEventListener('resize', clampToBounds);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', clampToBounds);
+    };
+  }, [state.settings.floatingMode, getStageSize]);
+
+  const startFloatingInteraction = useCallback(
+    (
+      mode: 'move' | 'resize-right' | 'resize-left' | 'resize-bottom' | 'resize-corner',
+      e: React.PointerEvent<HTMLElement>
+    ) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const initial = { ...floatingRectRef.current };
+      const stage = getStageSize();
+      const boxH = keyboardBoxRef.current?.offsetHeight ?? 270;
+
+      const onMove = (ev: PointerEvent) => {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        const maxW = Math.min(480, Math.max(240, stage.width - 8));
+
+        setFloatingRect(() => {
+          let nextX = initial.x;
+          let nextY = initial.y;
+          let nextW = initial.width;
+          let nextHScale = initial.heightScale;
+
+          if (mode === 'move') {
+            nextX = Math.max(0, Math.min(Math.max(0, stage.width - initial.width), initial.x + dx));
+            nextY = Math.max(0, Math.min(Math.max(0, stage.height - boxH), initial.y + dy));
+          } else {
+            if (mode === 'resize-right' || mode === 'resize-corner') {
+              nextW = Math.max(220, Math.min(maxW, Math.round(initial.width + dx)));
+              nextX = Math.max(0, Math.min(Math.max(0, stage.width - nextW), initial.x));
+            }
+            if (mode === 'resize-left') {
+              const candidateW = Math.max(220, Math.min(maxW, Math.round(initial.width - dx)));
+              const deltaW = candidateW - initial.width;
+              nextW = candidateW;
+              nextX = Math.max(0, Math.min(Math.max(0, stage.width - nextW), initial.x - deltaW));
+            }
+            if (mode === 'resize-bottom' || mode === 'resize-corner') {
+              nextHScale = Math.max(0.68, Math.min(1.55, Number((initial.heightScale + dy / 220).toFixed(2))));
+            }
+          }
+
+          return { x: nextX, y: nextY, width: nextW, heightScale: nextHScale };
+        });
+
+        if (imeOnlyMode) {
+          requestAnimationFrame(() => syncFloatingToAndroid());
+        }
+      };
+
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        const finalRect = floatingRectRef.current;
+        onUpdateState((prev) => ({
+          ...prev,
+          settings: {
+            ...prev.settings,
+            floatingX: Math.round(finalRect.x),
+            floatingY: Math.round(finalRect.y),
+            floatingWidthPx: Math.round(finalRect.width),
+            floatingHeightScale: Number(finalRect.heightScale.toFixed(2)),
+          },
+        }));
+        if (imeOnlyMode) {
+          requestAnimationFrame(() => syncFloatingToAndroid());
+        }
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    },
+    [getStageSize, imeOnlyMode, onUpdateState, syncFloatingToAndroid]
+  );
 
   const handleMatrixPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!state.effect.swipeTrailEnabled || !isPointerDownMatrix || !matrixRef.current) return;
@@ -1146,7 +1386,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       : 'stroke-[1.85]';
 
   const containerWidthClass = state.settings.floatingMode
-    ? 'max-w-[330px] mx-auto rounded-2xl shadow-2xl border border-white/15'
+    ? 'rounded-2xl shadow-2xl border border-white/25'
     : state.settings.oneHandedMode === 'left'
     ? 'w-[86%] mr-auto rounded-r-2xl'
     : state.settings.oneHandedMode === 'right'
@@ -1155,13 +1395,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
   const innerContainerWidthClass = imeOnlyMode
     ? state.settings.floatingMode
-      ? 'max-w-[340px] mx-auto rounded-2xl shadow-2xl border border-white/15'
+      ? 'rounded-2xl shadow-2xl border border-white/25'
       : state.settings.oneHandedMode === 'left'
       ? 'w-[86%] mr-auto rounded-r-2xl'
       : state.settings.oneHandedMode === 'right'
       ? 'w-[86%] ml-auto rounded-l-2xl'
       : 'w-full'
     : containerWidthClass;
+
+  const activeHeightScale = state.settings.floatingMode ? floatingRect.heightScale : 1;
 
   return (
     <div
@@ -1293,32 +1535,113 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         </button>
       ) : (
         <div
-          className={`relative overflow-hidden transition-all duration-200 select-none ${innerContainerWidthClass}`}
-          style={{
-            paddingBottom: `${state.size.marginBottomPx}px`,
-            paddingLeft: `${state.size.marginLeftPx}px`,
-            paddingRight: `${state.size.marginRightPx}px`,
-          }}
+          ref={stageRef}
+          className={
+            state.settings.floatingMode
+              ? imeOnlyMode
+                ? 'fixed inset-0 pointer-events-none z-40'
+                : 'relative w-full h-[430px] rounded-2xl bg-slate-100/80 border border-dashed border-slate-300 overflow-hidden'
+              : undefined
+          }
         >
-          {/* Theme Background Layer */}
-          <ThemeBackgroundLayer config={resolvedBackground} />
+          {state.settings.floatingMode && !imeOnlyMode && (
+            <div className="absolute top-2 left-3 right-3 flex items-center justify-between text-[11px] text-slate-500 pointer-events-none">
+              <span>Floating Canvas · ড্র্যাগ করে সরান এবং কোণা/পাশ টেনে ছোট-বড় করুন</span>
+              <span className="font-mono-tabular">
+                {Math.round(floatingRect.width)}px × {Math.round(floatingRect.heightScale * 100)}%
+              </span>
+            </div>
+          )}
 
-          {/* Suggestion Bar */}
-          {state.settings.showSuggestionBar && (
-            <div
-              className={`relative z-10 flex items-center gap-1.5 px-2 border-b border-white/10 overflow-hidden ${
-                activeTheme.suggestionBar.animation === 'shimmer'
-                  ? 'animate-talgol-shimmer'
-                  : activeTheme.suggestionBar.animation === 'pulse_glow'
-                  ? 'animate-pulse'
-                  : ''
-              }`}
-              style={{
-                height: `${state.size.suggestionBarHeightPx}px`,
-                backgroundColor: activeTheme.suggestionBar.backgroundColor,
-                color: activeTheme.suggestionBar.textColor,
-              }}
-            >
+          <div
+            ref={keyboardBoxRef}
+            className={`relative overflow-hidden select-none pointer-events-auto ${innerContainerWidthClass}`}
+            style={{
+              ...(state.settings.floatingMode
+                ? {
+                    position: 'absolute',
+                    left: `${floatingRect.x}px`,
+                    top: `${floatingRect.y}px`,
+                    width: `${floatingRect.width}px`,
+                  }
+                : {}),
+              paddingBottom: `${state.size.marginBottomPx}px`,
+              paddingLeft: `${state.size.marginLeftPx}px`,
+              paddingRight: `${state.size.marginRightPx}px`,
+            }}
+          >
+            {/* Theme Background Layer */}
+            <ThemeBackgroundLayer config={resolvedBackground} />
+
+            {/* Floating Mode Top Drag & Size Controls Bar */}
+            {state.settings.floatingMode && (
+              <div className="relative z-20 h-6 px-2 bg-slate-950/75 backdrop-blur-md text-white flex items-center justify-between gap-2 border-b border-white/10">
+                <div
+                  onPointerDown={(e) => startFloatingInteraction('move', e)}
+                  className="flex-1 h-full flex items-center gap-1.5 cursor-grab active:cursor-grabbing touch-none"
+                  title="ড্র্যাগ করে যেকোনো জায়গায় সরান"
+                >
+                  <Move className="w-3 h-3 text-teal-400 shrink-0" />
+                  <GripHorizontal className="w-3.5 h-3.5 opacity-80 shrink-0" />
+                  <span className="text-[10px] font-semibold tracking-tight opacity-85 truncate">
+                    Move · {Math.round(floatingRect.width)}×{Math.round(floatingRect.heightScale * 100)}%
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const reset = { x: 16, y: imeOnlyMode ? 180 : 48, width: 320, heightScale: 1 };
+                      setFloatingRect(reset);
+                      onUpdateState((prev) => ({
+                        ...prev,
+                        settings: {
+                          ...prev.settings,
+                          floatingX: reset.x,
+                          floatingY: reset.y,
+                          floatingWidthPx: reset.width,
+                          floatingHeightScale: reset.heightScale,
+                        },
+                      }));
+                    }}
+                    className="w-5 h-5 rounded hover:bg-white/15 flex items-center justify-center"
+                    title="Reset Position & Size"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateState((prev) => ({
+                        ...prev,
+                        settings: { ...prev.settings, floatingMode: false },
+                      }))
+                    }
+                    className="w-5 h-5 rounded hover:bg-white/15 flex items-center justify-center"
+                    title="Dock Keyboard"
+                  >
+                    <Minimize2 className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Suggestion Bar */}
+            {state.settings.showSuggestionBar && (
+              <div
+                className={`relative z-10 flex items-center gap-1.5 px-2 border-b border-white/10 overflow-hidden ${
+                  activeTheme.suggestionBar.animation === 'shimmer'
+                    ? 'animate-talgol-shimmer'
+                    : activeTheme.suggestionBar.animation === 'pulse_glow'
+                    ? 'animate-pulse'
+                    : ''
+                }`}
+                style={{
+                  height: `${Math.max(32, Math.round(state.size.suggestionBarHeightPx * activeHeightScale))}px`,
+                  backgroundColor: activeTheme.suggestionBar.backgroundColor,
+                  color: activeTheme.suggestionBar.textColor,
+                }}
+              >
               {/* Suggestion Bar Media (GIF / Video) */}
               {activeTheme.suggestionBar.mediaType === 'gif' && activeTheme.suggestionBar.mediaUrl && (
                 <img
@@ -1614,21 +1937,29 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 ) : (
                   /* Default Clean Typing State: Horizontally Scrollable Predictions + Quick Voice Mic */
                   <div className="flex items-center gap-1.5 min-w-max">
-                    {suggestions.map((word) => (
-                      <button
-                        key={word}
-                        type="button"
-                        onClick={() => {
-                          if (state.sound.enabled && state.sound.suggestionSoundId) {
-                            playBuiltInSound('pop', state.sound.volume / 100);
-                          }
-                          insertStringAtCursor(word + ' ');
-                        }}
-                        className="px-3 py-1 rounded-lg hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
-                      >
-                        {word}
-                      </button>
-                    ))}
+                    {suggestions.map((word) => {
+                      const canReplacePrefix =
+                        currentTypedWord.length > 0 &&
+                        word.toLowerCase().startsWith(currentTypedWord.toLowerCase());
+                      return (
+                        <button
+                          key={word}
+                          type="button"
+                          onClick={() => {
+                            if (state.sound.enabled && state.sound.suggestionSoundId) {
+                              playBuiltInSound('pop', state.sound.volume / 100);
+                            }
+                            insertStringAtCursor(
+                              word + ' ',
+                              canReplacePrefix ? currentTypedWord.length : 0
+                            );
+                          }}
+                          className="px-3 py-1 rounded-lg hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+                        >
+                          {word}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -1927,7 +2258,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             )}
 
             {activeLayout.rows.map((row, rIdx) => {
-              const rowH = row.heightPx ?? state.size.rowHeightPx;
+              const rowH = Math.max(
+                28,
+                Math.round((row.heightPx ?? state.size.rowHeightPx) * activeHeightScale)
+              );
               const hGap =
                 row.horizontalGap ??
                 activeTheme.keyStyle.horizontalGapOverride ??
@@ -1973,9 +2307,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       ? activeTheme.specialKeyTextColor
                       : mergedKeyStyle.textColor;
 
-                    const finalHeight =
-                      mergedKeyStyle.heightOverride ?? key.heightPx ?? rowH;
-                    const finalFont = mergedKeyStyle.fontSize || state.size.fontSizePx;
+                    const baseHeight = mergedKeyStyle.heightOverride ?? key.heightPx ?? (row.heightPx ?? state.size.rowHeightPx);
+                    const finalHeight = Math.max(26, Math.round(baseHeight * activeHeightScale));
+                    const finalFont = Math.max(
+                      11,
+                      Math.round((mergedKeyStyle.fontSize || state.size.fontSizePx) * Math.min(1.18, Math.max(0.84, activeHeightScale)))
+                    );
                     const widthFlex = key.width ?? 1;
                     const explicitWidthPx =
                       mergedKeyStyle.widthOverride ?? key.widthPx;
@@ -2223,6 +2560,46 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             })}
             </div>
           </div>
+
+          {/* Floating Mode Bottom Drag Handle + Side/Bottom/Corner Resize Handles */}
+          {state.settings.floatingMode && (
+            <>
+              <div
+                onPointerDown={(e) => startFloatingInteraction('resize-left', e)}
+                className="absolute top-6 bottom-5 left-0 w-2 cursor-ew-resize z-30 touch-none hover:bg-teal-400/35"
+                title="Drag to resize width"
+              />
+              <div
+                onPointerDown={(e) => startFloatingInteraction('resize-right', e)}
+                className="absolute top-6 bottom-5 right-0 w-2 cursor-ew-resize z-30 touch-none hover:bg-teal-400/35"
+                title="Drag to resize width"
+              />
+              <div className="relative z-20 h-5 px-2 bg-slate-950/70 flex items-center justify-between border-t border-white/10">
+                <div
+                  onPointerDown={(e) => startFloatingInteraction('resize-bottom', e)}
+                  className="w-12 h-full flex items-center justify-start cursor-ns-resize touch-none text-[10px] text-slate-300"
+                  title="লম্বায় ছোট-বড় করুন"
+                >
+                  ↕ H
+                </div>
+                <div
+                  onPointerDown={(e) => startFloatingInteraction('move', e)}
+                  className="flex-1 h-full flex items-center justify-center cursor-grab active:cursor-grabbing touch-none"
+                  title="ড্র্যাগ করে সরান"
+                >
+                  <span className="w-10 h-1 rounded-full bg-white/45 block" />
+                </div>
+                <div
+                  onPointerDown={(e) => startFloatingInteraction('resize-corner', e)}
+                  className="w-10 h-full flex items-center justify-end cursor-nwse-resize touch-none text-[11px] text-teal-300 font-bold"
+                  title="পাশ ও লম্বায় সাইজ পরিবর্তন করুন"
+                >
+                  ⤢
+                </div>
+              </div>
+            </>
+          )}
+        </div>
         </div>
       )}
 

@@ -9,6 +9,11 @@ export interface TalGolNativeBridge {
   getPackageVersion?: () => string;
   startVoiceRecognition?: (lang: string) => void;
   stopVoiceRecognition?: () => void;
+  hasMainStoragePermission?: () => boolean;
+  requestMainStoragePermission?: () => void;
+  saveBackupFile?: (folderType: 'theme' | 'layout' | 'settings', fileName: string, jsonContent: string) => string;
+  listBackupFiles?: (folderType: 'theme' | 'layout' | 'settings') => string;
+  readBackupFile?: (folderType: 'theme' | 'layout' | 'settings', fileName: string) => string;
 }
 
 export interface TalGolIMEConnectionBridge {
@@ -23,6 +28,29 @@ export interface TalGolIMEConnectionBridge {
   startVoiceRecognition?: (lang: string) => void;
   stopVoiceRecognition?: () => void;
   deleteVoiceChunks?: (chunksJson: string) => number;
+  setFloatingBounds?: (
+    floating: boolean,
+    leftCss: number,
+    topCss: number,
+    rightCss: number,
+    bottomCss: number,
+    viewportWidth: number,
+    viewportHeight: number
+  ) => void;
+}
+
+export interface NativeBackupFileEntry {
+  name: string;
+  path: string;
+  modifiedAt: number;
+  size: number;
+}
+
+export interface NativeSaveResult {
+  ok: boolean;
+  path?: string;
+  error?: string;
+  usedFallback?: boolean;
 }
 
 declare global {
@@ -107,5 +135,73 @@ export function stopNativeAndroidVoice(): void {
     window.TalGolNativeIME?.stopVoiceRecognition?.();
   } catch {
     // ignore
+  }
+}
+
+export function hasNativeMainStoragePermission(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return Boolean(window.TalGolNativeIME?.hasMainStoragePermission?.());
+  } catch {
+    return false;
+  }
+}
+
+export function requestNativeMainStoragePermission(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.TalGolNativeIME?.requestMainStoragePermission?.();
+  } catch {
+    // ignore
+  }
+}
+
+export function saveNativeBackupFile(
+  folderType: 'theme' | 'layout' | 'settings',
+  fileName: string,
+  data: unknown
+): NativeSaveResult | null {
+  if (typeof window === 'undefined' || !window.TalGolNativeIME?.saveBackupFile) {
+    return null;
+  }
+  try {
+    const raw = window.TalGolNativeIME.saveBackupFile(
+      folderType,
+      fileName,
+      JSON.stringify(data, null, 2)
+    );
+    return JSON.parse(raw) as NativeSaveResult;
+  } catch {
+    return { ok: false, error: 'Failed to write to TalGol storage' };
+  }
+}
+
+export function listNativeBackupFiles(
+  folderType: 'theme' | 'layout' | 'settings'
+): NativeBackupFileEntry[] {
+  if (typeof window === 'undefined' || !window.TalGolNativeIME?.listBackupFiles) {
+    return [];
+  }
+  try {
+    const raw = window.TalGolNativeIME.listBackupFiles(folderType);
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as NativeBackupFileEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function readNativeBackupFile(
+  folderType: 'theme' | 'layout' | 'settings',
+  fileName: string
+): string | null {
+  if (typeof window === 'undefined' || !window.TalGolNativeIME?.readBackupFile) {
+    return null;
+  }
+  try {
+    const raw = window.TalGolNativeIME.readBackupFile(folderType, fileName);
+    return raw || null;
+  } catch {
+    return null;
   }
 }
