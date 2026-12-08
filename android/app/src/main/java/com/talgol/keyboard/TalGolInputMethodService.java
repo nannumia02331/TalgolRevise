@@ -307,6 +307,18 @@ public class TalGolInputMethodService extends InputMethodService {
         }
 
         @JavascriptInterface
+        public String getTextBeforeCursor(int maxChars) {
+            InputConnection ic = getCurrentInputConnection();
+            if (ic == null) return "";
+            try {
+                CharSequence seq = ic.getTextBeforeCursor(Math.max(1, Math.min(512, maxChars)), 0);
+                return seq != null ? seq.toString() : "";
+            } catch (Exception ignored) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
         public void setFloatingBounds(
                 boolean floating,
                 float leftCss,

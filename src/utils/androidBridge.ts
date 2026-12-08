@@ -28,6 +28,7 @@ export interface TalGolIMEConnectionBridge {
   startVoiceRecognition?: (lang: string) => void;
   stopVoiceRecognition?: () => void;
   deleteVoiceChunks?: (chunksJson: string) => number;
+  getTextBeforeCursor?: (maxChars: number) => string;
   setFloatingBounds?: (
     floating: boolean,
     leftCss: number,

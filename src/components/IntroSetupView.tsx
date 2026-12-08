@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ChevronRight, Keyboard, Settings2, Smartphone } from 'lucide-react';
+import { Check, ChevronRight, Settings2, Smartphone } from 'lucide-react';
 import {
   checkNativeImeStatus,
   openNativeImePicker,
@@ -63,9 +63,11 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
         {/* Left Identity Column */}
         <div className="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-8 flex flex-col justify-between relative overflow-hidden">
           <div className="relative z-10">
-            <div className="w-12 h-12 rounded-2xl bg-teal-600 flex items-center justify-center mb-6">
-              <Keyboard className="w-6 h-6 text-white" />
-            </div>
+            <img
+              src="/assets/aistudio/TalGol_Keyboard_icon_f85245ba.png"
+              alt="TalGol Keyboard App Icon"
+              className="w-16 h-16 rounded-2xl object-cover mb-6 shadow-lg border border-white/15"
+            />
             <h1 className="text-3xl font-bold tracking-tight text-balance">
               TalGol Keyboard
             </h1>

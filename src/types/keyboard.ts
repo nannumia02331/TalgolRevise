@@ -70,6 +70,13 @@ export type KeyRole =
   | 'lang'
   | 'action';
 
+export interface KeyBehaviorConfig {
+  afterPunctuation?: string;
+  atSentenceStart?: string;
+  afterVowelOrKar?: string;
+  afterConsonant?: string;
+}
+
 export interface KeyboardKey {
   id: string;
   label: string;
@@ -81,6 +88,7 @@ export interface KeyboardKey {
   tapAction?: LongPressAction;
   longPressAction: LongPressAction;
   longPressOutput?: string;
+  behavior?: KeyBehaviorConfig;
   // Per-key geometry overrides (optional; falls back to row/global defaults)
   width?: number; // flex weight or px width if widthUnit === 'px'; default weight 1 (e.g. 1 = standard, 1.5 = wide, 4 = spacebar)
   widthPx?: number; // explicit px width when customized in Size/Layout tab

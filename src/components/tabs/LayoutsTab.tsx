@@ -14,6 +14,7 @@ import {
   Upload,
 } from 'lucide-react';
 import {
+  KeyBehaviorConfig,
   KeyboardKey,
   KeyboardLayout,
   KeyboardRow,
@@ -402,6 +403,27 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
       rows: lay.rows.map((r) => ({
         ...r,
         keys: r.keys.map((k) => (k.id === selectedKey.id ? { ...k, [field]: value } : k)),
+      })),
+    }));
+  };
+
+  const updateKeyBehaviorField = (field: keyof KeyBehaviorConfig, value: string) => {
+    if (!selectedKey) return;
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) => ({
+        ...r,
+        keys: r.keys.map((k) =>
+          k.id === selectedKey.id
+            ? {
+                ...k,
+                behavior: {
+                  ...(k.behavior ?? {}),
+                  [field]: value,
+                },
+              }
+            : k
+        ),
       })),
     }));
   };
@@ -1137,6 +1159,68 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-mono-tabular"
                 />
               </label>
+            </div>
+
+            {/* Contextual Key Behavior Options */}
+            <div className="pt-4 border-t border-slate-100 space-y-3">
+              <div>
+                <h4 className="text-xs font-bold text-slate-900">
+                  Key Behavior (প্রেক্ষাপট অনুযায়ী আউটপুট)
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  খালি রাখলে সাধারণ Single Press আউটপুট কাজ করবে; লিখলে আগের অক্ষর/অবস্থান অনুযায়ী স্বয়ংক্রিয়ভাবে আউটপুট বদলাবে
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label>
+                  <span className="text-xs font-medium text-slate-700 block mb-1">
+                    1. Punctuation এর পরে (After Punctuation)
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedKey.behavior?.afterPunctuation ?? ''}
+                    onChange={(e) => updateKeyBehaviorField('afterPunctuation', e.target.value)}
+                    placeholder="যেমন: । , ! ? এর পর কী হবে"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  />
+                </label>
+                <label>
+                  <span className="text-xs font-medium text-slate-700 block mb-1">
+                    2. Sentence এর শুরুতে (At Sentence Start)
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedKey.behavior?.atSentenceStart ?? ''}
+                    onChange={(e) => updateKeyBehaviorField('atSentenceStart', e.target.value)}
+                    placeholder="যেমন: অ বা Capital A"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  />
+                </label>
+                <label>
+                  <span className="text-xs font-medium text-slate-700 block mb-1">
+                    3. স্বরবর্ণ / কার চিহ্নের / Vowel এর পরে
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedKey.behavior?.afterVowelOrKar ?? ''}
+                    onChange={(e) => updateKeyBehaviorField('afterVowelOrKar', e.target.value)}
+                    placeholder="যেমন: অ, আ, া বা a, e, i, o, u এর পর"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  />
+                </label>
+                <label>
+                  <span className="text-xs font-medium text-slate-700 block mb-1">
+                    4. ব্যঞ্জনবর্ণ / Consonant এর পরে
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedKey.behavior?.afterConsonant ?? ''}
+                    onChange={(e) => updateKeyBehaviorField('afterConsonant', e.target.value)}
+                    placeholder="যেমন: ক-হ বা consonant এর পর (যেমন া)"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  />
+                </label>
+              </div>
             </div>
           </div>
         )}

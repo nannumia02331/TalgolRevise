@@ -105,6 +105,51 @@ function evaluateMathExpression(rawExpr: string): string | null {
   return null;
 }
 
+function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): string | null {
+  const b = key.behavior;
+  if (!b) return null;
+  if (!b.afterPunctuation && !b.atSentenceStart && !b.afterVowelOrKar && !b.afterConsonant) {
+    return null;
+  }
+
+  // 1. Sentence Start: start of input, whitespace-only, after newline, or after sentence-ending punctuation + spaces
+  const isStartOrNewline =
+    beforeCursor.length === 0 || /^\s*$/.test(beforeCursor) || /\n[ \t]*$/.test(beforeCursor);
+  const isAfterSentenceEndSpace = /[.!?।][ \t]+$/.test(beforeCursor);
+  if (isStartOrNewline || isAfterSentenceEndSpace) {
+    if (b.atSentenceStart) return b.atSentenceStart;
+    if (isAfterSentenceEndSpace && b.afterPunctuation) return b.afterPunctuation;
+    return null;
+  }
+
+  // 2. After Punctuation (directly after punctuation or punctuation followed by space)
+  if (/[.,!?;:।'"()[\]{}\-—…/\\@#%&*+=<>~`][ \t]*$/.test(beforeCursor)) {
+    return b.afterPunctuation || null;
+  }
+
+  // Check immediate character right before cursor (non-whitespace)
+  const lastChar = beforeCursor.slice(-1);
+  if (!lastChar || /\s/.test(lastChar)) {
+    return null;
+  }
+
+  // 3. After Vowel or Bengali Kar Sign (স্বরবর্ণ বা কার চিহ্ন বা English vowel)
+  if (/[\u0985-\u0994\u098C\u09E0\u09E1\u09BE-\u09CC\u09D7aeiouAEIOU]/.test(lastChar)) {
+    return b.afterVowelOrKar || null;
+  }
+
+  // 4. After Consonant (ব্যঞ্জনবর্ণ বা English consonant)
+  if (
+    /[\u0995-\u09B9\u09CE\u09DC-\u09DF\u0981-\u0983\u09CDbcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/.test(
+      lastChar
+    )
+  ) {
+    return b.afterConsonant || null;
+  }
+
+  return null;
+}
+
 const BANGLA_SUGGESTIONS = [
   'আমি',
   'বাংলা',
@@ -1083,6 +1128,20 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           output = key.triplePress;
           replaceCount = prev.insertedLen;
           nextTapCount = 3;
+        }
+      }
+
+      if (nextTapCount === 1 && !isShiftActive && key.behavior) {
+        const nativeBefore = imeOnlyMode
+          ? getNativeImeConnection()?.getTextBeforeCursor?.(64)
+          : undefined;
+        const beforeText =
+          imeOnlyMode && typeof nativeBefore === 'string'
+            ? nativeBefore
+            : text.slice(0, cursor);
+        const contextual = resolveContextualKeyOutput(key, beforeText);
+        if (contextual) {
+          output = contextual;
         }
       }
 
