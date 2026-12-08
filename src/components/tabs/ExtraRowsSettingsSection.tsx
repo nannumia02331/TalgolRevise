@@ -63,6 +63,10 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
   const { settings } = state;
   const numberKeys = settings.numberRowKeys ?? DEFAULT_NUMBER_ROW_KEYS;
   const editingKeys = settings.textEditingRowKeys ?? DEFAULT_TEXT_EDITING_ROW_KEYS;
+  const numberRowHeight =
+    settings.numberRowHeightPx ?? Math.max(30, Math.round(state.size.rowHeightPx * 0.82));
+  const textEditingRowHeight =
+    settings.textEditingRowHeightPx ?? Math.max(30, Math.round(state.size.rowHeightPx * 0.76));
 
   const [numberEditorOpen, setNumberEditorOpen] = useState(false);
   const [selectedNumKeyId, setSelectedNumKeyId] = useState<string>(numberKeys[0]?.id ?? '');
@@ -214,6 +218,40 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
           >
             <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
           </button>
+        </div>
+
+        {/* Number Row Height Control */}
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700">Number Row Height</span>
+            <span className="font-mono-tabular font-bold text-teal-700">
+              {numberRowHeight} px
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <input
+              type="range"
+              min={24}
+              max={72}
+              value={numberRowHeight}
+              onChange={(e) =>
+                updateSettings({ numberRowHeightPx: Number(e.target.value) })
+              }
+              className="flex-1 accent-teal-600"
+            />
+            <input
+              type="number"
+              min={24}
+              max={72}
+              value={numberRowHeight}
+              onChange={(e) =>
+                updateSettings({
+                  numberRowHeightPx: Math.max(24, Math.min(72, Number(e.target.value) || 38)),
+                })
+              }
+              className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular text-right"
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -435,6 +473,43 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
           >
             <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
           </button>
+        </div>
+
+        {/* Text Editing Tools Row Height Control */}
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700">Text Editing Tools Row Height</span>
+            <span className="font-mono-tabular font-bold text-teal-700">
+              {textEditingRowHeight} px
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <input
+              type="range"
+              min={24}
+              max={72}
+              value={textEditingRowHeight}
+              onChange={(e) =>
+                updateSettings({ textEditingRowHeightPx: Number(e.target.value) })
+              }
+              className="flex-1 accent-teal-600"
+            />
+            <input
+              type="number"
+              min={24}
+              max={72}
+              value={textEditingRowHeight}
+              onChange={(e) =>
+                updateSettings({
+                  textEditingRowHeightPx: Math.max(
+                    24,
+                    Math.min(72, Number(e.target.value) || 36)
+                  ),
+                })
+              }
+              className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular text-right"
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">

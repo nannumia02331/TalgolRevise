@@ -396,6 +396,7 @@ export interface AppSettings {
   autoCapitalize: boolean;
   showSuggestionBar: boolean;
   hideToolsWhileTyping: boolean;
+  guessMissingLetters?: boolean;
   spacebarCursorSwipe?: boolean;
   keyboardGesturesEnabled?: boolean;
   keyboardGestures?: KeyGestureBinding[];
@@ -407,8 +408,10 @@ export interface AppSettings {
   oneHandedMode: 'off' | 'left' | 'right';
   voiceLang: 'bn-BD' | 'en-US';
   showNumberRow?: boolean;
+  numberRowHeightPx?: number;
   numberRowKeys?: KeyboardKey[];
   showTextEditingRow?: boolean;
+  textEditingRowHeightPx?: number;
   textEditingRowKeys?: KeyboardKey[];
   defaultLayouts: DefaultLayoutAssignments;
 }

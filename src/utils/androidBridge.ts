@@ -1,5 +1,7 @@
 import { TalGolState } from '../types/keyboard';
 
+export type BackupFolderType = 'theme' | 'layout' | 'sitting' | 'settings';
+
 export interface TalGolNativeBridge {
   openInputMethodSettings?: () => void;
   showInputMethodPicker?: () => void;
@@ -11,10 +13,11 @@ export interface TalGolNativeBridge {
   startVoiceRecognition?: (lang: string) => void;
   stopVoiceRecognition?: () => void;
   hasMainStoragePermission?: () => boolean;
+  ensureTalGolFoldersExist?: () => void;
   requestMainStoragePermission?: () => void;
-  saveBackupFile?: (folderType: 'theme' | 'layout' | 'settings', fileName: string, jsonContent: string) => string;
-  listBackupFiles?: (folderType: 'theme' | 'layout' | 'settings') => string;
-  readBackupFile?: (folderType: 'theme' | 'layout' | 'settings', fileName: string) => string;
+  saveBackupFile?: (folderType: BackupFolderType, fileName: string, jsonContent: string) => string;
+  listBackupFiles?: (folderType: BackupFolderType) => string;
+  readBackupFile?: (folderType: BackupFolderType, fileName: string) => string;
 }
 
 export interface TalGolIMEConnectionBridge {
@@ -36,6 +39,12 @@ export interface TalGolIMEConnectionBridge {
   stopVoiceRecognition?: () => void;
   deleteVoiceChunks?: (chunksJson: string) => number;
   getTextBeforeCursor?: (maxChars: number) => string;
+  queryWordSuggestions?: (
+    lang: string,
+    typedWord: string,
+    guessMissingLetters: boolean,
+    limit: number
+  ) => string;
   setFloatingBounds?: (
     floating: boolean,
     leftCss: number,
@@ -59,6 +68,7 @@ export interface NativeSaveResult {
   path?: string;
   error?: string;
   usedFallback?: boolean;
+  needsPermission?: boolean;
 }
 
 declare global {
@@ -157,6 +167,15 @@ export function hasNativeMainStoragePermission(): boolean {
   }
 }
 
+export function ensureNativeTalGolFolders(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.TalGolNativeIME?.ensureTalGolFoldersExist?.();
+  } catch {
+    // ignore
+  }
+}
+
 export function requestNativeMainStoragePermission(): void {
   if (typeof window === 'undefined') return;
   try {
@@ -167,7 +186,7 @@ export function requestNativeMainStoragePermission(): void {
 }
 
 export function saveNativeBackupFile(
-  folderType: 'theme' | 'layout' | 'settings',
+  folderType: BackupFolderType,
   fileName: string,
   data: unknown
 ): NativeSaveResult | null {
@@ -187,7 +206,7 @@ export function saveNativeBackupFile(
 }
 
 export function listNativeBackupFiles(
-  folderType: 'theme' | 'layout' | 'settings'
+  folderType: BackupFolderType
 ): NativeBackupFileEntry[] {
   if (typeof window === 'undefined' || !window.TalGolNativeIME?.listBackupFiles) {
     return [];
@@ -202,7 +221,7 @@ export function listNativeBackupFiles(
 }
 
 export function readNativeBackupFile(
-  folderType: 'theme' | 'layout' | 'settings',
+  folderType: BackupFolderType,
   fileName: string
 ): string | null {
   if (typeof window === 'undefined' || !window.TalGolNativeIME?.readBackupFile) {

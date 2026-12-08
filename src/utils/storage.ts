@@ -104,10 +104,17 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         INITIAL_TALGOL_STATE.settings.keyboardGesturesEnabled,
       keyboardGestures:
         partial.settings?.keyboardGestures ?? INITIAL_TALGOL_STATE.settings.keyboardGestures,
+      numberRowHeightPx:
+        partial.settings?.numberRowHeightPx ?? INITIAL_TALGOL_STATE.settings.numberRowHeightPx,
       numberRowKeys:
         partial.settings?.numberRowKeys ?? INITIAL_TALGOL_STATE.settings.numberRowKeys,
+      textEditingRowHeightPx:
+        partial.settings?.textEditingRowHeightPx ??
+        INITIAL_TALGOL_STATE.settings.textEditingRowHeightPx,
       textEditingRowKeys:
         partial.settings?.textEditingRowKeys ?? INITIAL_TALGOL_STATE.settings.textEditingRowKeys,
+      guessMissingLetters:
+        partial.settings?.guessMissingLetters ?? INITIAL_TALGOL_STATE.settings.guessMissingLetters,
       defaultLayouts: {
         ...INITIAL_TALGOL_STATE.settings.defaultLayouts,
         ...(partial.settings?.defaultLayouts ?? {}),

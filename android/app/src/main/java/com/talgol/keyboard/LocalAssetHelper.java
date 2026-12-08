@@ -91,6 +91,7 @@ public final class LocalAssetHelper {
         if (lower.endsWith(".wav")) return "audio/wav";
         if (lower.endsWith(".mp3")) return "audio/mpeg";
         if (lower.endsWith(".ogg")) return "audio/ogg";
+        if (lower.endsWith(".wasm")) return "application/wasm";
         return "application/octet-stream";
     }
 }

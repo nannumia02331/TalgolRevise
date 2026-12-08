@@ -16,6 +16,7 @@ import {
   TalGolState,
 } from '../../types/keyboard';
 import {
+  ensureNativeTalGolFolders,
   hasNativeMainStoragePermission,
   isRunningInsideAndroidApk,
   listNativeBackupFiles,
@@ -31,7 +32,7 @@ interface BackupTabProps {
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
 }
 
-type BackupFolder = 'theme' | 'layout' | 'settings';
+type BackupFolder = 'theme' | 'layout' | 'sitting';
 
 export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) => {
   const [selectedThemeId, setSelectedThemeId] = useState<string>(
@@ -52,23 +53,49 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
   const [nativeFiles, setNativeFiles] = useState<Record<BackupFolder, NativeBackupFileEntry[]>>({
     theme: [],
     layout: [],
-    settings: [],
+    sitting: [],
   });
   const [pickerFolder, setPickerFolder] = useState<BackupFolder | null>(null);
 
   const themeFileInputRef = useRef<HTMLInputElement | null>(null);
   const layoutFileInputRef = useRef<HTMLInputElement | null>(null);
   const settingsFileInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingBackupRef = useRef<{
+    folder: BackupFolder;
+    fileName: string;
+    payload: unknown;
+  } | null>(null);
+
+  const showStatus = useCallback((type: 'success' | 'error', text: string) => {
+    setStatusMessage({ type, text });
+  }, []);
 
   const refreshNativeStatus = useCallback(() => {
     if (!isRunningInsideAndroidApk()) return;
-    setHasStoragePerm(hasNativeMainStoragePermission());
+    const permGranted = hasNativeMainStoragePermission();
+    setHasStoragePerm(permGranted);
+    if (permGranted) {
+      ensureNativeTalGolFolders();
+      if (pendingBackupRef.current) {
+        const pending = pendingBackupRef.current;
+        pendingBackupRef.current = null;
+        const retryRes = saveNativeBackupFile(pending.folder, pending.fileName, pending.payload);
+        if (retryRes?.ok) {
+          showStatus(
+            'success',
+            `সংরক্ষিত হয়েছে: ${retryRes.path || `TalGol/${pending.folder}/${pending.fileName}`}`
+          );
+        } else if (retryRes && !retryRes.ok) {
+          showStatus('error', retryRes.error || 'ফাইল সেভ করা যায়নি');
+        }
+      }
+    }
     setNativeFiles({
       theme: listNativeBackupFiles('theme'),
       layout: listNativeBackupFiles('layout'),
-      settings: listNativeBackupFiles('settings'),
+      sitting: listNativeBackupFiles('sitting'),
     });
-  }, []);
+  }, [showStatus]);
 
   useEffect(() => {
     refreshNativeStatus();
@@ -76,10 +103,6 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [refreshNativeStatus]);
-
-  const showStatus = (type: 'success' | 'error', text: string) => {
-    setStatusMessage({ type, text });
-  };
 
   const sanitizeFileBase = (name: string, fallback: string) => {
     const clean = name.trim().replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '');
@@ -100,6 +123,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           'success',
           `সংরক্ষিত হয়েছে: ${nativeResult.path || `TalGol/${folder}/${fileName}`}`
         );
+      } else if (nativeResult.needsPermission) {
+        pendingBackupRef.current = { folder, fileName, payload };
+        showStatus(
+          'error',
+          `ফোনের TalGol/${folder}/ ফোল্ডারে সেভ করতে 'All files access' অনুমতি চালু করুন — অনুমতি দিলেই ফাইলটি স্বয়ংক্রিয়ভাবে সেভ হবে`
+        );
+        requestNativeMainStoragePermission();
       } else {
         showStatus('error', nativeResult.error || 'ফাইল সেভ করা যায়নি');
       }
@@ -158,7 +188,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
       sound: state.sound,
       textShortcuts: state.textShortcuts,
     };
-    performSave('settings', 'talgol_settings_backup', settingsBundle);
+    performSave('sitting', 'talgol_sitting_backup', settingsBundle);
   };
 
   const applyImportedJson = (folder: BackupFolder, rawText: string, fileLabel: string) => {
@@ -356,7 +386,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 মোবাইলের main storage-এর <span className="font-semibold text-slate-700">TalGol</span> ফোল্ডারের{' '}
                 <span className="font-mono-tabular text-slate-700">theme</span>,{' '}
                 <span className="font-mono-tabular text-slate-700">layout</span> ও{' '}
-                <span className="font-mono-tabular text-slate-700">settings</span> ফোল্ডারে সেভ ও রিস্টোর করুন
+                <span className="font-mono-tabular text-slate-700">sitting</span> ফোল্ডারে সেভ ও রিস্টোর করুন
               </p>
             </div>
           </div>
@@ -423,7 +453,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
         ref={settingsFileInputRef}
         type="file"
         accept=".json,application/json"
-        onChange={(e) => handleFileInput('settings', e)}
+        onChange={(e) => handleFileInput('sitting', e)}
         className="hidden"
       />
 
@@ -610,13 +640,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </div>
                 <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
                   <Folder className="w-3 h-3 text-slate-400" />
-                  <span>TalGol/settings/</span>
+                  <span>TalGol/sitting/</span>
                   <span>·</span>
                   <span>Rules, Size, Effect &amp; Sound</span>
                   {inApk && (
                     <>
                       <span>·</span>
-                      <span className="font-mono-tabular">{nativeFiles.settings.length} files</span>
+                      <span className="font-mono-tabular">{nativeFiles.sitting.length} files</span>
                     </>
                   )}
                 </div>
@@ -637,7 +667,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             <div className="sm:col-span-3">
               <button
                 type="button"
-                onClick={() => triggerImport('settings')}
+                onClick={() => triggerImport('sitting')}
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -646,10 +676,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             </div>
           </div>
 
-          {pickerFolder === 'settings' && (
+          {pickerFolder === 'sitting' && (
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/settings/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-slate-800">TalGol/sitting/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => settingsFileInputRef.current?.click()}
@@ -660,11 +690,11 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </button>
               </div>
               <div className="space-y-1 max-h-40 overflow-y-auto">
-                {nativeFiles.settings.map((f) => (
+                {nativeFiles.sitting.map((f) => (
                   <button
                     key={f.name}
                     type="button"
-                    onClick={() => handleImportFromNativeFolder('settings', f.name)}
+                    onClick={() => handleImportFromNativeFolder('sitting', f.name)}
                     className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>

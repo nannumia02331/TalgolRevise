@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -157,6 +158,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (isMainStorageWritable()) {
+            ensureTalGolFolders();
+        }
         if (webView != null) {
             webView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
         }
@@ -216,10 +220,25 @@ public class MainActivity extends Activity {
         return checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
     }
 
+    private void ensureTalGolFolders() {
+        try {
+            File base = new File(Environment.getExternalStorageDirectory(), "TalGol");
+            String[] subs = new String[]{"theme", "layout", "sitting"};
+            for (String sub : subs) {
+                File dir = new File(base, sub);
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
     private String sanitizeFolder(String folderType) {
         if ("theme".equalsIgnoreCase(folderType)) return "theme";
         if ("layout".equalsIgnoreCase(folderType)) return "layout";
-        return "settings";
+        if ("sitting".equalsIgnoreCase(folderType) || "settings".equalsIgnoreCase(folderType)) return "sitting";
+        return "sitting";
     }
 
     private String sanitizeFileName(String fileName, String folder) {
@@ -334,6 +353,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void ensureTalGolFoldersExist() {
+            if (isMainStorageWritable()) {
+                ensureTalGolFolders();
+            }
+        }
+
+        @JavascriptInterface
         public void requestMainStoragePermission() {
             runOnUiThread(() -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -365,64 +391,41 @@ public class MainActivity extends Activity {
             String content = jsonContent == null ? "{}" : jsonContent;
 
             try {
-                if (isMainStorageWritable()) {
-                    File rootDir = new File(Environment.getExternalStorageDirectory(), "TalGol/" + safeFolder);
-                    if (!rootDir.exists()) {
-                        rootDir.mkdirs();
-                    }
-                    File outFile = new File(rootDir, safeName);
-                    try (FileOutputStream fos = new FileOutputStream(outFile, false)) {
-                        fos.write(content.getBytes(StandardCharsets.UTF_8));
-                        fos.flush();
-                    }
-                    res.put("ok", true);
-                    res.put("path", "TalGol/" + safeFolder + "/" + safeName);
+                if (!isMainStorageWritable()) {
+                    res.put("ok", false);
+                    res.put("needsPermission", true);
+                    res.put(
+                            "error",
+                            "ফোনের main storage-এর TalGol/" + safeFolder + "/ ফোল্ডারে সেভ করতে 'All files access' অনুমতি দিন"
+                    );
                     return res.toString();
                 }
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ContentResolver resolver = getContentResolver();
-                    String relPath = Environment.DIRECTORY_DOCUMENTS + "/TalGol/" + safeFolder + "/";
-                    Uri collection = MediaStore.Files.getContentUri("external");
-
-                    try {
-                        resolver.delete(
-                                collection,
-                                MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?",
-                                new String[]{relPath, safeName}
-                        );
-                    } catch (Exception ignored) {
-                    }
-
-                    ContentValues values = new ContentValues();
-                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
-                    values.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
-                    values.put(MediaStore.MediaColumns.RELATIVE_PATH, relPath);
-
-                    Uri itemUri = resolver.insert(collection, values);
-                    if (itemUri != null) {
-                        try (OutputStream os = resolver.openOutputStream(itemUri)) {
-                            if (os != null) {
-                                os.write(content.getBytes(StandardCharsets.UTF_8));
-                                os.flush();
-                            }
-                        }
-                        res.put("ok", true);
-                        res.put("usedFallback", true);
-                        res.put("path", "Documents/TalGol/" + safeFolder + "/" + safeName);
-                        return res.toString();
-                    }
+                ensureTalGolFolders();
+                File rootDir = new File(Environment.getExternalStorageDirectory(), "TalGol/" + safeFolder);
+                if (!rootDir.exists() && !rootDir.mkdirs()) {
+                    res.put("ok", false);
+                    res.put("error", "TalGol/" + safeFolder + " ফোল্ডার তৈরি করা যায়নি");
+                    return res.toString();
                 }
 
-                File appDir = new File(getExternalFilesDir(null), "TalGol/" + safeFolder);
-                if (!appDir.exists()) appDir.mkdirs();
-                File outFile = new File(appDir, safeName);
+                File outFile = new File(rootDir, safeName);
                 try (FileOutputStream fos = new FileOutputStream(outFile, false)) {
                     fos.write(content.getBytes(StandardCharsets.UTF_8));
                     fos.flush();
                 }
+
+                try {
+                    MediaScannerConnection.scanFile(
+                            MainActivity.this,
+                            new String[]{outFile.getAbsolutePath()},
+                            new String[]{"application/json"},
+                            null
+                    );
+                } catch (Exception ignored) {
+                }
+
                 res.put("ok", true);
-                res.put("usedFallback", true);
                 res.put("path", "TalGol/" + safeFolder + "/" + safeName);
                 return res.toString();
             } catch (Exception e) {
@@ -452,6 +455,23 @@ public class MainActivity extends Activity {
                             obj.put("modifiedAt", f.lastModified());
                             obj.put("size", f.length());
                             arr.put(obj);
+                        }
+                    }
+                }
+
+                if ("sitting".equals(safeFolder)) {
+                    File legacyDir = new File(Environment.getExternalStorageDirectory(), "TalGol/settings");
+                    if (legacyDir.exists() && legacyDir.isDirectory() && legacyDir.canRead()) {
+                        File[] files = legacyDir.listFiles((dir, name) -> name.toLowerCase().endsWith(".json"));
+                        if (files != null) {
+                            for (File f : files) {
+                                JSONObject obj = new JSONObject();
+                                obj.put("name", f.getName());
+                                obj.put("path", "TalGol/settings/" + f.getName());
+                                obj.put("modifiedAt", f.lastModified());
+                                obj.put("size", f.length());
+                                arr.put(obj);
+                            }
                         }
                     }
                 }
@@ -502,6 +522,15 @@ public class MainActivity extends Activity {
                 if (rootFile.exists() && rootFile.canRead()) {
                     try (FileInputStream fis = new FileInputStream(rootFile)) {
                         return readAllBytes(fis);
+                    }
+                }
+
+                if ("sitting".equals(safeFolder)) {
+                    File legacyFile = new File(new File(Environment.getExternalStorageDirectory(), "TalGol/settings"), safeName);
+                    if (legacyFile.exists() && legacyFile.canRead()) {
+                        try (FileInputStream fis = new FileInputStream(legacyFile)) {
+                            return readAllBytes(fis);
+                        }
                     }
                 }
 

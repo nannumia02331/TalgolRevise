@@ -143,6 +143,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onChange: (v: boolean) => updateSettings({ floatingMode: v }),
             },
             {
+              label: 'Guess Missing Letters (অক্ষর ছাড়াই শব্দ অনুমান)',
+              desc: 'Vowel বা অক্ষর বাদ দিয়ে টাইপ করলেও সম্পূর্ণ শব্দ অনুমান করে (যেমন nsary→necessary, Thks→Thanks)',
+              checked: settings.guessMissingLetters !== false,
+              onChange: (v: boolean) => updateSettings({ guessMissingLetters: v }),
+            },
+            {
               label: 'Spacebar Cursor Swipe (ডানে-বামে সোয়াইপ)',
               desc: 'Spacebar-এ ডানে বা বামে swipe করে লেখার cursor ডানে-বামে সরান',
               checked: settings.spacebarCursorSwipe !== false,

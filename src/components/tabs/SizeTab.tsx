@@ -115,6 +115,28 @@ export const SizeTab: React.FC<SizeTabProps> = ({
     }));
   };
 
+  const updateAllLayoutRowsHeight = (heightPx: number) => {
+    const safeHeight = Math.max(28, Math.min(92, Number(heightPx) || 48));
+    onUpdateState((prev) => ({
+      ...prev,
+      size: { ...prev.size, rowHeightPx: safeHeight },
+      layouts: prev.layouts.map((l) =>
+        l.id === layout.id
+          ? {
+              ...l,
+              rows: l.rows.map((r) => ({
+                ...r,
+                heightPx: safeHeight,
+                keys: r.keys.map((k) =>
+                  k.heightPx !== undefined ? { ...k, heightPx: undefined } : k
+                ),
+              })),
+            }
+          : l
+      ),
+    }));
+  };
+
   const updateKeyDimensions = (keyId: string, patch: Partial<KeyboardKey>) => {
     onUpdateState((prev) => ({
       ...prev,
@@ -145,12 +167,12 @@ export const SizeTab: React.FC<SizeTabProps> = ({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <SliderWithInput
-            label="Keyboard Row Height"
+            label={`Keyboard Row Height (${layout.name})`}
             unit="px"
             value={state.size.rowHeightPx}
             min={32}
             max={84}
-            onChange={(v) => updateSize({ rowHeightPx: v })}
+            onChange={updateAllLayoutRowsHeight}
           />
           <SliderWithInput
             label="Key Width Scale"

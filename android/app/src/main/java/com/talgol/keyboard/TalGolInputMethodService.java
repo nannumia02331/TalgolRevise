@@ -36,6 +36,7 @@ public class TalGolInputMethodService extends InputMethodService {
 
     private WebView imeWebView;
     private NativeVoiceRecognizer voiceRecognizer;
+    private WordSuggestionDbHelper wordDbHelper;
     private ClipboardManager clipboardManager;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean floatingActive = false;
@@ -128,6 +129,7 @@ public class TalGolInputMethodService extends InputMethodService {
     public View onCreateInputView() {
         imeWebView = new WebView(this);
         voiceRecognizer = new NativeVoiceRecognizer(this, imeWebView);
+        wordDbHelper = new WordSuggestionDbHelper(this);
         clipboardManager = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
         if (clipboardManager != null) {
             try {
@@ -208,6 +210,10 @@ public class TalGolInputMethodService extends InputMethodService {
         if (voiceRecognizer != null) {
             voiceRecognizer.destroy();
             voiceRecognizer = null;
+        }
+        if (wordDbHelper != null) {
+            wordDbHelper.close();
+            wordDbHelper = null;
         }
         if (imeWebView != null) {
             imeWebView.destroy();
@@ -563,6 +569,19 @@ public class TalGolInputMethodService extends InputMethodService {
                 return seq != null ? seq.toString() : "";
             } catch (Exception ignored) {
                 return "";
+            }
+        }
+
+        @JavascriptInterface
+        public String queryWordSuggestions(String lang, String typedWord, boolean guessMissingLetters, int limit) {
+            if (wordDbHelper == null) {
+                wordDbHelper = new WordSuggestionDbHelper(TalGolInputMethodService.this);
+            }
+            try {
+                List<String> results = wordDbHelper.querySuggestions(lang, typedWord, guessMissingLetters, limit);
+                return new JSONArray(results).toString();
+            } catch (Exception ignored) {
+                return "[]";
             }
         }
 

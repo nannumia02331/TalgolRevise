@@ -47,6 +47,11 @@ import {
 } from '../utils/androidBridge';
 import { parseCustomCss } from '../utils/cssParser';
 import { playBuiltInSound, playKeySound, playVoiceCueSound } from '../utils/soundEngine';
+import {
+  onSuggestionDbReady,
+  preloadSuggestionDatabases,
+  queryWordSuggestionsSync,
+} from '../utils/wordSuggestionEngine';
 import { ThemeBackgroundLayer } from './ThemeBackgroundLayer';
 import { getThemeVariantKeyOverride, SchemeMotifStickerSvg } from './ThemeVariantRenderers';
 
@@ -160,50 +165,6 @@ function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): str
   return null;
 }
 
-const BANGLA_SUGGESTIONS = [
-  'আমি',
-  'বাংলা',
-  'আমরা',
-  'আমার',
-  'আপনি',
-  'আমাদের',
-  'কিভাবে',
-  'কেমন',
-  'ধন্যবাদ',
-  'সুন্দর',
-  'ভালো',
-  'ভালোবাসা',
-  'বাংলাদেশ',
-  'গাইবান্ধা',
-  'তালগোল',
-  'কিবোর্ড',
-  'আজ',
-  'এখন',
-  'হ্যাঁ',
-  'না',
-  'স্বাগতম',
-  'শুভ',
-];
-const ENGLISH_SUGGESTIONS = [
-  'TalGol',
-  'Keyboard',
-  'Custom',
-  'Bangla',
-  'Hello',
-  'How',
-  'Thanks',
-  'Awesome',
-  'Today',
-  'Please',
-  'Good',
-  'Great',
-  'Settings',
-  'Theme',
-  'Layout',
-  'Voice',
-  'Typing',
-  'Welcome',
-];
 const EMOJI_LIST = [
   '😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊',
   '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😋', '😛', '😜', '🤪', '😝',
@@ -333,6 +294,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const [isPointerDownMatrix, setIsPointerDownMatrix] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [resizeInlineOpen, setResizeInlineOpen] = useState(false);
+  const [dbReadyTick, setDbReadyTick] = useState(0);
   const matrixRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const keyboardBoxRef = useRef<HTMLDivElement | null>(null);
@@ -398,6 +360,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     );
   }, [activeTheme, activeLayout]);
 
+  useEffect(() => {
+    preloadSuggestionDatabases();
+    return onSuggestionDbReady(() => setDbReadyTick((n) => n + 1));
+  }, []);
+
   const renderedRows = useMemo(() => {
     const extra: KeyboardLayout['rows'] = [];
     if (
@@ -407,9 +374,16 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     ) {
       const editKeys = state.settings.textEditingRowKeys ?? DEFAULT_TEXT_EDITING_ROW_KEYS;
       if (editKeys.length > 0) {
+        const editH = Math.max(
+          24,
+          Math.min(
+            72,
+            state.settings.textEditingRowHeightPx ?? Math.round(state.size.rowHeightPx * 0.76)
+          )
+        );
         extra.push({
           id: '__extra_edit_row__',
-          heightPx: Math.max(30, Math.round(state.size.rowHeightPx * 0.76)),
+          heightPx: editH,
           keys: editKeys,
         });
       }
@@ -417,9 +391,16 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     if (state.settings.showNumberRow && activeLayout.category === 'custom') {
       const numKeys = state.settings.numberRowKeys ?? DEFAULT_NUMBER_ROW_KEYS;
       if (numKeys.length > 0) {
+        const numH = Math.max(
+          24,
+          Math.min(
+            72,
+            state.settings.numberRowHeightPx ?? Math.round(state.size.rowHeightPx * 0.82)
+          )
+        );
         extra.push({
           id: '__extra_num_row__',
-          heightPx: Math.max(30, Math.round(state.size.rowHeightPx * 0.82)),
+          heightPx: numH,
           keys: numKeys,
         });
       }
@@ -428,8 +409,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   }, [
     state.settings.showTextEditingRow,
     state.settings.textEditingRowKeys,
+    state.settings.textEditingRowHeightPx,
     state.settings.showNumberRow,
     state.settings.numberRowKeys,
+    state.settings.numberRowHeightPx,
     state.size.rowHeightPx,
     activeLayout.category,
     activeLayout.rows,
@@ -643,21 +626,30 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       if (imeOnlyMode) {
         const conn = getNativeImeConnection();
         if (conn) {
-          const newBefore = finalText.slice(0, nextCursor);
-          let commonPrefixLen = 0;
-          const maxCheck = Math.min(prevBefore.length, newBefore.length);
-          while (commonPrefixLen < maxCheck && prevBefore[commonPrefixLen] === newBefore[commonPrefixLen]) {
-            commonPrefixLen++;
-          }
-          const deleteCount = prevBefore.length - commonPrefixLen;
-          const commitChunk = newBefore.slice(commonPrefixLen);
-          if (deleteCount > 0 && conn.replaceText) {
-            conn.replaceText(deleteCount, commitChunk);
-          } else if (deleteCount > 0 && conn.deleteSurrounding) {
-            conn.deleteSurrounding(deleteCount, 0);
-            if (commitChunk) conn.commitText?.(commitChunk);
-          } else if (commitChunk) {
-            conn.commitText?.(commitChunk);
+          if (replaceBeforeCount > 0 && prevBefore.length < replaceBeforeCount) {
+            if (conn.replaceText) {
+              conn.replaceText(replaceBeforeCount, str);
+            } else {
+              conn.deleteSurrounding?.(replaceBeforeCount, 0);
+              if (str) conn.commitText?.(str);
+            }
+          } else {
+            const newBefore = finalText.slice(0, nextCursor);
+            let commonPrefixLen = 0;
+            const maxCheck = Math.min(prevBefore.length, newBefore.length);
+            while (commonPrefixLen < maxCheck && prevBefore[commonPrefixLen] === newBefore[commonPrefixLen]) {
+              commonPrefixLen++;
+            }
+            const deleteCount = prevBefore.length - commonPrefixLen;
+            const commitChunk = newBefore.slice(commonPrefixLen);
+            if (deleteCount > 0 && conn.replaceText) {
+              conn.replaceText(deleteCount, commitChunk);
+            } else if (deleteCount > 0 && conn.deleteSurrounding) {
+              conn.deleteSurrounding(deleteCount, 0);
+              if (commitChunk) conn.commitText?.(commitChunk);
+            } else if (commitChunk) {
+              conn.commitText?.(commitChunk);
+            }
           }
         }
       }
@@ -1790,21 +1782,31 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   }, [activeLayout]);
 
   const currentTypedWord = useMemo(() => {
-    const before = text.slice(0, cursor);
-    const match = before.match(/([^\s\n]+)$/);
+    let before = text.slice(0, cursor);
+    if (imeOnlyMode) {
+      const nativeBefore = getNativeImeConnection()?.getTextBeforeCursor?.(64);
+      if (typeof nativeBefore === 'string') {
+        before = nativeBefore;
+      }
+    }
+    const match = before.match(/([^\s\n.,!?;:()"'[\]{}]+)$/);
     return match ? match[1] : '';
-  }, [text, cursor]);
+  }, [text, cursor, imeOnlyMode]);
 
   const suggestions = useMemo(() => {
-    const pool = resolvedLayoutLang === 'bn' ? BANGLA_SUGGESTIONS : ENGLISH_SUGGESTIONS;
-    const prefix = currentTypedWord.trim();
-    if (!prefix) return pool.slice(0, 10);
-    const lowerPrefix = prefix.toLowerCase();
-    const matches = pool.filter((w) => w.toLowerCase().startsWith(lowerPrefix));
-    if (matches.length >= 4) return matches.slice(0, 10);
-    const remaining = pool.filter((w) => !matches.includes(w));
-    return [...matches, ...remaining].slice(0, 10);
-  }, [resolvedLayoutLang, currentTypedWord]);
+    void dbReadyTick;
+    return queryWordSuggestionsSync(
+      resolvedLayoutLang,
+      currentTypedWord,
+      state.settings.guessMissingLetters !== false,
+      12
+    );
+  }, [
+    dbReadyTick,
+    resolvedLayoutLang,
+    currentTypedWord,
+    state.settings.guessMissingLetters,
+  ]);
 
   const liveCalcState = useMemo(() => {
     if (activeLayout.category !== 'calculator') return null;
@@ -2109,12 +2111,29 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             min={34}
             max={74}
             value={state.size.rowHeightPx}
-            onChange={(e) =>
+            onChange={(e) => {
+              const nextHeight = Number(e.target.value);
               onUpdateState((prev) => ({
                 ...prev,
-                size: { ...prev.size, rowHeightPx: Number(e.target.value) },
-              }))
-            }
+                size: { ...prev.size, rowHeightPx: nextHeight },
+                layouts: prev.layouts.map((l) =>
+                  l.id === activeLayout.id
+                    ? {
+                        ...l,
+                        rows: l.rows.map((r) => ({
+                          ...r,
+                          heightPx: nextHeight,
+                          keys: r.keys.map((k) => {
+                            if (k.heightPx === undefined) return k;
+                            const { heightPx: _omitted, ...rest } = k;
+                            return rest;
+                          }),
+                        })),
+                      }
+                    : l
+                ),
+              }));
+            }}
             className="flex-1 accent-teal-600"
           />
           <button
@@ -2541,9 +2560,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   /* Default Clean Typing State: Horizontally Scrollable Predictions + Quick Voice Mic */
                   <div className="flex items-center gap-1.5 min-w-max">
                     {suggestions.map((word) => {
-                      const canReplacePrefix =
-                        currentTypedWord.length > 0 &&
-                        word.toLowerCase().startsWith(currentTypedWord.toLowerCase());
+                      const canReplaceTyped = currentTypedWord.length > 0;
                       return (
                         <button
                           key={word}
@@ -2554,7 +2571,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             }
                             insertStringAtCursor(
                               word + ' ',
-                              canReplacePrefix ? currentTypedWord.length : 0
+                              canReplaceTyped ? currentTypedWord.length : 0
                             );
                           }}
                           className="px-3 py-1 rounded-lg hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
@@ -3108,7 +3125,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       : mergedKeyStyle.textColor;
 
                     const baseHeight = mergedKeyStyle.heightOverride ?? key.heightPx ?? (row.heightPx ?? state.size.rowHeightPx);
-                    const finalHeight = Math.max(26, Math.round(baseHeight * activeHeightScale));
+                    const finalHeight = Math.max(24, Math.round(baseHeight * activeHeightScale));
                     const finalFont = Math.max(
                       11,
                       Math.round((mergedKeyStyle.fontSize || state.size.fontSizePx) * Math.min(1.18, Math.max(0.84, activeHeightScale)))

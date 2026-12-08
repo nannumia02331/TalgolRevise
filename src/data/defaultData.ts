@@ -2232,9 +2232,12 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     oneHandedMode: 'off',
     voiceLang: 'bn-BD',
     showNumberRow: false,
+    numberRowHeightPx: 38,
     numberRowKeys: DEFAULT_NUMBER_ROW_KEYS,
     showTextEditingRow: false,
+    textEditingRowHeightPx: 36,
     textEditingRowKeys: DEFAULT_TEXT_EDITING_ROW_KEYS,
+    guessMissingLetters: true,
     defaultLayouts: {
       main: 'layout-bn-talgol',
       numpad: 'layout-numpad-default',
