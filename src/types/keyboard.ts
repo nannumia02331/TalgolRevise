@@ -155,7 +155,12 @@ export type BackdropPatternType =
   | 'fireflies'
   | 'lucky_coins'
   | 'tropical_beach'
-  | 'cyber_grid';
+  | 'cyber_grid'
+  | 'daisy_meadow'
+  | 'plaid_red'
+  | 'omnom_green'
+  | 'scrapbook_pastel'
+  | 'petal_hearts';
 
 export interface LayoutBackgroundConfig {
   type: BackgroundMediaType;
@@ -231,7 +236,22 @@ export type ThemeVariantId =
   | 'holly_gloss'
   | 'velvet_berry'
   | 'gingerbread_stitch'
-  | 'cyber_christmas';
+  | 'cyber_christmas'
+  | 'daisy_meadow'
+  | 'mint_cocoa'
+  | 'plaid_cozy'
+  | 'neon_xmas'
+  | 'omnom_frog'
+  | 'monster_pearl'
+  | 'evergreen_neon'
+  | 'lime_citrus'
+  | 'demon_magenta'
+  | 'deep_space'
+  | 'kpop_scrapbook'
+  | 'kpop_galaxy'
+  | 'kpop_dream'
+  | 'kpop_sunny'
+  | 'rose_hearts';
 
 export interface KeyboardTheme {
   id: string;

@@ -384,6 +384,224 @@ export const SchemeMotifStickerSvg: React.FC<{
     );
   }
 
+  if (variant === 'daisy_meadow') {
+    if (role === 'space') {
+      return (
+        <svg viewBox="0 0 64 28" className={className} aria-hidden="true">
+          <path d="M10 22 Q16 10 26 14 Q20 22 10 22 Z" fill="#2E6F5E" />
+          <path d="M10 22 Q10 11 18 7 Q20 15 10 22 Z" fill="#1E5245" />
+        </svg>
+      );
+    }
+    if (role === 'enter') {
+      return (
+        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+          <path d="M8 26 Q18 14 28 10 Q24 24 8 26 Z" fill="#2E6F5E" />
+          <path d="M10 25 Q12 13 20 8 Q20 19 10 25 Z" fill="#43967D" />
+        </svg>
+      );
+    }
+    return null;
+  }
+
+  if (variant === 'mint_cocoa') {
+    if (role === 'space') {
+      return <span className="text-[11px] font-bold tracking-wide text-white">★ MERRY ★</span>;
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <rect x="11" y="14" width="14" height="12" rx="3" fill="#DC2626" stroke="#7F1D1D" strokeWidth="1.2" />
+        <path d="M25 16 H27.5 A2 2 0 0 1 27.5 22 H25" fill="none" stroke="#DC2626" strokeWidth="2" />
+        <ellipse cx="18" cy="14" rx="6" ry="2.2" fill="#FFFBEB" />
+      </svg>
+    );
+  }
+
+  if (variant === 'plaid_cozy') {
+    if (role === 'space') {
+      return <span className="text-[11px] font-bold italic text-white">Cozy Vibes</span>;
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <rect x="10" y="13" width="16" height="14" rx="2.5" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1" />
+        <line x1="18" y1="13" x2="18" y2="27" stroke="#FACC15" strokeWidth="2.2" />
+        <line x1="10" y1="20" x2="26" y2="20" stroke="#FACC15" strokeWidth="2.2" />
+      </svg>
+    );
+  }
+
+  if (variant === 'neon_xmas' || variant === 'evergreen_neon') {
+    if (role === 'space') {
+      return (
+        <span className={`text-[11px] font-bold tracking-wide ${variant === 'neon_xmas' ? 'text-white' : 'text-emerald-200'}`}>
+          {variant === 'neon_xmas' ? 'Merry Xmas' : 'Merry Christmas'}
+        </span>
+      );
+    }
+    if (role === 'shift') {
+      return (
+        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+          <path d="M10 23 Q18 8 26 23 Z" fill="none" stroke={variant === 'neon_xmas' ? '#EC4899' : '#22C55E'} strokeWidth="2" />
+          <circle cx="26" cy="21" r="2.2" fill="#FACC15" />
+        </svg>
+      );
+    }
+    if (role === 'enter') {
+      return (
+        <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+          <polygon points="18,7 21,14 28,15 23,20 24,27 18,24 12,27 13,20 8,15 15,14" fill="none" stroke="#FACC15" strokeWidth="1.8" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <polygon points="18,8 10,26 26,26" fill="none" stroke="#22C55E" strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (variant === 'omnom_frog') {
+    if (role === 'space') {
+      return (
+        <svg viewBox="0 0 64 28" className={className} aria-hidden="true">
+          <circle cx="32" cy="16" r="10" fill="#84CC16" stroke="#1F2937" strokeWidth="1.6" />
+          <circle cx="28" cy="13" r="3" fill="#FFFFFF" stroke="#1F2937" strokeWidth="1.2" />
+          <circle cx="36" cy="13" r="3" fill="#FFFFFF" stroke="#1F2937" strokeWidth="1.2" />
+          <circle cx="28.5" cy="13" r="1.2" fill="#111827" />
+          <circle cx="35.5" cy="13" r="1.2" fill="#111827" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <circle cx="18" cy="20" r="10" fill="#84CC16" stroke="#1F2937" strokeWidth="1.5" />
+        <circle cx="14.5" cy="16" r="3" fill="#FFFFFF" stroke="#1F2937" strokeWidth="1.2" />
+        <circle cx="21.5" cy="16" r="3" fill="#FFFFFF" stroke="#1F2937" strokeWidth="1.2" />
+        <circle cx="15" cy="16" r="1.1" fill="#111827" />
+        <circle cx="21" cy="16" r="1.1" fill="#111827" />
+      </svg>
+    );
+  }
+
+  if (variant === 'monster_pearl') {
+    if (role === 'space') {
+      return (
+        <svg viewBox="0 0 64 28" className={className} aria-hidden="true">
+          <circle cx="32" cy="15" r="10" fill="#84CC16" stroke="#365314" strokeWidth="1.4" />
+          <circle cx="32" cy="13" r="4.5" fill="#FFFFFF" />
+          <circle cx="32" cy="13" r="2.2" fill="#0F766E" />
+          <circle cx="16" cy="17" r="7" fill="#06B6D4" />
+          <circle cx="48" cy="17" r="7" fill="#A855F7" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <circle cx="18" cy="19" r="9.5" fill={role === 'shift' ? '#38BDF8' : '#84CC16'} stroke="#1E293B" strokeWidth="1.3" />
+        <circle cx="18" cy="17" r="3.5" fill="#FFFFFF" />
+        <circle cx="18" cy="17" r="1.6" fill="#0F172A" />
+      </svg>
+    );
+  }
+
+  if (variant === 'lime_citrus') {
+    if (role === 'space') {
+      return (
+        <svg viewBox="0 0 64 28" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="16" rx="6" ry="9" fill="#22C55E" />
+          <circle cx="33" cy="10" r="4.5" fill="#4ADE80" />
+          <polygon points="36,9 40,10.5 36,12" fill="#F97316" />
+          <circle cx="34.5" cy="9.5" r="1" fill="#111827" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <circle cx="18" cy="18" r="10.5" fill="#84CC16" stroke="#FFFFFF" strokeWidth="1.6" />
+        <circle cx="18" cy="18" r="7.5" fill="#ECFCCB" />
+        <circle cx="18" cy="18" r="1.8" fill="#84CC16" />
+      </svg>
+    );
+  }
+
+  if (variant === 'deep_space') {
+    if (role === 'space') {
+      return (
+        <svg viewBox="0 0 64 28" className={className} aria-hidden="true">
+          <ellipse cx="32" cy="14" rx="22" ry="4" fill="none" stroke="#FDE68A" strokeWidth="1.6" />
+          <circle cx="32" cy="14" r="6" fill="#090D16" stroke="#F59E0B" strokeWidth="1.4" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <circle cx="18" cy="18" r="7" fill="#C4B5FD" stroke="#FFFFFF" strokeWidth="1.4" />
+        <ellipse cx="18" cy="18" rx="13" ry="4" fill="none" stroke="#93C5FD" strokeWidth="1.5" transform="rotate(-18 18 18)" />
+      </svg>
+    );
+  }
+
+  if (variant === 'kpop_scrapbook') {
+    if (role === 'space') {
+      return <span className="text-[11px] font-bold tracking-tight text-pink-500">My K-POP Note</span>;
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <polygon points="18,8 21,15 28,15 22,19 24,26 18,22 12,26 14,19 8,15 15,15" fill="#F9A8D4" stroke="#FFFFFF" strokeWidth="1.4" />
+      </svg>
+    );
+  }
+
+  if (variant === 'kpop_galaxy') {
+    if (role === 'space') {
+      return <span className="text-[11px] font-bold tracking-wide text-indigo-100">Galaxy K-POP</span>;
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <path d="M22 10 A7 7 0 1 0 27 22 A5.5 5.5 0 1 1 22 10 Z" fill="#C4B5FD" />
+      </svg>
+    );
+  }
+
+  if (variant === 'kpop_dream') {
+    if (role === 'space') {
+      return <span className="text-[11px] font-bold tracking-wide text-purple-900">Dream K-POP</span>;
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <path d="M18 25 C12 20, 9 15, 13 12 C15.5 10, 18 12, 18 14 C18 12, 20.5 10, 23 12 C27 15, 24 20, 18 25 Z" fill="#C084FC" />
+      </svg>
+    );
+  }
+
+  if (variant === 'kpop_sunny') {
+    if (role === 'space') {
+      return <span className="text-[11px] font-bold tracking-wide text-amber-800">Sunny K-POP</span>;
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <circle cx="18" cy="18" r="7" fill="#FACC15" stroke="#CA8A04" strokeWidth="1.2" />
+      </svg>
+    );
+  }
+
+  if (variant === 'rose_hearts') {
+    if (role === 'space') {
+      return (
+        <svg viewBox="0 0 64 28" className={className} aria-hidden="true">
+          <path d="M18 18 C15 15, 13 12, 16 10 C17.5 9, 18 10.5, 18 11 C18 10.5, 18.5 9, 20 10 C23 12, 21 15, 18 18 Z" fill="#FB7185" />
+          <path d="M34 21 C29 17, 26 13, 30 10 C32 8.5, 34 10.5, 34 11.5 C34 10.5, 36 8.5, 38 10 C42 13, 39 17, 34 21 Z" fill="#E11D48" />
+          <path d="M49 17 C46 14, 45 11, 47.5 9.5 C48.8 8.8, 49 10, 49 10.5 C49 10, 49.2 8.8, 50.5 9.5 C53 11, 52 14, 49 17 Z" fill="#FDA4AF" />
+        </svg>
+      );
+    }
+    return (
+      <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+        <path d="M18 25 C12 20, 9 15, 13 12 C15.5 10, 18 12, 18 14 C18 12, 20.5 10, 23 12 C27 15, 24 20, 18 25 Z" fill="#BE123C" />
+      </svg>
+    );
+  }
+
   return null;
 };
 
@@ -563,9 +781,15 @@ export function getThemeVariantKeyOverride(
       variant === 'pastel_stitch' ||
       variant === 'lucky_crimson' ||
       variant === 'tropical_beach' ||
-      variant === 'sunset_slate')
+      variant === 'sunset_slate' ||
+      variant === 'daisy_meadow' ||
+      variant === 'mint_cocoa' ||
+      variant === 'neon_xmas' ||
+      variant === 'evergreen_neon' ||
+      variant === 'lime_citrus' ||
+      variant === 'demon_magenta')
   ) {
-    const numColors: Record<string, { bg: string; fg: string; border: string }> = {
+    const numColors: Record<string, { bg: string; fg: string; border: string; shadow?: string }> = {
       arctic_igloo: { bg: '#63B3F2', fg: '#FFFFFF', border: '1px solid rgba(255,255,255,0.35)' },
       purple_lanterns: { bg: 'rgba(124, 77, 189, 0.82)', fg: '#FFFFFF', border: '1.5px solid rgba(255,255,255,0.75)' },
       strawberry_bear: { bg: '#F4729E', fg: '#4A1525', border: '1.5px solid rgba(255,255,255,0.85)' },
@@ -575,6 +799,22 @@ export function getThemeVariantKeyOverride(
       lucky_crimson: { bg: '#F59E0B', fg: '#FFFFFF', border: '1px solid rgba(254, 240, 138, 0.5)' },
       tropical_beach: { bg: '#8B5A2B', fg: '#FFFFFF', border: '1.5px solid #5C3A1B' },
       sunset_slate: { bg: 'rgba(88, 108, 102, 0.76)', fg: '#FFFFFF', border: '1.5px solid rgba(255,255,255,0.78)' },
+      daisy_meadow: { bg: '#FFE082', fg: '#2D3134', border: '1.5px solid #FFFFFF' },
+      mint_cocoa: { bg: '#C94A52', fg: '#FFFFFF', border: '1px solid rgba(255,255,255,0.4)' },
+      neon_xmas: {
+        bg: 'rgba(18, 22, 54, 0.88)',
+        fg: '#FFFFFF',
+        border: '1.5px solid #38BDF8',
+        shadow: '0 0 8px rgba(56, 189, 248, 0.65)',
+      },
+      evergreen_neon: {
+        bg: 'rgba(38, 12, 16, 0.85)',
+        fg: '#FFFFFF',
+        border: '1.5px solid #EF4444',
+        shadow: '0 0 8px rgba(239, 68, 68, 0.65)',
+      },
+      lime_citrus: { bg: '#7EC318', fg: '#FFFFFF', border: '1.5px solid rgba(255,255,255,0.85)' },
+      demon_magenta: { bg: '#E600D6', fg: '#FFFFFF', border: '1.5px solid #FFFFFF' },
     };
     const cfg = numColors[variant];
     if (cfg) {
@@ -583,6 +823,7 @@ export function getThemeVariantKeyOverride(
           backgroundColor: cfg.bg,
           color: cfg.fg,
           border: cfg.border,
+          ...(cfg.shadow ? { boxShadow: cfg.shadow } : {}),
         },
       };
     }
@@ -669,6 +910,127 @@ export function getThemeVariantKeyOverride(
         stickerRole: 'space',
       };
     }
+    if (variant === 'daisy_meadow') {
+      return {
+        stylePatch: { backgroundColor: '#FFD866', color: '#1E5245', border: '1.5px solid #FFFFFF' },
+        stickerVariant: 'daisy_meadow',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'mint_cocoa') {
+      return {
+        stylePatch: { backgroundColor: '#C94A52', color: '#FFFFFF' },
+        stickerVariant: 'mint_cocoa',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'plaid_cozy') {
+      return {
+        stylePatch: {
+          backgroundColor: '#166534',
+          color: '#FFFFFF',
+          border: '1.5px solid #14532D',
+          boxShadow: '0 3px 0 #052E16',
+        },
+        stickerVariant: 'plaid_cozy',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'neon_xmas') {
+      return {
+        stylePatch: {
+          backgroundColor: '#A855F7',
+          backgroundImage: 'linear-gradient(90deg, #EC4899 0%, #8B5CF6 100%)',
+          color: '#FFFFFF',
+          border: '1.5px solid #F9A8D4',
+          boxShadow: '0 0 10px rgba(236, 72, 153, 0.55)',
+        },
+        stickerVariant: 'neon_xmas',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'evergreen_neon') {
+      return {
+        stylePatch: {
+          backgroundColor: '#06321B',
+          color: '#ECFDF5',
+          border: '1.5px solid #22C55E',
+          boxShadow: '0 0 9px rgba(34, 197, 94, 0.55)',
+        },
+        stickerVariant: 'evergreen_neon',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'omnom_frog') {
+      return {
+        stylePatch: {
+          backgroundColor: '#ECFCCB',
+          color: '#1A2E05',
+          border: '1.5px solid #FFFFFF',
+        },
+        stickerVariant: 'omnom_frog',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'monster_pearl') {
+      return {
+        stylePatch: {
+          backgroundColor: '#1E293B',
+          color: '#FFFFFF',
+          border: '1.5px solid #E2E8F0',
+        },
+        stickerVariant: 'monster_pearl',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'lime_citrus') {
+      return {
+        stylePatch: { backgroundColor: '#7EC318', color: '#FFFFFF', border: '1.5px solid #FFFFFF' },
+        stickerVariant: 'lime_citrus',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'demon_magenta') {
+      return {
+        stylePatch: {
+          backgroundColor: '#9D174D',
+          backgroundImage: 'linear-gradient(90deg, #F59E0B 0%, #EC4899 55%, #7C3AED 100%)',
+          color: '#FFFFFF',
+          border: '1.5px solid #FFFFFF',
+        },
+      };
+    }
+    if (variant === 'deep_space') {
+      return {
+        stylePatch: {
+          backgroundColor: '#070B1E',
+          color: '#FDE68A',
+          border: '1.5px solid rgba(96, 165, 250, 0.78)',
+        },
+        stickerVariant: 'deep_space',
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'kpop_scrapbook' || variant === 'kpop_galaxy' || variant === 'kpop_dream' || variant === 'kpop_sunny') {
+      return {
+        stylePatch: {
+          backgroundColor: variant === 'kpop_galaxy' ? '#3B0764' : undefined,
+        },
+        stickerVariant: variant,
+        stickerRole: 'space',
+      };
+    }
+    if (variant === 'rose_hearts') {
+      return {
+        stylePatch: {
+          backgroundColor: '#FFF1F2',
+          color: '#BE123C',
+          border: '1.5px solid #FFFFFF',
+        },
+        stickerVariant: 'rose_hearts',
+        stickerRole: 'space',
+      };
+    }
   }
 
   // Corner stickers (Shift, Backspace, Symbol, Enter)
@@ -748,6 +1110,114 @@ export function getThemeVariantKeyOverride(
           color: '#451A03',
         },
         stickerVariant: 'lucky_crimson',
+        stickerRole: key.role,
+      };
+    }
+    if (variant === 'daisy_meadow') {
+      return {
+        stylePatch: {
+          backgroundColor: '#FFFFFF',
+          color: '#1E293B',
+        },
+        stickerVariant: key.role === 'enter' ? 'daisy_meadow' : undefined,
+        stickerRole: key.role === 'enter' ? 'enter' : undefined,
+      };
+    }
+    if (variant === 'mint_cocoa') {
+      return {
+        stylePatch: {
+          backgroundColor: 'transparent',
+          backgroundImage: 'none',
+          border: 'none',
+          boxShadow: 'none',
+        },
+        stickerVariant: 'mint_cocoa',
+        stickerRole: key.role,
+      };
+    }
+    if (variant === 'plaid_cozy') {
+      return {
+        stylePatch: {
+          backgroundColor: '#991B1B',
+          color: '#FFFFFF',
+          border: '1.5px solid #FCA5A5',
+        },
+        stickerVariant: 'plaid_cozy',
+        stickerRole: key.role,
+      };
+    }
+    if (variant === 'neon_xmas' || variant === 'evergreen_neon') {
+      const neonRing =
+        variant === 'neon_xmas'
+          ? key.role === 'shift'
+            ? '#22C55E'
+            : key.role === 'backspace'
+            ? '#38BDF8'
+            : '#FACC15'
+          : key.role === 'backspace' || key.role === 'enter'
+          ? '#EF4444'
+          : '#22C55E';
+      return {
+        stylePatch: {
+          backgroundColor: variant === 'neon_xmas' ? '#0D1026' : '#062614',
+          color: '#FFFFFF',
+          border: `1.5px solid ${neonRing}`,
+          boxShadow: `0 0 8px ${neonRing}70`,
+        },
+        stickerVariant: variant,
+        stickerRole: key.role,
+      };
+    }
+    if (variant === 'omnom_frog' || variant === 'lime_citrus') {
+      return {
+        stylePatch: {
+          backgroundColor: 'transparent',
+          backgroundImage: 'none',
+          border: 'none',
+          boxShadow: 'none',
+        },
+        stickerVariant: variant,
+        stickerRole: key.role,
+      };
+    }
+    if (variant === 'monster_pearl' || variant === 'deep_space') {
+      return {
+        stylePatch: {
+          backgroundColor: variant === 'deep_space' ? 'rgba(16, 26, 58, 0.72)' : '#1E293B',
+          color: '#FFFFFF',
+          border: variant === 'deep_space' ? '1.2px solid rgba(96, 165, 250, 0.72)' : '1.5px solid #E2E8F0',
+        },
+        stickerVariant: variant,
+        stickerRole: key.role,
+      };
+    }
+    if (variant === 'demon_magenta') {
+      return {
+        stylePatch: {
+          backgroundColor: '#E600D6',
+          color: '#FFFFFF',
+          border: '1.5px solid #FFFFFF',
+        },
+      };
+    }
+    if (variant === 'kpop_scrapbook' || variant === 'kpop_galaxy' || variant === 'kpop_dream' || variant === 'kpop_sunny') {
+      return {
+        stylePatch: {
+          backgroundColor: theme.specialKeyBgColor,
+        },
+        stickerVariant: variant,
+        stickerRole: key.role,
+      };
+    }
+    if (variant === 'rose_hearts') {
+      const isDarkCorner = key.role === 'backspace' || key.role === 'enter';
+      return {
+        stylePatch: {
+          backgroundColor: isDarkCorner ? '#4C1D95' : '#FFF1F2',
+          color: isDarkCorner ? '#FFFFFF' : '#9F1239',
+          border: '1.5px solid #FFFFFF',
+        },
+        stickerVariant: 'rose_hearts',
         stickerRole: key.role,
       };
     }

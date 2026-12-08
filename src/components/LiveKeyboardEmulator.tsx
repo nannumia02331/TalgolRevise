@@ -2190,6 +2190,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               'pine_holiday',
                               'strawberry_bear',
                               'tropical_beach',
+                              'daisy_meadow',
+                              'omnom_frog',
+                              'monster_pearl',
+                              'lime_citrus',
+                              'deep_space',
+                              'rose_hearts',
                             ].includes(theme.themeVariant) ? (
                               <SchemeMotifStickerSvg
                                 variant={theme.themeVariant}

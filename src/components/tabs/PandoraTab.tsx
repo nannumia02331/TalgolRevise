@@ -286,6 +286,21 @@ export const PandoraTab: React.FC<PandoraTabProps> = ({
       velvet_berry: 'Deep ruby crimson · Glossy berry keys · Evergreen corner tiles & blush spacebar',
       gingerbread_stitch: 'Warm gingerbread caramel · White dashed cookie-stitch borders · Cream corner tiles',
       cyber_christmas: 'Synthwave neon grid · Midnight navy keys · Glowing cyan & hot-pink neon rings',
+      daisy_meadow: 'Mint aqua daisy garden · Sunny yellow number & space pills · Lilac pastel keys',
+      mint_cocoa: 'Glacier mint snowflakes · Cranberry red number & spacebar keys · Cozy marshmallow mugs',
+      plaid_cozy: 'Classic red-black buffalo plaid · Ivory dashed-stitch keycaps · Evergreen Cozy Vibes bar',
+      neon_xmas: 'Midnight bokeh holiday lights · Cyan number & magenta letter rings · Neon Xmas glow',
+      omnom_frog: 'Vibrant lime frog backdrop · Frosted olive tiles · Playful green character stickers',
+      monster_pearl: 'Cosmic night sparkle · Glossy pearlescent round pills · Colorful monster stickers',
+      evergreen_neon: 'Deep pine black · Glowing emerald & crimson neon rings · Festive corner icons',
+      lime_citrus: 'Fresh lime zest backdrop · Bright kiwi number & space keys · Creamy citrus keycaps',
+      demon_magenta: 'Dark charcoal-fuchsia glow · Hot neon magenta number & corner pills · Smoked glass keys',
+      deep_space: 'Milky Way starfield · Translucent cosmos glass · Blue-rimmed keys & planet stickers',
+      kpop_scrapbook: 'Pastel scrapbook collage · Clean warm cream keys · Polaroid, star & ribbon accents',
+      kpop_galaxy: 'Deep galaxy violet cosmos · Iridescent indigo keys · Saturn, moon & Galaxy K-POP bar',
+      kpop_dream: 'Aurora pastel sky · Frosted pearlescent lavender glass · Mic, headphones & Dream K-POP bar',
+      kpop_sunny: 'Sunny golden-lemon clouds · Warm butter-cream keys · Kawaii sun & Sunny K-POP bar',
+      rose_hearts: 'Watercolor blush rose lace · Soft milky keys · Glossy crimson hearts & love envelope',
     };
     if (theme.themeVariant && summaries[theme.themeVariant]) {
       return summaries[theme.themeVariant];
@@ -309,7 +324,7 @@ export const PandoraTab: React.FC<PandoraTabProps> = ({
               Saved Schemes &amp; Visual Keyboard Styles
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              এক ট্যাপেই Scheme 1, 2 ও Scheme 10–24 সহ আপনার সেভ করা যেকোনো থিম Apply বা Edit করুন
+              এক ট্যাপেই Scheme 1–4 ও Scheme 10–40 সহ আপনার সেভ করা যেকোনো থিম Apply বা Edit করুন
             </p>
           </div>
 

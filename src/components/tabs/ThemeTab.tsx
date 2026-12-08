@@ -823,6 +823,12 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                               'pine_holiday',
                               'strawberry_bear',
                               'tropical_beach',
+                              'daisy_meadow',
+                              'omnom_frog',
+                              'monster_pearl',
+                              'lime_citrus',
+                              'deep_space',
+                              'rose_hearts',
                             ].includes(theme.themeVariant) ? (
                               <SchemeMotifStickerSvg
                                 variant={theme.themeVariant}
@@ -1015,6 +1021,11 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                 <option value="lucky_coins">Lucky Gold Coins</option>
                 <option value="tropical_beach">Tropical Beach Horizon</option>
                 <option value="cyber_grid">Synthwave Neon Grid</option>
+                <option value="daisy_meadow">Daisy Flower Garden</option>
+                <option value="plaid_red">Buffalo Plaid Flannel</option>
+                <option value="omnom_green">Playful Lime Monster</option>
+                <option value="scrapbook_pastel">Pastel K-Pop Scrapbook</option>
+                <option value="petal_hearts">Rose Petals &amp; Hearts</option>
               </select>
             </label>
 

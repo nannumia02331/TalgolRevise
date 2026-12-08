@@ -302,5 +302,118 @@ const BackdropPatternOverlay: React.FC<{ pattern: NonNullable<LayoutBackgroundCo
     );
   }
 
+  if (pattern === 'daisy_meadow') {
+    return (
+      <svg
+        viewBox="0 0 320 200"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-85"
+        aria-hidden="true"
+      >
+        {/* Top-left large white daisy */}
+        <g transform="translate(28, 36)">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-22"
+              rx="10"
+              ry="20"
+              fill="#FFFFFF"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="11" fill="#FBBF24" />
+        </g>
+        {/* Top-right flower */}
+        <g transform="translate(295, 22)">
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-16"
+              rx="8"
+              ry="15"
+              fill="#FFFFFF"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="8" fill="#F59E0B" />
+        </g>
+        {/* Bottom-right mid flower */}
+        <g transform="translate(210, 148)">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+            <ellipse
+              key={deg}
+              cx="0"
+              cy="-14"
+              rx="6.5"
+              ry="13"
+              fill="#FFFFFF"
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="7" fill="#FBBF24" />
+        </g>
+      </svg>
+    );
+  }
+
+  if (pattern === 'plaid_red') {
+    return (
+      <div
+        className="absolute inset-0 pointer-events-none opacity-80"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(90deg, rgba(10, 5, 5, 0.55) 0 26px, transparent 26px 52px), repeating-linear-gradient(0deg, rgba(10, 5, 5, 0.55) 0 26px, transparent 26px 52px)',
+        }}
+      />
+    );
+  }
+
+  if (pattern === 'omnom_green') {
+    return (
+      <svg
+        viewBox="0 0 320 200"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        aria-hidden="true"
+      >
+        <circle cx="242" cy="72" r="24" fill="#FFFFFF" stroke="#1F2937" strokeWidth="3" />
+        <circle cx="286" cy="74" r="25" fill="#FFFFFF" stroke="#1F2937" strokeWidth="3" />
+        <circle cx="248" cy="74" r="7.5" fill="#111827" />
+        <circle cx="280" cy="75" r="7.5" fill="#111827" />
+        <path d="M210 112 Q265 135 320 110" fill="none" stroke="#1F2937" strokeWidth="3" />
+        <polygon points="222,116 232,126 240,118" fill="#FFFFFF" stroke="#1F2937" strokeWidth="1.5" />
+      </svg>
+    );
+  }
+
+  if (pattern === 'scrapbook_pastel') {
+    return (
+      <div
+        className="absolute inset-0 pointer-events-none opacity-55"
+        style={{
+          backgroundImage:
+            'linear-gradient(12deg, rgba(191, 219, 254, 0.65) 0 18%, transparent 18%), radial-gradient(circle at 82% 18%, rgba(244, 114, 182, 0.55) 3px, transparent 4px), radial-gradient(circle at 18% 24%, rgba(96, 165, 250, 0.55) 2.5px, transparent 3.5px)',
+          backgroundSize: '100% 100%, 72px 72px, 84px 84px',
+        }}
+      />
+    );
+  }
+
+  if (pattern === 'petal_hearts') {
+    return (
+      <div
+        className="absolute inset-0 pointer-events-none opacity-45"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 22% 28%, rgba(244, 63, 94, 0.45) 4px, transparent 5px), radial-gradient(circle at 74% 68%, rgba(251, 113, 133, 0.5) 5px, transparent 6px), radial-gradient(circle at 48% 18%, rgba(225, 29, 72, 0.35) 3px, transparent 4px)',
+          backgroundSize: '96px 76px',
+        }}
+      />
+    );
+  }
+
   return null;
 };
