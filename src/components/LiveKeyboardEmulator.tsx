@@ -25,9 +25,15 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { DEFAULT_NUMBER_ROW_KEYS, DEFAULT_TEXT_EDITING_ROW_KEYS } from '../data/defaultData';
 import {
+  DEFAULT_KEYBOARD_GESTURES,
+  DEFAULT_NUMBER_ROW_KEYS,
+  DEFAULT_TEXT_EDITING_ROW_KEYS,
+} from '../data/defaultData';
+import {
+  GestureDirection,
   HomeTab,
+  KeyGestureSlot,
   KeyboardKey,
   KeyboardLayout,
   LayoutBackgroundConfig,
@@ -306,7 +312,18 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const simVoiceTimerRef = useRef<number | null>(null);
   const textRef = useRef(text);
+  const cursorRef = useRef(cursor);
+  cursorRef.current = cursor;
   const insertStringRef = useRef<(str: string, replaceBeforeCount?: number, isVoice?: boolean) => void>(() => {});
+  const keyGesturePointerRef = useRef<{
+    keyId: string;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastStepX: number;
+    spaceSwiped: boolean;
+    captured: boolean;
+  } | null>(null);
 
   // Key interaction state
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
@@ -528,6 +545,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
       setText(newText);
       const clamped = Math.max(0, Math.min(newText.length, newCursor));
+      cursorRef.current = clamped;
       setCursor(clamped);
       requestAnimationFrame(() => {
         if (textareaRef.current) {
@@ -537,6 +555,37 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       });
     },
     [text]
+  );
+
+  const moveCursorByStep = useCallback(
+    (delta: -1 | 1) => {
+      const nativeConn = imeOnlyMode ? getNativeImeConnection() : null;
+      if (nativeConn?.performEditAction) {
+        nativeConn.performEditAction(delta < 0 ? 'Left' : 'Right');
+      }
+      const curText = textRef.current;
+      const nextPos = Math.max(0, Math.min(curText.length, cursorRef.current + delta));
+      cursorRef.current = nextPos;
+      if (selectionMode && selectionAnchor === null) {
+        setSelectionAnchor(cursorRef.current);
+      }
+      setCursor(nextPos);
+      requestAnimationFrame(() => {
+        const ta = textareaRef.current;
+        if (!ta) return;
+        ta.focus();
+        const s =
+          selectionMode && selectionAnchor !== null
+            ? Math.min(selectionAnchor, nextPos)
+            : nextPos;
+        const e =
+          selectionMode && selectionAnchor !== null
+            ? Math.max(selectionAnchor, nextPos)
+            : nextPos;
+        ta.setSelectionRange(s, e);
+      });
+    },
+    [imeOnlyMode, selectionAnchor, selectionMode]
   );
 
   // Apply multi-character combination rules for the active layout
@@ -1041,6 +1090,48 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         case 'Forward delete':
           deleteOneChar(true);
           break;
+        case 'Delete next word': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Delete next word');
+          }
+          const curText = textRef.current;
+          const curPos = cursorRef.current;
+          if (curPos < curText.length) {
+            let i = curPos;
+            if (curText[i] === '\n') {
+              i += 1;
+            } else {
+              while (i < curText.length && curText[i] !== '\n' && /\s/.test(curText[i])) i += 1;
+              while (i < curText.length && !/\s/.test(curText[i])) i += 1;
+            }
+            if (i > curPos) {
+              setSelectionAnchor(null);
+              commitTextChange(curText.slice(0, curPos) + curText.slice(i), curPos);
+            }
+          }
+          break;
+        }
+        case 'Delete prev word': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Delete prev word');
+          }
+          const curText = textRef.current;
+          const curPos = cursorRef.current;
+          if (curPos > 0) {
+            let i = curPos;
+            if (curText[i - 1] === '\n') {
+              i -= 1;
+            } else {
+              while (i > 0 && curText[i - 1] !== '\n' && /\s/.test(curText[i - 1])) i -= 1;
+              while (i > 0 && !/\s/.test(curText[i - 1])) i -= 1;
+            }
+            if (i < curPos) {
+              setSelectionAnchor(null);
+              commitTextChange(curText.slice(0, i) + curText.slice(curPos), i);
+            }
+          }
+          break;
+        }
         case 'delete all':
           if (nativeConn?.performEditAction) {
             nativeConn.performEditAction('delete all');
@@ -1105,6 +1196,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             nativeConn.performEditAction('Move HOME');
           }
           setSelectionAnchor(null);
+          cursorRef.current = 0;
           setCursor(0);
           break;
         case 'Move END':
@@ -1112,8 +1204,41 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             nativeConn.performEditAction('Move END');
           }
           setSelectionAnchor(null);
+          cursorRef.current = text.length;
           setCursor(text.length);
           break;
+        case 'Word left': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Word left');
+          }
+          const curText = textRef.current;
+          let i = cursorRef.current;
+          while (i > 0 && /\s/.test(curText[i - 1])) i -= 1;
+          while (i > 0 && !/\s/.test(curText[i - 1])) i -= 1;
+          cursorRef.current = i;
+          setCursor(i);
+          requestAnimationFrame(() => {
+            textareaRef.current?.focus();
+            textareaRef.current?.setSelectionRange(i, i);
+          });
+          break;
+        }
+        case 'Word right': {
+          if (nativeConn?.performEditAction) {
+            nativeConn.performEditAction('Word right');
+          }
+          const curText = textRef.current;
+          let i = cursorRef.current;
+          while (i < curText.length && /\s/.test(curText[i])) i += 1;
+          while (i < curText.length && !/\s/.test(curText[i])) i += 1;
+          cursorRef.current = i;
+          setCursor(i);
+          requestAnimationFrame(() => {
+            textareaRef.current?.focus();
+            textareaRef.current?.setSelectionRange(i, i);
+          });
+          break;
+        }
         case 'Hide keyboard':
           if (nativeConn?.hideKeyboard) {
             nativeConn.hideKeyboard();
@@ -1405,7 +1530,62 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     ]
   );
 
-  const handleKeyPointerDown = (key: KeyboardKey) => {
+  const resolveKeyGestureSlot = useCallback(
+    (key: KeyboardKey, dir: GestureDirection): KeyGestureSlot | null => {
+      if (state.settings.keyboardGesturesEnabled === false) return null;
+      const bindings = state.settings.keyboardGestures ?? DEFAULT_KEYBOARD_GESTURES;
+      const hasBindingSlot = (slot?: KeyGestureSlot): slot is KeyGestureSlot =>
+        Boolean(slot && ((slot.action && slot.action !== 'None') || (slot.customText && slot.customText.length > 0)));
+
+      // 1. Exact layout + key ID match first
+      const exact = bindings.find((b) => b.layoutId === activeLayout.id && b.keyId === key.id);
+      if (exact && hasBindingSlot(exact[dir])) {
+        return exact[dir]!;
+      }
+
+      // 2. Fallback: match across layouts by key label if enabled
+      const keyLabelNorm = (key.label || '').trim().toLowerCase();
+      if (keyLabelNorm) {
+        const byLabel = bindings.find(
+          (b) =>
+            b.matchByLabel !== false &&
+            (b.keyLabel || '').trim().toLowerCase() === keyLabelNorm &&
+            hasBindingSlot(b[dir])
+        );
+        if (byLabel && hasBindingSlot(byLabel[dir])) {
+          return byLabel[dir]!;
+        }
+      }
+      return null;
+    },
+    [state.settings.keyboardGesturesEnabled, state.settings.keyboardGestures, activeLayout.id]
+  );
+
+  const hasAnyKeyGesture = useCallback(
+    (key: KeyboardKey): boolean => {
+      if (state.settings.keyboardGesturesEnabled === false) return false;
+      const dirs: GestureDirection[] = ['up', 'down', 'left', 'right'];
+      return dirs.some((d) => resolveKeyGestureSlot(key, d) !== null);
+    },
+    [state.settings.keyboardGesturesEnabled, resolveKeyGestureSlot]
+  );
+
+  const clearPointerTimers = () => {
+    if (longPressTimerRef.current) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    if (backspaceRepeatRef.current) {
+      window.clearInterval(backspaceRepeatRef.current);
+      backspaceRepeatRef.current = null;
+    }
+  };
+
+  const handleKeyPointerDown = (
+    key: KeyboardKey,
+    e: React.PointerEvent<HTMLButtonElement>,
+    isScrollableEditRow = false
+  ) => {
     setPressedKeyId(key.id);
     if (state.effect.pressEffect !== 'none') {
       setBurstKeyId(key.id);
@@ -1416,8 +1596,31 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     }
 
     if (state.settings.keyPopupPreview && state.effect.popupEffect !== 'none' && key.role !== 'space') {
-      setPopupKey({ id: key.id, label: (shiftOnce || capsLock) && key.shiftOutput ? key.shiftOutput : key.label });
+      setPopupKey({
+        id: key.id,
+        label: (shiftOnce || capsLock) && key.shiftOutput ? key.shiftOutput : key.label,
+      });
     }
+
+    let captured = false;
+    if (!isScrollableEditRow) {
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        captured = true;
+      } catch {
+        captured = false;
+      }
+    }
+
+    keyGesturePointerRef.current = {
+      keyId: key.id,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      lastStepX: e.clientX,
+      spaceSwiped: false,
+      captured,
+    };
 
     longPressTriggeredRef.current = false;
 
@@ -1445,27 +1648,133 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     }
   };
 
-  const clearPointerTimers = () => {
-    if (longPressTimerRef.current) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
+  const handleKeyPointerMove = (
+    key: KeyboardKey,
+    e: React.PointerEvent<HTMLButtonElement>
+  ) => {
+    const g = keyGesturePointerRef.current;
+    if (!g || g.keyId !== key.id || g.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - g.startX;
+    const dy = e.clientY - g.startY;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > 10) {
+      clearPointerTimers();
     }
-    if (backspaceRepeatRef.current) {
-      window.clearInterval(backspaceRepeatRef.current);
-      backspaceRepeatRef.current = null;
+
+    // 1. Spacebar horizontal cursor swipe
+    if (key.role === 'space' && state.settings.spacebarCursorSwipe !== false) {
+      if (!g.spaceSwiped && Math.abs(dx) >= 12 && Math.abs(dx) >= Math.abs(dy) * 0.85) {
+        g.spaceSwiped = true;
+        g.lastStepX = e.clientX;
+        const stepDir: -1 | 1 = dx > 0 ? 1 : -1;
+        moveCursorByStep(stepDir);
+        setPopupKey({ id: key.id, label: stepDir > 0 ? 'Cursor →' : '← Cursor' });
+        return;
+      }
+      if (g.spaceSwiped) {
+        const stepPx = 14;
+        while (e.clientX - g.lastStepX >= stepPx) {
+          g.lastStepX += stepPx;
+          moveCursorByStep(1);
+          setPopupKey({ id: key.id, label: 'Cursor →' });
+        }
+        while (e.clientX - g.lastStepX <= -stepPx) {
+          g.lastStepX -= stepPx;
+          moveCursorByStep(-1);
+          setPopupKey({ id: key.id, label: '← Cursor' });
+        }
+      }
+      return;
+    }
+
+    // 2. Per-key 4-direction gesture live preview
+    if (state.settings.keyboardGesturesEnabled !== false && dist >= 22) {
+      const dir: GestureDirection =
+        Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+      const slot = resolveKeyGestureSlot(key, dir);
+      if (slot) {
+        const arrow = dir === 'up' ? '↑' : dir === 'down' ? '↓' : dir === 'left' ? '←' : '→';
+        const label =
+          slot.action && slot.action !== 'None' ? slot.action : slot.customText || '';
+        setPopupKey({ id: key.id, label: `${arrow} ${label}` });
+      } else if (dist >= 28) {
+        setPopupKey(null);
+      }
     }
   };
 
-  const handleKeyPointerUp = (key: KeyboardKey) => {
+  const handleKeyPointerUp = (
+    key: KeyboardKey,
+    e: React.PointerEvent<HTMLButtonElement>
+  ) => {
     clearPointerTimers();
+    const g = keyGesturePointerRef.current;
+    keyGesturePointerRef.current = null;
+    if (g?.captured) {
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore
+      }
+    }
     setPressedKeyId(null);
     setPopupKey(null);
-    if (!longPressTriggeredRef.current) {
-      handleKeyTap(key);
+
+    if (longPressTriggeredRef.current) return;
+
+    if (g && g.keyId === key.id) {
+      if (g.spaceSwiped) {
+        return;
+      }
+      const dx = e.clientX - g.startX;
+      const dy = e.clientY - g.startY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist >= 24 && state.settings.keyboardGesturesEnabled !== false) {
+        const dir: GestureDirection =
+          Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+        const slot = resolveKeyGestureSlot(key, dir);
+        if (slot) {
+          playKeySound(state.sound, state.customSounds, key.id, activeTheme.keyStyle.tapSoundId);
+          if (slot.action && slot.action !== 'None') {
+            executeAction(slot.action);
+          } else if (slot.customText) {
+            insertStringAtCursor(slot.customText);
+          }
+          return;
+        }
+        if (dist >= 36) {
+          return;
+        }
+      }
     }
+
+    handleKeyTap(key);
+  };
+
+  const handleKeyPointerCancel = (e: React.PointerEvent<HTMLButtonElement>) => {
+    clearPointerTimers();
+    const g = keyGesturePointerRef.current;
+    keyGesturePointerRef.current = null;
+    if (g?.captured) {
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore
+      }
+    }
+    setPressedKeyId(null);
+    setPopupKey(null);
   };
 
   const handleKeyPointerLeave = () => {
+    if (keyGesturePointerRef.current?.captured) return;
     clearPointerTimers();
     setPressedKeyId(null);
     setPopupKey(null);
@@ -2931,11 +3240,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
                         <button
                           type="button"
-                          onPointerDown={() => handleKeyPointerDown(key)}
-                          onPointerUp={() => handleKeyPointerUp(key)}
+                          onPointerDown={(e) => handleKeyPointerDown(key, e, isScrollableEditRow)}
+                          onPointerMove={(e) => handleKeyPointerMove(key, e)}
+                          onPointerUp={(e) => handleKeyPointerUp(key, e)}
+                          onPointerCancel={handleKeyPointerCancel}
                           onPointerLeave={handleKeyPointerLeave}
                           onContextMenu={(e) => e.preventDefault()}
-                          className={`relative w-full overflow-hidden flex flex-col items-center justify-center font-medium transition-all select-none ${animClass} ${
+                          className={`relative w-full overflow-hidden flex flex-col items-center justify-center font-medium transition-all select-none ${
+                            isScrollableEditRow ? '' : 'touch-none'
+                          } ${animClass} ${
                             isExtraEditRow ? 'px-2.5 min-w-[46px]' : ''
                           } ${!isPressed ? 'hover:brightness-105' : ''} ${
                             isSelectedSizing ? 'ring-2 ring-teal-400' : ''
@@ -3050,6 +3363,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             <span className="absolute top-0.5 right-1 text-[9px] opacity-55 leading-none pointer-events-none">
                               {key.doublePress || key.longPressOutput}
                             </span>
+                          )}
+
+                          {/* Subtle Gesture Indicator Dot */}
+                          {hasAnyKeyGesture(key) && (
+                            <span
+                              className="absolute bottom-0.5 right-1 w-1 h-1 rounded-full opacity-55 pointer-events-none"
+                              style={{ backgroundColor: activeTheme.accentColor }}
+                              aria-hidden="true"
+                            />
                           )}
 
                           {variantOverride?.stickerVariant && variantOverride?.stickerRole ? (

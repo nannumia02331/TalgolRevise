@@ -97,6 +97,13 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
     settings: {
       ...INITIAL_TALGOL_STATE.settings,
       ...(partial.settings ?? {}),
+      spacebarCursorSwipe:
+        partial.settings?.spacebarCursorSwipe ?? INITIAL_TALGOL_STATE.settings.spacebarCursorSwipe,
+      keyboardGesturesEnabled:
+        partial.settings?.keyboardGesturesEnabled ??
+        INITIAL_TALGOL_STATE.settings.keyboardGesturesEnabled,
+      keyboardGestures:
+        partial.settings?.keyboardGestures ?? INITIAL_TALGOL_STATE.settings.keyboardGestures,
       numberRowKeys:
         partial.settings?.numberRowKeys ?? INITIAL_TALGOL_STATE.settings.numberRowKeys,
       textEditingRowKeys:

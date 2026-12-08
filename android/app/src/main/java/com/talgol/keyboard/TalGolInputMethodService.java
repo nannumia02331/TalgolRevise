@@ -10,6 +10,7 @@ import android.graphics.Rect;
 import android.inputmethodservice.InputMethodService;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
@@ -303,12 +304,78 @@ public class TalGolInputMethodService extends InputMethodService {
                     ic.commitText("", 1);
                     ic.endBatchEdit();
                     break;
+                case "Delete next word": {
+                    CharSequence selected = ic.getSelectedText(0);
+                    if (!TextUtils.isEmpty(selected)) {
+                        ic.commitText("", 1);
+                        break;
+                    }
+                    CharSequence afterSeq = ic.getTextAfterCursor(256, 0);
+                    if (afterSeq != null && afterSeq.length() > 0) {
+                        String after = afterSeq.toString();
+                        int i = 0;
+                        int len = after.length();
+                        while (i < len && Character.isWhitespace(after.charAt(i)) && after.charAt(i) != '\n') {
+                            i++;
+                        }
+                        if (i == 0 && len > 0 && after.charAt(0) == '\n') {
+                            i = 1;
+                        } else {
+                            while (i < len && !Character.isWhitespace(after.charAt(i))) {
+                                i++;
+                            }
+                        }
+                        if (i > 0) {
+                            ic.deleteSurroundingText(0, i);
+                        }
+                    }
+                    break;
+                }
+                case "Delete prev word": {
+                    CharSequence selected = ic.getSelectedText(0);
+                    if (!TextUtils.isEmpty(selected)) {
+                        ic.commitText("", 1);
+                        break;
+                    }
+                    CharSequence beforeSeq = ic.getTextBeforeCursor(256, 0);
+                    if (beforeSeq != null && beforeSeq.length() > 0) {
+                        String before = beforeSeq.toString();
+                        int idx = before.length();
+                        while (idx > 0 && Character.isWhitespace(before.charAt(idx - 1)) && before.charAt(idx - 1) != '\n') {
+                            idx--;
+                        }
+                        if (idx == before.length() && idx > 0 && before.charAt(idx - 1) == '\n') {
+                            idx--;
+                        } else {
+                            while (idx > 0 && !Character.isWhitespace(before.charAt(idx - 1))) {
+                                idx--;
+                            }
+                        }
+                        int delCount = before.length() - idx;
+                        if (delCount > 0) {
+                            ic.deleteSurroundingText(delCount, 0);
+                        }
+                    }
+                    break;
+                }
                 case "Left":
                     sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT);
                     break;
                 case "Right":
                     sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT);
                     break;
+                case "Word left": {
+                    long now = SystemClock.uptimeMillis();
+                    ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_LEFT, 0, KeyEvent.META_CTRL_ON));
+                    ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT, 0, KeyEvent.META_CTRL_ON));
+                    break;
+                }
+                case "Word right": {
+                    long now = SystemClock.uptimeMillis();
+                    ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT, 0, KeyEvent.META_CTRL_ON));
+                    ic.sendKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT, 0, KeyEvent.META_CTRL_ON));
+                    break;
+                }
                 case "Up":
                     sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_UP);
                     break;

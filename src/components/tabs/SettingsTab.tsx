@@ -3,6 +3,7 @@ import { Download, Package, RotateCcw, ShieldCheck, Smartphone } from 'lucide-re
 import { LayoutCategory, TalGolState } from '../../types/keyboard';
 import { isRunningInsideAndroidApk } from '../../utils/androidBridge';
 import { ExtraRowsSettingsSection } from './ExtraRowsSettingsSection';
+import { KeyboardGestureSection } from './KeyboardGestureSection';
 
 interface SettingsTabProps {
   state: TalGolState;
@@ -141,6 +142,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               checked: settings.floatingMode,
               onChange: (v: boolean) => updateSettings({ floatingMode: v }),
             },
+            {
+              label: 'Spacebar Cursor Swipe (ডানে-বামে সোয়াইপ)',
+              desc: 'Spacebar-এ ডানে বা বামে swipe করে লেখার cursor ডানে-বামে সরান',
+              checked: settings.spacebarCursorSwipe !== false,
+              onChange: (v: boolean) => updateSettings({ spacebarCursorSwipe: v }),
+            },
           ].map((item) => (
             <div key={item.label} className="py-3.5 flex items-center justify-between gap-4">
               <div>
@@ -213,6 +220,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
       {/* Extra Rows: Number Row & Text Editing Tools Row */}
       <ExtraRowsSettingsSection state={state} onUpdateState={onUpdateState} />
+
+      {/* Keyboard Gesture (4-Direction Swipe Functions per Key) */}
+      <KeyboardGestureSection state={state} onUpdateState={onUpdateState} />
 
       {/* Android APK Package & Backup */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">

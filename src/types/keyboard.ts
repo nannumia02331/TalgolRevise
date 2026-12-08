@@ -31,10 +31,14 @@ export const LONG_PRESS_ACTIONS = [
   'Paste',
   'Select all',
   'Forward delete',
+  'Delete next word',
+  'Delete prev word',
   'delete all',
   'Toggle selection',
   'Left',
   'Right',
+  'Word left',
+  'Word right',
   'Up',
   'Down',
   'Move HOME',
@@ -363,6 +367,25 @@ export interface DefaultLayoutAssignments {
   edit: string;
 }
 
+export type GestureDirection = 'up' | 'down' | 'left' | 'right';
+
+export interface KeyGestureSlot {
+  action: LongPressAction;
+  customText?: string;
+}
+
+export interface KeyGestureBinding {
+  id: string;
+  layoutId: string;
+  keyId: string;
+  keyLabel: string;
+  matchByLabel?: boolean;
+  up?: KeyGestureSlot;
+  down?: KeyGestureSlot;
+  left?: KeyGestureSlot;
+  right?: KeyGestureSlot;
+}
+
 export interface AppSettings {
   imeEnabledInAndroid: boolean;
   imeSelectedAsActive: boolean;
@@ -373,6 +396,9 @@ export interface AppSettings {
   autoCapitalize: boolean;
   showSuggestionBar: boolean;
   hideToolsWhileTyping: boolean;
+  spacebarCursorSwipe?: boolean;
+  keyboardGesturesEnabled?: boolean;
+  keyboardGestures?: KeyGestureBinding[];
   floatingMode: boolean;
   floatingX?: number;
   floatingY?: number;

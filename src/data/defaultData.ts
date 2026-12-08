@@ -1,4 +1,5 @@
 import {
+  KeyGestureBinding,
   KeyboardKey,
   KeyboardLayout,
   KeyboardTheme,
@@ -2190,6 +2191,25 @@ export const READY_THEMES: KeyboardTheme[] = [
   },
 ];
 
+export const DEFAULT_KEYBOARD_GESTURES: KeyGestureBinding[] = [
+  {
+    id: 'gesture-default-t-copy',
+    layoutId: 'layout-en-qwerty',
+    keyId: 'en-t',
+    keyLabel: 't',
+    matchByLabel: true,
+    right: { action: 'Copy' },
+  },
+  {
+    id: 'gesture-default-w-delword',
+    layoutId: 'layout-en-qwerty',
+    keyId: 'en-w',
+    keyLabel: 'w',
+    matchByLabel: true,
+    down: { action: 'Delete next word' },
+  },
+];
+
 export const INITIAL_TALGOL_STATE: TalGolState = {
   settings: {
     imeEnabledInAndroid: false,
@@ -2201,6 +2221,9 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     autoCapitalize: true,
     showSuggestionBar: true,
     hideToolsWhileTyping: true,
+    spacebarCursorSwipe: true,
+    keyboardGesturesEnabled: true,
+    keyboardGestures: DEFAULT_KEYBOARD_GESTURES,
     floatingMode: false,
     floatingX: 16,
     floatingY: 110,
