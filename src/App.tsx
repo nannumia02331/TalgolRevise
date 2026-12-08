@@ -51,6 +51,19 @@ export default function App() {
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
 
   useEffect(() => {
+    const validTabs: HomeTab[] = [
+      'home',
+      'settings',
+      'layouts',
+      'keyrules',
+      'theme',
+      'size',
+      'effect',
+      'sound',
+      'backup',
+      'pandora',
+    ];
+
     const hydrateState = async () => {
       let loaded = await loadTalGolState();
       if (isImeMode) {
@@ -68,26 +81,62 @@ export default function App() {
       }
       setState(loaded);
       setActivePreviewLayoutId(loaded.settings.defaultLayouts.main);
-      const alreadyDone =
-        loaded.settings.skipIntro ||
-        (loaded.settings.imeEnabledInAndroid && loaded.settings.imeSelectedAsActive);
-      setShowIntro(!alreadyDone);
+
+      const urlTab =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('tab')
+          : null;
+      const nativeTab = !isImeMode ? window.TalGolNativeIME?.consumePendingOpenTab?.() : '';
+      const requestedTab = (nativeTab || urlTab || '') as HomeTab;
+      const hasRequestedTab = validTabs.includes(requestedTab);
+
+      if (hasRequestedTab) {
+        setActiveTab(requestedTab);
+        setShowIntro(false);
+        setMobileShowPreview(false);
+      } else {
+        const alreadyDone =
+          loaded.settings.skipIntro ||
+          (loaded.settings.imeEnabledInAndroid && loaded.settings.imeSelectedAsActive);
+        setShowIntro(!alreadyDone);
+      }
       setHydrated(true);
     };
 
     hydrateState();
 
-    if (isImeMode) {
-      const onRefresh = () => {
-        hydrateState();
+    if (!isImeMode) {
+      window.__talgolOpenTab = (tab: string) => {
+        if (validTabs.includes(tab as HomeTab)) {
+          setShowIntro(false);
+          setActiveTab(tab as HomeTab);
+          setMobileShowPreview(false);
+        }
       };
-      window.addEventListener('focus', onRefresh);
-      document.addEventListener('visibilitychange', onRefresh);
+      const onHostResume = () => {
+        const nativeTab = window.TalGolNativeIME?.consumePendingOpenTab?.();
+        if (nativeTab && validTabs.includes(nativeTab as HomeTab)) {
+          setShowIntro(false);
+          setActiveTab(nativeTab as HomeTab);
+          setMobileShowPreview(false);
+        }
+      };
+      window.addEventListener('focus', onHostResume);
       return () => {
-        window.removeEventListener('focus', onRefresh);
-        document.removeEventListener('visibilitychange', onRefresh);
+        delete window.__talgolOpenTab;
+        window.removeEventListener('focus', onHostResume);
       };
     }
+
+    const onRefresh = () => {
+      hydrateState();
+    };
+    window.addEventListener('focus', onRefresh);
+    document.addEventListener('visibilitychange', onRefresh);
+    return () => {
+      window.removeEventListener('focus', onRefresh);
+      document.removeEventListener('visibilitychange', onRefresh);
+    };
   }, [isImeMode]);
 
   useEffect(() => {
@@ -111,7 +160,14 @@ export default function App() {
           state={state}
           activePreviewLayoutId={activePreviewLayoutId}
           onChangeActivePreviewLayout={setActivePreviewLayoutId}
-          onNavigateTab={() => {}}
+          onNavigateTab={(tab) => {
+            const conn = getNativeImeConnection();
+            if (conn?.openAppHome) {
+              conn.openAppHome();
+            } else if (typeof window !== 'undefined') {
+              window.location.href = `${window.location.pathname}?tab=${tab}`;
+            }
+          }}
           onUpdateState={setState}
           imeOnlyMode
         />

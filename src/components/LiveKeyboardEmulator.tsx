@@ -21,6 +21,8 @@ import {
   Settings,
   Smile,
   Sparkles,
+  Trash2,
+  X,
   Zap,
 } from 'lucide-react';
 import { DEFAULT_NUMBER_ROW_KEYS, DEFAULT_TEXT_EDITING_ROW_KEYS } from '../data/defaultData';
@@ -196,7 +198,55 @@ const ENGLISH_SUGGESTIONS = [
   'Typing',
   'Welcome',
 ];
-const EMOJI_LIST = ['😀', '😂', '🥰', '😎', '👍', '🙏', '🔥', '✨', '🇧🇩', '❤️', '🎉', '💡', '⌨️', '🎙️', '🌟', '💯', '🤩', '🙌', '🥳', '🫶', '✅', '🚀', '💬', '🎵'];
+const EMOJI_LIST = [
+  '😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊',
+  '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😋', '😛', '😜', '🤪', '😝',
+  '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒',
+  '🙄', '😬', '😮‍💨', '🤥', '😌', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕',
+  '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠', '🥳', '🥸', '😎',
+  '🤓', '🧐', '😕', '😟', '🙁', '😮', '😯', '😲', '😳', '🥺', '😦', '😧',
+  '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫',
+  '🥱', '😤', '😡', '😠', '🤬', '😈', '👿', '💀', '☠️', '💩', '🤡', '👻',
+  '👽', '🤖', '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔',
+  '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟', '🫶', '👍', '👎',
+  '👌', '🤌', '🤏', '✌️', '🤞', '🫰', '🤟', '🤘', '🤙', '👈', '👉', '👆',
+  '👇', '☝️', '👋', '🤚', '🖐️', '✋', '🖖', '👏', '🙌', '🤝', '🙏', '💪',
+  '🇧🇩', '🕌', '🌙', '⭐', '🌟', '✨', '⚡', '🔥', '💥', '💯', '🎉', '🎊',
+  '🎁', '🎈', '🎂', '🌹', '🌸', '🌺', '🌻', '🌼', '🌷', '🌿', '🍀', '☕',
+  '🍵', '🍕', '🍔', '🍓', '🥭', '🍉', '🚀', '💡', '📱', '💻', '⌨️', '🎙️',
+  '🎵', '🎶', '🔔', '📌', '✅', '❌', '❓', '❗', '💬', '🕊️', '🦋', '🐾',
+];
+
+const CLIPBOARD_STORAGE_KEY = 'talgol_clipboard_history_v1';
+
+function getContrastTextColor(colorStr?: string): string {
+  if (!colorStr) return '#FFFFFF';
+  const hexMatch = colorStr.trim().match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+  let r = 15;
+  let g = 23;
+  let b = 42;
+  if (hexMatch) {
+    const raw = hexMatch[1];
+    const full =
+      raw.length === 3
+        ? raw[0] + raw[0] + raw[1] + raw[1] + raw[2] + raw[2]
+        : raw;
+    r = parseInt(full.slice(0, 2), 16);
+    g = parseInt(full.slice(2, 4), 16);
+    b = parseInt(full.slice(4, 6), 16);
+  } else {
+    const rgbMatch = colorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+    if (rgbMatch) {
+      r = Number(rgbMatch[1]);
+      g = Number(rgbMatch[2]);
+      b = Number(rgbMatch[3]);
+    } else {
+      return '#FFFFFF';
+    }
+  }
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.62 ? '#111827' : '#FFFFFF';
+}
 
 export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   state,
@@ -214,7 +264,23 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const [selectionMode, setSelectionMode] = useState(false);
   const [undoStack, setUndoStack] = useState<string[]>([]);
   const [redoStack, setRedoStack] = useState<string[]>([]);
-  const [clipboard, setClipboard] = useState<string[]>(['TalGol Keyboard', 'রামনাথের ভিটা গাইবান্ধা।']);
+  const [clipboard, setClipboard] = useState<string[]>(() => {
+    try {
+      const nativeRaw = imeOnlyMode ? getNativeImeConnection()?.getClipboardHistory?.() : null;
+      if (nativeRaw) {
+        const parsed = JSON.parse(nativeRaw);
+        if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+      }
+      const saved = typeof window !== 'undefined' ? window.localStorage.getItem(CLIPBOARD_STORAGE_KEY) : null;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+      }
+    } catch {
+      // fallback below
+    }
+    return ['TalGol Keyboard', 'রামনাথের ভিটা গাইবান্ধা।'];
+  });
 
   const [currentLayoutId, setCurrentLayoutId] = useState<string>(
     activePreviewLayoutId || state.settings.defaultLayouts.main
@@ -358,6 +424,101 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       setStatusNotice((curr) => (curr === msg ? null : curr));
     }, 2000);
   }, []);
+
+  const persistClipboardList = useCallback((list: string[]) => {
+    try {
+      window.localStorage.setItem(CLIPBOARD_STORAGE_KEY, JSON.stringify(list));
+    } catch {
+      // ignore storage quota
+    }
+  }, []);
+
+  const pushClipboardItem = useCallback(
+    (raw: string) => {
+      if (!raw || !raw.trim()) return;
+      setClipboard((prev) => {
+        const next = [raw, ...prev.filter((x) => x !== raw)].slice(0, 30);
+        persistClipboardList(next);
+        return next;
+      });
+      getNativeImeConnection()?.addClipboardItem?.(raw);
+    },
+    [persistClipboardList]
+  );
+
+  const removeClipboardItem = useCallback(
+    (item: string) => {
+      setClipboard((prev) => {
+        const next = prev.filter((x) => x !== item);
+        persistClipboardList(next);
+        return next;
+      });
+      getNativeImeConnection()?.deleteClipboardItem?.(item);
+    },
+    [persistClipboardList]
+  );
+
+  const clearClipboardAll = useCallback(() => {
+    setClipboard([]);
+    persistClipboardList([]);
+    getNativeImeConnection()?.clearClipboardHistory?.();
+  }, [persistClipboardList]);
+
+  const refreshClipboardHistory = useCallback(() => {
+    const conn = getNativeImeConnection();
+    if (conn?.getClipboardHistory) {
+      try {
+        const raw = conn.getClipboardHistory();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const clean = parsed.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+          setClipboard(clean);
+          persistClipboardList(clean);
+          return;
+        }
+      } catch {
+        // ignore parse errors
+      }
+    }
+    if (!imeOnlyMode && typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
+      navigator.clipboard
+        .readText()
+        .then((clipText) => {
+          if (clipText && clipText.trim()) {
+            setClipboard((prev) => {
+              if (prev[0] === clipText) return prev;
+              const next = [clipText, ...prev.filter((x) => x !== clipText)].slice(0, 30);
+              persistClipboardList(next);
+              return next;
+            });
+          }
+        })
+        .catch(() => {});
+    }
+  }, [imeOnlyMode, persistClipboardList]);
+
+  useEffect(() => {
+    window.__talgolClipboardUpdated = (historyJson: string) => {
+      try {
+        const parsed = JSON.parse(historyJson);
+        if (Array.isArray(parsed)) {
+          const clean = parsed.filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+          setClipboard(clean);
+          persistClipboardList(clean);
+        }
+      } catch {
+        // ignore
+      }
+    };
+    refreshClipboardHistory();
+    window.addEventListener('focus', refreshClipboardHistory);
+    document.addEventListener('visibilitychange', refreshClipboardHistory);
+    return () => {
+      delete window.__talgolClipboardUpdated;
+      window.removeEventListener('focus', refreshClipboardHistory);
+      document.removeEventListener('visibilitychange', refreshClipboardHistory);
+    };
+  }, [persistClipboardList, refreshClipboardHistory]);
 
   const commitTextChange = useCallback(
     (newText: string, newCursor: number, recordUndo = true) => {
@@ -797,18 +958,29 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         case 'Cut': {
           if (nativeConn?.performEditAction) {
             nativeConn.performEditAction('Cut');
-          } else if (selectionAnchor !== null && selectionAnchor !== cursor) {
-            const s = Math.min(selectionAnchor, cursor);
-            const e = Math.max(selectionAnchor, cursor);
+            window.setTimeout(refreshClipboardHistory, 180);
+          } else {
+            const ta = textareaRef.current;
+            const domStart = ta?.selectionStart ?? cursor;
+            const domEnd = ta?.selectionEnd ?? cursor;
+            const hasDomSel = domEnd > domStart;
+            const s = hasDomSel
+              ? domStart
+              : selectionAnchor !== null && selectionAnchor !== cursor
+              ? Math.min(selectionAnchor, cursor)
+              : 0;
+            const e = hasDomSel
+              ? domEnd
+              : selectionAnchor !== null && selectionAnchor !== cursor
+              ? Math.max(selectionAnchor, cursor)
+              : text.length;
             const selected = text.slice(s, e);
-            setClipboard((c) => [selected, ...c.filter((x) => x !== selected)].slice(0, 15));
-            navigator.clipboard?.writeText(selected).catch(() => {});
-            setSelectionAnchor(null);
-            commitTextChange(text.slice(0, s) + text.slice(e), s);
-          } else if (text) {
-            setClipboard((c) => [text, ...c.filter((x) => x !== text)].slice(0, 15));
-            navigator.clipboard?.writeText(text).catch(() => {});
-            commitTextChange('', 0);
+            if (selected) {
+              pushClipboardItem(selected);
+              navigator.clipboard?.writeText(selected).catch(() => {});
+              setSelectionAnchor(null);
+              commitTextChange(text.slice(0, s) + text.slice(e), s);
+            }
           }
           showToast('Cut to clipboard');
           break;
@@ -816,13 +988,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         case 'Copy': {
           if (nativeConn?.performEditAction) {
             nativeConn.performEditAction('Copy');
+            window.setTimeout(refreshClipboardHistory, 180);
           } else {
+            const ta = textareaRef.current;
+            const domStart = ta?.selectionStart ?? cursor;
+            const domEnd = ta?.selectionEnd ?? cursor;
             const toCopy =
-              selectionAnchor !== null && selectionAnchor !== cursor
+              domEnd > domStart
+                ? text.slice(domStart, domEnd)
+                : selectionAnchor !== null && selectionAnchor !== cursor
                 ? text.slice(Math.min(selectionAnchor, cursor), Math.max(selectionAnchor, cursor))
                 : text;
             if (toCopy) {
-              setClipboard((c) => [toCopy, ...c.filter((x) => x !== toCopy)].slice(0, 15));
+              pushClipboardItem(toCopy);
               navigator.clipboard?.writeText(toCopy).catch(() => {});
               showToast('Copied');
             }
@@ -832,8 +1010,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         case 'Copy all':
           if (nativeConn?.performEditAction) {
             nativeConn.performEditAction('Copy all');
+            window.setTimeout(refreshClipboardHistory, 200);
           } else if (text) {
-            setClipboard((c) => [text, ...c.filter((x) => x !== text)].slice(0, 15));
+            pushClipboardItem(text);
             navigator.clipboard?.writeText(text).catch(() => {});
             showToast('Copied all text');
           }
@@ -943,6 +1122,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           }
           break;
         case 'Open Clipboard':
+          refreshClipboardHistory();
           setActiveSubPanel((p) => (p === 'clipboard' ? 'none' : 'clipboard'));
           break;
         case 'Voice input':
@@ -998,7 +1178,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           }
           break;
         case 'OPEN_SETTINGS':
-          onNavigateTab('settings');
+          onNavigateTab('home');
           break;
         case 'Open text shortcuts':
           setActiveSubPanel((p) => (p === 'shortcuts' ? 'none' : 'shortcuts'));
@@ -1016,7 +1196,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       onChangeActivePreviewLayout,
       onNavigateTab,
       onUpdateState,
+      pushClipboardItem,
       redoStack,
+      refreshClipboardHistory,
       selectionAnchor,
       selectionMode,
       showToast,
@@ -1583,6 +1765,20 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               const target = e.currentTarget;
               setCursor(target.selectionStart ?? 0);
             }}
+            onCopy={(e) => {
+              const ta = e.currentTarget;
+              const s = ta.selectionStart ?? 0;
+              const end = ta.selectionEnd ?? 0;
+              const copied = end > s ? ta.value.slice(s, end) : window.getSelection()?.toString() || '';
+              if (copied) pushClipboardItem(copied);
+            }}
+            onCut={(e) => {
+              const ta = e.currentTarget;
+              const s = ta.selectionStart ?? 0;
+              const end = ta.selectionEnd ?? 0;
+              const cutStr = end > s ? ta.value.slice(s, end) : window.getSelection()?.toString() || '';
+              if (cutStr) pushClipboardItem(cutStr);
+            }}
             rows={3}
             placeholder="এখানে টাইপ করুন বা ভয়েস ইনপুট ব্যবহার করুন..."
             className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600/30 focus:border-teal-600 resize-none font-medium"
@@ -1973,9 +2169,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onNavigateTab('settings')}
+                      onClick={() => onNavigateTab('home')}
                       className="w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Settings"
+                      title="App Home Menu"
                     >
                       <Settings className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
                     </button>
@@ -2233,111 +2429,268 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               </div>
             )}
 
-            {/* Overlay Sub-Panel (Emoji, Clipboard, Shortcuts, Layout Picker, IME Picker) */}
-            {activeSubPanel !== 'none' && (
-              <div className="absolute inset-0 z-30 bg-slate-950/95 backdrop-blur-md text-white p-3 flex flex-col overflow-hidden">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10 shrink-0">
-                  <span className="text-xs font-semibold capitalize">
-                    {activeSubPanel.replace('_', ' ')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSubPanel('none')}
-                    className="text-[11px] text-slate-200 hover:text-white px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-medium"
+            {/* Themed Overlay Sub-Panel (Emoji, Clipboard, Shortcuts, Layout Picker, IME Picker) */}
+            {activeSubPanel !== 'none' && (() => {
+              const ks = activeTheme.keyStyle;
+              const isNeonTheme = activeTheme.themeVariant === 'neon_rgb_edge';
+              const panelRadius = Math.max(8, Math.min(18, ks.cornerRadius || 10));
+              const cardShadow = `0 2px ${Math.min(8, ks.shadowRadius || 3)}px ${ks.shadowColor || 'rgba(0,0,0,0.2)'}`;
+              const cardBgImage = ks.keyImageUrl
+                ? `url(${ks.keyImageUrl})`
+                : ks.useGradient
+                ? `linear-gradient(${ks.gradientAngle ?? 145}deg, ${ks.gradientFrom || ks.backgroundColor}, ${ks.gradientTo || activeTheme.accentColor})`
+                : ks.glossy
+                ? 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.08) 100%)'
+                : undefined;
+              const themedCardStyle: React.CSSProperties = isNeonTheme
+                ? {
+                    backgroundColor: '#09090D',
+                    color: '#F8FAFC',
+                    borderRadius: `${panelRadius}px`,
+                    border: `1.5px solid ${activeTheme.accentColor}`,
+                    boxShadow: `0 0 8px ${activeTheme.accentColor}55`,
+                  }
+                : {
+                    backgroundColor: ks.backgroundColor,
+                    color: ks.textColor,
+                    borderRadius: `${panelRadius}px`,
+                    border: ks.borderWidth
+                      ? `${Math.max(1, ks.borderWidth)}px solid ${ks.borderColor || 'rgba(255,255,255,0.25)'}`
+                      : '1px solid rgba(148,163,184,0.22)',
+                    boxShadow: cardShadow,
+                    backgroundImage: cardBgImage,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backdropFilter: ks.backdropBlurPx ? `blur(${ks.backdropBlurPx}px)` : undefined,
+                  };
+              const specialBtnStyle: React.CSSProperties = {
+                backgroundColor: activeTheme.specialKeyBgColor,
+                color: activeTheme.specialKeyTextColor,
+                borderRadius: `${Math.max(6, Math.min(12, ks.cornerRadius || 8))}px`,
+                border: ks.borderWidth
+                  ? `${Math.min(1.5, ks.borderWidth)}px solid ${ks.borderColor || 'rgba(255,255,255,0.2)'}`
+                  : '1px solid rgba(148,163,184,0.2)',
+              };
+              const activeAccentText = getContrastTextColor(activeTheme.accentColor);
+              const subPanelTitle =
+                activeSubPanel === 'clipboard'
+                  ? `Clipboard (${clipboard.length})`
+                  : activeSubPanel === 'emoji'
+                  ? 'Emoji'
+                  : activeSubPanel === 'shortcuts'
+                  ? 'Text Shortcuts'
+                  : activeSubPanel === 'layout_picker'
+                  ? 'Select Layout'
+                  : 'Switch Keyboard';
+
+              return (
+                <div
+                  onPointerDown={(e) => e.stopPropagation()}
+                  className="absolute inset-0 z-30 flex flex-col overflow-hidden"
+                  style={{ color: ks.textColor }}
+                >
+                  {/* Exact Active Theme Backdrop */}
+                  <ThemeBackgroundLayer config={resolvedBackground} />
+
+                  {/* Themed Header Bar */}
+                  <div
+                    className="relative z-10 flex items-center justify-between px-3 py-2 border-b border-black/10 shrink-0"
+                    style={{
+                      backgroundColor: activeTheme.suggestionBar.backgroundColor,
+                      color: activeTheme.suggestionBar.textColor,
+                    }}
                   >
-                    Close
-                  </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto thin-scrollbar pt-2">
-                  {activeSubPanel === 'emoji' && (
-                    <div className="grid grid-cols-8 gap-1.5">
-                      {EMOJI_LIST.map((em) => (
+                    <span className="text-xs font-bold tracking-tight whitespace-nowrap truncate">
+                      {subPanelTitle}
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {activeSubPanel === 'clipboard' && clipboard.length > 0 && (
                         <button
-                          key={em}
                           type="button"
-                          onClick={() => insertStringAtCursor(em)}
-                          className="h-9 rounded-lg hover:bg-white/15 text-lg flex items-center justify-center"
+                          onClick={clearClipboardAll}
+                          style={specialBtnStyle}
+                          className="text-[11px] px-2.5 py-1 font-semibold flex items-center gap-1 whitespace-nowrap shrink-0 hover:brightness-105 active:scale-95 transition-transform"
                         >
-                          {em}
+                          <Trash2 className="w-3 h-3" />
+                          Clear
                         </button>
-                      ))}
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setActiveSubPanel('none')}
+                        style={specialBtnStyle}
+                        className="text-[11px] px-2.5 py-1 font-semibold whitespace-nowrap shrink-0 hover:brightness-105 active:scale-95 transition-transform"
+                      >
+                        Close
+                      </button>
                     </div>
-                  )}
+                  </div>
 
-                  {activeSubPanel === 'clipboard' && (
-                    <div className="space-y-1.5">
-                      {clipboard.map((clip, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => {
-                            insertStringAtCursor(clip);
-                            setActiveSubPanel('none');
-                          }}
-                          className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs truncate"
-                        >
-                          {clip}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeSubPanel === 'shortcuts' && (
-                    <div className="space-y-1.5">
-                      {state.textShortcuts.map((sc) => (
-                        <button
-                          key={sc.id}
-                          type="button"
-                          onClick={() => {
-                            insertStringAtCursor(sc.expansion + ' ');
-                            setActiveSubPanel('none');
-                          }}
-                          className="w-full text-left px-2.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs flex justify-between gap-2"
-                        >
-                          <span className="font-mono-tabular text-teal-300">{sc.trigger}</span>
-                          <span className="truncate">{sc.expansion}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeSubPanel === 'layout_picker' && (
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {state.layouts.map((lay) => (
-                        <button
-                          key={lay.id}
-                          type="button"
-                          onClick={() => {
-                            setCurrentLayoutId(lay.id);
-                            onChangeActivePreviewLayout?.(lay.id);
-                            setActiveSubPanel('none');
-                          }}
-                          className={`px-2.5 py-2 rounded-lg text-left text-xs font-medium ${
-                            lay.id === activeLayout.id ? 'bg-teal-600 text-white' : 'bg-white/10 hover:bg-white/20'
-                          }`}
-                        >
-                          <div className="truncate">{lay.name}</div>
-                          <div className="text-[10px] opacity-70">{lay.category}</div>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-
-                  {activeSubPanel === 'ime_picker' && (
-                    <div className="space-y-1.5 text-xs">
-                      <div className="px-3 py-2 rounded-lg bg-teal-600 text-white font-semibold flex items-center justify-between">
-                        <span>TalGol Keyboard</span>
-                        <span>Active</span>
+                  {/* Vertically Scrollable Content Area */}
+                  <div
+                    className="relative z-10 flex-1 min-h-0 overflow-y-auto thin-scrollbar overscroll-y-contain touch-pan-y p-2.5"
+                    style={{ WebkitOverflowScrolling: 'touch' }}
+                  >
+                    {activeSubPanel === 'emoji' && (
+                      <div className="grid grid-cols-6 gap-2 pb-1">
+                        {EMOJI_LIST.map((em) => (
+                          <button
+                            key={em}
+                            type="button"
+                            onClick={() => insertStringAtCursor(em)}
+                            style={themedCardStyle}
+                            className="h-12 flex items-center justify-center text-[28px] leading-none hover:brightness-105 active:scale-95 transition-transform select-none"
+                          >
+                            {em}
+                          </button>
+                        ))}
                       </div>
-                      <div className="px-3 py-2 rounded-lg bg-white/10 text-slate-300">
-                        System Default Keyboard
+                    )}
+
+                    {activeSubPanel === 'clipboard' && (
+                      <div className="space-y-2 pb-1">
+                        {clipboard.length === 0 ? (
+                          <div
+                            style={themedCardStyle}
+                            className="px-3 py-5 text-center text-xs font-medium opacity-85"
+                          >
+                            ক্লিপবোর্ডে এখনো কোনো লেখা কপি করা হয়নি
+                          </div>
+                        ) : (
+                          clipboard.map((clip, i) => (
+                            <div
+                              key={`${i}-${clip.slice(0, 20)}`}
+                              style={themedCardStyle}
+                              className="flex items-start justify-between gap-2 px-3 py-2.5 transition-transform"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (imeOnlyMode) {
+                                    getNativeImeConnection()?.copyToSystemClipboard?.(clip);
+                                  }
+                                  insertStringAtCursor(clip);
+                                  setActiveSubPanel('none');
+                                }}
+                                className="flex-1 min-w-0 text-left text-xs font-medium leading-relaxed break-words whitespace-pre-wrap line-clamp-3"
+                              >
+                                {clip}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => removeClipboardItem(clip)}
+                                aria-label="Delete clipboard entry"
+                                className="w-7 h-7 rounded-md flex items-center justify-center shrink-0 opacity-70 hover:opacity-100 hover:bg-black/10 transition-colors"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))
+                        )}
                       </div>
-                    </div>
-                  )}
+                    )}
+
+                    {activeSubPanel === 'shortcuts' && (
+                      <div className="space-y-2 pb-1">
+                        {state.textShortcuts.length === 0 ? (
+                          <div
+                            style={themedCardStyle}
+                            className="px-3 py-5 text-center text-xs font-medium opacity-85"
+                          >
+                            কোনো শর্টকাট যুক্ত করা নেই
+                          </div>
+                        ) : (
+                          state.textShortcuts.map((sc) => (
+                            <button
+                              key={sc.id}
+                              type="button"
+                              onClick={() => {
+                                insertStringAtCursor(sc.expansion + ' ');
+                                setActiveSubPanel('none');
+                              }}
+                              style={themedCardStyle}
+                              className="w-full text-left px-3 py-2.5 text-xs flex items-center justify-between gap-2.5 hover:brightness-105 active:scale-[0.99] transition-transform"
+                            >
+                              <span
+                                className="font-mono-tabular px-2 py-0.5 text-[11px] font-bold shrink-0"
+                                style={{
+                                  backgroundColor: activeTheme.accentColor,
+                                  color: activeAccentText,
+                                  borderRadius: `${Math.max(4, Math.min(8, panelRadius - 2))}px`,
+                                }}
+                              >
+                                {sc.trigger}
+                              </span>
+                              <span className="truncate font-medium">{sc.expansion}</span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    )}
+
+                    {activeSubPanel === 'layout_picker' && (
+                      <div className="grid grid-cols-2 gap-2 pb-1">
+                        {state.layouts.map((lay) => {
+                          const isCurrent = lay.id === activeLayout.id;
+                          return (
+                            <button
+                              key={lay.id}
+                              type="button"
+                              onClick={() => {
+                                setCurrentLayoutId(lay.id);
+                                onChangeActivePreviewLayout?.(lay.id);
+                                setActiveSubPanel('none');
+                              }}
+                              style={
+                                isCurrent
+                                  ? {
+                                      backgroundColor: activeTheme.accentColor,
+                                      color: activeAccentText,
+                                      borderRadius: `${panelRadius}px`,
+                                      border: `1.5px solid ${activeTheme.accentColor}`,
+                                      boxShadow: cardShadow,
+                                    }
+                                  : themedCardStyle
+                              }
+                              className="px-3 py-2.5 text-left text-xs font-semibold hover:brightness-105 active:scale-[0.98] transition-transform"
+                            >
+                              <div className="flex items-center justify-between gap-1.5">
+                                <span className="truncate">{lay.name}</span>
+                                {isCurrent && <Check className="w-3.5 h-3.5 shrink-0" />}
+                              </div>
+                              <div className="text-[10px] opacity-75 capitalize mt-0.5">
+                                {lay.category}
+                                {lay.languageTag ? ` · ${lay.languageTag.toUpperCase()}` : ''}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {activeSubPanel === 'ime_picker' && (
+                      <div className="space-y-2 text-xs pb-1">
+                        <div
+                          style={{
+                            backgroundColor: activeTheme.accentColor,
+                            color: activeAccentText,
+                            borderRadius: `${panelRadius}px`,
+                            boxShadow: cardShadow,
+                          }}
+                          className="px-3 py-2.5 font-semibold flex items-center justify-between"
+                        >
+                          <span>TalGol Keyboard</span>
+                          <span>Active</span>
+                        </div>
+                        <div style={themedCardStyle} className="px-3 py-2.5 font-medium opacity-85">
+                          System Default Keyboard
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Keyboard Key Matrix */}
             <div

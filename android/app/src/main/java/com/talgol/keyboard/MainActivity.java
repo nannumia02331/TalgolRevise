@@ -49,11 +49,27 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingWebPermission;
     private ValueCallback<Uri[]> fileChooserCallback;
     private NativeVoiceRecognizer voiceRecognizer;
+    private String pendingOpenTab = "";
+
+    private void handleOpenTabIntent(Intent intent) {
+        if (intent == null) return;
+        String tab = intent.getStringExtra("open_tab");
+        if (tab != null && !tab.isEmpty()) {
+            pendingOpenTab = tab;
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__talgolOpenTab && window.__talgolOpenTab(" + JSONObject.quote(tab) + ");",
+                        null
+                );
+            }
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        handleOpenTabIntent(getIntent());
 
         webView = new WebView(this);
         setContentView(webView);
@@ -129,6 +145,13 @@ public class MainActivity extends Activity {
         });
 
         webView.loadUrl(LocalAssetHelper.BASE_URL);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleOpenTabIntent(intent);
     }
 
     @Override
@@ -270,6 +293,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getPackageVersion() {
             return "1.0.0";
+        }
+
+        @JavascriptInterface
+        public String consumePendingOpenTab() {
+            String tab = pendingOpenTab;
+            pendingOpenTab = "";
+            return tab != null ? tab : "";
         }
 
         @JavascriptInterface

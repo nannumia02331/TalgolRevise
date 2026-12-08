@@ -1,6 +1,9 @@
 package com.talgol.keyboard;
 
 import android.annotation.SuppressLint;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Rect;
@@ -20,21 +23,120 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.util.ArrayList;
+import java.util.List;
 import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class TalGolInputMethodService extends InputMethodService {
 
+    private static final String KEY_CLIPBOARD_HISTORY = "talgol_clipboard_history_json";
+    private static final int MAX_CLIPBOARD_ITEMS = 30;
+
     private WebView imeWebView;
     private NativeVoiceRecognizer voiceRecognizer;
+    private ClipboardManager clipboardManager;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean floatingActive = false;
     private final Rect floatingTouchableRect = new Rect();
+
+    private final ClipboardManager.OnPrimaryClipChangedListener clipChangedListener = () -> {
+        captureCurrentSystemClip(true);
+    };
+
+    private synchronized String loadClipboardHistoryJson() {
+        SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE);
+        return prefs.getString(KEY_CLIPBOARD_HISTORY, "[]");
+    }
+
+    private synchronized String saveClipboardHistoryList(List<String> items) {
+        JSONArray arr = new JSONArray();
+        for (int i = 0; i < items.size() && i < MAX_CLIPBOARD_ITEMS; i++) {
+            String val = items.get(i);
+            if (val != null && !val.trim().isEmpty()) {
+                arr.put(val);
+            }
+        }
+        String json = arr.toString();
+        SharedPreferences prefs = getSharedPreferences(MainActivity.PREFS_NAME, MODE_PRIVATE);
+        prefs.edit().putString(KEY_CLIPBOARD_HISTORY, json).apply();
+        return json;
+    }
+
+    private synchronized List<String> loadClipboardHistoryList() {
+        List<String> list = new ArrayList<>();
+        try {
+            JSONArray arr = new JSONArray(loadClipboardHistoryJson());
+            for (int i = 0; i < arr.length(); i++) {
+                String s = arr.optString(i, "");
+                if (!s.trim().isEmpty()) {
+                    list.add(s);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return list;
+    }
+
+    private synchronized String prependClipboardItem(String rawText) {
+        if (rawText == null || rawText.trim().isEmpty()) {
+            return loadClipboardHistoryJson();
+        }
+        List<String> list = loadClipboardHistoryList();
+        list.remove(rawText);
+        list.add(0, rawText);
+        return saveClipboardHistoryList(list);
+    }
+
+    private void notifyClipboardUpdated(String json) {
+        if (imeWebView == null) return;
+        mainHandler.post(() -> {
+            if (imeWebView != null) {
+                imeWebView.evaluateJavascript(
+                        "window.__talgolClipboardUpdated && window.__talgolClipboardUpdated(" + JSONObject.quote(json) + ");",
+                        null
+                );
+            }
+        });
+    }
+
+    private void captureCurrentSystemClip(boolean notifyJs) {
+        try {
+            if (clipboardManager == null) {
+                clipboardManager = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            }
+            if (clipboardManager == null || !clipboardManager.hasPrimaryClip()) return;
+            ClipData clip = clipboardManager.getPrimaryClip();
+            if (clip == null || clip.getItemCount() == 0) return;
+            ClipData.Item item = clip.getItemAt(0);
+            if (item == null) return;
+            CharSequence coerced = item.coerceToText(this);
+            if (coerced == null) return;
+            String text = coerced.toString();
+            if (text.trim().isEmpty()) return;
+            String updatedJson = prependClipboardItem(text);
+            if (notifyJs) {
+                notifyClipboardUpdated(updatedJson);
+            }
+        } catch (Exception ignored) {
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     public View onCreateInputView() {
         imeWebView = new WebView(this);
         voiceRecognizer = new NativeVoiceRecognizer(this, imeWebView);
+        clipboardManager = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (clipboardManager != null) {
+            try {
+                clipboardManager.removePrimaryClipChangedListener(clipChangedListener);
+                clipboardManager.addPrimaryClipChangedListener(clipChangedListener);
+            } catch (Exception ignored) {
+            }
+        }
+        captureCurrentSystemClip(false);
+
         imeWebView.setBackgroundColor(Color.TRANSPARENT);
         int heightPx = Math.round(350 * getResources().getDisplayMetrics().density);
         imeWebView.setLayoutParams(new ViewGroup.LayoutParams(
@@ -66,6 +168,7 @@ public class TalGolInputMethodService extends InputMethodService {
     @Override
     public void onStartInputView(EditorInfo info, boolean restarting) {
         super.onStartInputView(info, restarting);
+        captureCurrentSystemClip(true);
         if (imeWebView != null) {
             imeWebView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
         }
@@ -95,6 +198,12 @@ public class TalGolInputMethodService extends InputMethodService {
 
     @Override
     public void onDestroy() {
+        if (clipboardManager != null) {
+            try {
+                clipboardManager.removePrimaryClipChangedListener(clipChangedListener);
+            } catch (Exception ignored) {
+            }
+        }
         if (voiceRecognizer != null) {
             voiceRecognizer.destroy();
             voiceRecognizer = null;
@@ -157,17 +266,30 @@ public class TalGolInputMethodService extends InputMethodService {
                 case "Redo":
                     ic.performContextMenuAction(android.R.id.redo);
                     break;
-                case "Cut":
+                case "Cut": {
+                    CharSequence sel = ic.getSelectedText(0);
+                    if (!TextUtils.isEmpty(sel)) {
+                        notifyClipboardUpdated(prependClipboardItem(sel.toString()));
+                    }
                     ic.performContextMenuAction(android.R.id.cut);
+                    mainHandler.postDelayed(() -> captureCurrentSystemClip(true), 150);
                     break;
-                case "Copy":
+                }
+                case "Copy": {
+                    CharSequence sel = ic.getSelectedText(0);
+                    if (!TextUtils.isEmpty(sel)) {
+                        notifyClipboardUpdated(prependClipboardItem(sel.toString()));
+                    }
                     ic.performContextMenuAction(android.R.id.copy);
+                    mainHandler.postDelayed(() -> captureCurrentSystemClip(true), 150);
                     break;
+                }
                 case "Copy all":
                     ic.beginBatchEdit();
                     ic.performContextMenuAction(android.R.id.selectAll);
                     ic.performContextMenuAction(android.R.id.copy);
                     ic.endBatchEdit();
+                    mainHandler.postDelayed(() -> captureCurrentSystemClip(true), 160);
                     break;
                 case "Paste":
                     ic.performContextMenuAction(android.R.id.paste);
@@ -217,6 +339,65 @@ public class TalGolInputMethodService extends InputMethodService {
                     imm.showInputMethodPicker();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void openAppHome() {
+            mainHandler.post(() -> {
+                try {
+                    Intent intent = new Intent(TalGolInputMethodService.this, MainActivity.class);
+                    intent.addFlags(
+                            Intent.FLAG_ACTIVITY_NEW_TASK
+                                    | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                                    | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                    );
+                    intent.putExtra("open_tab", "home");
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getClipboardHistory() {
+            captureCurrentSystemClip(false);
+            return loadClipboardHistoryJson();
+        }
+
+        @JavascriptInterface
+        public void addClipboardItem(String text) {
+            if (text == null || text.trim().isEmpty()) return;
+            notifyClipboardUpdated(prependClipboardItem(text));
+        }
+
+        @JavascriptInterface
+        public void copyToSystemClipboard(String text) {
+            if (text == null || text.trim().isEmpty()) return;
+            notifyClipboardUpdated(prependClipboardItem(text));
+            mainHandler.post(() -> {
+                try {
+                    if (clipboardManager == null) {
+                        clipboardManager = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    }
+                    if (clipboardManager != null) {
+                        clipboardManager.setPrimaryClip(ClipData.newPlainText("TalGol", text));
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void deleteClipboardItem(String text) {
+            if (text == null) return;
+            List<String> list = loadClipboardHistoryList();
+            list.remove(text);
+            notifyClipboardUpdated(saveClipboardHistoryList(list));
+        }
+
+        @JavascriptInterface
+        public void clearClipboardHistory() {
+            notifyClipboardUpdated(saveClipboardHistoryList(new ArrayList<>()));
         }
 
         @JavascriptInterface

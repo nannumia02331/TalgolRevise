@@ -7,6 +7,7 @@ export interface TalGolNativeBridge {
   isTalGolSelected?: () => boolean;
   syncConfig?: (jsonConfig: string) => void;
   getPackageVersion?: () => string;
+  consumePendingOpenTab?: () => string;
   startVoiceRecognition?: (lang: string) => void;
   stopVoiceRecognition?: () => void;
   hasMainStoragePermission?: () => boolean;
@@ -23,6 +24,12 @@ export interface TalGolIMEConnectionBridge {
   performEditAction?: (action: string) => void;
   hideKeyboard?: () => void;
   switchNextIme?: () => void;
+  openAppHome?: () => void;
+  getClipboardHistory?: () => string;
+  addClipboardItem?: (text: string) => void;
+  copyToSystemClipboard?: (text: string) => void;
+  deleteClipboardItem?: (text: string) => void;
+  clearClipboardHistory?: () => void;
   getSavedConfig?: () => string;
   syncConfig?: (jsonConfig: string) => void;
   startVoiceRecognition?: (lang: string) => void;
@@ -63,6 +70,8 @@ declare global {
     __talgolVoiceError?: (message: string) => void;
     __talgolVoiceEnd?: () => void;
     __talgolVoiceRms?: (rmsdB: number) => void;
+    __talgolClipboardUpdated?: (historyJson: string) => void;
+    __talgolOpenTab?: (tab: string) => void;
   }
 }
 
