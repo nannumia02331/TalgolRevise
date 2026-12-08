@@ -131,6 +131,10 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
     effect: {
       ...INITIAL_TALGOL_STATE.effect,
       ...(partial.effect ?? {}),
+      suggestionBarConfig: {
+        ...INITIAL_TALGOL_STATE.effect.suggestionBarConfig!,
+        ...(partial.effect?.suggestionBarConfig ?? {}),
+      },
     },
     sound: {
       ...INITIAL_TALGOL_STATE.sound,

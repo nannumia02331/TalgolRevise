@@ -4,6 +4,7 @@ import {
   KeyboardLayout,
   KeyboardTheme,
   KeyCombinationRule,
+  SuggestionBarConfig,
   TalGolState,
 } from '../types/keyboard';
 
@@ -2210,6 +2211,21 @@ export const DEFAULT_KEYBOARD_GESTURES: KeyGestureBinding[] = [
   },
 ];
 
+export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
+  visualStyle: 'glassmorphism',
+  entranceAnimation: 'pop',
+  tapEffect: 'squish_bounce',
+  ambientGlowOnPrimary: true,
+  colorfulIcons: true,
+  buddy: 'pixel_cat',
+  buddyAccessory: 'none',
+  buddyPosition: 'right',
+  buddyPlacement: 'above',
+  buddyMoodReactive: true,
+  buddyTapReactions: true,
+  buddySizeScale: 1,
+};
+
 export const INITIAL_TALGOL_STATE: TalGolState = {
   settings: {
     imeEnabledInAndroid: false,
@@ -2284,6 +2300,7 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     swipeTrailStyle: 'glow_line',
     animationDurationMs: 180,
     voiceWaveStyle: 'bars',
+    suggestionBarConfig: DEFAULT_SUGGESTION_BAR_CONFIG,
   },
   sound: {
     enabled: true,

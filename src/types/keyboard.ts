@@ -324,6 +324,47 @@ export type PopupEffectType =
   | 'neon_card'
   | 'none';
 
+export type SuggestionBarVisualStyle =
+  | 'theme_default'
+  | 'glassmorphism'
+  | 'cyberpunk_neon'
+  | 'claymorphism_3d'
+  | 'minimalist_pastel';
+
+export type SuggestionEntranceAnimation = 'pop' | 'slide' | 'bounce' | 'none';
+export type SuggestionTapEffect = 'squish_bounce' | 'ripple' | 'none';
+
+export type DeskBuddyId =
+  | 'none'
+  | 'pixel_cat'
+  | 'mini_robot'
+  | 'red_panda'
+  | 'baby_dragon'
+  | 'scholar_owl'
+  | 'cute_ghost'
+  | 'boba_tea'
+  | 'mini_astronaut';
+
+export type DeskBuddyAccessory = 'none' | 'crown' | 'cap' | 'santa_hat';
+export type DeskBuddyPosition = 'left' | 'center' | 'right';
+export type DeskBuddyPlacement = 'above' | 'beside';
+export type DeskBuddyMood = 'calm' | 'excited' | 'worried' | 'sleepy' | 'happy';
+
+export interface SuggestionBarConfig {
+  visualStyle: SuggestionBarVisualStyle;
+  entranceAnimation: SuggestionEntranceAnimation;
+  tapEffect: SuggestionTapEffect;
+  ambientGlowOnPrimary: boolean;
+  colorfulIcons: boolean;
+  buddy: DeskBuddyId;
+  buddyAccessory: DeskBuddyAccessory;
+  buddyPosition: DeskBuddyPosition;
+  buddyPlacement: DeskBuddyPlacement;
+  buddyMoodReactive: boolean;
+  buddyTapReactions: boolean;
+  buddySizeScale: number;
+}
+
 export interface EffectSettings {
   pressEffect: PressEffectType;
   pressAnimation?: PressAnimationType;
@@ -338,6 +379,7 @@ export interface EffectSettings {
   swipeTrailStyle?: 'glow_line' | 'spark_dots' | 'ribbon';
   animationDurationMs: number;
   voiceWaveStyle: 'bars' | 'pulse' | 'ribbon';
+  suggestionBarConfig?: SuggestionBarConfig;
 }
 
 export type BuiltInSoundProfile = 'mechanical' | 'membrane' | 'typewriter' | 'water' | 'pop' | 'silent';
