@@ -6,6 +6,7 @@ import {
   KeyCombinationRule,
   SuggestionBarConfig,
   TalGolState,
+  ToolbarOutlineConfig,
 } from '../types/keyboard';
 
 const k = (
@@ -2226,6 +2227,17 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
   buddySizeScale: 1,
 };
 
+export const DEFAULT_TOOLBAR_OUTLINE_CONFIG: ToolbarOutlineConfig = {
+  enabled: true,
+  style: 'aurora_silk',
+  speed: 1.2,
+  thicknessPx: 3,
+  glowIntensity: 78,
+  useCustomColors: false,
+  primaryColor: '#22D3EE',
+  secondaryColor: '#EC4899',
+};
+
 export const INITIAL_TALGOL_STATE: TalGolState = {
   settings: {
     imeEnabledInAndroid: false,
@@ -2287,7 +2299,10 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     doubleTripleTapWindowMs: 320,
   },
   effect: {
-    pressEffect: 'ripple',
+    pressEffectEnabled: true,
+    pressEffect: 'color_wave',
+    keyboardTopShape: 'rounded',
+    toolbarOutline: DEFAULT_TOOLBAR_OUTLINE_CONFIG,
     pressAnimation: 'bounce',
     effect3d: 'tactile_keycap',
     depth3dPx: 4,

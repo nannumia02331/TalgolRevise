@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { DEFAULT_SUGGESTION_BAR_CONFIG } from '../../data/defaultData';
+import {
+  DEFAULT_SUGGESTION_BAR_CONFIG,
+  DEFAULT_TOOLBAR_OUTLINE_CONFIG,
+} from '../../data/defaultData';
 import {
   DeskBuddyAccessory,
   DeskBuddyId,
@@ -8,6 +11,7 @@ import {
   DeskBuddyPosition,
   Effect3DType,
   EffectSettings,
+  KeyboardTopShape,
   PopupEffectType,
   PressAnimationType,
   PressEffectType,
@@ -16,12 +20,20 @@ import {
   SuggestionEntranceAnimation,
   SuggestionTapEffect,
   TalGolState,
+  ToolbarOutlineConfig,
+  ToolbarOutlineStyle,
 } from '../../types/keyboard';
 import {
   BUDDY_META,
   BuddyActionTrigger,
   DeskBuddyWidget,
 } from '../DeskBuddyWidget';
+import {
+  KeyPressEffectThumbnail,
+  TOOLBAR_OUTLINE_PRESETS,
+  ToolbarOutlineThumbnail,
+  TopShapeThumbnail,
+} from '../KeyboardTopOutlineEffect';
 
 interface EffectTabProps {
   state: TalGolState;
@@ -34,6 +46,12 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
     ...DEFAULT_SUGGESTION_BAR_CONFIG,
     ...(effect.suggestionBarConfig ?? {}),
   };
+  const outlineCfg: ToolbarOutlineConfig = {
+    ...DEFAULT_TOOLBAR_OUTLINE_CONFIG,
+    ...(effect.toolbarOutline ?? {}),
+  };
+  const topShape: KeyboardTopShape = effect.keyboardTopShape ?? 'rounded';
+  const pressEffectsOn = effect.pressEffectEnabled !== false;
 
   const [previewMood, setPreviewMood] = useState<DeskBuddyMood>('calm');
   const [previewTrigger, setPreviewTrigger] = useState<BuddyActionTrigger>({ type: 'none', id: 0 });
@@ -42,6 +60,20 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
     onUpdateState((prev) => ({
       ...prev,
       effect: { ...prev.effect, ...patch },
+    }));
+  };
+
+  const updateToolbarOutline = (patch: Partial<ToolbarOutlineConfig>) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      effect: {
+        ...prev.effect,
+        toolbarOutline: {
+          ...DEFAULT_TOOLBAR_OUTLINE_CONFIG,
+          ...(prev.effect.toolbarOutline ?? {}),
+          ...patch,
+        },
+      },
     }));
   };
 
@@ -484,43 +516,401 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
         </div>
       </div>
 
-      {/* 2. Touch & Particle Effects */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">Touch &amp; Particle Effects</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Visual touch bursts, shockwaves, and sparks radiating on tap
-          </p>
+      {/* 2. কী-প্রেস ইফেক্ট (Visual Key-Press Effects) */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor">
+                <path d="M12 2l2.1 5.6L19.8 9.7l-5.7 2.1L12 17.5l-2.1-5.7L4.2 9.7l5.7-2.1L12 2zm7 12l1.1 2.9 2.9 1.1-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">কী-প্রেস ইফেক্ট</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                প্রতি ট্যাপে পুরো কিবোর্ড জুড়ে ছড়িয়ে পড়া রঙিন তরঙ্গ, গ্লো, সার্কিট ও অগ্নিশিখা ইফেক্ট
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={pressEffectsOn}
+            onClick={() => updateEffect({ pressEffectEnabled: !pressEffectsOn })}
+            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors ${
+              pressEffectsOn ? 'bg-emerald-600' : 'bg-slate-300'
+            }`}
+          >
+            <span
+              className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow transition-transform ${
+                pressEffectsOn ? 'translate-x-6.5' : 'translate-x-1'
+              }`}
+            />
+          </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {(
             [
-              { id: 'ripple', title: 'Water Ripple', desc: 'Expanding radial ring' },
-              { id: 'glow', title: 'Glow Flash', desc: 'Full keycap luminescence' },
-              { id: 'shockwave_ring', title: 'Shockwave Ring', desc: 'Crisp double pulse halo' },
-              { id: 'spark', title: 'Spark Burst', desc: '4-way energy sparks' },
-              { id: 'confetti_burst', title: 'Color Particles', desc: 'Multi-hue micro burst' },
-              { id: 'ink', title: 'Ink Splash', desc: 'High-contrast ink wave' },
-              { id: 'laser_cross', title: 'Crosshair Flash', desc: 'Intersecting light lines' },
-              { id: 'bounce', title: 'Tactile Shadow', desc: 'Subtle depth flash' },
-              { id: 'none', title: 'None', desc: 'Disabled' },
+              { id: 'color_wave', title: 'কালার ওয়েভ', desc: 'পুরো কিবোর্ডে রঙিন তরঙ্গ' },
+              { id: 'mech_glow', title: 'মেক গ্লো (আউটলাইন)', desc: 'নীল নিয়নের কিনারা আলো' },
+              { id: 'circuit_pulse', title: 'সার্কিট পালস', desc: 'সবুজ সার্কিট লাইট ট্রেস' },
+              { id: 'particle_burst', title: 'পার্টিকেল বাস্ট', desc: 'ছিটকে যাওয়া রঙিন কণা' },
+              { id: 'key_blaze', title: 'অগ্নিশিখা (Key Blaze)', desc: 'ট্যাপে জ্বলন্ত আগুনের শিখা' },
+              { id: 'frost_crystal', title: 'বরফ স্ফটিক (Frost)', desc: 'তুষার-নীল ক্রিস্টাল বিচ্ছুরণ' },
+              { id: 'aurora_prism', title: 'অরোরা প্রিজম', desc: 'রংধনু প্রিজম আলোর ঢেউ' },
+              { id: 'heart_pop', title: 'হৃদয় পপ (Hearts)', desc: 'ভেসে ওঠা কিউট হার্ট ইফেক্ট' },
+              { id: 'matrix_flash', title: 'ম্যাট্রিক্স ফ্ল্যাশ', desc: 'ডিজিটাল সাইবার স্ক্যান ঝলক' },
+              { id: 'ripple', title: 'ওয়াটার রিপল', desc: 'জলের বৃত্তাকার তরঙ্গ' },
+              { id: 'shockwave_ring', title: 'শকওয়েভ রিং', desc: 'হাই-স্পিড গোল পালস' },
+              { id: 'confetti_burst', title: 'কালার কনফেত্তি', desc: 'মাল্টি-কালার ঝিলিক' },
+              { id: 'spark', title: 'স্পার্ক বাস্ট', desc: 'চারদিকে আলোর কণা' },
+              { id: 'laser_cross', title: 'ক্রসহেয়ার ফ্ল্যাশ', desc: 'লেজার ক্রস ঝলকানি' },
+              { id: 'glow', title: 'গ্লো ফ্ল্যাশ', desc: 'সম্পূর্ণ কী-ক্যাপ আলো' },
+              { id: 'ink', title: 'ইঙ্ক স্প্ল্যাশ', desc: 'হাই-কন্ট্রাস্ট কালি ঢেউ' },
             ] as Array<{ id: PressEffectType; title: string; desc: string }>
-          ).map((item) => (
+          ).map((item) => {
+            const active = pressEffectsOn && effect.pressEffect === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  updateEffect({ pressEffect: item.id, pressEffectEnabled: true })
+                }
+                className={`group text-left rounded-2xl p-2 transition-all ${
+                  active
+                    ? 'ring-2 ring-emerald-500 bg-emerald-50/40'
+                    : 'hover:bg-slate-50 border border-slate-100'
+                }`}
+              >
+                <div className="relative">
+                  <KeyPressEffectThumbnail type={item.id} />
+                  {active && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-slate-900/10 rounded-xl">
+                      <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+                        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="3">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 px-0.5 text-center">
+                  <div
+                    className={`text-xs font-bold leading-snug ${
+                      active ? 'text-emerald-700' : 'text-slate-800'
+                    }`}
+                  >
+                    {item.title}
+                  </div>
+                  <div className="text-[10px] text-slate-500 truncate mt-0.5">
+                    {item.desc}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2B. কিবোর্ডের উপরের অংশের ধরন (Keyboard Top Area Shape) */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor">
+              <path d="M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-slate-900">কিবোর্ডের উপরের অংশের ধরন</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              কিবোর্ডের উপরের প্রান্ত ও টুলবার কেমন দেখাবে তা প্রিভিউ দেখে সরাসরি বেছে নিন
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {(
+            [
+              {
+                id: 'default',
+                title: 'ডিফল্ট',
+                desc: 'সংযুক্ত ক্লাসিক সমতল টুলবার ও প্রান্ত',
+              },
+              {
+                id: 'rounded',
+                title: 'রাউন্ডেড',
+                desc: 'উপরের দুই কোণা মসৃণ গোলাকার আর্চ',
+              },
+              {
+                id: 'pill_gap',
+                title: 'পিল টুলবার ও ফাঁক',
+                desc: 'আলাদা ক্যাপসুল টুলবার ও কী-গুলোর মাঝে ফাঁক',
+              },
+            ] as Array<{ id: KeyboardTopShape; title: string; desc: string }>
+          ).map((item) => {
+            const active = topShape === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => updateEffect({ keyboardTopShape: item.id })}
+                className={`text-left rounded-2xl p-2.5 transition-all ${
+                  active
+                    ? 'border-2 border-emerald-600 bg-emerald-50/30 shadow-xs'
+                    : 'border border-slate-200 bg-slate-50/70 hover:border-slate-300'
+                }`}
+              >
+                <div className="relative">
+                  <TopShapeThumbnail shape={item.id} />
+                  {active && (
+                    <span className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+                      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="3">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 text-center">
+                  <div
+                    className={`text-xs font-bold ${
+                      active ? 'text-emerald-700' : 'text-slate-800'
+                    }`}
+                  >
+                    {item.title}
+                  </div>
+                  <div className="text-[10px] text-slate-500 mt-0.5">{item.desc}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2C. টুলবার আউটলাইন কানেক্টর (Animated Top Border Designer) */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor">
+                <path d="M11 2l1.8 4.8L17.6 8.6l-4.8 1.8L11 15.2l-1.8-4.8L4.4 8.6l4.8-1.8L11 2zm7.5 11.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">টুলবার আউটলাইন কানেক্টর</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                {TOOLBAR_OUTLINE_PRESETS.find((p) => p.id === outlineCfg.style)?.subtitle ??
+                  'টুলবারের উপরের প্রান্ত জুড়ে প্রবাহিত অ্যানিমেটেড আলো, ঝরনা, লাভা ও ডেস্ক বাডি'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={outlineCfg.enabled}
+            onClick={() => updateToolbarOutline({ enabled: !outlineCfg.enabled })}
+            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors ${
+              outlineCfg.enabled ? 'bg-emerald-600' : 'bg-slate-300'
+            }`}
+          >
+            <span
+              className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow transition-transform ${
+                outlineCfg.enabled ? 'translate-x-6.5' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {TOOLBAR_OUTLINE_PRESETS.map((preset) => {
+            const active = outlineCfg.enabled && outlineCfg.style === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  updateToolbarOutline({
+                    enabled: true,
+                    style: preset.id,
+                    ...(outlineCfg.useCustomColors
+                      ? {}
+                      : {
+                          primaryColor: preset.defaultPrimary,
+                          secondaryColor: preset.defaultSecondary,
+                        }),
+                  });
+                  if (preset.id === 'desk_buddy_rim' && sugCfg.buddy === 'none') {
+                    updateSuggestionCfg({ buddy: 'pixel_cat', buddyPlacement: 'above' });
+                  }
+                }}
+                className={`text-left rounded-2xl p-2 transition-all ${
+                  active
+                    ? 'ring-2 ring-emerald-500 bg-emerald-50/40'
+                    : 'hover:bg-slate-50 border border-slate-100'
+                }`}
+              >
+                <div className="relative">
+                  <ToolbarOutlineThumbnail
+                    styleId={preset.id}
+                    dotColor={preset.dotColor}
+                  />
+                  {active && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-xl">
+                      <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+                        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="3">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 text-center">
+                  <div
+                    className={`text-xs font-bold ${
+                      active ? 'text-emerald-700' : 'text-slate-800'
+                    }`}
+                  >
+                    {preset.title}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Animated Top Border Fine-Tuning & Custom Color Controls */}
+        <div className="pt-4 border-t border-slate-100 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+              টপ বর্ডার কাস্টমাইজেশন (গতি, পুরুত্ব, গ্লো ও কালার)
+            </span>
+            {outlineCfg.useCustomColors && (
+              <button
+                type="button"
+                onClick={() => {
+                  const preset =
+                    TOOLBAR_OUTLINE_PRESETS.find((p) => p.id === outlineCfg.style) ??
+                    TOOLBAR_OUTLINE_PRESETS[0];
+                  updateToolbarOutline({
+                    useCustomColors: false,
+                    primaryColor: preset.defaultPrimary,
+                    secondaryColor: preset.defaultSecondary,
+                  });
+                }}
+                className="text-[11px] font-semibold text-teal-700 hover:text-teal-800"
+              >
+                প্রিসেট কালারে ফিরিয়ে নিন
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <label>
+              <span className="text-xs font-medium text-slate-700 block mb-1">
+                অ্যানিমেশন স্পিড ({outlineCfg.speed.toFixed(1)}x)
+              </span>
+              <input
+                type="range"
+                min={0.5}
+                max={2.5}
+                step={0.1}
+                value={outlineCfg.speed}
+                onChange={(e) =>
+                  updateToolbarOutline({ speed: Number(e.target.value) })
+                }
+                className="w-full accent-violet-600"
+              />
+            </label>
+
+            <label>
+              <span className="text-xs font-medium text-slate-700 block mb-1">
+                বর্ডার পুরুত্ব ({outlineCfg.thicknessPx} px)
+              </span>
+              <input
+                type="range"
+                min={2}
+                max={8}
+                step={1}
+                value={outlineCfg.thicknessPx}
+                onChange={(e) =>
+                  updateToolbarOutline({ thicknessPx: Number(e.target.value) })
+                }
+                className="w-full accent-violet-600"
+              />
+            </label>
+
+            <label>
+              <span className="text-xs font-medium text-slate-700 block mb-1">
+                গ্লো ও শিমার ({outlineCfg.glowIntensity}%)
+              </span>
+              <input
+                type="range"
+                min={20}
+                max={100}
+                step={5}
+                value={outlineCfg.glowIntensity}
+                onChange={(e) =>
+                  updateToolbarOutline({ glowIntensity: Number(e.target.value) })
+                }
+                className="w-full accent-violet-600"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <button
-              key={item.id}
               type="button"
-              onClick={() => updateEffect({ pressEffect: item.id })}
-              className={`text-left p-3.5 rounded-xl border transition-all ${
-                effect.pressEffect === item.id
-                  ? 'border-teal-600 bg-teal-50/60'
-                  : 'border-slate-200 hover:border-slate-300 bg-white'
+              onClick={() =>
+                updateToolbarOutline({
+                  useCustomColors: !outlineCfg.useCustomColors,
+                })
+              }
+              className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+                outlineCfg.useCustomColors
+                  ? 'border-violet-600 bg-violet-50 text-violet-900'
+                  : 'border-slate-200 bg-white text-slate-700'
               }`}
             >
-              <div className="text-sm font-bold text-slate-900">{item.title}</div>
-              <div className="text-xs text-slate-500 mt-0.5">{item.desc}</div>
+              <span>কাস্টম কালার ব্যবহার করুন</span>
+              <span>{outlineCfg.useCustomColors ? 'ON' : 'OFF'}</span>
             </button>
-          ))}
+
+            <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+              <span className="text-xs font-medium text-slate-700 flex-1">
+                প্রাইমারি কালার
+              </span>
+              <input
+                type="color"
+                value={outlineCfg.primaryColor}
+                onChange={(e) =>
+                  updateToolbarOutline({
+                    useCustomColors: true,
+                    primaryColor: e.target.value,
+                  })
+                }
+                className="w-9 h-7 rounded-lg border border-slate-200 cursor-pointer"
+              />
+            </label>
+
+            <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
+              <span className="text-xs font-medium text-slate-700 flex-1">
+                সেকেন্ডারি কালার
+              </span>
+              <input
+                type="color"
+                value={outlineCfg.secondaryColor}
+                onChange={(e) =>
+                  updateToolbarOutline({
+                    useCustomColors: true,
+                    secondaryColor: e.target.value,
+                  })
+                }
+                className="w-9 h-7 rounded-lg border border-slate-200 cursor-pointer"
+              />
+            </label>
+          </div>
         </div>
       </div>
 

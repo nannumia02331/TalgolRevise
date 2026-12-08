@@ -1,0 +1,707 @@
+import React from 'react';
+import {
+  KeyboardTopShape,
+  PressEffectType,
+  ToolbarOutlineConfig,
+  ToolbarOutlineStyle,
+} from '../types/keyboard';
+
+export interface ToolbarOutlinePresetMeta {
+  id: ToolbarOutlineStyle;
+  title: string;
+  subtitle: string;
+  dotColor: string;
+  defaultPrimary: string;
+  defaultSecondary: string;
+}
+
+export const TOOLBAR_OUTLINE_PRESETS: ToolbarOutlinePresetMeta[] = [
+  {
+    id: 'aurora_silk',
+    title: 'অরোরা সিল্ক রিম',
+    subtitle: 'টুলবারের উপরের প্রান্ত জুড়ে প্রবাহিত নরম অরোরা আলো ও ক্রিস্টাল শিমার',
+    dotColor: '#22D3EE',
+    defaultPrimary: '#22D3EE',
+    defaultSecondary: '#EC4899',
+  },
+  {
+    id: 'liquid_fountain',
+    title: 'তরল ঝরনা ও ঢেউ',
+    subtitle: 'উপর থেকে ছিটকে পড়া নীল জলধারা ও ঢেউয়ের মতো প্রবাহিত বর্ডার',
+    dotColor: '#10B981',
+    defaultPrimary: '#38BDF8',
+    defaultSecondary: '#2DD4BF',
+  },
+  {
+    id: 'molten_lava',
+    title: 'গলিত লাভা ও শিখা',
+    subtitle: 'উত্তপ্ত সোনালি-কমলা আগুনের শিখা ও ভাসমান ফুলকির বর্ডার',
+    dotColor: '#F97316',
+    defaultPrimary: '#F59E0B',
+    defaultSecondary: '#EF4444',
+  },
+  {
+    id: 'desk_buddy_rim',
+    title: 'ডেস্ক বাডি',
+    subtitle: 'গ্লোয়িং নিয়ন রিমের ওপর হাঁটাচলা ও লাফানো কিউট ডেস্ক বাডি',
+    dotColor: '#06B6D4',
+    defaultPrimary: '#22D3EE',
+    defaultSecondary: '#A855F7',
+  },
+  {
+    id: 'electric_lightning',
+    title: 'ইলেকট্রিক লাইটনিং',
+    subtitle: 'বজ্রবিদ্যুতের নীল-বেগুনি ঝলকানি ও প্লাজমা স্পার্ক',
+    dotColor: '#60A5FA',
+    defaultPrimary: '#3B82F6',
+    defaultSecondary: '#C084FC',
+  },
+  {
+    id: 'starlight_meteors',
+    title: 'উল্কা ও স্টারলাইট',
+    subtitle: 'রাতের আকাশের মতো চলমান উল্কা ও জ্বলজ্বলে তারার শিমার',
+    dotColor: '#A78BFA',
+    defaultPrimary: '#818CF8',
+    defaultSecondary: '#FDE68A',
+  },
+  {
+    id: 'cyber_pulse_rim',
+    title: 'সাইবার নিয়ন পালস',
+    subtitle: 'দ্রুতগতির ডুয়াল লেজার ট্রেস ও নিয়ন-পিসিবির আলো',
+    dotColor: '#EC4899',
+    defaultPrimary: '#F43F5E',
+    defaultSecondary: '#22D3EE',
+  },
+  {
+    id: 'royal_gold_rim',
+    title: 'রয়্যাল গোল্ড শিমার',
+    subtitle: 'রাজকীয় তরল সোনা ও ক্রিস্টাল শাইন বর্ডার',
+    dotColor: '#FBBF24',
+    defaultPrimary: '#FBBF24',
+    defaultSecondary: '#FEF08A',
+  },
+];
+
+interface LiveTopOutlineProps {
+  config: ToolbarOutlineConfig;
+  topShape: KeyboardTopShape;
+}
+
+export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
+  config,
+  topShape,
+}) => {
+  if (!config.enabled) return null;
+
+  const preset =
+    TOOLBAR_OUTLINE_PRESETS.find((p) => p.id === config.style) ??
+    TOOLBAR_OUTLINE_PRESETS[0];
+
+  const c1 = config.useCustomColors ? config.primaryColor : preset.defaultPrimary;
+  const c2 = config.useCustomColors ? config.secondaryColor : preset.defaultSecondary;
+  const thickness = Math.max(2, Math.min(8, config.thicknessPx || 3));
+  const glowRatio = Math.max(0.2, Math.min(1, (config.glowIntensity ?? 78) / 100));
+  const speedDur = Math.max(0.9, 4.2 / Math.max(0.4, config.speed || 1.2));
+
+  const radiusClass =
+    topShape === 'pill_gap'
+      ? 'rounded-full'
+      : topShape === 'rounded'
+      ? 'rounded-t-[26px]'
+      : 'rounded-t-md';
+
+  const gradientStr =
+    config.style === 'aurora_silk' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #22D3EE, #38BDF8, #818CF8, #EC4899, #FACC15, #34D399, #22D3EE)'
+      : config.style === 'molten_lava' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #EA580C, #F59E0B, #FEF08A, #F97316, #DC2626, #F59E0B)'
+      : config.style === 'liquid_fountain' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #0284C7, #38BDF8, #67E8F9, #2DD4BF, #0EA5E9, #38BDF8)'
+      : config.style === 'royal_gold_rim' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #B45309, #F59E0B, #FEF08A, #FBBF24, #D97706, #FEF08A)'
+      : `linear-gradient(90deg, ${c1}, ${c2}, #FFFFFF, ${c1}, ${c2})`;
+
+  const glowSpread = Math.round((8 + thickness * 2.2) * glowRatio);
+
+  return (
+    <div
+      className={`pointer-events-none absolute inset-x-0 top-0 z-30 overflow-visible ${radiusClass}`}
+      style={{ height: `${Math.max(26, thickness + 20)}px` }}
+      aria-hidden="true"
+    >
+      {/* Main Top Rim Strip (Clipped to Top Contour) */}
+      <div
+        className={`absolute inset-x-0 top-0 overflow-hidden ${radiusClass}`}
+        style={{ height: `${Math.max(18, thickness + 12)}px` }}
+      >
+        <div
+          className="w-full"
+          style={{
+            height: `${thickness}px`,
+            backgroundImage: gradientStr,
+            backgroundSize: '260% 100%',
+            animation: `talgol-border-flow ${speedDur.toFixed(2)}s linear infinite`,
+            boxShadow: `0 0 ${glowSpread}px ${c1}, 0 2px ${Math.round(glowSpread * 0.8)}px ${c2}`,
+            opacity: 0.96,
+          }}
+        />
+        {/* Soft Downward Light Wash */}
+        <div
+          className="w-full h-3.5"
+          style={{
+            background: `linear-gradient(180deg, ${c1}38 0%, transparent 100%)`,
+            opacity: glowRatio,
+          }}
+        />
+
+        {/* Cyber / Starlight Racing Streak */}
+        {(config.style === 'starlight_meteors' ||
+          config.style === 'cyber_pulse_rim' ||
+          config.style === 'royal_gold_rim') && (
+          <div
+            className="absolute top-0 left-0 h-[3px] w-16 rounded-full"
+            style={{
+              height: `${thickness}px`,
+              background: `linear-gradient(90deg, transparent, #FFFFFF, ${c2}, transparent)`,
+              filter: `drop-shadow(0 0 6px ${c2})`,
+              animation: `talgol-meteor-streak ${(speedDur * 0.85).toFixed(2)}s ease-in-out infinite`,
+            }}
+          />
+        )}
+
+        {/* Electric Lightning Crackle */}
+        {config.style === 'electric_lightning' && (
+          <svg
+            viewBox="0 0 320 18"
+            preserveAspectRatio="none"
+            className="absolute inset-x-0 top-0 w-full h-4"
+            style={{
+              animation: `talgol-lightning-flash ${(speedDur * 0.65).toFixed(2)}s infinite`,
+            }}
+          >
+            <polyline
+              points="0,2 34,2 42,6 54,1 74,2 112,2 122,7 132,1 168,2 208,2 218,6 229,1 264,2 276,5 288,1 320,2"
+              fill="none"
+              stroke="#E0F2FE"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
+      </div>
+
+      {/* Liquid Fountain Center Spout + Spraying Droplets */}
+      {config.style === 'liquid_fountain' && (
+        <div className="absolute left-1/2 -top-1 -translate-x-1/2 flex items-center justify-center">
+          <span
+            className="w-4 h-2.5 rounded-full blur-[2px]"
+            style={{ backgroundColor: c2, opacity: glowRatio }}
+          />
+          {[
+            { fx: '-18px', fy: '-12px', d: '0ms', col: c1 },
+            { fx: '-10px', fy: '-15px', d: '160ms', col: '#E0F2FE' },
+            { fx: '0px', fy: '-17px', d: '80ms', col: c2 },
+            { fx: '10px', fy: '-15px', d: '240ms', col: '#E0F2FE' },
+            { fx: '18px', fy: '-12px', d: '320ms', col: c1 },
+            { fx: '-26px', fy: '-8px', d: '420ms', col: c2 },
+            { fx: '26px', fy: '-8px', d: '500ms', col: c2 },
+          ].map((drop, i) => (
+            <span
+              key={i}
+              className="absolute w-1.5 h-1.5 rounded-full"
+              style={
+                {
+                  backgroundColor: drop.col,
+                  boxShadow: `0 0 6px ${drop.col}`,
+                  '--fx': drop.fx,
+                  '--fy': drop.fy,
+                  animation: `talgol-fountain-spray ${Math.max(0.75, speedDur * 0.42).toFixed(2)}s ease-out infinite`,
+                  animationDelay: drop.d,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Molten Lava Rising Flames & Embers Along Top Rim */}
+      {config.style === 'molten_lava' && (
+        <div className="absolute inset-x-3 -top-2 flex items-end justify-between">
+          {[0, 1, 2, 3, 4, 5, 6].map((idx) => (
+            <div key={idx} className="relative flex items-end justify-center">
+              <svg
+                viewBox="0 0 20 14"
+                className="w-5 h-3.5"
+                style={{
+                  transformOrigin: 'bottom center',
+                  animation: `talgol-lava-flame-tongue ${(0.75 + (idx % 3) * 0.18).toFixed(2)}s ease-in-out infinite`,
+                  animationDelay: `${idx * 110}ms`,
+                  filter: `drop-shadow(0 0 5px ${c1})`,
+                }}
+              >
+                <path
+                  d="M2,14 Q5,5 10,1 Q15,6 18,14 Z"
+                  fill={c1}
+                  opacity={0.92}
+                />
+                <path
+                  d="M6,14 Q8,8 10,4 Q12,8 14,14 Z"
+                  fill="#FEF08A"
+                  opacity={0.95}
+                />
+              </svg>
+              {idx % 2 === 0 && (
+                <span
+                  className="absolute -top-1 w-1 h-1 rounded-full"
+                  style={
+                    {
+                      backgroundColor: '#FEF08A',
+                      boxShadow: `0 0 5px ${c2}`,
+                      '--ex': idx % 4 === 0 ? '-6px' : '6px',
+                      animation: `talgol-lava-ember ${Math.max(0.8, speedDur * 0.48).toFixed(2)}s ease-out infinite`,
+                      animationDelay: `${idx * 140}ms`,
+                    } as React.CSSProperties
+                  }
+                />
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Starlight Twinkles */}
+      {config.style === 'starlight_meteors' && (
+        <div className="absolute inset-x-4 -top-1 flex items-center justify-around">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <span
+              key={idx}
+              className="w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse"
+              style={{
+                boxShadow: `0 0 6px ${c2}`,
+                animationDelay: `${idx * 240}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
+  type,
+}) => {
+  const isWave = type === 'color_wave' || type === 'aurora_prism';
+  const isMech = type === 'mech_glow';
+  const isCircuit = type === 'circuit_pulse' || type === 'matrix_flash';
+  const isBurst =
+    type === 'particle_burst' ||
+    type === 'confetti_burst' ||
+    type === 'spark' ||
+    type === 'frost_crystal' ||
+    type === 'heart_pop';
+  const isBlaze = type === 'key_blaze';
+
+  return (
+    <svg
+      viewBox="0 0 132 76"
+      className="w-full h-16 rounded-xl bg-slate-100/90 border border-slate-200/80 overflow-hidden"
+    >
+      {/* Background wave for color_wave / aurora_prism */}
+      {isWave && (
+        <>
+          <circle
+            cx="64"
+            cy="36"
+            r="46"
+            fill={type === 'aurora_prism' ? '#2DD4BF' : '#A855F7'}
+            opacity="0.22"
+          />
+          <circle
+            cx="64"
+            cy="36"
+            r="30"
+            fill={type === 'aurora_prism' ? '#38BDF8' : '#7C3AED'}
+            opacity="0.25"
+          />
+          <circle
+            cx="64"
+            cy="36"
+            r="16"
+            fill={type === 'aurora_prism' ? '#F472B6' : '#C084FC'}
+            opacity="0.28"
+          />
+        </>
+      )}
+
+      {/* Key silhouettes row 1: q w e */}
+      {[
+        { x: 12, label: 'q' },
+        { x: 48, label: 'w' },
+        { x: 84, label: 'e' },
+      ].map((item, idx) => {
+        const keyGlow =
+          (isMech && idx === 2) ||
+          (isBlaze && idx === 0) ||
+          (type === 'frost_crystal' && idx === 1) ||
+          (type === 'glow' && idx === 1);
+        const strokeCol =
+          isMech && idx === 2
+            ? '#38BDF8'
+            : isMech && idx === 1
+            ? '#BAE6FD'
+            : isBlaze && idx === 0
+            ? '#F97316'
+            : type === 'frost_crystal' && idx === 1
+            ? '#38BDF8'
+            : '#E2E8F0';
+        return (
+          <g key={item.label}>
+            {keyGlow && (
+              <rect
+                x={item.x - 2}
+                y={14}
+                width={32}
+                height={32}
+                rx={8}
+                fill={isBlaze ? '#FB923C' : '#38BDF8'}
+                opacity="0.32"
+              />
+            )}
+            <rect
+              x={item.x}
+              y={16}
+              width={28}
+              height={28}
+              rx={7}
+              fill={isWave ? 'rgba(255,255,255,0.68)' : '#FFFFFF'}
+              stroke={strokeCol}
+              strokeWidth={keyGlow ? 2 : 1}
+            />
+            <text
+              x={item.x + 14}
+              y={34}
+              textAnchor="middle"
+              fontSize="13"
+              fontWeight="600"
+              fill="#0F172A"
+            >
+              {item.label}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Row 2 partial keys */}
+      {[2, 38, 74, 110].map((xPos, i) => (
+        <rect
+          key={i}
+          x={xPos}
+          y={52}
+          width={28}
+          height={22}
+          rx={6}
+          fill={isWave ? 'rgba(255,255,255,0.6)' : '#FFFFFF'}
+          stroke={isMech && i >= 2 ? '#38BDF8' : '#E2E8F0'}
+          strokeWidth={isMech && i >= 2 ? 1.5 : 1}
+        />
+      ))}
+
+      {/* Circuit Pulse PCB Lines */}
+      {isCircuit && (
+        <g
+          stroke={type === 'matrix_flash' ? '#10B981' : '#22C55E'}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        >
+          <line x1="14" y1="48" x2="118" y2="48" />
+          <line x1="44" y1="16" x2="44" y2="48" />
+          <line x1="70" y1="48" x2="70" y2="68" />
+          <line x1="88" y1="10" x2="122" y2="10" />
+          <circle cx="14" cy="48" r="2.5" fill="#22C55E" />
+          <circle cx="70" cy="68" r="2.5" fill="#22C55E" />
+          <circle cx="118" cy="48" r="2.5" fill="#22C55E" />
+        </g>
+      )}
+
+      {/* Particle / Frost / Heart Burst */}
+      {isBurst && (
+        <g>
+          <circle
+            cx="14"
+            cy="14"
+            r="3.5"
+            fill={type === 'heart_pop' ? '#F43F5E' : type === 'confetti_burst' ? '#F59E0B' : '#38BDF8'}
+          />
+          <circle
+            cx="32"
+            cy="8"
+            r="4.2"
+            fill={type === 'heart_pop' ? '#EC4899' : '#06B6D4'}
+          />
+          <circle
+            cx="45"
+            cy="24"
+            r="2.8"
+            fill={type === 'confetti_burst' ? '#10B981' : '#7DD3FC'}
+          />
+          <circle
+            cx="10"
+            cy="44"
+            r="3.6"
+            fill={type === 'heart_pop' ? '#FB7185' : '#0EA5E9'}
+          />
+          <circle
+            cx="42"
+            cy="48"
+            r="3"
+            fill={type === 'confetti_burst' ? '#EC4899' : '#22D3EE'}
+          />
+        </g>
+      )}
+
+      {/* Key Blaze Flames */}
+      {isBlaze && (
+        <g>
+          <path d="M12,18 Q18,4 24,14 Q29,2 34,15 Q38,6 42,18 Z" fill="#F97316" opacity="0.92" />
+          <path d="M17,18 Q22,7 27,15 Q31,7 36,18 Z" fill="#FACC15" opacity="0.95" />
+        </g>
+      )}
+
+      {/* Ripple / Shockwave / Laser Cross */}
+      {(type === 'ripple' || type === 'shockwave_ring') && (
+        <circle
+          cx="62"
+          cy="30"
+          r="20"
+          fill="none"
+          stroke={type === 'shockwave_ring' ? '#8B5CF6' : '#0D9488'}
+          strokeWidth={type === 'shockwave_ring' ? 2.5 : 2}
+          opacity="0.75"
+        />
+      )}
+      {type === 'laser_cross' && (
+        <g stroke="#06B6D4" strokeWidth="2" opacity="0.8">
+          <line x1="48" y1="30" x2="76" y2="30" />
+          <line x1="62" y1="16" x2="62" y2="44" />
+        </g>
+      )}
+      {type === 'ink' && (
+        <circle cx="62" cy="30" r="15" fill="#0F172A" opacity="0.32" />
+      )}
+    </svg>
+  );
+};
+
+export const TopShapeThumbnail: React.FC<{ shape: KeyboardTopShape }> = ({
+  shape,
+}) => {
+  const renderKeyGrid = (yOffset: number) => (
+    <g fill="#CBD5E1">
+      {Array.from({ length: 10 }).map((_, idx) => (
+        <rect key={`r1-${idx}`} x={13 + idx * 10.6} y={yOffset} width={8.6} height={8} rx={2} />
+      ))}
+      {Array.from({ length: 9 }).map((_, idx) => (
+        <rect key={`r2-${idx}`} x={18 + idx * 10.6} y={yOffset + 10.5} width={8.6} height={8} rx={2} />
+      ))}
+      <rect x={13} y={yOffset + 21} width={13} height={8} rx={2} />
+      {Array.from({ length: 7 }).map((_, idx) => (
+        <rect key={`r3-${idx}`} x={28.5 + idx * 10.4} y={yOffset + 21} width={8.6} height={8} rx={2} />
+      ))}
+      <rect x={103} y={yOffset + 21} width={15} height={8} rx={2} />
+      <rect x={13} y={yOffset + 31.5} width={12} height={8} rx={2} />
+      <rect x={27} y={yOffset + 31.5} width={9} height={8} rx={2} />
+      <rect x={38} y={yOffset + 31.5} width={48} height={8} rx={2.5} />
+      <rect x={88} y={yOffset + 31.5} width={11} height={8} rx={2} />
+      <rect x={101} y={yOffset + 31.5} width={17} height={8} rx={2} />
+    </g>
+  );
+
+  if (shape === 'pill_gap') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Floating Pill Toolbar */}
+        <rect x={10} y={7} width={112} height={15} rx={7.5} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {[22, 44, 66, 88, 110].map((cx) => (
+          <circle key={cx} cx={cx} cy={14.5} r={1.8} fill="#64748B" />
+        ))}
+        {/* Separated Rounded Key Matrix */}
+        <rect x={8} y={27} width={116} height={49} rx={11} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {renderKeyGrid(32)}
+      </svg>
+    );
+  }
+
+  if (shape === 'rounded') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <path
+          d="M8,76 L8,24 Q8,8 26,8 L106,8 Q124,8 124,24 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#CBD5E1"
+          strokeWidth="1.5"
+        />
+        {[22, 44, 66, 88, 110].map((cx) => (
+          <circle key={cx} cx={cx} cy={17} r={1.8} fill="#64748B" />
+        ))}
+        <line x1="14" y1="24" x2="118" y2="24" stroke="#E2E8F0" strokeWidth="1" />
+        {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 132 82" className="w-full h-20">
+      <rect x={8} y={8} width={116} height={68} rx={3} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+      {[20, 43, 66, 89, 112].map((cx) => (
+        <circle key={cx} cx={cx} cy={16} r={1.8} fill="#64748B" />
+      ))}
+      <line x1="12" y1="23" x2="120" y2="23" stroke="#E2E8F0" strokeWidth="1" />
+      {renderKeyGrid(28)}
+    </svg>
+  );
+};
+
+export const ToolbarOutlineThumbnail: React.FC<{
+  styleId: ToolbarOutlineStyle;
+  dotColor: string;
+}> = ({ styleId, dotColor }) => {
+  return (
+    <svg viewBox="0 0 140 94" className="w-full h-20 rounded-xl bg-[#111827]">
+      {/* Dark Keyboard Body */}
+      <rect x={7} y={10} width={126} height={76} rx={14} fill="#1E2430" stroke="#334155" strokeWidth="1.2" />
+
+      {/* Top Contour Effects */}
+      {styleId === 'aurora_silk' && (
+        <>
+          <defs>
+            <linearGradient id="thumbAurora" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#22D3EE" />
+              <stop offset="35%" stopColor="#818CF8" />
+              <stop offset="70%" stopColor="#EC4899" />
+              <stop offset="100%" stopColor="#34D399" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
+            fill="none"
+            stroke="url(#thumbAurora)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </>
+      )}
+
+      {styleId === 'liquid_fountain' && (
+        <>
+          <path
+            d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
+            fill="none"
+            stroke="#38BDF8"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path d="M56,10 Q64,3 70,9 Q76,3 84,10" fill="none" stroke="#E0F2FE" strokeWidth="1.8" />
+          <circle cx="70" cy="6" r="2" fill="#E0F2FE" />
+          <circle cx="60" cy="7" r="1.4" fill="#2DD4BF" />
+          <circle cx="80" cy="7" r="1.4" fill="#2DD4BF" />
+        </>
+      )}
+
+      {styleId === 'molten_lava' && (
+        <>
+          <path
+            d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
+            fill="none"
+            stroke="#F97316"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          />
+          {[24, 44, 68, 92, 114].map((fx) => (
+            <path
+              key={fx}
+              d={`M${fx - 5},10 Q${fx},2 ${fx + 5},10 Z`}
+              fill="#FACC15"
+            />
+          ))}
+        </>
+      )}
+
+      {styleId === 'desk_buddy_rim' && (
+        <>
+          <path
+            d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
+            fill="none"
+            stroke="#22D3EE"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
+          {/* Cute Mini Buddy Perched on Top Center */}
+          <circle cx="70" cy="9" r="6" fill="#FDE68A" />
+          <circle cx="66" cy="4.5" r="2" fill="#F59E0B" />
+          <circle cx="74" cy="4.5" r="2" fill="#F59E0B" />
+          <circle cx="68" cy="8.5" r="1" fill="#0F172A" />
+          <circle cx="72" cy="8.5" r="1" fill="#0F172A" />
+        </>
+      )}
+
+      {styleId === 'electric_lightning' && (
+        <polyline
+          points="10,22 14,11 40,11 46,15 54,8 78,11 86,6 94,12 126,11 130,22"
+          fill="none"
+          stroke="#60A5FA"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      )}
+
+      {styleId === 'starlight_meteors' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#6366F1" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="76" y1="11" x2="104" y2="11" stroke="#FEF08A" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="34" cy="9" r="1.5" fill="#FDE68A" />
+          <circle cx="106" cy="11" r="2" fill="#FFFFFF" />
+        </>
+      )}
+
+      {styleId === 'cyber_pulse_rim' && (
+        <>
+          <path d="M12,11 L70,11" stroke="#EC4899" strokeWidth="3" strokeLinecap="round" />
+          <path d="M70,11 L128,11" stroke="#22D3EE" strokeWidth="3" strokeLinecap="round" />
+        </>
+      )}
+
+      {styleId === 'royal_gold_rim' && (
+        <path
+          d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
+          fill="none"
+          stroke="#FBBF24"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+      )}
+
+      {/* Toolbar dots */}
+      {[26, 48, 70, 92, 114].map((cx) => (
+        <circle key={cx} cx={cx} cy={22} r={1.8} fill="#64748B" />
+      ))}
+
+      {/* Miniature Dark Keys */}
+      <g fill="#334155">
+        {Array.from({ length: 9 }).map((_, idx) => (
+          <rect key={`k1-${idx}`} x={15 + idx * 12.2} y={32} width={10} height={9.5} rx={2.5} />
+        ))}
+        {Array.from({ length: 8 }).map((_, idx) => (
+          <rect key={`k2-${idx}`} x={21 + idx * 12.2} y={44.5} width={10} height={9.5} rx={2.5} />
+        ))}
+        {Array.from({ length: 7 }).map((_, idx) => (
+          <rect key={`k3-${idx}`} x={27 + idx * 12.2} y={57} width={10} height={9.5} rx={2.5} />
+        ))}
+        <rect x={42} y={70} width={56} height={9.5} rx={3.5} />
+      </g>
+
+      {/* Bottom Right Colored Status Dot matching reference cards */}
+      <circle cx={121} cy={76} r={3.6} fill={dotColor} />
+    </svg>
+  );
+};

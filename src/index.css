@@ -343,4 +343,210 @@
   animation: talgol-flame-burst 500ms ease-out forwards;
 }
 
+/* Eye-Catching Key Press Effects & Animated Top Borders */
+@keyframes talgol-color-wave-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.18);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-circuit-beam-x {
+  0% {
+    transform: scaleX(0.05);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-circuit-beam-y {
+  0% {
+    transform: scaleY(0.05);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-blaze-flicker {
+  0% {
+    transform: translateY(2px) scaleY(0.7) scaleX(0.92);
+    opacity: 0.95;
+  }
+  45% {
+    transform: translateY(-7px) scaleY(1.22) scaleX(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-14px) scaleY(0.45) scaleX(0.75);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-frost-shatter {
+  0% {
+    transform: rotate(0deg) scale(0.45);
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(35deg) scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-heart-float {
+  0% {
+    transform: translate(0, 2px) scale(0.5);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(var(--tx, 0px), -12px) scale(1.1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(var(--tx, 0px), -26px) scale(0.7);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-matrix-sweep {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-border-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes talgol-fountain-spray {
+  0% {
+    transform: translate(0px, 0px) scale(0.65);
+    opacity: 0.95;
+  }
+  45% {
+    transform: translate(var(--fx, 0px), var(--fy, -12px)) scale(1.08);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(calc(var(--fx, 0px) * 1.9), 2px) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-lava-ember {
+  0% {
+    transform: translate(0px, 2px) scale(0.75);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(var(--ex, 4px), -8px) scale(1.15);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(calc(var(--ex, 4px) * 1.5), -18px) scale(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-lava-flame-tongue {
+  0%, 100% {
+    transform: scaleY(0.82) translateY(1px);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleY(1.22) translateY(-2px);
+    opacity: 1;
+  }
+}
+
+@keyframes talgol-meteor-streak {
+  0% {
+    transform: translateX(-18%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(118%);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-lightning-flash {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  20% {
+    opacity: 1;
+  }
+  26% {
+    opacity: 0.25;
+  }
+  32% {
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 0.45;
+  }
+}
+
+.animate-talgol-color-wave {
+  animation: talgol-color-wave-expand 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-talgol-circuit-x {
+  animation: talgol-circuit-beam-x 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-talgol-circuit-y {
+  animation: talgol-circuit-beam-y 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-talgol-blaze-flicker {
+  animation: talgol-blaze-flicker 360ms ease-out forwards;
+}
+
+.animate-talgol-frost-shatter {
+  animation: talgol-frost-shatter 420ms ease-out forwards;
+}
+
+.animate-talgol-heart-float {
+  animation: talgol-heart-float 540ms ease-out forwards;
+}
+
+.animate-talgol-matrix-sweep {
+  animation: talgol-matrix-sweep 320ms linear forwards;
+}
+
+
 

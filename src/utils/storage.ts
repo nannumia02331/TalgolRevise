@@ -131,6 +131,14 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
     effect: {
       ...INITIAL_TALGOL_STATE.effect,
       ...(partial.effect ?? {}),
+      pressEffectEnabled:
+        partial.effect?.pressEffectEnabled ?? INITIAL_TALGOL_STATE.effect.pressEffectEnabled,
+      keyboardTopShape:
+        partial.effect?.keyboardTopShape ?? INITIAL_TALGOL_STATE.effect.keyboardTopShape,
+      toolbarOutline: {
+        ...INITIAL_TALGOL_STATE.effect.toolbarOutline!,
+        ...(partial.effect?.toolbarOutline ?? {}),
+      },
       suggestionBarConfig: {
         ...INITIAL_TALGOL_STATE.effect.suggestionBarConfig!,
         ...(partial.effect?.suggestionBarConfig ?? {}),

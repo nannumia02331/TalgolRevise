@@ -30,6 +30,7 @@ import {
   DEFAULT_NUMBER_ROW_KEYS,
   DEFAULT_SUGGESTION_BAR_CONFIG,
   DEFAULT_TEXT_EDITING_ROW_KEYS,
+  DEFAULT_TOOLBAR_OUTLINE_CONFIG,
 } from '../data/defaultData';
 import {
   DeskBuddyMood,
@@ -56,6 +57,7 @@ import {
   queryWordSuggestionsSync,
 } from '../utils/wordSuggestionEngine';
 import { BuddyActionTrigger, DeskBuddyWidget } from './DeskBuddyWidget';
+import { KeyboardTopOutlineEffect } from './KeyboardTopOutlineEffect';
 import {
   AppGearSvg,
   CalcGemSvg,
@@ -306,6 +308,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   // Key interaction state
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
   const [burstKeyId, setBurstKeyId] = useState<string | null>(null);
+  const [pressWaveOrigin, setPressWaveOrigin] = useState<{
+    xPct: number;
+    yPct: number;
+    rowIdx: number;
+    keyIdx: number;
+    id: number;
+  } | null>(null);
   const [popupKey, setPopupKey] = useState<{ id: string; label: string } | null>(null);
   const [trailPoints, setTrailPoints] = useState<Array<{ x: number; y: number; t: number }>>([]);
   const [isPointerDownMatrix, setIsPointerDownMatrix] = useState(false);
@@ -1665,15 +1674,40 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const handleKeyPointerDown = (
     key: KeyboardKey,
     e: React.PointerEvent<HTMLButtonElement>,
-    isScrollableEditRow = false
+    isScrollableEditRow = false,
+    rowIdx = 0,
+    keyIdx = 0
   ) => {
     setPressedKeyId(key.id);
-    if (state.effect.pressEffect !== 'none') {
+    const pressEffectsEnabled = state.effect.pressEffectEnabled !== false;
+    if (pressEffectsEnabled && state.effect.pressEffect !== 'none') {
       setBurstKeyId(key.id);
       window.setTimeout(
         () => setBurstKeyId((r) => (r === key.id ? null : r)),
-        Math.max(220, state.effect.animationDurationMs + 160)
+        Math.max(240, state.effect.animationDurationMs + 180)
       );
+
+      const matrixEl = matrixRef.current;
+      if (matrixEl) {
+        const mRect = matrixEl.getBoundingClientRect();
+        const kRect = e.currentTarget.getBoundingClientRect();
+        if (mRect.width > 0 && mRect.height > 0) {
+          const xPct = Math.max(
+            4,
+            Math.min(96, ((kRect.left + kRect.width / 2 - mRect.left) / mRect.width) * 100)
+          );
+          const yPct = Math.max(
+            6,
+            Math.min(94, ((kRect.top + kRect.height / 2 - mRect.top) / mRect.height) * 100)
+          );
+          const waveId = Date.now() + Math.random();
+          setPressWaveOrigin({ xPct, yPct, rowIdx, keyIdx, id: waveId });
+          window.setTimeout(
+            () => setPressWaveOrigin((prev) => (prev?.id === waveId ? null : prev)),
+            540
+          );
+        }
+      }
     }
 
     if (state.settings.keyPopupPreview && state.effect.popupEffect !== 'none' && key.role !== 'space') {
@@ -2292,9 +2326,26 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             </div>
           )}
 
+          {(() => {
+            const topShape = state.effect.keyboardTopShape ?? 'rounded';
+            const outlineCfg = {
+              ...DEFAULT_TOOLBAR_OUTLINE_CONFIG,
+              ...(state.effect.toolbarOutline ?? {}),
+            };
+            const isPillGap = topShape === 'pill_gap';
+            const isRoundedTop = topShape === 'rounded';
+            const outerShapeClass = state.settings.floatingMode
+              ? 'rounded-2xl shadow-2xl border border-white/20'
+              : isPillGap
+              ? 'bg-transparent overflow-visible'
+              : isRoundedTop
+              ? 'rounded-t-[26px] overflow-hidden'
+              : 'overflow-hidden';
+
+            return (
           <div
             ref={keyboardBoxRef}
-            className={`relative overflow-hidden select-none pointer-events-auto ${innerContainerWidthClass}`}
+            className={`relative select-none pointer-events-auto ${outerShapeClass} ${innerContainerWidthClass}`}
             style={{
               ...(state.settings.floatingMode
                 ? {
@@ -2309,8 +2360,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               paddingRight: `${state.size.marginRightPx}px`,
             }}
           >
-            {/* Theme Background Layer */}
-            <ThemeBackgroundLayer config={resolvedBackground} />
+            {/* Theme Background Layer (Split into Key Matrix when Pill Toolbar & Gap is active) */}
+            {!isPillGap && <ThemeBackgroundLayer config={resolvedBackground} />}
+
+            {/* Animated Top Border when Suggestion Bar is hidden */}
+            {!state.settings.showSuggestionBar && outlineCfg.enabled && (
+              <KeyboardTopOutlineEffect config={outlineCfg} topShape={topShape} />
+            )}
 
             {/* Floating Mode Top Drag & Size Controls Bar */}
             {state.settings.floatingMode && (
@@ -2506,7 +2562,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 )}
 
               <div
-                className={`relative z-10 flex items-center gap-1.5 px-2 overflow-hidden ${
+                className={`relative z-10 flex items-center gap-1.5 px-2 ${
+                  isPillGap
+                    ? 'rounded-full mx-1 mb-2 shadow-lg border border-white/25 overflow-visible'
+                    : isRoundedTop
+                    ? 'rounded-t-[26px] overflow-hidden'
+                    : 'overflow-hidden'
+                } ${
                   sugCfg.visualStyle === 'cyberpunk_neon'
                     ? 'animate-talgol-cyber-glow'
                     : activeTheme.suggestionBar.animation === 'shimmer'
@@ -2517,6 +2579,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 }`}
                 style={barContainerStyle}
               >
+              {/* Animated Top Border / Outline Connector */}
+              {outlineCfg.enabled && (
+                <KeyboardTopOutlineEffect config={outlineCfg} topShape={topShape} />
+              )}
+
               {/* Suggestion Bar Media (GIF / Video) */}
               {activeTheme.suggestionBar.mediaType === 'gif' && activeTheme.suggestionBar.mediaUrl && (
                 <img
@@ -2997,7 +3064,14 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             })()}
 
           {/* Key Matrix Container with Overlay Panels (preserves exact keyboard height) */}
-          <div className="relative z-10">
+          <div
+            className={`relative z-10 ${
+              isPillGap
+                ? 'rounded-2xl overflow-hidden shadow-md border border-black/10'
+                : ''
+            }`}
+          >
+            {isPillGap && <ThemeBackgroundLayer config={resolvedBackground} />}
             {/* Interactive Theme Switcher Layout (replaces Phone Dialer mode) */}
             {activeLayout.category === 'phone' && activeSubPanel === 'none' && (
               <div className="absolute inset-0 z-20 bg-slate-950/92 backdrop-blur-md text-white p-3 flex flex-col overflow-hidden">
@@ -3430,6 +3504,84 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               transformStyle: 'preserve-3d',
             }}
           >
+            {/* Whole-Keyboard Radial Wave, Circuit Trace & Matrix Scan Overlays */}
+            {state.effect.pressEffectEnabled !== false && pressWaveOrigin && (
+              <div
+                key={pressWaveOrigin.id}
+                className="absolute inset-0 pointer-events-none overflow-hidden z-20"
+                aria-hidden="true"
+              >
+                {(state.effect.pressEffect === 'color_wave' ||
+                  state.effect.pressEffect === 'aurora_prism') && (
+                  <>
+                    <span
+                      className="absolute w-44 h-44 rounded-full animate-talgol-color-wave"
+                      style={{
+                        left: `${pressWaveOrigin.xPct}%`,
+                        top: `${pressWaveOrigin.yPct}%`,
+                        background:
+                          state.effect.pressEffect === 'aurora_prism'
+                            ? 'radial-gradient(circle, rgba(34,211,238,0.52) 0%, rgba(168,85,247,0.34) 42%, rgba(236,72,153,0.18) 68%, transparent 80%)'
+                            : 'radial-gradient(circle, rgba(168,85,247,0.54) 0%, rgba(124,58,237,0.34) 45%, rgba(56,189,248,0.16) 72%, transparent 82%)',
+                      }}
+                    />
+                    <span
+                      className="absolute w-28 h-28 rounded-full border-2 animate-talgol-color-wave"
+                      style={{
+                        left: `${pressWaveOrigin.xPct}%`,
+                        top: `${pressWaveOrigin.yPct}%`,
+                        borderColor:
+                          state.effect.pressEffect === 'aurora_prism'
+                            ? 'rgba(45, 212, 191, 0.72)'
+                            : 'rgba(192, 132, 252, 0.72)',
+                      }}
+                    />
+                  </>
+                )}
+
+                {state.effect.pressEffect === 'circuit_pulse' && (
+                  <>
+                    <span
+                      className="absolute inset-x-0 h-[2.5px] animate-talgol-circuit-x"
+                      style={{
+                        top: `${pressWaveOrigin.yPct}%`,
+                        background:
+                          'linear-gradient(90deg, transparent, #22C55E, #86EFAC, #22C55E, transparent)',
+                        boxShadow: '0 0 10px #22C55E',
+                      }}
+                    />
+                    <span
+                      className="absolute inset-y-0 w-[2.5px] animate-talgol-circuit-y"
+                      style={{
+                        left: `${pressWaveOrigin.xPct}%`,
+                        background:
+                          'linear-gradient(180deg, transparent, #22C55E, #86EFAC, #22C55E, transparent)',
+                        boxShadow: '0 0 10px #22C55E',
+                      }}
+                    />
+                    <span
+                      className="absolute w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400 animate-talgol-shockwave"
+                      style={{
+                        left: `${pressWaveOrigin.xPct}%`,
+                        top: `${pressWaveOrigin.yPct}%`,
+                        boxShadow: '0 0 12px #22C55E',
+                      }}
+                    />
+                  </>
+                )}
+
+                {state.effect.pressEffect === 'matrix_flash' && (
+                  <div
+                    className="absolute inset-x-0 h-14 animate-talgol-matrix-sweep"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, transparent, rgba(16,185,129,0.28), transparent)',
+                    }}
+                  />
+                )}
+              </div>
+            )}
+
             {/* Touch / Swipe Trail Overlay */}
             {state.effect.swipeTrailEnabled && trailPoints.length > 1 && (
               <svg className="absolute inset-0 w-full h-full pointer-events-none z-20">
@@ -3644,13 +3796,21 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
                         <button
                           type="button"
-                          onPointerDown={(e) => handleKeyPointerDown(key, e, isScrollableEditRow)}
+                          onPointerDown={(e) => handleKeyPointerDown(key, e, isScrollableEditRow, rIdx, keyIdx)}
                           onPointerMove={(e) => handleKeyPointerMove(key, e)}
                           onPointerUp={(e) => handleKeyPointerUp(key, e)}
                           onPointerCancel={handleKeyPointerCancel}
                           onPointerLeave={handleKeyPointerLeave}
                           onContextMenu={(e) => e.preventDefault()}
-                          className={`relative w-full overflow-hidden flex flex-col items-center justify-center font-medium transition-all select-none ${
+                          className={`relative w-full ${
+                            state.effect.pressEffectEnabled !== false &&
+                            (state.effect.pressEffect === 'key_blaze' ||
+                              state.effect.pressEffect === 'heart_pop' ||
+                              state.effect.pressEffect === 'particle_burst' ||
+                              state.effect.pressEffect === 'frost_crystal')
+                              ? 'overflow-visible'
+                              : 'overflow-hidden'
+                          } flex flex-col items-center justify-center font-medium transition-all select-none ${
                             isScrollableEditRow ? '' : 'touch-none'
                           } ${animClass} ${
                             isExtraEditRow ? 'px-2.5 min-w-[46px]' : ''
@@ -3693,73 +3853,220 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                           }}
                         >
                           {/* Touch Burst Effects */}
-                          {isBursting && state.effect.pressEffect === 'ripple' && (
-                            <span
-                              className="absolute w-8 h-8 rounded-full pointer-events-none animate-talgol-ripple"
-                              style={{ backgroundColor: activeTheme.accentColor }}
-                            />
-                          )}
-
-                          {isBursting && state.effect.pressEffect === 'shockwave_ring' && (
-                            <span
-                              className="absolute w-7 h-7 rounded-full border-2 pointer-events-none animate-talgol-shockwave"
-                              style={{ borderColor: activeTheme.accentColor }}
-                            />
-                          )}
-
-                          {isBursting && state.effect.pressEffect === 'ink' && (
-                            <span
-                              className="absolute inset-0 pointer-events-none opacity-45 animate-talgol-ripple"
-                              style={{ backgroundColor: '#000000' }}
-                            />
-                          )}
-
-                          {isBursting &&
-                            (state.effect.pressEffect === 'spark' ||
-                              state.effect.pressEffect === 'confetti_burst') && (
-                              <>
-                                {[
-                                  { tx: '-16px', ty: '-16px', c: activeTheme.accentColor },
-                                  { tx: '16px', ty: '-16px', c: '#F59E0B' },
-                                  { tx: '-16px', ty: '14px', c: '#38BDF8' },
-                                  { tx: '16px', ty: '14px', c: '#F43F5E' },
-                                ].map((sp, sIdx) => (
-                                  <span
-                                    key={sIdx}
-                                    className="absolute w-1.5 h-1.5 rounded-full pointer-events-none animate-talgol-spark"
-                                    style={
-                                      {
-                                        backgroundColor:
-                                          state.effect.pressEffect === 'confetti_burst'
-                                            ? sp.c
-                                            : activeTheme.accentColor,
-                                        '--tx': sp.tx,
-                                        '--ty': sp.ty,
-                                      } as React.CSSProperties
-                                    }
-                                  />
-                                ))}
-                              </>
-                            )}
-
-                          {isBursting && state.effect.pressEffect === 'laser_cross' && (
+                          {state.effect.pressEffectEnabled !== false && (
                             <>
-                              <span
-                                className="absolute inset-x-0 top-1/2 h-0.5 opacity-80 pointer-events-none"
-                                style={{ backgroundColor: activeTheme.accentColor }}
-                              />
-                              <span
-                                className="absolute inset-y-0 left-1/2 w-0.5 opacity-80 pointer-events-none"
-                                style={{ backgroundColor: activeTheme.accentColor }}
-                              />
-                            </>
-                          )}
+                              {state.effect.pressEffect === 'mech_glow' &&
+                                pressWaveOrigin &&
+                                Math.abs(rIdx - pressWaveOrigin.rowIdx) <= 1 &&
+                                Math.abs(keyIdx - pressWaveOrigin.keyIdx) <= 1 && (
+                                  <span
+                                    className="absolute inset-0 pointer-events-none rounded-[inherit] transition-opacity"
+                                    style={{
+                                      border:
+                                        rIdx === pressWaveOrigin.rowIdx &&
+                                        keyIdx === pressWaveOrigin.keyIdx
+                                          ? '2px solid #38BDF8'
+                                          : '1.5px solid rgba(56, 189, 248, 0.55)',
+                                      boxShadow:
+                                        rIdx === pressWaveOrigin.rowIdx &&
+                                        keyIdx === pressWaveOrigin.keyIdx
+                                          ? '0 0 12px rgba(56, 189, 248, 0.85), inset 0 0 8px rgba(56, 189, 248, 0.4)'
+                                          : '0 0 7px rgba(56, 189, 248, 0.45)',
+                                    }}
+                                  />
+                                )}
 
-                          {isPressed && state.effect.pressEffect === 'glow' && (
-                            <span
-                              className="absolute inset-0 opacity-35 pointer-events-none"
-                              style={{ backgroundColor: activeTheme.accentColor }}
-                            />
+                              {isBursting && state.effect.pressEffect === 'particle_burst' && (
+                                <>
+                                  {[
+                                    { tx: '-18px', ty: '-18px', c: '#22D3EE' },
+                                    { tx: '18px', ty: '-17px', c: '#38BDF8' },
+                                    { tx: '-20px', ty: '6px', c: '#0EA5E9' },
+                                    { tx: '20px', ty: '6px', c: '#67E8F9' },
+                                    { tx: '0px', ty: '-22px', c: '#2DD4BF' },
+                                    { tx: '10px', ty: '16px', c: '#38BDF8' },
+                                  ].map((sp, sIdx) => (
+                                    <span
+                                      key={sIdx}
+                                      className="absolute w-2 h-2 rounded-full pointer-events-none animate-talgol-spark z-30"
+                                      style={
+                                        {
+                                          backgroundColor: sp.c,
+                                          boxShadow: `0 0 7px ${sp.c}`,
+                                          '--tx': sp.tx,
+                                          '--ty': sp.ty,
+                                        } as React.CSSProperties
+                                      }
+                                    />
+                                  ))}
+                                </>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'key_blaze' && (
+                                <>
+                                  <span
+                                    className="absolute inset-0 pointer-events-none rounded-[inherit]"
+                                    style={{
+                                      border: '2px solid #F97316',
+                                      backgroundColor: 'rgba(249, 115, 22, 0.24)',
+                                      boxShadow: '0 0 14px rgba(249, 115, 22, 0.85)',
+                                    }}
+                                  />
+                                  <span className="absolute -top-3.5 inset-x-0 flex items-end justify-center gap-0.5 pointer-events-none z-30">
+                                    {[0, 1, 2].map((fIdx) => (
+                                      <svg
+                                        key={fIdx}
+                                        viewBox="0 0 16 18"
+                                        className="w-3.5 h-4 animate-talgol-blaze-flicker"
+                                        style={{ animationDelay: `${fIdx * 45}ms` }}
+                                      >
+                                        <path
+                                          d="M8,1 C11,5 15,9 13,15 C11,17 5,17 3,15 C1,9 5,5 8,1 Z"
+                                          fill="#F97316"
+                                        />
+                                        <path
+                                          d="M8,6 C10,9 11,12 10,15 C9,16 7,16 6,15 C5,12 6,9 8,6 Z"
+                                          fill="#FACC15"
+                                        />
+                                      </svg>
+                                    ))}
+                                  </span>
+                                </>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'frost_crystal' && (
+                                <>
+                                  <span
+                                    className="absolute inset-0 pointer-events-none rounded-[inherit]"
+                                    style={{
+                                      border: '1.5px solid #7DD3FC',
+                                      backgroundColor: 'rgba(56, 189, 248, 0.22)',
+                                      boxShadow: '0 0 12px rgba(125, 211, 252, 0.85)',
+                                    }}
+                                  />
+                                  <span
+                                    className="absolute w-7 h-7 border-2 border-sky-200 rotate-45 pointer-events-none animate-talgol-frost-shatter z-30"
+                                    style={{ boxShadow: '0 0 8px #38BDF8' }}
+                                  />
+                                </>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'heart_pop' && (
+                                <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
+                                  {[
+                                    { tx: '-10px', delay: '0ms', col: '#F43F5E' },
+                                    { tx: '2px', delay: '60ms', col: '#EC4899' },
+                                    { tx: '12px', delay: '110ms', col: '#FB7185' },
+                                  ].map((h, hIdx) => (
+                                    <span
+                                      key={hIdx}
+                                      className="text-xs font-bold animate-talgol-heart-float"
+                                      style={
+                                        {
+                                          color: h.col,
+                                          '--tx': h.tx,
+                                          animationDelay: h.delay,
+                                          textShadow: '0 1px 4px rgba(244,63,94,0.45)',
+                                        } as React.CSSProperties
+                                      }
+                                    >
+                                      ♥
+                                    </span>
+                                  ))}
+                                </span>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'matrix_flash' && (
+                                <span
+                                  className="absolute inset-0 pointer-events-none rounded-[inherit]"
+                                  style={{
+                                    border: '1.5px solid #10B981',
+                                    backgroundColor: 'rgba(16, 185, 129, 0.28)',
+                                    boxShadow: '0 0 10px rgba(16, 185, 129, 0.75)',
+                                  }}
+                                />
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'aurora_prism' && (
+                                <span
+                                  className="absolute inset-0 pointer-events-none rounded-[inherit] opacity-60"
+                                  style={{
+                                    background:
+                                      'linear-gradient(135deg, rgba(34,211,238,0.45), rgba(168,85,247,0.45), rgba(236,72,153,0.45))',
+                                    boxShadow: '0 0 12px rgba(168, 85, 247, 0.65)',
+                                  }}
+                                />
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'ripple' && (
+                                <span
+                                  className="absolute w-8 h-8 rounded-full pointer-events-none animate-talgol-ripple"
+                                  style={{ backgroundColor: activeTheme.accentColor }}
+                                />
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'shockwave_ring' && (
+                                <span
+                                  className="absolute w-7 h-7 rounded-full border-2 pointer-events-none animate-talgol-shockwave"
+                                  style={{ borderColor: activeTheme.accentColor }}
+                                />
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'ink' && (
+                                <span
+                                  className="absolute inset-0 pointer-events-none opacity-45 animate-talgol-ripple"
+                                  style={{ backgroundColor: '#000000' }}
+                                />
+                              )}
+
+                              {isBursting &&
+                                (state.effect.pressEffect === 'spark' ||
+                                  state.effect.pressEffect === 'confetti_burst') && (
+                                  <>
+                                    {[
+                                      { tx: '-16px', ty: '-16px', c: activeTheme.accentColor },
+                                      { tx: '16px', ty: '-16px', c: '#F59E0B' },
+                                      { tx: '-16px', ty: '14px', c: '#38BDF8' },
+                                      { tx: '16px', ty: '14px', c: '#F43F5E' },
+                                    ].map((sp, sIdx) => (
+                                      <span
+                                        key={sIdx}
+                                        className="absolute w-1.5 h-1.5 rounded-full pointer-events-none animate-talgol-spark"
+                                        style={
+                                          {
+                                            backgroundColor:
+                                              state.effect.pressEffect === 'confetti_burst'
+                                                ? sp.c
+                                                : activeTheme.accentColor,
+                                            '--tx': sp.tx,
+                                            '--ty': sp.ty,
+                                          } as React.CSSProperties
+                                        }
+                                      />
+                                    ))}
+                                  </>
+                                )}
+
+                              {isBursting && state.effect.pressEffect === 'laser_cross' && (
+                                <>
+                                  <span
+                                    className="absolute inset-x-0 top-1/2 h-0.5 opacity-80 pointer-events-none"
+                                    style={{ backgroundColor: activeTheme.accentColor }}
+                                  />
+                                  <span
+                                    className="absolute inset-y-0 left-1/2 w-0.5 opacity-80 pointer-events-none"
+                                    style={{ backgroundColor: activeTheme.accentColor }}
+                                  />
+                                </>
+                              )}
+
+                              {isPressed && state.effect.pressEffect === 'glow' && (
+                                <span
+                                  className="absolute inset-0 opacity-35 pointer-events-none"
+                                  style={{ backgroundColor: activeTheme.accentColor }}
+                                />
+                              )}
+                            </>
                           )}
 
                           {/* Secondary hint (double press / long press) */}
@@ -3854,7 +4161,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               </div>
             </>
           )}
-        </div>
+          </div>
+            );
+          })()}
         </div>
       )}
 

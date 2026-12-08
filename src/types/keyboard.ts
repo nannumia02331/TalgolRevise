@@ -289,6 +289,15 @@ export interface SizeSettings {
 }
 
 export type PressEffectType =
+  | 'color_wave'
+  | 'mech_glow'
+  | 'circuit_pulse'
+  | 'particle_burst'
+  | 'key_blaze'
+  | 'frost_crystal'
+  | 'aurora_prism'
+  | 'heart_pop'
+  | 'matrix_flash'
   | 'ripple'
   | 'glow'
   | 'bounce'
@@ -298,6 +307,29 @@ export type PressEffectType =
   | 'shockwave_ring'
   | 'laser_cross'
   | 'none';
+
+export type KeyboardTopShape = 'default' | 'rounded' | 'pill_gap';
+
+export type ToolbarOutlineStyle =
+  | 'aurora_silk'
+  | 'liquid_fountain'
+  | 'molten_lava'
+  | 'desk_buddy_rim'
+  | 'electric_lightning'
+  | 'starlight_meteors'
+  | 'cyber_pulse_rim'
+  | 'royal_gold_rim';
+
+export interface ToolbarOutlineConfig {
+  enabled: boolean;
+  style: ToolbarOutlineStyle;
+  speed: number; // 0.5 to 2.5
+  thicknessPx: number; // 2 to 8
+  glowIntensity: number; // 20 to 100
+  useCustomColors: boolean;
+  primaryColor: string;
+  secondaryColor: string;
+}
 
 export type PressAnimationType =
   | 'bounce'
@@ -366,7 +398,10 @@ export interface SuggestionBarConfig {
 }
 
 export interface EffectSettings {
+  pressEffectEnabled?: boolean;
   pressEffect: PressEffectType;
+  keyboardTopShape?: KeyboardTopShape;
+  toolbarOutline?: ToolbarOutlineConfig;
   pressAnimation?: PressAnimationType;
   effect3d?: Effect3DType;
   depth3dPx?: number;
