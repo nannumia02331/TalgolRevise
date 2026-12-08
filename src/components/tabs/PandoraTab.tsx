@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Copy, Heart, Palette, Sparkles, SlidersHorizontal } from 'lucide-react';
+import { Check, Copy, Heart, Palette, Sparkles, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { HomeTab, KeyboardKey, KeyboardTheme, TalGolState } from '../../types/keyboard';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
-import { CapybaraStickerSvg, getThemeVariantKeyOverride } from '../ThemeVariantRenderers';
+import { getThemeVariantKeyOverride, SchemeMotifStickerSvg } from '../ThemeVariantRenderers';
 
 interface PandoraTabProps {
   state: TalGolState;
@@ -159,10 +159,11 @@ const MiniKeyboardShowcase: React.FC<{ theme: KeyboardTheme }> = ({ theme }) => 
                   }}
                   className="h-6 flex items-center justify-center text-[9px] font-semibold select-none overflow-hidden"
                 >
-                  {variant?.capybaraRole ? (
-                    <CapybaraStickerSvg
-                      role={variant.capybaraRole}
-                      className={variant.capybaraRole === 'space' ? 'w-7 h-4' : 'w-4 h-4'}
+                  {variant?.stickerVariant && variant?.stickerRole ? (
+                    <SchemeMotifStickerSvg
+                      variant={variant.stickerVariant}
+                      role={variant.stickerRole}
+                      className={variant.stickerRole === 'space' ? 'w-12 h-4' : 'w-4 h-4'}
                     />
                   ) : variant?.isNeonSpacebar ? (
                     <span className="w-8 h-[1.5px] rounded-full bg-white/35 block" />
@@ -254,12 +255,40 @@ export const PandoraTab: React.FC<PandoraTabProps> = ({
     flash(`Saved & applied "${copy.name}"`);
   };
 
+  const deleteCustomTheme = (themeId: string) => {
+    onUpdateState((prev) => {
+      const remaining = prev.themes.filter((t) => t.id !== themeId);
+      return {
+        ...prev,
+        themes: remaining,
+        activeThemeId:
+          prev.activeThemeId === themeId ? remaining[0]?.id ?? prev.activeThemeId : prev.activeThemeId,
+      };
+    });
+    flash('Deleted custom scheme');
+  };
+
   const getSchemeSummary = (theme: KeyboardTheme) => {
-    if (theme.themeVariant === 'capybara_cream') {
-      return 'Honey cream backdrop · Caramel number & space keys · Cute capybara mascot stickers';
-    }
-    if (theme.themeVariant === 'neon_rgb_edge') {
-      return 'Obsidian jet-black keycaps · Flowing RGB rainbow neon borders · High-contrast white glyphs';
+    const summaries: Record<string, string> = {
+      capybara_cream: 'Honey cream backdrop · Caramel number & space keys · Capybara mascot stickers',
+      neon_rgb_edge: 'Obsidian jet-black keycaps · Flowing RGB rainbow neon borders · High-contrast glyphs',
+      tropical_beach: 'Sunny ocean beach backdrop · Coconut shell brown number row · Rounded white coconut keys',
+      emerald_forest: 'Deep forest night & fireflies · Frosted dark glass pills · Crisp white borders',
+      strawberry_bear: 'Pastel pink polka-dot backdrop · Rose-pink number row · Frosted blush oval keys',
+      lavender_sky: 'Violet twilight cloud gradient · Starlight sparkles · Translucent frosted keys',
+      pastel_stitch: 'Cotton-candy pastel gradient · Soft lilac number & spacebar keys · Milky white pills',
+      purple_lanterns: 'Twilight purple lantern sky · White keycaps · Coral-pink accent & festive lanterns',
+      lucky_crimson: 'Festive crimson & lucky gold coins · Amber number & spacebar keys · Crisp white keys',
+      sunset_slate: 'Warm dawn amber & pine horizon · Smoky sage glass accents · Frosted slate keycaps',
+      arctic_igloo: 'Ice-blue falling snowflakes · Sky-blue number pills · Igloo, polar bear & penguin stickers',
+      pine_holiday: 'Matte pine forest · Sage green number row & corner stickers · Snowy backdrop',
+      holly_gloss: 'Deep evergreen gloss · Crimson holiday corner tiles · Bright gold spacebar',
+      velvet_berry: 'Deep ruby crimson · Glossy berry keys · Evergreen corner tiles & blush spacebar',
+      gingerbread_stitch: 'Warm gingerbread caramel · White dashed cookie-stitch borders · Cream corner tiles',
+      cyber_christmas: 'Synthwave neon grid · Midnight navy keys · Glowing cyan & hot-pink neon rings',
+    };
+    if (theme.themeVariant && summaries[theme.themeVariant]) {
+      return summaries[theme.themeVariant];
     }
     return `${theme.source === 'ready' ? 'Curated Scheme' : theme.source === 'custom' ? 'Custom Saved' : 'Play Store Pack'} · Corner radius ${theme.keyStyle.cornerRadius}px`;
   };
@@ -280,7 +309,7 @@ export const PandoraTab: React.FC<PandoraTabProps> = ({
               Saved Schemes &amp; Visual Keyboard Styles
             </h1>
             <p className="text-xs text-slate-500 mt-1">
-              এক ট্যাপেই Scheme 1, Scheme 2 কিংবা আপনার সেভ করা যেকোনো থিম কিবোর্ডে প্রয়োগ করুন
+              এক ট্যাপেই Scheme 1, 2 ও Scheme 10–24 সহ আপনার সেভ করা যেকোনো থিম Apply বা Edit করুন
             </p>
           </div>
 
@@ -381,15 +410,27 @@ export const PandoraTab: React.FC<PandoraTabProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => duplicateScheme(theme)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                    title="Save editable copy as new Scheme"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    Save Copy
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => duplicateScheme(theme)}
+                      className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      title="Save editable copy as new Scheme"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Save Copy
+                    </button>
+                    {theme.source === 'custom' && (
+                      <button
+                        type="button"
+                        onClick={() => deleteCustomTheme(theme.id)}
+                        className="p-2 rounded-xl border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 transition-colors shrink-0"
+                        title="Delete Custom Scheme"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
 
                   <div className="flex items-center gap-2">
                     <button

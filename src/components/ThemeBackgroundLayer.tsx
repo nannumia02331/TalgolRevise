@@ -198,6 +198,109 @@ export const ThemeBackgroundLayer: React.FC<ThemeBackgroundLayerProps> = ({ conf
           }}
         />
       )}
+
+      {config.backdropPattern && config.backdropPattern !== 'none' && (
+        <BackdropPatternOverlay pattern={config.backdropPattern} />
+      )}
     </div>
   );
+};
+
+const BackdropPatternOverlay: React.FC<{ pattern: NonNullable<LayoutBackgroundConfig['backdropPattern']> }> = ({
+  pattern,
+}) => {
+  if (pattern === 'snowflakes') {
+    return (
+      <div
+        className="absolute inset-0 opacity-65 pointer-events-none"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 14% 20%, rgba(255,255,255,0.85) 1.5px, transparent 2px), radial-gradient(circle at 42% 12%, rgba(255,255,255,0.65) 1px, transparent 1.6px), radial-gradient(circle at 78% 26%, rgba(255,255,255,0.8) 1.5px, transparent 2px), radial-gradient(circle at 26% 64%, rgba(255,255,255,0.6) 1.2px, transparent 1.8px), radial-gradient(circle at 65% 74%, rgba(255,255,255,0.75) 1.5px, transparent 2px), radial-gradient(circle at 88% 58%, rgba(255,255,255,0.7) 1.2px, transparent 1.8px)',
+          backgroundSize: '120px 110px',
+        }}
+      />
+    );
+  }
+
+  if (pattern === 'polka_pink') {
+    return (
+      <div
+        className="absolute inset-0 opacity-45 pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(255, 138, 178, 0.55) 4px, transparent 4.5px)',
+          backgroundSize: '26px 26px',
+        }}
+      />
+    );
+  }
+
+  if (pattern === 'starlight') {
+    return (
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 18% 18%, rgba(254, 240, 138, 0.85) 1.3px, transparent 2px), radial-gradient(circle at 54% 14%, rgba(255, 255, 255, 0.9) 1.4px, transparent 2px), radial-gradient(circle at 82% 24%, rgba(254, 240, 138, 0.8) 1.6px, transparent 2.2px), radial-gradient(circle at 32% 48%, rgba(255, 255, 255, 0.65) 1px, transparent 1.6px), radial-gradient(circle at 74% 68%, rgba(254, 240, 138, 0.7) 1.2px, transparent 1.8px)',
+          backgroundSize: '130px 100px',
+        }}
+      />
+    );
+  }
+
+  if (pattern === 'fireflies') {
+    return (
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 16% 24%, rgba(253, 224, 71, 0.45) 0px, transparent 18px), radial-gradient(circle at 52% 45%, rgba(253, 224, 71, 0.35) 0px, transparent 22px), radial-gradient(circle at 84% 28%, rgba(167, 243, 208, 0.35) 0px, transparent 20px), radial-gradient(circle at 30% 78%, rgba(253, 224, 71, 0.32) 0px, transparent 18px), radial-gradient(circle at 74% 82%, rgba(250, 204, 21, 0.38) 0px, transparent 24px)',
+        }}
+      />
+    );
+  }
+
+  if (pattern === 'lucky_coins') {
+    return (
+      <div
+        className="absolute inset-0 opacity-45 pointer-events-none"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle, rgba(251, 191, 36, 0.75) 5px, rgba(217, 119, 6, 0.35) 7px, transparent 8px)',
+          backgroundSize: '64px 56px',
+          backgroundPosition: '12px 8px',
+        }}
+      />
+    );
+  }
+
+  if (pattern === 'tropical_beach') {
+    return (
+      <div className="absolute inset-0 pointer-events-none">
+        <div
+          className="absolute inset-x-0 top-[44%] h-[18%] opacity-75"
+          style={{ background: 'linear-gradient(180deg, #06B6D4 0%, #0284C7 100%)' }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-[38%] opacity-90"
+          style={{ background: 'linear-gradient(180deg, #FDE68A 0%, #FCD34D 100%)' }}
+        />
+        <div className="absolute top-3 right-6 w-8 h-8 rounded-full bg-yellow-300/80 blur-[1px]" />
+      </div>
+    );
+  }
+
+  if (pattern === 'cyber_grid') {
+    return (
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(236, 72, 153, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(34, 211, 238, 0.22) 1px, transparent 1px)',
+          backgroundSize: '28px 24px',
+        }}
+      />
+    );
+  }
+
+  return null;
 };

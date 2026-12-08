@@ -147,6 +147,16 @@ export type LiveWallpaperPreset =
   | 'starfield'
   | 'ripple_grid';
 
+export type BackdropPatternType =
+  | 'none'
+  | 'snowflakes'
+  | 'polka_pink'
+  | 'starlight'
+  | 'fireflies'
+  | 'lucky_coins'
+  | 'tropical_beach'
+  | 'cyber_grid';
+
 export interface LayoutBackgroundConfig {
   type: BackgroundMediaType;
   solidColor: string;
@@ -156,6 +166,7 @@ export interface LayoutBackgroundConfig {
   mediaUrl?: string; // image / gif / video dataUrl or asset path
   livePreset?: LiveWallpaperPreset;
   animationStyle?: 'aurora' | 'pulse' | 'shimmer';
+  backdropPattern?: BackdropPatternType;
   overlayOpacity?: number;
 }
 
@@ -204,12 +215,31 @@ export interface KeyVisualStyle {
   letterSpacing?: number;
 }
 
+export type ThemeVariantId =
+  | 'capybara_cream'
+  | 'neon_rgb_edge'
+  | 'tropical_beach'
+  | 'emerald_forest'
+  | 'strawberry_bear'
+  | 'lavender_sky'
+  | 'pastel_stitch'
+  | 'purple_lanterns'
+  | 'lucky_crimson'
+  | 'sunset_slate'
+  | 'arctic_igloo'
+  | 'pine_holiday'
+  | 'holly_gloss'
+  | 'velvet_berry'
+  | 'gingerbread_stitch'
+  | 'cyber_christmas';
+
 export interface KeyboardTheme {
   id: string;
   name: string;
   source: 'ready' | 'custom' | 'playstore';
   externalPackageId?: string;
-  themeVariant?: 'capybara_cream' | 'neon_rgb_edge';
+  themeVariant?: ThemeVariantId;
+  disableVariantStickers?: boolean;
   isFavorite: boolean;
   defaultBackground: LayoutBackgroundConfig;
   perLayoutBackgrounds: Record<string, LayoutBackgroundConfig>; // keyed by layoutId or category

@@ -40,7 +40,7 @@ import {
 import { parseCustomCss } from '../utils/cssParser';
 import { playBuiltInSound, playKeySound, playVoiceCueSound } from '../utils/soundEngine';
 import { ThemeBackgroundLayer } from './ThemeBackgroundLayer';
-import { CapybaraStickerSvg, getThemeVariantKeyOverride } from './ThemeVariantRenderers';
+import { getThemeVariantKeyOverride, SchemeMotifStickerSvg } from './ThemeVariantRenderers';
 
 interface LiveKeyboardEmulatorProps {
   state: TalGolState;
@@ -2181,8 +2181,21 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 );
                               })}
                             </div>
-                            {theme.themeVariant === 'capybara_cream' ? (
-                              <CapybaraStickerSvg role="space" className="w-6 h-4 shrink-0" />
+                            {theme.themeVariant &&
+                            !theme.disableVariantStickers &&
+                            [
+                              'capybara_cream',
+                              'arctic_igloo',
+                              'purple_lanterns',
+                              'pine_holiday',
+                              'strawberry_bear',
+                              'tropical_beach',
+                            ].includes(theme.themeVariant) ? (
+                              <SchemeMotifStickerSvg
+                                variant={theme.themeVariant}
+                                role="space"
+                                className="w-7 h-4 shrink-0"
+                              />
                             ) : (
                               <span
                                 className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0"
@@ -2680,13 +2693,14 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             </span>
                           )}
 
-                          {variantOverride?.capybaraRole ? (
+                          {variantOverride?.stickerVariant && variantOverride?.stickerRole ? (
                             <div className="relative z-10 flex items-center justify-center w-full h-full pointer-events-none">
-                              <CapybaraStickerSvg
-                                role={variantOverride.capybaraRole}
+                              <SchemeMotifStickerSvg
+                                variant={variantOverride.stickerVariant}
+                                role={variantOverride.stickerRole}
                                 className={
-                                  variantOverride.capybaraRole === 'space'
-                                    ? 'w-11 h-6'
+                                  variantOverride.stickerRole === 'space'
+                                    ? 'w-16 h-7'
                                     : 'w-8 h-8'
                                 }
                               />
