@@ -330,6 +330,10 @@ export interface AppSettings {
   floatingHeightScale?: number;
   oneHandedMode: 'off' | 'left' | 'right';
   voiceLang: 'bn-BD' | 'en-US';
+  showNumberRow?: boolean;
+  numberRowKeys?: KeyboardKey[];
+  showTextEditingRow?: boolean;
+  textEditingRowKeys?: KeyboardKey[];
   defaultLayouts: DefaultLayoutAssignments;
 }
 

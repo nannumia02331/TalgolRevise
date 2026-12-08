@@ -97,6 +97,10 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
     settings: {
       ...INITIAL_TALGOL_STATE.settings,
       ...(partial.settings ?? {}),
+      numberRowKeys:
+        partial.settings?.numberRowKeys ?? INITIAL_TALGOL_STATE.settings.numberRowKeys,
+      textEditingRowKeys:
+        partial.settings?.textEditingRowKeys ?? INITIAL_TALGOL_STATE.settings.textEditingRowKeys,
       defaultLayouts: {
         ...INITIAL_TALGOL_STATE.settings.defaultLayouts,
         ...(partial.settings?.defaultLayouts ?? {}),

@@ -23,6 +23,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react';
+import { DEFAULT_NUMBER_ROW_KEYS, DEFAULT_TEXT_EDITING_ROW_KEYS } from '../data/defaultData';
 import {
   HomeTab,
   KeyboardKey,
@@ -313,6 +314,43 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       activeTheme.defaultBackground
     );
   }, [activeTheme, activeLayout]);
+
+  const renderedRows = useMemo(() => {
+    const extra: KeyboardLayout['rows'] = [];
+    if (
+      state.settings.showTextEditingRow &&
+      activeLayout.category !== 'phone' &&
+      activeLayout.category !== 'edit'
+    ) {
+      const editKeys = state.settings.textEditingRowKeys ?? DEFAULT_TEXT_EDITING_ROW_KEYS;
+      if (editKeys.length > 0) {
+        extra.push({
+          id: '__extra_edit_row__',
+          heightPx: Math.max(30, Math.round(state.size.rowHeightPx * 0.76)),
+          keys: editKeys,
+        });
+      }
+    }
+    if (state.settings.showNumberRow && activeLayout.category === 'custom') {
+      const numKeys = state.settings.numberRowKeys ?? DEFAULT_NUMBER_ROW_KEYS;
+      if (numKeys.length > 0) {
+        extra.push({
+          id: '__extra_num_row__',
+          heightPx: Math.max(30, Math.round(state.size.rowHeightPx * 0.82)),
+          keys: numKeys,
+        });
+      }
+    }
+    return [...extra, ...activeLayout.rows];
+  }, [
+    state.settings.showTextEditingRow,
+    state.settings.textEditingRowKeys,
+    state.settings.showNumberRow,
+    state.settings.numberRowKeys,
+    state.size.rowHeightPx,
+    activeLayout.category,
+    activeLayout.rows,
+  ]);
 
   const showToast = useCallback((msg: string) => {
     setStatusNotice(msg);
@@ -2336,11 +2374,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               </svg>
             )}
 
-            {activeLayout.rows.map((row, rIdx) => {
-              const rowH = Math.max(
-                28,
-                Math.round((row.heightPx ?? state.size.rowHeightPx) * activeHeightScale)
-              );
+            {renderedRows.map((row, rIdx) => {
+              const isScrollableEditRow = row.id === '__extra_edit_row__' && row.keys.length > 7;
+              const isExtraEditRow = row.id === '__extra_edit_row__';
               const hGap =
                 row.horizontalGap ??
                 activeTheme.keyStyle.horizontalGapOverride ??
@@ -2353,10 +2389,14 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               return (
                 <div
                   key={row.id}
-                  className="flex items-center justify-center w-full"
+                  className={
+                    isScrollableEditRow
+                      ? 'flex items-center justify-start w-full overflow-x-auto no-scrollbar'
+                      : 'flex items-center justify-center w-full'
+                  }
                   style={{
                     gap: `${hGap}px`,
-                    marginBottom: rIdx < activeLayout.rows.length - 1 ? `${vGap}px` : 0,
+                    marginBottom: rIdx < renderedRows.length - 1 ? `${vGap}px` : 0,
                   }}
                 >
                   {row.keys.map((key, keyIdx) => {
@@ -2483,7 +2523,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         key={key.id}
                         className="relative flex items-center justify-center"
                         style={{
-                          flex: explicitWidthPx ? `0 0 ${explicitWidthPx}px` : `${widthFlex} 1 0%`,
+                          flex: explicitWidthPx
+                            ? `0 0 ${explicitWidthPx}px`
+                            : isScrollableEditRow
+                            ? '0 0 auto'
+                            : `${widthFlex} 1 0%`,
                           marginLeft:
                             (key.marginLeft ?? 0) + extraH > 0
                               ? `${(key.marginLeft ?? 0) + extraH}px`
@@ -2520,14 +2564,18 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                           onPointerLeave={handleKeyPointerLeave}
                           onContextMenu={(e) => e.preventDefault()}
                           className={`relative w-full overflow-hidden flex flex-col items-center justify-center font-medium transition-all select-none ${animClass} ${
-                            !isPressed ? 'hover:brightness-105' : ''
-                          } ${isSelectedSizing ? 'ring-2 ring-teal-400' : ''}`}
+                            isExtraEditRow ? 'px-2.5 min-w-[46px]' : ''
+                          } ${!isPressed ? 'hover:brightness-105' : ''} ${
+                            isSelectedSizing ? 'ring-2 ring-teal-400' : ''
+                          }`}
                           style={{
                             height: `${finalHeight}px`,
                             backgroundColor: bg,
                             color: fg,
                             borderRadius: `${mergedKeyStyle.cornerRadius}px`,
-                            fontSize: `${finalFont}px`,
+                            fontSize: isExtraEditRow
+                              ? `${Math.max(11, Math.min(13, finalFont - 2))}px`
+                              : `${finalFont}px`,
                             fontWeight: mergedKeyStyle.fontWeight ?? 500,
                             letterSpacing: mergedKeyStyle.letterSpacing
                               ? `${mergedKeyStyle.letterSpacing}px`

@@ -2,6 +2,7 @@ import React from 'react';
 import { Download, Package, RotateCcw, ShieldCheck, Smartphone } from 'lucide-react';
 import { LayoutCategory, TalGolState } from '../../types/keyboard';
 import { isRunningInsideAndroidApk } from '../../utils/androidBridge';
+import { ExtraRowsSettingsSection } from './ExtraRowsSettingsSection';
 
 interface SettingsTabProps {
   state: TalGolState;
@@ -209,6 +210,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Extra Rows: Number Row & Text Editing Tools Row */}
+      <ExtraRowsSettingsSection state={state} onUpdateState={onUpdateState} />
 
       {/* Android APK Package & Backup */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">

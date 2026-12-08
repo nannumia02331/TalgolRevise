@@ -216,7 +216,8 @@ export function getThemeVariantKeyOverride(
 ): ThemeVariantKeyOverride | null {
   if (theme.themeVariant === 'capybara_cream') {
     const isTopDigit =
-      rowIdx === 0 && /^[0-9০-৯]$/.test((key.label || key.singlePress || '').trim());
+      key.id.startsWith('numrow-') ||
+      (rowIdx === 0 && /^[0-9০-৯]$/.test((key.label || key.singlePress || '').trim()));
 
     if (key.role === 'space') {
       return {

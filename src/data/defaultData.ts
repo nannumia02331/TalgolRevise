@@ -19,6 +19,7 @@ const k = (
   doublePress: opts.doublePress ?? '',
   triplePress: opts.triplePress ?? '',
   shiftOutput: opts.shiftOutput ?? (singlePress.length === 1 ? singlePress.toUpperCase() : ''),
+  tapAction: opts.tapAction,
   longPressAction: opts.longPressAction ?? 'None',
   longPressOutput: opts.longPressOutput ?? '',
   width: opts.width ?? 1,
@@ -27,6 +28,53 @@ const k = (
   marginLeft: opts.marginLeft ?? 0,
   marginRight: opts.marginRight ?? 0,
 });
+
+export const DEFAULT_NUMBER_ROW_KEYS: KeyboardKey[] = [
+  k('numrow-1', '1', '1', { doublePress: '১', shiftOutput: '!', longPressOutput: '১' }),
+  k('numrow-2', '2', '2', { doublePress: '২', shiftOutput: '@', longPressOutput: '২' }),
+  k('numrow-3', '3', '3', { doublePress: '৩', shiftOutput: '#', longPressOutput: '৩' }),
+  k('numrow-4', '4', '4', { doublePress: '৪', shiftOutput: '$', longPressOutput: '৪' }),
+  k('numrow-5', '5', '5', { doublePress: '৫', shiftOutput: '%', longPressOutput: '৫' }),
+  k('numrow-6', '6', '6', { doublePress: '৬', shiftOutput: '^', longPressOutput: '৬' }),
+  k('numrow-7', '7', '7', { doublePress: '৭', shiftOutput: '&', longPressOutput: '৭' }),
+  k('numrow-8', '8', '8', { doublePress: '৮', shiftOutput: '*', longPressOutput: '৮' }),
+  k('numrow-9', '9', '9', { doublePress: '৯', shiftOutput: '(', longPressOutput: '৯' }),
+  k('numrow-0', '0', '0', { doublePress: '০', shiftOutput: ')', longPressOutput: '০' }),
+];
+
+export const DEFAULT_BANGLA_NUMBER_ROW_KEYS: KeyboardKey[] = [
+  k('numrow-1', '১', '১', { doublePress: '1', shiftOutput: '!', longPressOutput: '1' }),
+  k('numrow-2', '২', '২', { doublePress: '2', shiftOutput: '@', longPressOutput: '2' }),
+  k('numrow-3', '৩', '৩', { doublePress: '3', shiftOutput: '#', longPressOutput: '3' }),
+  k('numrow-4', '৪', '৪', { doublePress: '4', shiftOutput: '$', longPressOutput: '4' }),
+  k('numrow-5', '৫', '৫', { doublePress: '5', shiftOutput: '%', longPressOutput: '5' }),
+  k('numrow-6', '৬', '৬', { doublePress: '6', shiftOutput: '^', longPressOutput: '6' }),
+  k('numrow-7', '৭', '৭', { doublePress: '7', shiftOutput: '&', longPressOutput: '7' }),
+  k('numrow-8', '৮', '৮', { doublePress: '8', shiftOutput: '*', longPressOutput: '8' }),
+  k('numrow-9', '৯', '৯', { doublePress: '9', shiftOutput: '(', longPressOutput: '9' }),
+  k('numrow-0', '০', '০', { doublePress: '0', shiftOutput: ')', longPressOutput: '0' }),
+];
+
+export const DEFAULT_TEXT_EDITING_ROW_KEYS: KeyboardKey[] = [
+  k('editrow-cut', '✂ Cut', '', { role: 'action', tapAction: 'Cut', longPressAction: 'Cut' }),
+  k('editrow-copy', 'Copy', '', { role: 'action', tapAction: 'Copy', longPressAction: 'Copy all' }),
+  k('editrow-paste', 'Paste', '', { role: 'action', tapAction: 'Paste', longPressAction: 'Open Clipboard' }),
+  k('editrow-undo', '↶ Undo', '', { role: 'action', tapAction: 'Undo', longPressAction: 'Undo' }),
+  k('editrow-redo', '↷ Redo', '', { role: 'action', tapAction: 'Redo', longPressAction: 'Redo' }),
+  k('editrow-left', '◀', '', { role: 'action', tapAction: 'Left', longPressAction: 'Move HOME' }),
+  k('editrow-right', '▶', '', { role: 'action', tapAction: 'Right', longPressAction: 'Move END' }),
+  k('editrow-up', '▲', '', { role: 'action', tapAction: 'Up', longPressAction: 'Up' }),
+  k('editrow-down', '▼', '', { role: 'action', tapAction: 'Down', longPressAction: 'Down' }),
+  k('editrow-home', 'HOME', '', { role: 'action', tapAction: 'Move HOME', longPressAction: 'Move HOME' }),
+  k('editrow-end', 'END', '', { role: 'action', tapAction: 'Move END', longPressAction: 'Move END' }),
+  k('editrow-sel', 'Sel', '', { role: 'action', tapAction: 'Toggle selection', longPressAction: 'Select all' }),
+  k('editrow-selall', 'Sel All', '', { role: 'action', tapAction: 'Select all', longPressAction: 'Copy all' }),
+  k('editrow-copyall', 'Copy All', '', { role: 'action', tapAction: 'Copy all', longPressAction: 'Copy all' }),
+  k('editrow-fdel', 'Del→', '', { role: 'action', tapAction: 'Forward delete', longPressAction: 'delete all' }),
+  k('editrow-clear', 'Clear', '', { role: 'action', tapAction: 'delete all', longPressAction: 'delete all' }),
+  k('editrow-tab', 'Tab', '', { role: 'action', tapAction: 'Tab', longPressAction: 'Tab' }),
+  k('editrow-clip', '📋 Clip', '', { role: 'action', tapAction: 'Open Clipboard', longPressAction: 'Open Clipboard' }),
+];
 
 export const DEFAULT_BANGLA_LAYOUT: KeyboardLayout = {
   id: 'layout-bn-talgol',
@@ -767,6 +815,10 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     floatingHeightScale: 1,
     oneHandedMode: 'off',
     voiceLang: 'bn-BD',
+    showNumberRow: false,
+    numberRowKeys: DEFAULT_NUMBER_ROW_KEYS,
+    showTextEditingRow: false,
+    textEditingRowKeys: DEFAULT_TEXT_EDITING_ROW_KEYS,
     defaultLayouts: {
       main: 'layout-bn-talgol',
       numpad: 'layout-numpad-default',
