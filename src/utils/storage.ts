@@ -1,4 +1,4 @@
-import { INITIAL_TALGOL_STATE } from '../data/defaultData';
+import { INITIAL_TALGOL_STATE, READY_THEMES } from '../data/defaultData';
 import { TalGolState } from '../types/keyboard';
 
 const DB_NAME = 'talgol_keyboard_db';
@@ -86,7 +86,11 @@ export async function resetTalGolState(): Promise<TalGolState> {
   return INITIAL_TALGOL_STATE;
 }
 
-function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
+export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
+  const existingThemes = partial.themes?.length ? partial.themes : INITIAL_TALGOL_STATE.themes;
+  const existingThemeIds = new Set(existingThemes.map((t) => t.id));
+  const missingReadyThemes = READY_THEMES.filter((rt) => !existingThemeIds.has(rt.id));
+
   return {
     ...INITIAL_TALGOL_STATE,
     ...partial,
@@ -116,7 +120,7 @@ function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
     },
     layouts: partial.layouts?.length ? partial.layouts : INITIAL_TALGOL_STATE.layouts,
     rules: partial.rules ?? INITIAL_TALGOL_STATE.rules,
-    themes: partial.themes?.length ? partial.themes : INITIAL_TALGOL_STATE.themes,
+    themes: [...missingReadyThemes, ...existingThemes],
     customSounds: partial.customSounds ?? INITIAL_TALGOL_STATE.customSounds,
     textShortcuts: partial.textShortcuts ?? INITIAL_TALGOL_STATE.textShortcuts,
   };

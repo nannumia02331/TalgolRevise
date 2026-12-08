@@ -1,0 +1,428 @@
+import React, { useMemo, useState } from 'react';
+import { Check, Copy, Heart, Palette, Sparkles, SlidersHorizontal } from 'lucide-react';
+import { HomeTab, KeyboardKey, KeyboardTheme, TalGolState } from '../../types/keyboard';
+import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
+import { CapybaraStickerSvg, getThemeVariantKeyOverride } from '../ThemeVariantRenderers';
+
+interface PandoraTabProps {
+  state: TalGolState;
+  onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
+  onNavigateTab: (tab: HomeTab) => void;
+}
+
+type PandoraFilter = 'all' | 'schemes' | 'favorites' | 'custom';
+
+const MINI_PREVIEW_ROWS: KeyboardKey[][] = [
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((d) => ({
+    id: `p-num-${d}`,
+    label: d,
+    role: 'char',
+    singlePress: d,
+    doublePress: '',
+    triplePress: '',
+    shiftOutput: d,
+    longPressAction: 'None',
+  })),
+  ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'].map((ch) => ({
+    id: `p-r1-${ch}`,
+    label: ch,
+    role: 'char',
+    singlePress: ch,
+    doublePress: '',
+    triplePress: '',
+    shiftOutput: ch,
+    longPressAction: 'None',
+  })),
+  [
+    {
+      id: 'p-shift',
+      label: '⇧',
+      role: 'shift',
+      singlePress: '',
+      doublePress: '',
+      triplePress: '',
+      shiftOutput: '',
+      longPressAction: 'None',
+      width: 1.35,
+    },
+    ...['Z', 'X', 'C', 'V', 'B', 'N', 'M'].map((ch) => ({
+      id: `p-r2-${ch}`,
+      label: ch,
+      role: 'char' as const,
+      singlePress: ch,
+      doublePress: '',
+      triplePress: '',
+      shiftOutput: ch,
+      longPressAction: 'None' as const,
+    })),
+    {
+      id: 'p-bs',
+      label: '⌫',
+      role: 'backspace',
+      singlePress: '',
+      doublePress: '',
+      triplePress: '',
+      shiftOutput: '',
+      longPressAction: 'None',
+      width: 1.35,
+    },
+  ],
+  [
+    {
+      id: 'p-sym',
+      label: '?123',
+      role: 'symbol',
+      singlePress: '',
+      doublePress: '',
+      triplePress: '',
+      shiftOutput: '',
+      longPressAction: 'None',
+      width: 1.35,
+    },
+    {
+      id: 'p-space',
+      label: 'Space',
+      role: 'space',
+      singlePress: ' ',
+      doublePress: '',
+      triplePress: '',
+      shiftOutput: ' ',
+      longPressAction: 'None',
+      width: 4.5,
+    },
+    {
+      id: 'p-enter',
+      label: '↵',
+      role: 'enter',
+      singlePress: '\n',
+      doublePress: '',
+      triplePress: '',
+      shiftOutput: '\n',
+      longPressAction: 'None',
+      width: 1.35,
+    },
+  ],
+];
+
+const MiniKeyboardShowcase: React.FC<{ theme: KeyboardTheme }> = ({ theme }) => {
+  const rows =
+    theme.themeVariant === 'neon_rgb_edge' ? MINI_PREVIEW_ROWS.slice(1) : MINI_PREVIEW_ROWS;
+
+  return (
+    <div className="relative rounded-xl overflow-hidden border border-slate-200/80 p-2 space-y-1">
+      <ThemeBackgroundLayer config={theme.defaultBackground} />
+
+      {/* Suggestion header strip */}
+      <div
+        className="relative z-10 h-5 px-2 rounded-md flex items-center justify-between text-[10px] font-medium"
+        style={{
+          backgroundColor: theme.suggestionBar.backgroundColor,
+          color: theme.suggestionBar.textColor,
+        }}
+      >
+        <span>আমি · TalGol · বাংলা</span>
+        <span className="opacity-70">{theme.name}</span>
+      </div>
+
+      {/* Key Rows */}
+      <div className="relative z-10 space-y-1">
+        {rows.map((row, rIdx) => (
+          <div key={rIdx} className="flex items-center gap-1">
+            {row.map((key, kIdx) => {
+              const isSpecial = key.role && key.role !== 'char';
+              const variant = getThemeVariantKeyOverride(
+                theme,
+                key,
+                rIdx,
+                kIdx,
+                row.length,
+                false,
+                false
+              );
+              const bg = isSpecial ? theme.specialKeyBgColor : theme.keyStyle.backgroundColor;
+              const fg = isSpecial ? theme.specialKeyTextColor : theme.keyStyle.textColor;
+
+              return (
+                <div
+                  key={key.id}
+                  style={{
+                    flex: `${key.width ?? 1} 1 0%`,
+                    backgroundColor: bg,
+                    color: fg,
+                    borderRadius: `${Math.min(10, theme.keyStyle.cornerRadius)}px`,
+                    border: theme.keyStyle.borderWidth
+                      ? `${Math.min(1.5, theme.keyStyle.borderWidth)}px solid ${
+                          theme.keyStyle.borderColor || 'rgba(255,255,255,0.2)'
+                        }`
+                      : undefined,
+                    ...(variant?.stylePatch ?? {}),
+                  }}
+                  className="h-6 flex items-center justify-center text-[9px] font-semibold select-none overflow-hidden"
+                >
+                  {variant?.capybaraRole ? (
+                    <CapybaraStickerSvg
+                      role={variant.capybaraRole}
+                      className={variant.capybaraRole === 'space' ? 'w-7 h-4' : 'w-4 h-4'}
+                    />
+                  ) : variant?.isNeonSpacebar ? (
+                    <span className="w-8 h-[1.5px] rounded-full bg-white/35 block" />
+                  ) : (
+                    <span className="truncate px-0.5">
+                      {theme.themeVariant === 'neon_rgb_edge' && key.role === 'char'
+                        ? key.label.toLowerCase()
+                        : key.label}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export const PandoraTab: React.FC<PandoraTabProps> = ({
+  state,
+  onUpdateState,
+  onNavigateTab,
+}) => {
+  const [filter, setFilter] = useState<PandoraFilter>('all');
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const flash = (msg: string) => {
+    setNotice(msg);
+    window.setTimeout(() => setNotice((cur) => (cur === msg ? null : cur)), 2400);
+  };
+
+  const activeTheme = useMemo(
+    () => state.themes.find((t) => t.id === state.activeThemeId) || state.themes[0],
+    [state.themes, state.activeThemeId]
+  );
+
+  const filteredThemes = useMemo(() => {
+    if (filter === 'schemes') {
+      return state.themes.filter(
+        (t) =>
+          t.id === 'theme-scheme-1' ||
+          t.id === 'theme-scheme-2' ||
+          t.name.toLowerCase().startsWith('scheme')
+      );
+    }
+    if (filter === 'favorites') {
+      return state.themes.filter((t) => t.isFavorite);
+    }
+    if (filter === 'custom') {
+      return state.themes.filter((t) => t.source === 'custom');
+    }
+    return state.themes;
+  }, [state.themes, filter]);
+
+  const applyTheme = (theme: KeyboardTheme) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      activeThemeId: theme.id,
+    }));
+    flash(`Applied "${theme.name}" to TalGol Keyboard`);
+  };
+
+  const toggleFavorite = (themeId: string) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      themes: prev.themes.map((t) => (t.id === themeId ? { ...t, isFavorite: !t.isFavorite } : t)),
+    }));
+  };
+
+  const duplicateScheme = (theme: KeyboardTheme) => {
+    const schemeCount =
+      state.themes.filter((t) => t.name.toLowerCase().startsWith('scheme')).length + 1;
+    const copy: KeyboardTheme = {
+      ...theme,
+      id: `theme-pandora-${Date.now()}`,
+      name: `Scheme ${schemeCount}`,
+      source: 'custom',
+      isFavorite: true,
+      perKeyStyles: { ...(theme.perKeyStyles ?? {}) },
+      perLayoutBackgrounds: { ...(theme.perLayoutBackgrounds ?? {}) },
+    };
+    onUpdateState((prev) => ({
+      ...prev,
+      themes: [copy, ...prev.themes],
+      activeThemeId: copy.id,
+    }));
+    flash(`Saved & applied "${copy.name}"`);
+  };
+
+  const getSchemeSummary = (theme: KeyboardTheme) => {
+    if (theme.themeVariant === 'capybara_cream') {
+      return 'Honey cream backdrop · Caramel number & space keys · Cute capybara mascot stickers';
+    }
+    if (theme.themeVariant === 'neon_rgb_edge') {
+      return 'Obsidian jet-black keycaps · Flowing RGB rainbow neon borders · High-contrast white glyphs';
+    }
+    return `${theme.source === 'ready' ? 'Curated Scheme' : theme.source === 'custom' ? 'Custom Saved' : 'Play Store Pack'} · Corner radius ${theme.keyStyle.cornerRadius}px`;
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header & Filter Bar */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-teal-700">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Pandora Theme Vault</span>
+              <span aria-hidden="true">·</span>
+              <span>Active: {activeTheme?.name}</span>
+            </div>
+            <h1 className="text-xl font-bold text-slate-900 mt-1 text-balance">
+              Saved Schemes &amp; Visual Keyboard Styles
+            </h1>
+            <p className="text-xs text-slate-500 mt-1">
+              এক ট্যাপেই Scheme 1, Scheme 2 কিংবা আপনার সেভ করা যেকোনো থিম কিবোর্ডে প্রয়োগ করুন
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('theme')}
+            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[44px]"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Customize in Theme Studio
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto no-scrollbar">
+            {(
+              [
+                { id: 'all', label: `All (${state.themes.length})` },
+                { id: 'schemes', label: 'Saved Schemes' },
+                { id: 'favorites', label: 'Favorites' },
+                { id: 'custom', label: 'My Custom' },
+              ] as Array<{ id: PandoraFilter; label: string }>
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setFilter(item.id)}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                  filter === item.id
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {notice && (
+            <div className="text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-xl px-3 py-1.5 flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5" />
+              <span>{notice}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Scheme Showcase Grid */}
+      {filteredThemes.length === 0 ? (
+        <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-xs text-slate-500">
+          এই ফিল্টারে কোনো থিম নেই। অন্য ট্যাব দেখুন অথবা নতুন স্কিম সেভ করুন।
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredThemes.map((theme) => {
+            const isActive = theme.id === state.activeThemeId;
+            return (
+              <div
+                key={theme.id}
+                className={`bg-white rounded-2xl border p-4 flex flex-col justify-between gap-4 transition-all ${
+                  isActive
+                    ? 'border-teal-600 ring-2 ring-teal-500/15'
+                    : 'border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-base font-bold text-slate-900 truncate">{theme.name}</h2>
+                        {isActive && (
+                          <span className="text-[11px] font-semibold text-teal-700 whitespace-nowrap">
+                            · Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                        {getSchemeSummary(theme)}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleFavorite(theme.id)}
+                      className={`p-2 rounded-xl border transition-colors shrink-0 ${
+                        theme.isFavorite
+                          ? 'text-rose-500 bg-rose-50 border-rose-200'
+                          : 'text-slate-400 border-slate-200 hover:text-rose-500'
+                      }`}
+                      title="Toggle Favorite"
+                    >
+                      <Heart className={`w-4 h-4 ${theme.isFavorite ? 'fill-current' : ''}`} />
+                    </button>
+                  </div>
+
+                  {/* Interactive Mini Keyboard Preview */}
+                  <MiniKeyboardShowcase theme={theme} />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    type="button"
+                    onClick={() => duplicateScheme(theme)}
+                    className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    title="Save editable copy as new Scheme"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    Save Copy
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        applyTheme(theme);
+                        onNavigateTab('theme');
+                      }}
+                      className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    >
+                      <Palette className="w-3.5 h-3.5" />
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => applyTheme(theme)}
+                      className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] transition-colors ${
+                        isActive
+                          ? 'bg-teal-600 text-white'
+                          : 'bg-slate-900 hover:bg-slate-800 text-white'
+                      }`}
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      {isActive ? 'Applied' : 'Apply Theme'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Combine,
+  Compass,
   HardDrive,
   Home,
   Keyboard,
@@ -19,6 +20,7 @@ import { BackupTab } from './components/tabs/BackupTab';
 import { EffectTab } from './components/tabs/EffectTab';
 import { KeyRulesTab } from './components/tabs/KeyRulesTab';
 import { LayoutsTab } from './components/tabs/LayoutsTab';
+import { PandoraTab } from './components/tabs/PandoraTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
 import { SizeTab } from './components/tabs/SizeTab';
 import { SoundTab } from './components/tabs/SoundTab';
@@ -26,7 +28,12 @@ import { ThemeTab } from './components/tabs/ThemeTab';
 import { INITIAL_TALGOL_STATE } from './data/defaultData';
 import { HomeTab, TalGolState } from './types/keyboard';
 import { getNativeImeConnection, syncConfigToNativeAndroid } from './utils/androidBridge';
-import { loadTalGolState, resetTalGolState, saveTalGolState } from './utils/storage';
+import {
+  loadTalGolState,
+  mergeWithDefaults,
+  resetTalGolState,
+  saveTalGolState,
+} from './utils/storage';
 
 export default function App() {
   const isImeMode =
@@ -52,7 +59,7 @@ export default function App() {
           try {
             const parsed = JSON.parse(rawNative) as Partial<TalGolState>;
             if (parsed.layouts && parsed.themes && parsed.settings) {
-              loaded = { ...loaded, ...parsed } as TalGolState;
+              loaded = mergeWithDefaults({ ...loaded, ...parsed });
             }
           } catch {
             // fallback to loaded state
@@ -154,6 +161,7 @@ export default function App() {
     { id: 'effect', label: 'Effect', icon: Sparkles },
     { id: 'sound', label: 'Sound', icon: Volume2 },
     { id: 'backup', label: 'Backup', icon: HardDrive },
+    { id: 'pandora', label: 'Pandora', icon: Compass },
   ];
 
   return (
@@ -300,6 +308,13 @@ export default function App() {
             )}
             {activeTab === 'backup' && (
               <BackupTab state={state} onUpdateState={setState} />
+            )}
+            {activeTab === 'pandora' && (
+              <PandoraTab
+                state={state}
+                onUpdateState={setState}
+                onNavigateTab={(tab) => setActiveTab(tab)}
+              />
             )}
           </div>
 

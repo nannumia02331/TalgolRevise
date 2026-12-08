@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ChevronRight,
   Combine,
+  Compass,
   HardDrive,
   LayoutGrid,
   Maximize2,
@@ -101,6 +102,15 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       icon: HardDrive,
       accentBg: 'bg-cyan-50',
       accentText: 'text-cyan-700',
+    },
+    {
+      id: 'pandora',
+      title: 'Pandora',
+      subtitle: 'Curated Scheme 1 & Scheme 2 keyboard looks with instant one-tap preview & apply',
+      metric: 'Scheme 1 · 2',
+      icon: Compass,
+      accentBg: 'bg-violet-50',
+      accentText: 'text-violet-700',
     },
   ];
 

@@ -39,6 +39,7 @@ import {
 import { parseCustomCss } from '../utils/cssParser';
 import { playBuiltInSound, playKeySound, playVoiceCueSound } from '../utils/soundEngine';
 import { ThemeBackgroundLayer } from './ThemeBackgroundLayer';
+import { CapybaraStickerSvg, getThemeVariantKeyOverride } from './ThemeVariantRenderers';
 
 interface LiveKeyboardEmulatorProps {
   state: TalGolState;
@@ -2114,23 +2115,42 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             style={{ background: bgPreview }}
                           >
                             <div className="flex items-center gap-1">
-                              {['অ', 'ক', 'A'].map((ch) => (
-                                <span
-                                  key={ch}
-                                  className="px-1.5 py-0.5 rounded text-[9px] font-bold shadow-sm"
-                                  style={{
-                                    backgroundColor: theme.keyStyle.backgroundColor,
-                                    color: theme.keyStyle.textColor,
-                                  }}
-                                >
-                                  {ch}
-                                </span>
-                              ))}
+                              {['অ', 'ক', 'A'].map((ch, chipIdx) => {
+                                const neonCols = ['#3B82F6', '#22C55E', '#EAB308'];
+                                return (
+                                  <span
+                                    key={ch}
+                                    className="px-1.5 py-0.5 rounded text-[9px] font-bold shadow-sm"
+                                    style={
+                                      theme.themeVariant === 'neon_rgb_edge'
+                                        ? {
+                                            backgroundColor: '#09090D',
+                                            color: '#FFFFFF',
+                                            border: `1.5px solid ${neonCols[chipIdx % neonCols.length]}`,
+                                            boxShadow: `0 0 6px ${neonCols[chipIdx % neonCols.length]}66`,
+                                          }
+                                        : {
+                                            backgroundColor: theme.keyStyle.backgroundColor,
+                                            color: theme.keyStyle.textColor,
+                                            border: theme.keyStyle.borderWidth
+                                              ? `${Math.min(1.5, theme.keyStyle.borderWidth)}px solid ${theme.keyStyle.borderColor || '#8D654A'}`
+                                              : undefined,
+                                          }
+                                    }
+                                  >
+                                    {ch}
+                                  </span>
+                                );
+                              })}
                             </div>
-                            <span
-                              className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0"
-                              style={{ backgroundColor: theme.accentColor }}
-                            />
+                            {theme.themeVariant === 'capybara_cream' ? (
+                              <CapybaraStickerSvg role="space" className="w-6 h-4 shrink-0" />
+                            ) : (
+                              <span
+                                className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0"
+                                style={{ backgroundColor: theme.accentColor }}
+                              />
+                            )}
                           </div>
 
                           <div className="flex items-center justify-between gap-1">
@@ -2339,7 +2359,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     marginBottom: rIdx < activeLayout.rows.length - 1 ? `${vGap}px` : 0,
                   }}
                 >
-                  {row.keys.map((key) => {
+                  {row.keys.map((key, keyIdx) => {
                     const mergedKeyStyle = {
                       ...activeTheme.keyStyle,
                       ...(activeTheme.perKeyStyles?.[key.id] ?? {}),
@@ -2436,6 +2456,16 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       boxShadowParts.push('inset 0 1px 0 rgba(255,255,255,0.42)');
                     }
 
+                    const variantOverride = getThemeVariantKeyOverride(
+                      activeTheme,
+                      key,
+                      rIdx,
+                      keyIdx,
+                      row.keys.length,
+                      Boolean(mergedKeyStyle.keyImageUrl),
+                      isShiftOn
+                    );
+
                     // Popup Style Class
                     const popupShapeClass =
                       state.effect.popupEffect === 'teardrop_3d'
@@ -2522,6 +2552,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             transform: transform3d || undefined,
                             transitionDuration: `${state.effect.animationDurationMs}ms`,
                             ...customCssForKey,
+                            ...(variantOverride?.stylePatch ?? {}),
                           }}
                         >
                           {/* Touch Burst Effects */}
@@ -2601,15 +2632,33 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             </span>
                           )}
 
-                          <span className="relative z-10 truncate px-0.5 leading-none">
-                            {key.role === 'lang' ? (
-                              <Globe className="w-4 h-4 mx-auto" />
-                            ) : (shiftOnce || capsLock) && key.shiftOutput && key.role === 'char' ? (
-                              key.shiftOutput
-                            ) : (
-                              key.label
-                            )}
-                          </span>
+                          {variantOverride?.capybaraRole ? (
+                            <div className="relative z-10 flex items-center justify-center w-full h-full pointer-events-none">
+                              <CapybaraStickerSvg
+                                role={variantOverride.capybaraRole}
+                                className={
+                                  variantOverride.capybaraRole === 'space'
+                                    ? 'w-11 h-6'
+                                    : 'w-8 h-8'
+                                }
+                              />
+                            </div>
+                          ) : variantOverride?.isNeonSpacebar ? (
+                            <span
+                              className="relative z-10 w-12 h-[2px] rounded-full bg-white/30 block pointer-events-none"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <span className="relative z-10 truncate px-0.5 leading-none">
+                              {key.role === 'lang' ? (
+                                <Globe className="w-4 h-4 mx-auto" />
+                              ) : (shiftOnce || capsLock) && key.shiftOutput && key.role === 'char' ? (
+                                key.shiftOutput
+                              ) : (
+                                key.label
+                              )}
+                            </span>
+                          )}
                         </button>
                       </div>
                     );

@@ -7,7 +7,8 @@ export type HomeTab =
   | 'size'
   | 'effect'
   | 'sound'
-  | 'backup';
+  | 'backup'
+  | 'pandora';
 
 export type LayoutCategory =
   | 'custom'
@@ -208,6 +209,7 @@ export interface KeyboardTheme {
   name: string;
   source: 'ready' | 'custom' | 'playstore';
   externalPackageId?: string;
+  themeVariant?: 'capybara_cream' | 'neon_rgb_edge';
   isFavorite: boolean;
   defaultBackground: LayoutBackgroundConfig;
   perLayoutBackgrounds: Record<string, LayoutBackgroundConfig>; // keyed by layoutId or category

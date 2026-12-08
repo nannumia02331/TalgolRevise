@@ -29,6 +29,7 @@ import { parseCustomCss } from '../../utils/cssParser';
 import { parseExternalPlayStoreTheme } from '../../utils/playStoreThemeBridge';
 import { downloadJsonFile, fileToDataUrl } from '../../utils/storage';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
+import { CapybaraStickerSvg, getThemeVariantKeyOverride, sampleNeonSpectrum } from '../ThemeVariantRenderers';
 
 interface ThemeTabProps {
   state: TalGolState;
@@ -779,19 +780,46 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                   <div className="relative h-24 p-2.5 flex flex-col justify-end overflow-hidden">
                     <ThemeBackgroundLayer config={theme.defaultBackground} />
                     <div className="relative z-10 flex gap-1">
-                      {['অ', 'ক', 'খ', 'Space'].map((lbl) => (
-                        <div
-                          key={lbl}
-                          className="flex-1 h-7 flex items-center justify-center text-[11px] font-semibold"
-                          style={{
-                            backgroundColor: theme.keyStyle.backgroundColor,
-                            color: theme.keyStyle.textColor,
-                            borderRadius: `${Math.min(8, theme.keyStyle.cornerRadius)}px`,
-                          }}
-                        >
-                          {lbl}
-                        </div>
-                      ))}
+                      {['অ', 'ক', 'খ', 'Space'].map((lbl, chipIdx) => {
+                        const neonHex = sampleNeonSpectrum((chipIdx + 0.5) / 4);
+                        const isSpaceChip = lbl === 'Space';
+                        return (
+                          <div
+                            key={lbl}
+                            className="flex-1 h-7 flex items-center justify-center text-[11px] font-semibold"
+                            style={
+                              theme.themeVariant === 'neon_rgb_edge'
+                                ? {
+                                    backgroundColor: '#09090D',
+                                    color: '#FFFFFF',
+                                    borderRadius: `${Math.min(10, theme.keyStyle.cornerRadius)}px`,
+                                    border: `1.5px solid ${neonHex}`,
+                                    boxShadow: `0 0 6px ${neonHex}66`,
+                                  }
+                                : {
+                                    backgroundColor:
+                                      theme.themeVariant === 'capybara_cream' && isSpaceChip
+                                        ? '#CE976E'
+                                        : theme.keyStyle.backgroundColor,
+                                    color:
+                                      theme.themeVariant === 'capybara_cream' && isSpaceChip
+                                        ? '#FFFFFF'
+                                        : theme.keyStyle.textColor,
+                                    borderRadius: `${Math.min(10, theme.keyStyle.cornerRadius)}px`,
+                                    border: theme.keyStyle.borderWidth
+                                      ? `${Math.min(1.5, theme.keyStyle.borderWidth)}px solid ${theme.keyStyle.borderColor || '#8D654A'}`
+                                      : undefined,
+                                  }
+                            }
+                          >
+                            {theme.themeVariant === 'capybara_cream' && isSpaceChip ? (
+                              <CapybaraStickerSvg role="space" className="w-7 h-5" />
+                            ) : (
+                              lbl
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                   <div className="p-3 bg-white flex items-center justify-between gap-2">
@@ -1084,9 +1112,9 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
           <div className="relative rounded-2xl p-3 space-y-1.5 overflow-hidden border border-slate-200">
             <ThemeBackgroundLayer config={activeBgConfig} />
             <div className="relative z-10 space-y-1.5">
-              {activeLayout.rows.map((row) => (
+              {activeLayout.rows.map((row, rIdx) => (
                 <div key={row.id} className="flex gap-1">
-                  {row.keys.map((k) => {
+                  {row.keys.map((k, kIdx) => {
                     const isSpecial = k.role && k.role !== 'char';
                     const keyOverride = activeTheme.perKeyStyles?.[k.id];
                     const merged = { ...activeTheme.keyStyle, ...(keyOverride ?? {}) };
@@ -1113,6 +1141,15 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                       : merged.glossy
                       ? 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,0.1) 100%)'
                       : undefined;
+                    const variantTile = getThemeVariantKeyOverride(
+                      activeTheme,
+                      k,
+                      rIdx,
+                      kIdx,
+                      row.keys.length,
+                      Boolean(merged.keyImageUrl),
+                      false
+                    );
 
                     return (
                       <button
@@ -1132,6 +1169,7 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                             ? `${merged.borderWidth}px solid ${merged.borderColor || 'rgba(255,255,255,0.25)'}`
                             : undefined,
                           ...parseCustomCss(merged.customCss),
+                          ...(variantTile?.stylePatch ?? {}),
                         }}
                         className={`relative h-10 text-xs font-semibold transition-all truncate px-1 ${
                           isSelected
