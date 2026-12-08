@@ -1835,15 +1835,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const syncFloatingToAndroid = useCallback(() => {
     if (!imeOnlyMode) return;
     const conn = getNativeImeConnection();
-    if (!conn?.setFloatingBounds) return;
+    if (!conn) return;
     if (!state.settings.floatingMode || keyboardHidden) {
-      conn.setFloatingBounds(false, 0, 0, 0, 0, window.innerWidth, window.innerHeight);
+      conn.setFloatingBounds?.(false, 0, 0, 0, 0, window.innerWidth, window.innerHeight);
+      if (!keyboardHidden && !state.settings.floatingMode && conn.setDockedHeight) {
+        const box = keyboardBoxRef.current;
+        if (box) {
+          const extraBar = resizeInlineOpen ? 54 : 0;
+          conn.setDockedHeight(box.offsetHeight + extraBar, window.innerHeight);
+        }
+      }
       return;
     }
     const box = keyboardBoxRef.current;
     if (!box) return;
     const r = box.getBoundingClientRect();
-    conn.setFloatingBounds(
+    conn.setFloatingBounds?.(
       true,
       r.left,
       r.top,
@@ -1852,13 +1859,33 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       window.innerWidth,
       window.innerHeight
     );
-  }, [imeOnlyMode, state.settings.floatingMode, keyboardHidden]);
+  }, [imeOnlyMode, state.settings.floatingMode, keyboardHidden, resizeInlineOpen]);
 
   useEffect(() => {
     if (!imeOnlyMode) return;
     const id = requestAnimationFrame(() => syncFloatingToAndroid());
-    return () => cancelAnimationFrame(id);
-  }, [imeOnlyMode, syncFloatingToAndroid, floatingRect, activeLayout.id, state.size]);
+    const box = keyboardBoxRef.current;
+    let ro: ResizeObserver | null = null;
+    if (box && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        syncFloatingToAndroid();
+      });
+      ro.observe(box);
+    }
+    return () => {
+      cancelAnimationFrame(id);
+      ro?.disconnect();
+    };
+  }, [
+    imeOnlyMode,
+    syncFloatingToAndroid,
+    floatingRect,
+    activeLayout.id,
+    state.size,
+    state.settings.showSuggestionBar,
+    state.settings.showNumberRow,
+    state.settings.showTextEditingRow,
+  ]);
 
   // Clamp floating keyboard inside available bounds when floating mode turns on or window resizes
   useEffect(() => {
@@ -2249,7 +2276,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             )}
 
             {/* Suggestion Bar */}
-            {state.settings.showSuggestionBar && (
+            {state.settings.showSuggestionBar && (() => {
+              const suggestionBarH = Math.max(
+                24,
+                Math.round(state.size.suggestionBarHeightPx * activeHeightScale)
+              );
+              const barBtnSize = Math.max(20, Math.min(36, suggestionBarH - 8));
+              const isCompactBar = suggestionBarH <= 33;
+              const isTallBar = suggestionBarH >= 54;
+              return (
               <div
                 className={`relative z-10 flex items-center gap-1.5 px-2 border-b border-white/10 overflow-hidden ${
                   activeTheme.suggestionBar.animation === 'shimmer'
@@ -2259,7 +2294,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     : ''
                 }`}
                 style={{
-                  height: `${Math.max(32, Math.round(state.size.suggestionBarHeightPx * activeHeightScale))}px`,
+                  height: `${suggestionBarH}px`,
+                  minHeight: `${suggestionBarH}px`,
                   backgroundColor: activeTheme.suggestionBar.backgroundColor,
                   color: activeTheme.suggestionBar.textColor,
                 }}
@@ -2288,7 +2324,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 type="button"
                 onClick={() => setToolsVisible((v) => !v)}
                 title="Toggle Suggestion Bar Tools & Voice Input"
-                className="relative z-10 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
+                style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                className="relative z-10 rounded-lg flex items-center justify-center shrink-0 hover:bg-white/10 transition-colors"
               >
                 {toolsVisible ? (
                   <ChevronLeft className={`w-4 h-4 ${iconStrokeClass}`} />
@@ -2298,7 +2335,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               </button>
 
               {/* Horizontally Scrollable Suggestion Bar Content */}
-              <div className="relative z-10 flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+              <div className="relative z-10 flex-1 h-full flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {isListening ? (
                   /* Voice Input Active: Animated wave strictly inside Suggestion Bar, zero keyboard change */
                   <div className="flex items-center gap-2 w-full min-w-max px-1">
@@ -2574,7 +2611,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               canReplaceTyped ? currentTypedWord.length : 0
                             );
                           }}
-                          className="px-3 py-1 rounded-lg hover:bg-white/10 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+                          className={`px-3 rounded-lg hover:bg-white/10 font-medium transition-colors whitespace-nowrap shrink-0 flex items-center ${
+                            isCompactBar
+                              ? 'py-0.5 text-[11px]'
+                              : isTallBar
+                              ? 'py-1.5 text-sm'
+                              : 'py-1 text-xs'
+                          }`}
                         >
                           {word}
                         </button>
@@ -2590,7 +2633,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   <button
                     type="button"
                     onClick={startVoiceInput}
-                    className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center"
+                    style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                    className="rounded-lg hover:bg-white/10 flex items-center justify-center"
                     title="Voice Input"
                   >
                     <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -2599,7 +2643,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     <button
                       type="button"
                       onClick={eraseVoiceTypedText}
-                      className="w-7 h-7 rounded-lg hover:bg-rose-500/30 flex items-center justify-center"
+                      style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                      className="rounded-lg hover:bg-rose-500/30 flex items-center justify-center"
                       title="Erase voice-typed text"
                     >
                       <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -2608,7 +2653,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 </div>
               )}
             </div>
-          )}
+              );
+            })()}
 
           {/* Key Matrix Container with Overlay Panels (preserves exact keyboard height) */}
           <div className="relative z-10">
@@ -3133,8 +3179,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     const widthFlex = key.width ?? 1;
                     const explicitWidthPx =
                       mergedKeyStyle.widthOverride ?? key.widthPx;
-                    const extraH = mergedKeyStyle.horizontalGapOverride ?? 0;
-                    const extraV = mergedKeyStyle.verticalGapOverride ?? 0;
+                    const perKeyStyle = activeTheme.perKeyStyles?.[key.id];
+                    const extraH = perKeyStyle?.horizontalGapOverride ?? 0;
+                    const extraV = perKeyStyle?.verticalGapOverride ?? 0;
 
                     // 3D & Press Animation Classes & Transforms
                     const depth3d =

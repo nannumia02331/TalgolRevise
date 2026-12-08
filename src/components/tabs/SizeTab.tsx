@@ -137,6 +137,60 @@ export const SizeTab: React.FC<SizeTabProps> = ({
     }));
   };
 
+  const updateAllLayoutRowsHorizontalGap = (gapPx: number) => {
+    const safeGap = Math.max(0, Math.min(16, Number.isFinite(gapPx) ? gapPx : 4));
+    onUpdateState((prev) => ({
+      ...prev,
+      size: { ...prev.size, horizontalGapPx: safeGap },
+      layouts: prev.layouts.map((l) =>
+        l.id === layout.id
+          ? {
+              ...l,
+              rows: l.rows.map((r) => ({
+                ...r,
+                horizontalGap: safeGap,
+              })),
+            }
+          : l
+      ),
+      themes: prev.themes.map((t) =>
+        t.id === prev.activeThemeId && t.keyStyle.horizontalGapOverride !== undefined
+          ? {
+              ...t,
+              keyStyle: { ...t.keyStyle, horizontalGapOverride: undefined },
+            }
+          : t
+      ),
+    }));
+  };
+
+  const updateAllLayoutRowsVerticalGap = (gapPx: number) => {
+    const safeGap = Math.max(0, Math.min(20, Number.isFinite(gapPx) ? gapPx : 6));
+    onUpdateState((prev) => ({
+      ...prev,
+      size: { ...prev.size, verticalGapPx: safeGap },
+      layouts: prev.layouts.map((l) =>
+        l.id === layout.id
+          ? {
+              ...l,
+              rows: l.rows.map((r) => ({
+                ...r,
+                verticalGap: safeGap,
+              })),
+            }
+          : l
+      ),
+      themes: prev.themes.map((t) =>
+        t.id === prev.activeThemeId && t.keyStyle.verticalGapOverride !== undefined
+          ? {
+              ...t,
+              keyStyle: { ...t.keyStyle, verticalGapOverride: undefined },
+            }
+          : t
+      ),
+    }));
+  };
+
   const updateKeyDimensions = (keyId: string, patch: Partial<KeyboardKey>) => {
     onUpdateState((prev) => ({
       ...prev,
@@ -191,28 +245,32 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             onChange={updateFontOnActiveTheme}
           />
           <SliderWithInput
-            label="Horizontal Gap"
+            label={`Horizontal Gap (${layout.name})`}
             unit="px"
             value={state.size.horizontalGapPx}
             min={0}
             max={16}
-            onChange={(v) => updateSize({ horizontalGapPx: v })}
+            onChange={updateAllLayoutRowsHorizontalGap}
           />
           <SliderWithInput
-            label="Vertical Gap"
+            label={`Vertical Gap (${layout.name})`}
             unit="px"
             value={state.size.verticalGapPx}
             min={0}
             max={20}
-            onChange={(v) => updateSize({ verticalGapPx: v })}
+            onChange={updateAllLayoutRowsVerticalGap}
           />
           <SliderWithInput
             label="Suggestion Bar Height"
             unit="px"
             value={state.size.suggestionBarHeightPx}
-            min={30}
-            max={72}
-            onChange={(v) => updateSize({ suggestionBarHeightPx: v })}
+            min={26}
+            max={76}
+            onChange={(v) =>
+              updateSize({
+                suggestionBarHeightPx: Math.max(26, Math.min(76, Number.isFinite(v) ? v : 44)),
+              })
+            }
           />
           <SliderWithInput
             label="Double / Triple Tap Timeframe"

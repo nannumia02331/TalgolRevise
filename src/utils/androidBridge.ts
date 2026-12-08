@@ -54,6 +54,7 @@ export interface TalGolIMEConnectionBridge {
     viewportWidth: number,
     viewportHeight: number
   ) => void;
+  setDockedHeight?: (heightCss: number, viewportHeight: number) => void;
 }
 
 export interface NativeBackupFileEntry {

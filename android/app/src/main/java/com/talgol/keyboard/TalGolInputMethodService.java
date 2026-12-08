@@ -40,6 +40,7 @@ public class TalGolInputMethodService extends InputMethodService {
     private ClipboardManager clipboardManager;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private boolean floatingActive = false;
+    private int currentDockedHeightPx = 0;
     private final Rect floatingTouchableRect = new Rect();
 
     private final ClipboardManager.OnPrimaryClipChangedListener clipChangedListener = () -> {
@@ -600,7 +601,8 @@ public class TalGolInputMethodService extends InputMethodService {
                 boolean modeChanged = (floatingActive != floating);
                 floatingActive = floating;
 
-                int dockedHeight = Math.round(350 * getResources().getDisplayMetrics().density);
+                int defaultDockedHeight = Math.round(350 * getResources().getDisplayMetrics().density);
+                int dockedHeight = currentDockedHeightPx > 0 ? currentDockedHeightPx : defaultDockedHeight;
                 int screenHeight = getResources().getDisplayMetrics().heightPixels;
                 ViewGroup.LayoutParams lp = imeWebView.getLayoutParams();
                 int targetHeight = floating ? screenHeight : dockedHeight;
@@ -632,6 +634,33 @@ public class TalGolInputMethodService extends InputMethodService {
 
                 if (modeChanged || floating) {
                     imeWebView.requestLayout();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setDockedHeight(float heightCss, float viewportH) {
+            mainHandler.post(() -> {
+                if (imeWebView == null || floatingActive || heightCss <= 0f) return;
+                float density = getResources().getDisplayMetrics().density;
+                float scaleY = (viewportH > 0f && imeWebView.getHeight() > 0)
+                        ? (imeWebView.getHeight() / viewportH)
+                        : density;
+                if (scaleY <= 0f) scaleY = density;
+
+                int screenH = getResources().getDisplayMetrics().heightPixels;
+                int minH = Math.round(140 * density);
+                int maxH = Math.round(screenH * 0.72f);
+                int computed = Math.max(minH, Math.min(maxH, Math.round(heightCss * scaleY)));
+
+                if (Math.abs(computed - currentDockedHeightPx) >= 2) {
+                    currentDockedHeightPx = computed;
+                    ViewGroup.LayoutParams lp = imeWebView.getLayoutParams();
+                    if (lp != null && lp.height != computed) {
+                        lp.height = computed;
+                        imeWebView.setLayoutParams(lp);
+                        imeWebView.requestLayout();
+                    }
                 }
             });
         }
