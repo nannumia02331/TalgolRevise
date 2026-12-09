@@ -109,11 +109,22 @@ jobs:
           add-job-summary: false
 
       - name: Compile TalGol Debug APK
-        timeout-minutes: 12
+        timeout-minutes: 15
         working-directory: android
         env:
           GRADLE_OPTS: "-Djava.net.preferIPv4Stack=true"
-        run: gradle assembleDebug --no-daemon --console=plain --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            echo "Gradle assembleDebug attempt $attempt/3..."
+            if gradle assembleDebug --no-daemon --max-workers=2 --console=plain --stacktrace; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle build failed, retrying in 15s..."
+              sleep 15
+            fi
+          done
+          exit 1
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
