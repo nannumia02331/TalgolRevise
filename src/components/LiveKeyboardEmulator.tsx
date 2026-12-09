@@ -142,9 +142,17 @@ function evaluateMathExpression(rawExpr: string): string | null {
 function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): string | null {
   const b = key.behavior;
   if (!b) return null;
-  if (!b.afterPunctuation && !b.atSentenceStart && !b.afterVowelOrKar && !b.afterConsonant) {
+  if (
+    !b.afterPunctuation &&
+    !b.atSentenceStart &&
+    !b.afterVowelOrKar &&
+    !b.afterConsonant &&
+    !b.afterSpace
+  ) {
     return null;
   }
+
+  const endsWithSpace = /[ \t]$/.test(beforeCursor);
 
   // 1. Sentence Start: start of input, whitespace-only, after newline, or after sentence-ending punctuation + spaces
   const isStartOrNewline =
@@ -153,17 +161,28 @@ function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): str
   if (isStartOrNewline || isAfterSentenceEndSpace) {
     if (b.atSentenceStart) return b.atSentenceStart;
     if (isAfterSentenceEndSpace && b.afterPunctuation) return b.afterPunctuation;
+    if (endsWithSpace && b.afterSpace) return b.afterSpace;
     return null;
   }
 
   // 2. After Punctuation (directly after punctuation or punctuation followed by space)
   if (/[.,!?;:।'"()[\]{}\-—…/\\@#%&*+=<>~`][ \t]*$/.test(beforeCursor)) {
-    return b.afterPunctuation || null;
+    if (b.afterPunctuation) return b.afterPunctuation;
+    if (endsWithSpace && b.afterSpace) return b.afterSpace;
+    return null;
   }
 
-  // Check immediate character right before cursor (non-whitespace)
+  // Check immediate character right before cursor
   const lastChar = beforeCursor.slice(-1);
-  if (!lastChar || /\s/.test(lastChar)) {
+  if (!lastChar) {
+    return null;
+  }
+
+  // 2b. Directly After Spacebar
+  if (lastChar === ' ' || lastChar === '\t') {
+    return b.afterSpace || null;
+  }
+  if (/\s/.test(lastChar)) {
     return null;
   }
 
@@ -1476,7 +1495,37 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
       if (key.role === 'space') {
         recordBuddyActivity('space');
-        insertStringAtCursor(key.singlePress || ' ');
+        const nativeBefore = imeOnlyMode
+          ? getNativeImeConnection()?.getTextBeforeCursor?.(64)
+          : undefined;
+        const beforeText =
+          imeOnlyMode && typeof nativeBefore === 'string'
+            ? nativeBefore
+            : text.slice(0, cursor);
+        const lastTypedChar = beforeText.slice(-1);
+
+        let spaceOutput: string | null = null;
+        if (lastTypedChar) {
+          for (const row of activeLayout.rows) {
+            for (const rowKey of row.keys) {
+              if (
+                rowKey.behavior?.onSpaceAfter &&
+                (rowKey.singlePress === lastTypedChar ||
+                  rowKey.doublePress === lastTypedChar ||
+                  rowKey.triplePress === lastTypedChar ||
+                  rowKey.shiftOutput === lastTypedChar)
+              ) {
+                spaceOutput = rowKey.behavior.onSpaceAfter;
+                break;
+              }
+            }
+            if (spaceOutput !== null) break;
+          }
+        }
+        if (spaceOutput === null && key.behavior) {
+          spaceOutput = resolveContextualKeyOutput(key, beforeText);
+        }
+        insertStringAtCursor(spaceOutput ?? (key.singlePress || ' '));
         return;
       }
 

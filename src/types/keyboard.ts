@@ -80,6 +80,8 @@ export interface KeyBehaviorConfig {
   atSentenceStart?: string;
   afterVowelOrKar?: string;
   afterConsonant?: string;
+  afterSpace?: string;
+  onSpaceAfter?: string;
 }
 
 export interface KeyboardKey {

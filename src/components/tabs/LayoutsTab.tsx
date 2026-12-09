@@ -664,7 +664,7 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
       </div>
 
       {/* Layout Identity & Visual Row/Key Matrix Editor */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
+      <div className="bg-white border border-slate-200 rounded-2xl px-2.5 py-4 sm:p-5 space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <label className="sm:col-span-4">
             <span className="text-xs font-medium text-slate-700 block mb-1">Layout Name</span>
@@ -730,32 +730,33 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
           </div>
         </div>
 
-        {/* Interactive Row & Key Picker Grid */}
-        <div className="bg-slate-900 rounded-2xl p-3 space-y-2">
+        {/* Interactive Row & Key Picker Grid (Single-line per row, edge-to-edge fit) */}
+        <div className="bg-slate-900 rounded-2xl p-2 sm:p-3 space-y-2">
           {editingLayout.rows.map((row, rowIdx) => {
             const isRowSelected = selectedRow?.id === row.id;
+            const manyKeys = row.keys.length > 12;
             return (
               <div
                 key={row.id}
-                className={`rounded-xl p-1.5 transition-colors ${
+                className={`rounded-xl p-1 sm:p-1.5 transition-colors ${
                   isRowSelected ? 'bg-slate-800/90 ring-1 ring-teal-500/50' : 'bg-slate-800/40'
                 }`}
               >
-                <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 mb-1.5">
+                <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-400 px-1 mb-1.5 overflow-x-auto no-scrollbar">
                   <button
                     type="button"
                     onClick={() => setSelectedRowId(row.id)}
-                    className="font-mono-tabular hover:text-white"
+                    className="font-mono-tabular hover:text-white whitespace-nowrap shrink-0"
                   >
                     Row {rowIdx + 1} · H:{row.heightPx ?? state.size.rowHeightPx}px · V-Gap:{row.verticalGap ?? state.size.verticalGapPx}px · H-Gap:{row.horizontalGap ?? state.size.horizontalGapPx}px
                   </button>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => handleAddKeyToRow(row.id)}
-                      className="text-teal-400 hover:text-teal-300 font-semibold flex items-center gap-0.5"
+                      className="text-teal-400 hover:text-teal-300 font-semibold flex items-center gap-0.5 whitespace-nowrap shrink-0"
                     >
-                      <Plus className="w-3 h-3" /> Char Key
+                      <Plus className="w-3 h-3 shrink-0" /> Char Key
                     </button>
                     <button
                       type="button"
@@ -766,15 +767,15 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                           funcPaletteRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                         }, 40);
                       }}
-                      className="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-0.5"
+                      className="text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-0.5 whitespace-nowrap shrink-0"
                     >
-                      <Plus className="w-3 h-3" /> Functional
+                      <Plus className="w-3 h-3 shrink-0" /> Functional
                     </button>
                     {editingLayout.rows.length > 1 && (
                       <button
                         type="button"
                         onClick={() => handleDeleteRow(row.id)}
-                        className="text-rose-400 hover:text-rose-300"
+                        className="text-rose-400 hover:text-rose-300 shrink-0"
                         title="Delete Row"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -783,7 +784,11 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1">
+                <div
+                  className={`flex flex-nowrap items-center w-full gap-0.5 sm:gap-1 ${
+                    manyKeys ? 'overflow-x-auto no-scrollbar' : ''
+                  }`}
+                >
                   {row.keys.map((key) => {
                     const active = selectedKey?.id === key.id;
                     const isFunctional = key.role && key.role !== 'char';
@@ -795,8 +800,12 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                           setSelectedRowId(row.id);
                           setSelectedKeyId(key.id);
                         }}
-                        style={{ flex: `${key.width ?? 1} 1 34px` }}
-                        className={`h-10 px-1.5 rounded-lg text-xs font-semibold transition-all truncate ${
+                        style={{
+                          flex: manyKeys
+                            ? `${key.width ?? 1} 0 26px`
+                            : `${key.width ?? 1} 1 0%`,
+                        }}
+                        className={`h-9 sm:h-10 min-w-0 px-0.5 sm:px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all truncate flex items-center justify-center ${
                           active
                             ? 'bg-teal-600 text-white ring-2 ring-teal-300'
                             : isFunctional
@@ -804,7 +813,9 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                             : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
                         }`}
                       >
-                        {key.label || key.singlePress || 'Key'}
+                        <span className="truncate">
+                          {key.label || key.singlePress || 'Key'}
+                        </span>
                       </button>
                     );
                   })}
@@ -1217,6 +1228,30 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                     value={selectedKey.behavior?.afterConsonant ?? ''}
                     onChange={(e) => updateKeyBehaviorField('afterConsonant', e.target.value)}
                     placeholder="যেমন: ক-হ বা consonant এর পর (যেমন া)"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  />
+                </label>
+                <label>
+                  <span className="text-xs font-medium text-slate-700 block mb-1">
+                    5. Space চাপার পরে (After Space)
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedKey.behavior?.afterSpace ?? ''}
+                    onChange={(e) => updateKeyBehaviorField('afterSpace', e.target.value)}
+                    placeholder="Space এর পর এই key চাপলে যা লিখবে (যেমন আ)"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
+                  />
+                </label>
+                <label>
+                  <span className="text-xs font-medium text-slate-700 block mb-1">
+                    6. Space key চাপলে আউটপুট (On Space Pressed)
+                  </span>
+                  <input
+                    type="text"
+                    value={selectedKey.behavior?.onSpaceAfter ?? ''}
+                    onChange={(e) => updateKeyBehaviorField('onSpaceAfter', e.target.value)}
+                    placeholder="এই অক্ষরের পর Space চাপলে যা হবে (যেমন । )"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                   />
                 </label>

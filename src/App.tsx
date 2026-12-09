@@ -269,7 +269,7 @@ export default function App() {
       </header>
 
       {/* Main Studio Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 pb-24 lg:pb-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-5 sm:py-6 pb-24 lg:pb-10">
         {/* Sub-Navigation Pills Row on Studio Workspace */}
         <div className="flex items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
