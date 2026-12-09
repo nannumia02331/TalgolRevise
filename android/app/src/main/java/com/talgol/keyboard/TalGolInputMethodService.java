@@ -513,10 +513,9 @@ public class TalGolInputMethodService extends InputMethodService {
                     String chunk = arr.optString(i, "");
                     if (chunk.isEmpty()) continue;
 
-                    CharSequence beforeSeq = ic.getTextBeforeCursor(4000, 0);
+                    int lookback = Math.min(1200, Math.max(128, chunk.length() + 48));
+                    CharSequence beforeSeq = ic.getTextBeforeCursor(lookback, 0);
                     if (beforeSeq == null) {
-                        ic.deleteSurroundingText(chunk.length(), 0);
-                        deletedCount++;
                         continue;
                     }
 
@@ -532,20 +531,17 @@ public class TalGolInputMethodService extends InputMethodService {
                         } else if (!trimmed.isEmpty() && before.endsWith(trimmed)) {
                             ic.deleteSurroundingText(trimmed.length(), 0);
                             deletedCount++;
-                        } else {
-                            int idx = before.lastIndexOf(chunk);
-                            String target = chunk;
-                            if (idx < 0 && !trimmed.isEmpty()) {
-                                idx = before.lastIndexOf(trimmed);
-                                target = trimmed;
-                            }
-                            if (idx >= 0) {
-                                int distFromEnd = before.length() - idx;
-                                String tail = before.substring(idx + target.length());
-                                ic.deleteSurroundingText(distFromEnd, 0);
-                                if (!tail.isEmpty()) {
-                                    ic.commitText(tail, 1);
+                        } else if (!trimmed.isEmpty()) {
+                            // Allow matching only if only a few trailing horizontal spaces separate chunk from cursor
+                            String noTrailSpace = before.replaceFirst("[ \\t]{1,4}$", "");
+                            int trailLen = before.length() - noTrailSpace.length();
+                            if (trailLen > 0 && noTrailSpace.endsWith(trimmed)) {
+                                int delLen = trimmed.length() + trailLen;
+                                // Also include a single leading separator space if part of the dictated chunk
+                                if (chunk.startsWith(" ") && noTrailSpace.endsWith(" " + trimmed)) {
+                                    delLen += 1;
                                 }
+                                ic.deleteSurroundingText(delLen, 0);
                                 deletedCount++;
                             }
                         }

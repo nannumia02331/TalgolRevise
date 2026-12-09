@@ -1,5 +1,5 @@
-import { INITIAL_TALGOL_STATE, READY_THEMES } from '../data/defaultData';
-import { TalGolState } from '../types/keyboard';
+import { INITIAL_TALGOL_STATE, READY_THEMES, DEFAULT_SUGGESTION_TOOL_ORDER } from '../data/defaultData';
+import { SuggestionToolId, TalGolState } from '../types/keyboard';
 
 const DB_NAME = 'talgol_keyboard_db';
 const STORE_NAME = 'state_store';
@@ -86,6 +86,27 @@ export async function resetTalGolState(): Promise<TalGolState> {
   return INITIAL_TALGOL_STATE;
 }
 
+function normalizeSuggestionOrder(saved?: SuggestionToolId[]): SuggestionToolId[] {
+  if (!Array.isArray(saved) || saved.length === 0) {
+    return DEFAULT_SUGGESTION_TOOL_ORDER;
+  }
+  const validSet = new Set<SuggestionToolId>(DEFAULT_SUGGESTION_TOOL_ORDER);
+  const seen = new Set<SuggestionToolId>();
+  const ordered: SuggestionToolId[] = [];
+  for (const id of saved) {
+    if (validSet.has(id) && !seen.has(id)) {
+      seen.add(id);
+      ordered.push(id);
+    }
+  }
+  for (const id of DEFAULT_SUGGESTION_TOOL_ORDER) {
+    if (!seen.has(id)) {
+      ordered.push(id);
+    }
+  }
+  return ordered;
+}
+
 export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
   const existingThemes = partial.themes?.length ? partial.themes : INITIAL_TALGOL_STATE.themes;
   const existingThemeIds = new Set(existingThemes.map((t) => t.id));
@@ -104,6 +125,11 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         INITIAL_TALGOL_STATE.settings.keyboardGesturesEnabled,
       keyboardGestures:
         partial.settings?.keyboardGestures ?? INITIAL_TALGOL_STATE.settings.keyboardGestures,
+      suggestionToolOrder: normalizeSuggestionOrder(partial.settings?.suggestionToolOrder),
+      emojiFontPreset:
+        partial.settings?.emojiFontPreset ?? INITIAL_TALGOL_STATE.settings.emojiFontPreset,
+      customEmojiFontId:
+        partial.settings?.customEmojiFontId ?? INITIAL_TALGOL_STATE.settings.customEmojiFontId,
       numberRowHeightPx:
         partial.settings?.numberRowHeightPx ?? INITIAL_TALGOL_STATE.settings.numberRowHeightPx,
       numberRowKeys:
@@ -152,6 +178,7 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
     rules: partial.rules ?? INITIAL_TALGOL_STATE.rules,
     themes: [...missingReadyThemes, ...existingThemes],
     customSounds: partial.customSounds ?? INITIAL_TALGOL_STATE.customSounds,
+    customFonts: partial.customFonts ?? INITIAL_TALGOL_STATE.customFonts,
     textShortcuts: partial.textShortcuts ?? INITIAL_TALGOL_STATE.textShortcuts,
   };
 }

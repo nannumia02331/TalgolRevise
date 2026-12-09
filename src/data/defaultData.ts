@@ -5,6 +5,7 @@ import {
   KeyboardTheme,
   KeyCombinationRule,
   SuggestionBarConfig,
+  SuggestionToolId,
   TalGolState,
   ToolbarOutlineConfig,
 } from '../types/keyboard';
@@ -2238,6 +2239,21 @@ export const DEFAULT_TOOLBAR_OUTLINE_CONFIG: ToolbarOutlineConfig = {
   secondaryColor: '#EC4899',
 };
 
+export const DEFAULT_SUGGESTION_TOOL_ORDER: SuggestionToolId[] = [
+  'voice_lang',
+  'voice_mic',
+  'voice_eraser',
+  'emoji',
+  'clipboard',
+  'numpad',
+  'themes',
+  'calculator',
+  'edit',
+  'layout_picker',
+  'shortcuts',
+  'home',
+];
+
 export const INITIAL_TALGOL_STATE: TalGolState = {
   settings: {
     imeEnabledInAndroid: false,
@@ -2252,6 +2268,9 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     spacebarCursorSwipe: true,
     keyboardGesturesEnabled: true,
     keyboardGestures: DEFAULT_KEYBOARD_GESTURES,
+    suggestionToolOrder: DEFAULT_SUGGESTION_TOOL_ORDER,
+    emojiFontPreset: 'system',
+    customEmojiFontId: '',
     floatingMode: false,
     floatingX: 16,
     floatingY: 110,
@@ -2326,6 +2345,7 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     voiceSoundEnabled: true,
   },
   customSounds: [],
+  customFonts: [],
   textShortcuts: [
     { id: 'sc-1', trigger: 'tg', expansion: 'TalGol Keyboard' },
     { id: 'sc-2', trigger: 'addr', expansion: 'রামনাথের ভিটা, গাইবান্ধা' },

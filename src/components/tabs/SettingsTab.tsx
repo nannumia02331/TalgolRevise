@@ -4,6 +4,7 @@ import { LayoutCategory, TalGolState } from '../../types/keyboard';
 import { isRunningInsideAndroidApk } from '../../utils/androidBridge';
 import { ExtraRowsSettingsSection } from './ExtraRowsSettingsSection';
 import { KeyboardGestureSection } from './KeyboardGestureSection';
+import { SuggestionBarOrderAndEmojiSection } from './SuggestionBarOrderAndEmojiSection';
 
 interface SettingsTabProps {
   state: TalGolState;
@@ -223,6 +224,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Suggestion Bar Icon Order & Emoji Font Engine */}
+      <SuggestionBarOrderAndEmojiSection state={state} onUpdateState={onUpdateState} />
 
       {/* Extra Rows: Number Row & Text Editing Tools Row */}
       <ExtraRowsSettingsSection state={state} onUpdateState={onUpdateState} />

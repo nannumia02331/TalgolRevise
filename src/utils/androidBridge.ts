@@ -128,7 +128,14 @@ export function checkNativeImeStatus(): { enabled: boolean; selected: boolean } 
 export function syncConfigToNativeAndroid(state: TalGolState): void {
   if (typeof window === 'undefined') return;
   try {
-    const serialized = JSON.stringify(state);
+    const compactFonts = (state.customFonts ?? []).map((f) =>
+      f.dataUrl && f.dataUrl.length > 65536 ? { ...f, dataUrl: undefined } : f
+    );
+    const compactState: TalGolState = {
+      ...state,
+      customFonts: compactFonts,
+    };
+    const serialized = JSON.stringify(compactState);
     window.TalGolNativeIME?.syncConfig?.(serialized);
     window.TalGolIMEConnection?.syncConfig?.(serialized);
   } catch {

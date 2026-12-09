@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Store,
   Trash2,
+  Type,
   Upload,
 } from 'lucide-react';
 import { PLAYSTORE_THEME_PACKS, PlayStoreThemePack } from '../../data/defaultData';
@@ -27,6 +28,13 @@ import {
   TalGolState,
 } from '../../types/keyboard';
 import { parseCustomCss } from '../../utils/cssParser';
+import {
+  BUILT_IN_KEY_FONT_OPTIONS,
+  deleteFontDataFromIdb,
+  parseFontUploadFiles,
+  registerAndInjectCustomFonts,
+  resolveKeyFontFamily,
+} from '../../utils/fontManager';
 import { parseExternalPlayStoreTheme } from '../../utils/playStoreThemeBridge';
 import { downloadJsonFile, fileToDataUrl } from '../../utils/storage';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
@@ -94,6 +102,7 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
 
   const bgFileRef = useRef<HTMLInputElement | null>(null);
   const keyImgRef = useRef<HTMLInputElement | null>(null);
+  const keyFontFileRef = useRef<HTMLInputElement | null>(null);
   const sugMediaRef = useRef<HTMLInputElement | null>(null);
   const importThemeRef = useRef<HTMLInputElement | null>(null);
   const playStoreFileRef = useRef<HTMLInputElement | null>(null);
@@ -477,6 +486,34 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
     updateTargetKeyStyle({ keyImageUrl: dataUrl });
     flash('Applied image to selected key(s)');
     e.target.value = '';
+  };
+
+  const handleKeyFontUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    try {
+      const parsed = await parseFontUploadFiles(files);
+      if (parsed.length === 0) {
+        flash('কোনো বৈধ .ttf, .otf, .woff বা .zip ফন্ট ফাইল পাওয়া যায়নি');
+        return;
+      }
+      const nextFonts = [...(state.customFonts ?? []), ...parsed];
+      await registerAndInjectCustomFonts(nextFonts);
+      onUpdateState((prev) => ({
+        ...prev,
+        customFonts: [...(prev.customFonts ?? []), ...parsed],
+      }));
+      updateTargetKeyStyle({
+        customFontId: parsed[0].id,
+        customFontName: parsed[0].name,
+        fontFamily: parsed[0].family,
+      });
+      flash(`Imported & applied font "${parsed[0].name}"`);
+    } catch {
+      flash('ফন্ট ফাইল ইমপোর্ট করা যায়নি');
+    } finally {
+      e.target.value = '';
+    }
   };
 
   const handleSuggestionMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1226,6 +1263,9 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                           backgroundColor: tileBg,
                           color: tileFg,
                           borderRadius: `${Math.min(14, merged.cornerRadius)}px`,
+                          fontFamily: resolveKeyFontFamily(merged, state.customFonts),
+                          fontWeight: merged.fontWeight ?? 600,
+                          fontSize: `${Math.max(10, Math.min(18, Math.round((merged.fontSize || 16) * 0.78)))}px`,
                           backgroundImage: tileBgImg,
                           backgroundSize: 'cover',
                           backgroundPosition: 'center',
@@ -1236,7 +1276,7 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                           ...parseCustomCss(merged.customCss),
                           ...(variantTile?.stylePatch ?? {}),
                         }}
-                        className={`relative h-10 text-xs font-semibold transition-all truncate px-1 ${
+                        className={`relative h-10 transition-all truncate px-1 ${
                           isSelected
                             ? 'ring-2 ring-teal-400 ring-offset-1 ring-offset-slate-900 scale-[1.03] z-10'
                             : 'opacity-90 hover:opacity-100'
@@ -1370,7 +1410,7 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                 <input
                   type="range"
                   min={10}
-                  max={28}
+                  max={32}
                   value={resolvedTargetKeyStyle.fontSize}
                   onChange={(e) => updateTargetKeyStyle({ fontSize: Number(e.target.value) })}
                   className="w-full accent-teal-600"
@@ -1403,6 +1443,211 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                 />
               </label>
             </div>
+          </div>
+
+          {/* Custom Font (.ttf, .otf, .zip), Live Font Size Preview & Font Weight */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center">
+                  <Type className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-slate-900">
+                    Key Custom Font, Font Size Live Preview &amp; Font Weight
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    .ttf, .otf বা .zip ফন্ট ফাইল যোগ করুন ও ফন্ট সাইজ ও পুরুত্ব লাইভ দেখুন
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => keyFontFileRef.current?.click()}
+                className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Upload Font (.ttf / .otf / .zip)
+              </button>
+              <input
+                ref={keyFontFileRef}
+                type="file"
+                accept=".ttf,.otf,.woff,.woff2,.zip"
+                multiple
+                onChange={handleKeyFontUpload}
+                className="hidden"
+              />
+            </div>
+
+            {/* Live Typography Preview Card */}
+            <div className="relative rounded-xl overflow-hidden border border-slate-200 p-3 flex flex-col gap-2">
+              <ThemeBackgroundLayer config={activeBgConfig} />
+              <div className="relative z-10 flex items-center justify-between text-[11px] text-white/90 font-medium drop-shadow">
+                <span>Live Key Typography Preview</span>
+                <span className="font-mono-tabular">
+                  {resolvedTargetKeyStyle.fontSize}px · Weight {resolvedTargetKeyStyle.fontWeight ?? 500}
+                </span>
+              </div>
+              <div className="relative z-10 flex items-center justify-center gap-2 py-1">
+                {['অ', 'ক', 'A', 'a', 'Space'].map((sample) => (
+                  <div
+                    key={sample}
+                    className={`flex items-center justify-center px-3 transition-all ${
+                      sample === 'Space' ? 'min-w-[84px]' : 'min-w-[44px]'
+                    }`}
+                    style={{
+                      height: '46px',
+                      backgroundColor: resolvedTargetKeyStyle.backgroundColor,
+                      color: resolvedTargetKeyStyle.textColor,
+                      borderRadius: `${resolvedTargetKeyStyle.cornerRadius}px`,
+                      fontFamily: resolveKeyFontFamily(resolvedTargetKeyStyle, state.customFonts),
+                      fontSize: `${resolvedTargetKeyStyle.fontSize}px`,
+                      fontWeight: resolvedTargetKeyStyle.fontWeight ?? 500,
+                      border: resolvedTargetKeyStyle.borderWidth
+                        ? `${resolvedTargetKeyStyle.borderWidth}px solid ${
+                            resolvedTargetKeyStyle.borderColor || 'rgba(255,255,255,0.22)'
+                          }`
+                        : undefined,
+                      boxShadow: `0 2px ${resolvedTargetKeyStyle.shadowRadius}px ${resolvedTargetKeyStyle.shadowColor}`,
+                      textShadow:
+                        resolvedTargetKeyStyle.textShadowRadius > 0
+                          ? `0 1px ${resolvedTargetKeyStyle.textShadowRadius}px ${resolvedTargetKeyStyle.textShadowColor}`
+                          : undefined,
+                    }}
+                  >
+                    {sample}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Font Selector + Size Slider + Font Weight Slider */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <label>
+                <span className="text-[11px] text-slate-600 block mb-1">Select Key Font</span>
+                <select
+                  value={
+                    resolvedTargetKeyStyle.customFontId
+                      ? `custom:${resolvedTargetKeyStyle.customFontId}`
+                      : resolvedTargetKeyStyle.fontFamily ?? ''
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (val.startsWith('custom:')) {
+                      const fontId = val.slice('custom:'.length);
+                      const asset = (state.customFonts ?? []).find((f) => f.id === fontId);
+                      if (asset) {
+                        updateTargetKeyStyle({
+                          customFontId: asset.id,
+                          customFontName: asset.name,
+                          fontFamily: asset.family,
+                        });
+                      }
+                    } else {
+                      updateTargetKeyStyle({
+                        customFontId: undefined,
+                        customFontName: undefined,
+                        fontFamily: val,
+                      });
+                    }
+                  }}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-800"
+                >
+                  {BUILT_IN_KEY_FONT_OPTIONS.map((opt) => (
+                    <option key={opt.label} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                  {(state.customFonts ?? []).map((cf) => (
+                    <option key={cf.id} value={`custom:${cf.id}`}>
+                      Custom: {cf.name} (.{cf.format})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                <span className="text-[11px] text-slate-600 block mb-1">
+                  Live Font Size ({resolvedTargetKeyStyle.fontSize}px)
+                </span>
+                <input
+                  type="range"
+                  min={10}
+                  max={32}
+                  value={resolvedTargetKeyStyle.fontSize}
+                  onChange={(e) => updateTargetKeyStyle({ fontSize: Number(e.target.value) })}
+                  className="w-full accent-teal-600"
+                />
+              </label>
+
+              <label>
+                <span className="text-[11px] text-slate-600 block mb-1">
+                  Font Weight ({resolvedTargetKeyStyle.fontWeight ?? 500})
+                </span>
+                <input
+                  type="range"
+                  min={100}
+                  max={900}
+                  step={100}
+                  value={resolvedTargetKeyStyle.fontWeight ?? 500}
+                  onChange={(e) => updateTargetKeyStyle({ fontWeight: Number(e.target.value) })}
+                  className="w-full accent-teal-600"
+                />
+              </label>
+            </div>
+
+            {(state.customFonts ?? []).length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {(state.customFonts ?? []).map((cf) => {
+                  const isActiveFont = resolvedTargetKeyStyle.customFontId === cf.id;
+                  return (
+                    <div
+                      key={cf.id}
+                      className={`inline-flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-lg border text-[11px] ${
+                        isActiveFont
+                          ? 'bg-teal-50 border-teal-500 text-teal-800 font-semibold'
+                          : 'bg-white border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateTargetKeyStyle({
+                            customFontId: cf.id,
+                            customFontName: cf.name,
+                            fontFamily: cf.family,
+                          })
+                        }
+                        className="truncate max-w-[140px]"
+                      >
+                        {cf.name} (.{cf.format})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await deleteFontDataFromIdb(cf.id);
+                          onUpdateState((prev) => ({
+                            ...prev,
+                            customFonts: (prev.customFonts ?? []).filter((x) => x.id !== cf.id),
+                          }));
+                          if (isActiveFont) {
+                            updateTargetKeyStyle({
+                              customFontId: undefined,
+                              customFontName: undefined,
+                              fontFamily: '',
+                            });
+                          }
+                        }}
+                        className="p-0.5 text-slate-400 hover:text-rose-600"
+                        title="Delete custom font"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {/* Per-Key Height, Width, Vertical/Ventricle Gap, Horizontal Gap */}
@@ -1604,8 +1849,8 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                 </span>
                 <input
                   type="range"
-                  min={400}
-                  max={800}
+                  min={100}
+                  max={900}
                   step={100}
                   value={resolvedTargetKeyStyle.fontWeight ?? 500}
                   onChange={(e) => updateTargetKeyStyle({ fontWeight: Number(e.target.value) })}

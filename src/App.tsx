@@ -29,6 +29,10 @@ import { INITIAL_TALGOL_STATE } from './data/defaultData';
 import { HomeTab, TalGolState } from './types/keyboard';
 import { getNativeImeConnection, syncConfigToNativeAndroid } from './utils/androidBridge';
 import {
+  ensurePresetEmojiFontStylesheet,
+  registerAndInjectCustomFonts,
+} from './utils/fontManager';
+import {
   loadTalGolState,
   mergeWithDefaults,
   resetTalGolState,
@@ -144,6 +148,14 @@ export default function App() {
     saveTalGolState(state);
     syncConfigToNativeAndroid(state);
   }, [state, hydrated]);
+
+  useEffect(() => {
+    registerAndInjectCustomFonts(state.customFonts ?? []);
+  }, [state.customFonts]);
+
+  useEffect(() => {
+    ensurePresetEmojiFontStylesheet(state.settings.emojiFontPreset);
+  }, [state.settings.emojiFontPreset]);
 
   const handleResetAll = async () => {
     const fresh = await resetTalGolState();

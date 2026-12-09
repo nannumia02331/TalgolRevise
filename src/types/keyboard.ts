@@ -224,6 +224,9 @@ export interface KeyVisualStyle {
   opacity?: number;
   fontWeight?: number;
   letterSpacing?: number;
+  fontFamily?: string;
+  customFontId?: string;
+  customFontName?: string;
 }
 
 export type ThemeVariantId =
@@ -465,6 +468,37 @@ export interface KeyGestureBinding {
   right?: KeyGestureSlot;
 }
 
+export type SuggestionToolId =
+  | 'voice_lang'
+  | 'voice_mic'
+  | 'voice_eraser'
+  | 'emoji'
+  | 'clipboard'
+  | 'numpad'
+  | 'themes'
+  | 'calculator'
+  | 'edit'
+  | 'layout_picker'
+  | 'shortcuts'
+  | 'home';
+
+export type EmojiFontPreset =
+  | 'system'
+  | 'noto_3d'
+  | 'openmoji'
+  | 'noto_color'
+  | 'custom';
+
+export interface CustomFontAsset {
+  id: string;
+  name: string;
+  family: string;
+  format: string;
+  fileName: string;
+  mimeType: string;
+  dataUrl?: string;
+}
+
 export interface AppSettings {
   imeEnabledInAndroid: boolean;
   imeSelectedAsActive: boolean;
@@ -479,6 +513,9 @@ export interface AppSettings {
   spacebarCursorSwipe?: boolean;
   keyboardGesturesEnabled?: boolean;
   keyboardGestures?: KeyGestureBinding[];
+  suggestionToolOrder?: SuggestionToolId[];
+  emojiFontPreset?: EmojiFontPreset;
+  customEmojiFontId?: string;
   floatingMode: boolean;
   floatingX?: number;
   floatingY?: number;
@@ -512,5 +549,6 @@ export interface TalGolState {
   effect: EffectSettings;
   sound: SoundSettings;
   customSounds: CustomSoundAsset[];
+  customFonts?: CustomFontAsset[];
   textShortcuts: TextShortcut[];
 }

@@ -18,6 +18,7 @@ import {
   Palette,
   PenTool,
   RotateCcw,
+  Search,
   Settings,
   Smile,
   Sparkles,
@@ -29,9 +30,16 @@ import {
   DEFAULT_KEYBOARD_GESTURES,
   DEFAULT_NUMBER_ROW_KEYS,
   DEFAULT_SUGGESTION_BAR_CONFIG,
+  DEFAULT_SUGGESTION_TOOL_ORDER,
   DEFAULT_TEXT_EDITING_ROW_KEYS,
   DEFAULT_TOOLBAR_OUTLINE_CONFIG,
 } from '../data/defaultData';
+import {
+  ALL_EMOJIS,
+  EMOJI_CATEGORIES,
+  EmojiCategoryId,
+  RECENT_EMOJI_STORAGE_KEY,
+} from '../data/emojiCatalog';
 import {
   DeskBuddyMood,
   GestureDirection,
@@ -42,6 +50,7 @@ import {
   LayoutBackgroundConfig,
   LongPressAction,
   SuggestionBarConfig,
+  SuggestionToolId,
   TalGolState,
 } from '../types/keyboard';
 import {
@@ -50,6 +59,11 @@ import {
   stopNativeAndroidVoice,
 } from '../utils/androidBridge';
 import { parseCustomCss } from '../utils/cssParser';
+import {
+  getEmojiSpriteUrl,
+  resolveEmojiFontFamily,
+  resolveKeyFontFamily,
+} from '../utils/fontManager';
 import { playBuiltInSound, playKeySound, playVoiceCueSound } from '../utils/soundEngine';
 import {
   onSuggestionDbReady,
@@ -203,24 +217,32 @@ function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): str
   return null;
 }
 
-const EMOJI_LIST = [
-  '😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊',
-  '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😋', '😛', '😜', '🤪', '😝',
-  '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒',
-  '🙄', '😬', '😮‍💨', '🤥', '😌', '😔', '😪', '🤤', '😴', '😷', '🤒', '🤕',
-  '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠', '🥳', '🥸', '😎',
-  '🤓', '🧐', '😕', '😟', '🙁', '😮', '😯', '😲', '😳', '🥺', '😦', '😧',
-  '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫',
-  '🥱', '😤', '😡', '😠', '🤬', '😈', '👿', '💀', '☠️', '💩', '🤡', '👻',
-  '👽', '🤖', '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔',
-  '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '💟', '🫶', '👍', '👎',
-  '👌', '🤌', '🤏', '✌️', '🤞', '🫰', '🤟', '🤘', '🤙', '👈', '👉', '👆',
-  '👇', '☝️', '👋', '🤚', '🖐️', '✋', '🖖', '👏', '🙌', '🤝', '🙏', '💪',
-  '🇧🇩', '🕌', '🌙', '⭐', '🌟', '✨', '⚡', '🔥', '💥', '💯', '🎉', '🎊',
-  '🎁', '🎈', '🎂', '🌹', '🌸', '🌺', '🌻', '🌼', '🌷', '🌿', '🍀', '☕',
-  '🍵', '🍕', '🍔', '🍓', '🥭', '🍉', '🚀', '💡', '📱', '💻', '⌨️', '🎙️',
-  '🎵', '🎶', '🔔', '📌', '✅', '❌', '❓', '❗', '💬', '🕊️', '🦋', '🐾',
-];
+function reconcileVoiceRanges(
+  ranges: VoiceRange[],
+  editStart: number,
+  editEnd: number,
+  insertedLen: number
+): VoiceRange[] {
+  if (ranges.length === 0) return ranges;
+  const delta = insertedLen - (editEnd - editStart);
+  const next: VoiceRange[] = [];
+  for (const r of ranges) {
+    if (editEnd <= r.start) {
+      next.push({ start: r.start + delta, end: r.end + delta, value: r.value });
+    } else if (editStart >= r.end) {
+      next.push(r);
+    } else if (
+      insertedLen === 0 &&
+      editStart >= r.start &&
+      editEnd === r.end &&
+      editStart > r.start
+    ) {
+      const keepLen = editStart - r.start;
+      next.push({ start: r.start, end: editStart, value: r.value.slice(0, keepLen) });
+    }
+  }
+  return next;
+}
 
 const CLIPBOARD_STORAGE_KEY = 'talgol_clipboard_history_v1';
 
@@ -298,6 +320,27 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const [activeSubPanel, setActiveSubPanel] = useState<
     'none' | 'emoji' | 'clipboard' | 'shortcuts' | 'layout_picker' | 'ime_picker'
   >('none');
+  const [emojiCategory, setEmojiCategory] = useState<EmojiCategoryId>('smileys');
+  const [emojiSearch, setEmojiSearch] = useState('');
+  const [emojiAllLimit, setEmojiAllLimit] = useState(140);
+  const [failedEmojiSprites, setFailedEmojiSprites] = useState<Record<string, boolean>>({});
+  const [recentEmojis, setRecentEmojis] = useState<string[]>(() => {
+    try {
+      const saved =
+        typeof window !== 'undefined'
+          ? window.localStorage.getItem(RECENT_EMOJI_STORAGE_KEY)
+          : null;
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((x): x is string => typeof x === 'string' && x.length > 0);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return ['😀', '🥰', '🤣', '🫶', '❤️', '🔥', '🎉', '🇧🇩', '🙏', '👍', '✨', '😊'];
+  });
 
   // Suggestion bar expanded tools vs hidden while typing
   const [toolsVisible, setToolsVisible] = useState(false);
@@ -733,6 +776,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           finalText = ruled.text;
           nextCursor = ruled.cursor;
         }
+        setVoiceRanges((prev) =>
+          reconcileVoiceRanges(prev, selStart, selEnd, finalText.length - rawBefore.length - rawAfter.length)
+        );
       }
 
       if (imeOnlyMode) {
@@ -790,6 +836,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         const s = Math.min(selectionAnchor, cursor);
         const e = Math.max(selectionAnchor, cursor);
         const next = text.slice(0, s) + text.slice(e);
+        setVoiceRanges((prev) => reconcileVoiceRanges(prev, s, e, 0));
         setSelectionAnchor(null);
         commitTextChange(next, s);
         return;
@@ -797,6 +844,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       if (forward) {
         if (cursor >= text.length) return;
         const next = text.slice(0, cursor) + text.slice(cursor + 1);
+        setVoiceRanges((prev) => reconcileVoiceRanges(prev, cursor, cursor + 1, 0));
         commitTextChange(next, cursor);
       } else {
         if (cursor <= 0) return;
@@ -804,7 +852,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         const removed = chars.pop() ?? '';
         const newBefore = chars.join('');
         const next = newBefore + text.slice(cursor);
-        commitTextChange(next, cursor - removed.length);
+        const delStart = cursor - removed.length;
+        setVoiceRanges((prev) => reconcileVoiceRanges(prev, delStart, cursor, 0));
+        commitTextChange(next, delStart);
       }
     },
     [text, cursor, selectionAnchor, commitTextChange, imeOnlyMode]
@@ -843,7 +893,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     window.__talgolVoiceResult = (finalText: string) => {
       const clean = (finalText || '').trim();
       if (clean) {
-        const curText = textRef.current;
+        const nativeBefore = imeOnlyMode
+          ? getNativeImeConnection()?.getTextBeforeCursor?.(32)
+          : undefined;
+        const curText =
+          typeof nativeBefore === 'string' && nativeBefore.length > 0
+            ? nativeBefore
+            : textRef.current;
         const prefix = curText && !curText.endsWith(' ') && !curText.endsWith('\n') ? ' ' : '';
         insertStringRef.current(`${prefix}${clean} `, 0, true);
       }
@@ -873,7 +929,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       delete window.__talgolVoiceEnd;
       delete window.__talgolVoiceRms;
     };
-  }, []);
+  }, [imeOnlyMode]);
 
   const startVoiceInput = useCallback(() => {
     if (isListening) {
@@ -882,6 +938,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     }
 
     playVoiceCueSound(state.sound, 'start');
+    // Start a fresh voice dictation session so eraser deletes ONLY newly dictated words
+    setVoiceRanges([]);
     setVoiceError(null);
     setVoiceInterim('');
     setIsListening(true);
@@ -969,7 +1027,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     }
 
     if (voiceRanges.length === 0) {
-      showToast('ভয়েস দিয়ে লেখা কোনো টেক্সট নেই');
+      showToast('নতুন ভয়েস লেখা নেই');
       return;
     }
 
@@ -985,28 +1043,34 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
     }
 
-    // Remove all recorded voice-inserted segments cleanly in reverse chronological order
+    // Remove ONLY the exact recorded voice-inserted segments; never touch earlier text
     let updated = text;
     let nextCursorPos = cursor;
     for (const range of newestFirst) {
-      const sliceMatch = updated.slice(range.start, range.end) === range.value;
-      if (sliceMatch) {
-        updated = updated.slice(0, range.start) + updated.slice(range.end);
-        if (nextCursorPos > range.start) {
-          nextCursorPos = Math.max(range.start, nextCursorPos - range.value.length);
+      const safeStart = Math.max(0, Math.min(updated.length, range.start));
+      const safeEnd = Math.max(safeStart, Math.min(updated.length, range.end));
+      if (updated.slice(safeStart, safeEnd) === range.value) {
+        updated = updated.slice(0, safeStart) + updated.slice(safeEnd);
+        if (nextCursorPos > safeStart) {
+          nextCursorPos = Math.max(safeStart, nextCursorPos - range.value.length);
         }
       } else {
-        let idx = updated.lastIndexOf(range.value);
+        // Tight local search only within +/- 6 chars of recorded range so earlier text is never touched
+        const windowStart = Math.max(0, safeStart - 6);
+        const windowEnd = Math.min(updated.length, safeEnd + 6);
+        const localSlice = updated.slice(windowStart, windowEnd);
+        let relIdx = localSlice.lastIndexOf(range.value);
         let matchLen = range.value.length;
-        if (idx < 0 && range.value.trim()) {
+        if (relIdx < 0 && range.value.trim()) {
           const trimmed = range.value.trim();
-          idx = updated.lastIndexOf(trimmed);
+          relIdx = localSlice.lastIndexOf(trimmed);
           matchLen = trimmed.length;
         }
-        if (idx >= 0) {
-          updated = updated.slice(0, idx) + updated.slice(idx + matchLen);
-          if (nextCursorPos > idx) {
-            nextCursorPos = Math.max(idx, nextCursorPos - matchLen);
+        if (relIdx >= 0) {
+          const absIdx = windowStart + relIdx;
+          updated = updated.slice(0, absIdx) + updated.slice(absIdx + matchLen);
+          if (nextCursorPos > absIdx) {
+            nextCursorPos = Math.max(absIdx, nextCursorPos - matchLen);
           }
         }
       }
@@ -1016,7 +1080,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     setVoiceInterim('');
     setVoiceError(null);
     commitTextChange(updated, nextCursorPos);
-    showToast('ভয়েস লেখা মুছে ফেলা হয়েছে');
+    showToast('নতুন ভয়েস লেখা মুছে ফেলা হয়েছে');
   }, [
     voiceRanges,
     text,
@@ -1031,6 +1095,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
   const switchLayoutByCategory = useCallback(
     (category: 'main' | 'numpad' | 'symbol' | 'phone' | 'calculator' | 'edit') => {
+      setActiveSubPanel('none');
+      if (category === 'calculator' || category === 'edit' || category === 'numpad' || category === 'phone') {
+        setToolsVisible(false);
+      }
       const targetId = state.settings.defaultLayouts[category];
       const found = state.layouts.find((l) => l.id === targetId) || state.layouts.find((l) => l.category === category);
       if (found) {
@@ -1443,8 +1511,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     (key: KeyboardKey) => {
       onSelectKeyForSizing?.(key.id);
 
-      // Auto-hide suggestion toolbar while typing if configured
-      if (state.settings.hideToolsWhileTyping && toolsVisible && !isListening) {
+      // Auto-hide suggestion toolbar while typing non-space characters
+      if (key.role !== 'space' && state.settings.hideToolsWhileTyping && toolsVisible && !isListening) {
         setToolsVisible(false);
       }
 
@@ -1526,6 +1594,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           spaceOutput = resolveContextualKeyOutput(key, beforeText);
         }
         insertStringAtCursor(spaceOutput ?? (key.singlePress || ' '));
+        if (state.settings.showSuggestionBar && !isListening && activeSubPanel === 'none') {
+          setToolsVisible(true);
+        }
         return;
       }
 
@@ -1646,6 +1717,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     [
       onSelectKeyForSizing,
       state.settings.hideToolsWhileTyping,
+      state.settings.showSuggestionBar,
       state.settings.hapticFeedback,
       state.settings.hapticStrength,
       state.sound,
@@ -1655,7 +1727,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       state.size.doubleTripleTapWindowMs,
       toolsVisible,
       isListening,
+      activeSubPanel,
       activeTheme.keyStyle.tapSoundId,
+      activeTheme.perKeyStyles,
+      activeLayout.rows,
+      imeOnlyMode,
       capsLock,
       deleteOneChar,
       executeAction,
@@ -1954,6 +2030,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   }, [activeLayout]);
 
   const currentTypedWord = useMemo(() => {
+    if (activeSubPanel !== 'none' || activeLayout.category === 'calculator') {
+      return '';
+    }
     let before = text.slice(0, cursor);
     if (imeOnlyMode) {
       const nativeBefore = getNativeImeConnection()?.getTextBeforeCursor?.(64);
@@ -1963,7 +2042,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     }
     const match = before.match(/([^\s\n.,!?;:()"'[\]{}]+)$/);
     return match ? match[1] : '';
-  }, [text, cursor, imeOnlyMode]);
+  }, [text, cursor, imeOnlyMode, activeSubPanel, activeLayout.category]);
 
   const suggestions = useMemo(() => {
     void dbReadyTick;
@@ -2652,24 +2731,44 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 />
               )}
 
-              {/* Far-left Icon to Toggle Suggestion Bar Tools / Voice Controls */}
-              <button
-                type="button"
-                onClick={() => setToolsVisible((v) => !v)}
-                title="Toggle Suggestion Bar Tools & Voice Input"
-                style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                className={`group relative z-10 rounded-lg flex items-center justify-center shrink-0 transition-all ${
-                  isLightBar ? 'hover:bg-black/10' : 'hover:bg-white/15'
-                }`}
-              >
-                {toolsVisible ? (
-                  <ChevronLeft className={`w-4 h-4 ${iconStrokeClass}`} />
-                ) : sugCfg.colorfulIcons ? (
-                  <MagicWandSvg className="w-4 h-4" />
-                ) : (
-                  <ChevronRight className={`w-4 h-4 ${iconStrokeClass}`} />
-                )}
-              </button>
+              {/* Far-left Icon to Toggle Suggestion Bar Tools or Return to Main Layout */}
+              {(() => {
+                const canReturnToMain =
+                  activeSubPanel !== 'none' || activeLayout.category !== 'custom';
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (canReturnToMain) {
+                        setActiveSubPanel('none');
+                        setToolsVisible(false);
+                        if (activeLayout.category !== 'custom') {
+                          switchLayoutByCategory('main');
+                        }
+                        return;
+                      }
+                      setToolsVisible((v) => !v);
+                    }}
+                    title={
+                      canReturnToMain
+                        ? 'Back to Main Keyboard'
+                        : 'Toggle Suggestion Bar Tools & Voice Input'
+                    }
+                    style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                    className={`group relative z-10 rounded-lg flex items-center justify-center shrink-0 transition-all ${
+                      isLightBar ? 'hover:bg-black/10' : 'hover:bg-white/15'
+                    }`}
+                  >
+                    {canReturnToMain || toolsVisible ? (
+                      <ChevronLeft className={`w-4 h-4 ${iconStrokeClass}`} />
+                    ) : sugCfg.colorfulIcons ? (
+                      <MagicWandSvg className="w-4 h-4" />
+                    ) : (
+                      <ChevronRight className={`w-4 h-4 ${iconStrokeClass}`} />
+                    )}
+                  </button>
+                );
+              })()}
 
               {sugCfg.buddyPosition === 'left' && renderBesideBuddy()}
 
@@ -2692,7 +2791,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       type="button"
                       onClick={eraseVoiceTypedText}
                       className="group w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 transition-colors"
-                      title="Erase voice-typed text"
+                      title="Erase newly voice-dictated text"
                     >
                       {sugCfg.colorfulIcons ? (
                         <EraserSparkSvg className="w-4 h-4" />
@@ -2763,170 +2862,266 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     </div>
                   </div>
                 ) : toolsVisible ? (
-                  /* Revealed Tools Strip (Horizontally Scrollable) */
+                  /* Revealed Tools Strip Ordered Dynamically by Settings */
                   <div className="flex items-center gap-1 min-w-max">
-                    {/* Voice Language Switch */}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onUpdateState((prev) => ({
-                          ...prev,
-                          settings: {
-                            ...prev.settings,
-                            voiceLang: prev.settings.voiceLang === 'bn-BD' ? 'en-US' : 'bn-BD',
-                          },
-                        }))
+                    {(state.settings.suggestionToolOrder?.length
+                      ? state.settings.suggestionToolOrder
+                      : DEFAULT_SUGGESTION_TOOL_ORDER
+                    ).map((toolId: SuggestionToolId) => {
+                      switch (toolId) {
+                        case 'voice_lang':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                onUpdateState((prev) => ({
+                                  ...prev,
+                                  settings: {
+                                    ...prev.settings,
+                                    voiceLang:
+                                      prev.settings.voiceLang === 'bn-BD' ? 'en-US' : 'bn-BD',
+                                  },
+                                }))
+                              }
+                              className="px-2 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold shrink-0"
+                              title="Switch Voice Language (Bangla / English)"
+                            >
+                              {state.settings.voiceLang === 'bn-BD' ? 'বাংলা' : 'ENG'}
+                            </button>
+                          );
+                        case 'voice_mic':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={startVoiceInput}
+                              className="group w-8 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0"
+                              title="Start Voice Input (Bangla / English)"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <VoiceWaveSvg className="w-4 h-4" />
+                              ) : (
+                                <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'voice_eraser':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={eraseVoiceTypedText}
+                              className="group w-8 h-7 rounded-lg bg-white/10 hover:bg-rose-500/30 flex items-center justify-center shrink-0"
+                              title="Voice Text Eraser (Delete new voice text)"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <EraserSparkSvg className="w-4 h-4" />
+                              ) : (
+                                <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'emoji':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() => {
+                                setToolsVisible(false);
+                                executeAction('Open emoji');
+                              }}
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeSubPanel === 'emoji' ? 'bg-white/25' : 'hover:bg-white/15'
+                              }`}
+                              title="Emoji"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <ColorfulEmojiGifSvg className="w-4 h-4" />
+                              ) : (
+                                <Smile className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'clipboard':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() => {
+                                setToolsVisible(false);
+                                executeAction('Open Clipboard');
+                              }}
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeSubPanel === 'clipboard' ? 'bg-white/25' : 'hover:bg-white/15'
+                              }`}
+                              title="Clipboard"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <VibrantClipboardSvg className="w-4 h-4" />
+                              ) : (
+                                <ClipboardList className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'numpad':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.category === 'numpad' ? 'main' : 'numpad'
+                                )
+                              }
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeLayout.category === 'numpad'
+                                  ? 'bg-white/25'
+                                  : 'hover:bg-white/15'
+                              }`}
+                              title="Numpad"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <NumpadGridSvg className="w-4 h-4" />
+                              ) : (
+                                <Hash className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'themes':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.category === 'phone' ? 'main' : 'phone'
+                                )
+                              }
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeLayout.category === 'phone'
+                                  ? 'bg-white/25'
+                                  : 'hover:bg-white/15'
+                              }`}
+                              title="Keyboard Themes"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <ThemePaletteSvg className="w-4 h-4" />
+                              ) : (
+                                <Palette className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'calculator':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.category === 'calculator' ? 'main' : 'calculator'
+                                )
+                              }
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeLayout.category === 'calculator'
+                                  ? 'bg-white/25'
+                                  : 'hover:bg-white/15'
+                              }`}
+                              title="Calculator"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <CalcGemSvg className="w-4 h-4" />
+                              ) : (
+                                <Calculator className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'edit':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.category === 'edit' ? 'main' : 'edit'
+                                )
+                              }
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeLayout.category === 'edit' ? 'bg-white/25' : 'hover:bg-white/15'
+                              }`}
+                              title="Text Edit Pad"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <EditNibSvg className="w-4 h-4" />
+                              ) : (
+                                <PenTool className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'layout_picker':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() => {
+                                setToolsVisible(false);
+                                executeAction('Open layout picker');
+                              }}
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeSubPanel === 'layout_picker'
+                                  ? 'bg-white/25'
+                                  : 'hover:bg-white/15'
+                              }`}
+                              title="Layout Picker"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <LayoutBlocksSvg className="w-4 h-4" />
+                              ) : (
+                                <Grid className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'shortcuts':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() => {
+                                setToolsVisible(false);
+                                executeAction('Open text shortcuts');
+                              }}
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeSubPanel === 'shortcuts'
+                                  ? 'bg-white/25'
+                                  : 'hover:bg-white/15'
+                              }`}
+                              title="Text Shortcuts"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <MagicWandSvg className="w-4 h-4" />
+                              ) : (
+                                <Zap className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'home':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() => onNavigateTab('home')}
+                              className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
+                              title="App Home Menu"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <AppGearSvg className="w-4 h-4" />
+                              ) : (
+                                <Settings className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
                       }
-                      className="px-2 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-semibold shrink-0"
-                      title="Switch Voice Language (Bangla / English)"
-                    >
-                      {state.settings.voiceLang === 'bn-BD' ? 'বাংলা' : 'ENG'}
-                    </button>
-
-                    {/* Built-in Voice Input Mic Icon */}
-                    <button
-                      type="button"
-                      onClick={startVoiceInput}
-                      className="group w-8 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0"
-                      title="Start Voice Input (Bangla / English)"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <VoiceWaveSvg className="w-4 h-4" />
-                      ) : (
-                        <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-
-                    {/* Voice Input Text Eraser right next to Voice Icon */}
-                    <button
-                      type="button"
-                      onClick={eraseVoiceTypedText}
-                      className="group w-8 h-7 rounded-lg bg-white/10 hover:bg-rose-500/30 flex items-center justify-center shrink-0"
-                      title="Voice Text Eraser (Delete voice-typed text)"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <EraserSparkSvg className="w-4 h-4" />
-                      ) : (
-                        <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-
-                    <span className="w-px h-4 bg-white/20 mx-0.5 shrink-0" />
-
-                    <button
-                      type="button"
-                      onClick={() => executeAction('Open emoji')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Emoji"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <ColorfulEmojiGifSvg className="w-4 h-4" />
-                      ) : (
-                        <Smile className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => executeAction('Open Clipboard')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Clipboard"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <VibrantClipboardSvg className="w-4 h-4" />
-                      ) : (
-                        <ClipboardList className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => switchLayoutByCategory('numpad')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Numpad"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <NumpadGridSvg className="w-4 h-4" />
-                      ) : (
-                        <Hash className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        switchLayoutByCategory(
-                          activeLayout.category === 'phone' ? 'main' : 'phone'
-                        )
-                      }
-                      className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                        activeLayout.category === 'phone' ? 'bg-white/25' : 'hover:bg-white/15'
-                      }`}
-                      title="Keyboard Themes"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <ThemePaletteSvg className="w-4 h-4" />
-                      ) : (
-                        <Palette className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => switchLayoutByCategory('calculator')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Calculator"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <CalcGemSvg className="w-4 h-4" />
-                      ) : (
-                        <Calculator className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => switchLayoutByCategory('edit')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Text Edit Pad"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <EditNibSvg className="w-4 h-4" />
-                      ) : (
-                        <PenTool className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => executeAction('Open layout picker')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Layout Picker"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <LayoutBlocksSvg className="w-4 h-4" />
-                      ) : (
-                        <Grid className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => executeAction('Open text shortcuts')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="Text Shortcuts"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <MagicWandSvg className="w-4 h-4" />
-                      ) : (
-                        <Zap className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigateTab('home')}
-                      className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
-                      title="App Home Menu"
-                    >
-                      {sugCfg.colorfulIcons ? (
-                        <AppGearSvg className="w-4 h-4" />
-                      ) : (
-                        <Settings className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
-                      )}
-                    </button>
+                    })}
                   </div>
                 ) : activeLayout.category === 'calculator' ? (
                   /* Live Calculator Strip inside Suggestion Bar */
@@ -2981,7 +3176,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     </div>
                   </div>
                 ) : (
-                  /* Default Clean Typing State: Animated Predictions + Ambient Primary Shimmer + Quick Colorful Action Icons */
+                  /* Default Clean Typing State: Animated Predictions + Ambient Primary Shimmer */
                   <div className="flex items-center gap-1.5 min-w-max py-0.5">
                     {suggestions.map((word, sIdx) => {
                       const canReplaceTyped = currentTypedWord.length > 0;
@@ -3050,61 +3245,69 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
               {sugCfg.buddyPosition === 'center' && renderBesideBuddy()}
 
-              {/* Always accessible quick colorful icon strip + voice mic on right when tools are collapsed */}
-              {!isListening && !voiceError && !toolsVisible && (
-                <div className="relative z-10 flex items-center gap-0.5 shrink-0">
-                  {sugCfg.colorfulIcons && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => executeAction('Open emoji')}
-                        style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                        className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
-                        title="Emoji"
-                      >
-                        <ColorfulEmojiGifSvg className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => executeAction('Open Clipboard')}
-                        style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                        className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
-                        title="Clipboard"
-                      >
-                        <VibrantClipboardSvg className="w-4 h-4" />
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={startVoiceInput}
-                    style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                    className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
-                    title="Voice Input"
-                  >
-                    {sugCfg.colorfulIcons ? (
-                      <VoiceWaveSvg className="w-4 h-4" />
-                    ) : (
-                      <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+              {/* Right Quick Icons: Hide Emoji & Clipboard whenever word suggestions are shown during typing */}
+              {!isListening && !voiceError && !toolsVisible && (() => {
+                const isShowingWordSuggestions =
+                  currentTypedWord.length > 0 && suggestions.length > 0;
+                const showQuickEmojiClipboard =
+                  sugCfg.colorfulIcons &&
+                  !isShowingWordSuggestions &&
+                  activeLayout.category !== 'calculator';
+                return (
+                  <div className="relative z-10 flex items-center gap-0.5 shrink-0">
+                    {showQuickEmojiClipboard && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => executeAction('Open emoji')}
+                          style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                          className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
+                          title="Emoji"
+                        >
+                          <ColorfulEmojiGifSvg className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => executeAction('Open Clipboard')}
+                          style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                          className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
+                          title="Clipboard"
+                        >
+                          <VibrantClipboardSvg className="w-4 h-4" />
+                        </button>
+                      </>
                     )}
-                  </button>
-                  {voiceRanges.length > 0 && (
                     <button
                       type="button"
-                      onClick={eraseVoiceTypedText}
+                      onClick={startVoiceInput}
                       style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                      className="group rounded-lg hover:bg-rose-500/30 flex items-center justify-center"
-                      title="Erase voice-typed text"
+                      className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
+                      title="Voice Input"
                     >
                       {sugCfg.colorfulIcons ? (
-                        <EraserSparkSvg className="w-4 h-4" />
+                        <VoiceWaveSvg className="w-4 h-4" />
                       ) : (
-                        <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                        <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
                       )}
                     </button>
-                  )}
-                </div>
-              )}
+                    {voiceRanges.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={eraseVoiceTypedText}
+                        style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                        className="group rounded-lg hover:bg-rose-500/30 flex items-center justify-center"
+                        title="Erase newly voice-dictated text"
+                      >
+                        {sugCfg.colorfulIcons ? (
+                          <EraserSparkSvg className="w-4 h-4" />
+                        ) : (
+                          <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
 
               {sugCfg.buddyPosition === 'right' && renderBesideBuddy()}
             </div>
@@ -3318,15 +3521,33 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ? 'Select Layout'
                   : 'Switch Keyboard';
 
+              const emojiFontPreset = state.settings.emojiFontPreset ?? 'system';
+              const resolvedEmojiFont = resolveEmojiFontFamily(
+                emojiFontPreset,
+                state.settings.customEmojiFontId,
+                state.customFonts
+              );
+              const displayedEmojis = (() => {
+                if (emojiSearch.trim()) {
+                  const q = emojiSearch.trim();
+                  return ALL_EMOJIS.filter((em) => em.includes(q)).slice(0, 120);
+                }
+                if (emojiCategory === 'recent') return recentEmojis;
+                if (emojiCategory === 'all') return ALL_EMOJIS.slice(0, emojiAllLimit);
+                return (
+                  EMOJI_CATEGORIES.find((c) => c.id === emojiCategory)?.emojis ?? ALL_EMOJIS.slice(0, 120)
+                );
+              })();
+
               return (
                 <div
                   onPointerDown={(e) => e.stopPropagation()}
-                  className="absolute inset-0 z-30 flex flex-col overflow-hidden"
-                  style={{ color: ks.textColor }}
+                  className="absolute inset-0 z-30 flex flex-col overflow-hidden backdrop-blur-md"
+                  style={{
+                    color: ks.textColor,
+                    backgroundColor: 'rgba(15, 23, 42, 0.42)',
+                  }}
                 >
-                  {/* Exact Active Theme Backdrop */}
-                  <ThemeBackgroundLayer config={resolvedBackground} />
-
                   {/* Themed Header Bar */}
                   <div
                     className="relative z-10 flex items-center justify-between px-3 py-2 border-b border-black/10 shrink-0"
@@ -3337,6 +3558,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   >
                     <span className="text-xs font-bold tracking-tight whitespace-nowrap truncate">
                       {subPanelTitle}
+                      {activeSubPanel === 'emoji' ? ` (${ALL_EMOJIS.length}+)` : ''}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {activeSubPanel === 'clipboard' && clipboard.length > 0 && (
@@ -3361,24 +3583,178 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     </div>
                   </div>
 
+                  {/* Emoji Category Tabs Strip */}
+                  {activeSubPanel === 'emoji' && (
+                    <div
+                      className="relative z-10 flex items-center gap-1 px-2 py-1.5 border-b border-black/10 overflow-x-auto no-scrollbar shrink-0"
+                      style={{ backgroundColor: 'rgba(15, 23, 42, 0.28)' }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setEmojiCategory('recent')}
+                        style={
+                          emojiCategory === 'recent'
+                            ? { backgroundColor: activeTheme.accentColor, color: activeAccentText }
+                            : undefined
+                        }
+                        className={`px-2 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                          emojiCategory === 'recent' ? '' : 'bg-white/10 hover:bg-white/20'
+                        }`}
+                      >
+                        🕒 Recent
+                      </button>
+                      {EMOJI_CATEGORIES.map((cat) => {
+                        const active = emojiCategory === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => {
+                              setEmojiCategory(cat.id);
+                              setEmojiSearch('');
+                            }}
+                            style={
+                              active
+                                ? { backgroundColor: activeTheme.accentColor, color: activeAccentText }
+                                : undefined
+                            }
+                            className={`px-2 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 ${
+                              active ? '' : 'bg-white/10 hover:bg-white/20'
+                            }`}
+                          >
+                            <span>{cat.icon}</span>
+                            <span>{cat.label}</span>
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEmojiCategory('all');
+                          setEmojiAllLimit(140);
+                          setEmojiSearch('');
+                        }}
+                        style={
+                          emojiCategory === 'all'
+                            ? { backgroundColor: activeTheme.accentColor, color: activeAccentText }
+                            : undefined
+                        }
+                        className={`px-2 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                          emojiCategory === 'all' ? '' : 'bg-white/10 hover:bg-white/20'
+                        }`}
+                      >
+                        ✨ All ({ALL_EMOJIS.length})
+                      </button>
+                    </div>
+                  )}
+
                   {/* Vertically Scrollable Content Area */}
                   <div
+                    onScroll={(e) => {
+                      if (activeSubPanel === 'emoji' && emojiCategory === 'all') {
+                        const el = e.currentTarget;
+                        if (
+                          el.scrollTop + el.clientHeight >= el.scrollHeight - 120 &&
+                          emojiAllLimit < ALL_EMOJIS.length
+                        ) {
+                          setEmojiAllLimit((prev) => Math.min(ALL_EMOJIS.length, prev + 140));
+                        }
+                      }
+                    }}
                     className="relative z-10 flex-1 min-h-0 overflow-y-auto thin-scrollbar overscroll-y-contain touch-pan-y p-2.5"
                     style={{ WebkitOverflowScrolling: 'touch' }}
                   >
                     {activeSubPanel === 'emoji' && (
-                      <div className="grid grid-cols-6 gap-2 pb-1">
-                        {EMOJI_LIST.map((em) => (
-                          <button
-                            key={em}
-                            type="button"
-                            onClick={() => insertStringAtCursor(em)}
-                            style={themedCardStyle}
-                            className="h-12 flex items-center justify-center text-[28px] leading-none hover:brightness-105 active:scale-95 transition-transform select-none"
-                          >
-                            {em}
-                          </button>
-                        ))}
+                      <div className="space-y-2 pb-1">
+                        {emojiCategory === 'all' && (
+                          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/20 border border-white/10">
+                            <Search className="w-3.5 h-3.5 opacity-65 shrink-0" />
+                            <input
+                              type="text"
+                              value={emojiSearch}
+                              onChange={(e) => setEmojiSearch(e.target.value)}
+                              placeholder="ইমোজি খুঁজুন..."
+                              className="w-full bg-transparent text-xs focus:outline-none placeholder:opacity-60"
+                            />
+                            {emojiSearch && (
+                              <button
+                                type="button"
+                                onClick={() => setEmojiSearch('')}
+                                className="text-[10px] opacity-75 px-1"
+                              >
+                                ✕
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        <div className="grid grid-cols-6 gap-2">
+                          {displayedEmojis.map((em) => {
+                            const spriteUrl = getEmojiSpriteUrl(em, emojiFontPreset);
+                            const spriteKey = `${emojiFontPreset}:${em}`;
+                            const showSprite = spriteUrl && !failedEmojiSprites[spriteKey];
+                            return (
+                              <button
+                                key={em}
+                                type="button"
+                                onClick={() => {
+                                  insertStringAtCursor(em);
+                                  setRecentEmojis((prev) => {
+                                    const next = [em, ...prev.filter((x) => x !== em)].slice(0, 36);
+                                    try {
+                                      window.localStorage.setItem(
+                                        RECENT_EMOJI_STORAGE_KEY,
+                                        JSON.stringify(next)
+                                      );
+                                    } catch {
+                                      // ignore
+                                    }
+                                    return next;
+                                  });
+                                }}
+                                style={{
+                                  ...themedCardStyle,
+                                  fontFamily: resolvedEmojiFont,
+                                  filter:
+                                    emojiFontPreset === 'noto_3d'
+                                      ? 'drop-shadow(0 2px 3px rgba(0,0,0,0.38)) saturate(1.14)'
+                                      : undefined,
+                                }}
+                                className="h-12 flex items-center justify-center text-[28px] leading-none hover:brightness-105 active:scale-95 transition-transform select-none"
+                              >
+                                {showSprite ? (
+                                  <img
+                                    src={spriteUrl}
+                                    alt={em}
+                                    loading="lazy"
+                                    className="w-8 h-8 object-contain pointer-events-none"
+                                    onError={() =>
+                                      setFailedEmojiSprites((prev) => ({
+                                        ...prev,
+                                        [spriteKey]: true,
+                                      }))
+                                    }
+                                  />
+                                ) : (
+                                  em
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {emojiCategory === 'all' &&
+                          !emojiSearch &&
+                          emojiAllLimit < ALL_EMOJIS.length && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEmojiAllLimit((prev) => Math.min(ALL_EMOJIS.length, prev + 200))
+                              }
+                              style={specialBtnStyle}
+                              className="w-full py-2 text-xs font-semibold"
+                            >
+                              আরও ইমোজি দেখুন ({ALL_EMOJIS.length - emojiAllLimit}+)
+                            </button>
+                          )}
                       </div>
                     )}
 
@@ -3836,7 +4212,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                   ? 'rgba(15, 23, 42, 0.72)'
                                   : state.effect.popupColor,
                               transform: `translateX(-50%) scale(${state.effect.popupScale})`,
+                              fontFamily: resolveKeyFontFamily(mergedKeyStyle, state.customFonts),
                               fontSize: `${finalFont + 4}px`,
+                              fontWeight: mergedKeyStyle.fontWeight ?? 700,
                             }}
                           >
                             {popupKey.label}
@@ -3871,6 +4249,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             backgroundColor: bg,
                             color: fg,
                             borderRadius: `${mergedKeyStyle.cornerRadius}px`,
+                            fontFamily: resolveKeyFontFamily(mergedKeyStyle, state.customFonts),
                             fontSize: isExtraEditRow
                               ? `${Math.max(11, Math.min(13, finalFont - 2))}px`
                               : `${finalFont}px`,
