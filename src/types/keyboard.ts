@@ -8,7 +8,9 @@ export type HomeTab =
   | 'effect'
   | 'sound'
   | 'backup'
-  | 'pandora';
+  | 'pandora'
+  | 'desk_buddy'
+  | 'pandora_animated';
 
 export type LayoutCategory =
   | 'custom'
@@ -520,22 +522,107 @@ export type SuggestionTapEffect = 'squish_bounce' | 'ripple' | 'none';
 
 export type DeskBuddyId =
   | 'none'
+  | 'fluffy_chick'
+  | 'white_kitten'
+  | 'baby_penguin'
+  | 'peeking_panda'
+  | 'pastel_robot'
+  | 'white_bunny'
+  | 'ember_fox'
+  | 'pastel_ghost'
+  | 'mint_dino'
+  | 'kawaii_strawberry'
+  | 'red_panda'
+  | 'caramel_bear'
+  | 'blue_alien'
+  | 'golden_duckling'
+  | 'happy_frog'
+  | 'chill_capybara'
+  | 'mint_dragon'
+  | 'dj_dino'
+  | 'fluffy_owl'
+  | 'honey_bee'
+  | 'mini_astronaut'
+  | 'happy_cloud'
+  | 'wizard_slime'
+  | 'gamer_girl'
   | 'gamer_boy'
   | 'coder_girl'
   | 'bongo_cat'
   | 'pixel_cat'
   | 'mini_robot'
-  | 'red_panda'
   | 'baby_dragon'
   | 'scholar_owl'
   | 'cute_ghost'
-  | 'boba_tea'
-  | 'mini_astronaut';
+  | 'boba_tea';
 
-export type DeskBuddyAccessory = 'none' | 'crown' | 'cap' | 'santa_hat';
-export type DeskBuddyPosition = 'left' | 'center' | 'right';
+export type DeskBuddyAccessory =
+  | 'none'
+  | 'crown'
+  | 'cap'
+  | 'santa_hat'
+  | 'wizard_hat'
+  | 'beret'
+  | 'bunny_ears'
+  | 'halo';
+
+export type DeskBuddyOutfit =
+  | 'none'
+  | 'hoodie'
+  | 'sweater'
+  | 'cape'
+  | 'scarf'
+  | 'bowtie'
+  | 'vest'
+  | 'kimono';
+
+export type DeskBuddyExtraAccessory =
+  | 'none'
+  | 'reading_glasses'
+  | 'cool_shades'
+  | 'star_glasses'
+  | 'headphones'
+  | 'magic_wand'
+  | 'mini_keyboard'
+  | 'coffee_mug'
+  | 'flower_clip';
+
+export type DeskBuddyAnimationPreset =
+  | 'auto_smart'
+  | 'idle_float'
+  | 'happy_dance'
+  | 'wing_flap'
+  | 'tail_wag'
+  | 'zero_g'
+  | 'magic_stars'
+  | 'music_bob'
+  | 'walk_patrol'
+  | 'goofy_bounce'
+  | 'calm_sit'
+  | 'reading_glasses';
+
+export interface DeskBuddySlotConfig {
+  id: DeskBuddyId;
+  outfit: DeskBuddyOutfit;
+  primaryColor: string;
+  hat: DeskBuddyAccessory;
+  extraAccessory: DeskBuddyExtraAccessory;
+  animationPreset: DeskBuddyAnimationPreset;
+}
+
+export type DeskBuddyPosition = 'left' | 'center' | 'right' | 'dynamic_random';
 export type DeskBuddyPlacement = 'above' | 'beside';
-export type DeskBuddyMood = 'calm' | 'excited' | 'worried' | 'sleepy' | 'happy';
+export type DeskBuddyMood =
+  | 'calm'
+  | 'excited'
+  | 'worried'
+  | 'sleepy'
+  | 'happy'
+  | 'wake_up'
+  | 'tired'
+  | 'surprised'
+  | 'laughing'
+  | 'goodbye';
 
 export type SuggestionBarColorMode = 'auto' | 'light' | 'dark';
 export type SuggestionBarBgMode = 'theme' | 'solid' | 'gradient';
@@ -567,6 +654,12 @@ export interface SuggestionBarConfig {
   colorfulIcons: boolean;
   buddy: DeskBuddyId;
   buddyAccessory: DeskBuddyAccessory;
+  buddyOutfit?: DeskBuddyOutfit;
+  buddyColor?: string;
+  buddyExtraAccessory?: DeskBuddyExtraAccessory;
+  buddyAnimationPreset?: DeskBuddyAnimationPreset;
+  buddySlots?: DeskBuddySlotConfig[];
+  buddyCount?: 1 | 2 | 3;
   buddyPosition: DeskBuddyPosition;
   buddyPlacement: DeskBuddyPlacement;
   buddyMoodReactive: boolean;
@@ -574,7 +667,39 @@ export interface SuggestionBarConfig {
   buddySizeScale: number;
   buddyHeightPx?: number;
   buddyOffsetAboveOutlinePx?: number;
+  buddyOutsideAlpha?: number; // 0 to 100
+  buddyInteractionLevel?: number; // 10 to 100
+  buddySilentMode?: boolean;
+  buddyBatterySaver?: boolean;
   buddyDynamicMotion?: boolean;
+  buddyUnlockedIds?: Array<Exclude<DeskBuddyId, 'none'>>;
+  buddyStoreCoins?: number;
+}
+
+export type PandoraParticleEffect =
+  | 'none'
+  | 'falling_sakura'
+  | 'floating_hearts'
+  | 'firefly_orbs'
+  | 'snowfall'
+  | 'meteor_streaks'
+  | 'bubble_rise'
+  | 'aurora_ribbon'
+  | 'music_visualizer'
+  | 'butterfly_garden'
+  | 'matrix_glyphs';
+
+export interface PandoraAnimatedConfig {
+  enabled: boolean;
+  presetId: string;
+  particleOverlay: PandoraParticleEffect;
+  intensity: number; // 0 to 100
+  speed: number; // 0.5 to 2.5
+  reactiveBoost: boolean;
+  keyShimmerWave: boolean;
+  borderPulse: boolean;
+  autoCycleEnabled: boolean;
+  autoCycleSeconds: number;
 }
 
 export interface EffectSettings {
@@ -605,6 +730,7 @@ export interface EffectSettings {
   animationDurationMs: number;
   voiceWaveStyle: 'bars' | 'pulse' | 'ribbon';
   suggestionBarConfig?: SuggestionBarConfig;
+  pandoraAnimated?: PandoraAnimatedConfig;
 }
 
 export type BuiltInSoundProfile = 'mechanical' | 'membrane' | 'typewriter' | 'water' | 'pop' | 'silent';

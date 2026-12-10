@@ -309,6 +309,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               <option value="left">Left (বামে)</option>
               <option value="center">Center (মাঝে)</option>
               <option value="right">Right (ডানে)</option>
+              <option value="dynamic_random">Dynamic Random (ঘুরে বেড়াবে)</option>
             </select>
           </label>
 

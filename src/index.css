@@ -1106,3 +1106,144 @@
   animation: talgol-sug-scanline-sweep var(--talgol-sug-speed-dur, 3.2s) linear infinite;
 }
 
+/* Extended Desk Buddy Reaction Keyframes */
+@keyframes talgol-buddy-wake {
+  0% { transform: translateY(3px) scale(0.92); }
+  45% { transform: translateY(-7px) scale(1.1); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes talgol-buddy-fast-dance {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate3d(-4px, -5px, 0) rotate(-9deg) scale(1.06, 0.96); }
+  50% { transform: translate3d(0, 1px, 0) rotate(0deg) scale(0.96, 1.04); }
+  75% { transform: translate3d(4px, -5px, 0) rotate(9deg) scale(1.06, 0.96); }
+}
+
+@keyframes talgol-buddy-tired-sit {
+  0%, 100% { transform: translateY(3px) scale(1.04, 0.92); }
+  50% { transform: translateY(4.5px) scale(1.06, 0.89); }
+}
+
+@keyframes talgol-buddy-surprised {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-7px) scale(1.12, 0.94) rotate(-6deg); }
+  55% { transform: translateY(-3px) scale(0.96, 1.06) rotate(6deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes talgol-buddy-clap {
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-3px) scale(0.92, 1.08); }
+  50% { transform: translateY(0) scale(1.09, 0.92); }
+  75% { transform: translateY(-3px) scale(0.92, 1.08); }
+}
+
+@keyframes talgol-buddy-laugh {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-4px) rotate(-5deg); }
+  50% { transform: translateY(0) rotate(5deg); }
+  75% { transform: translateY(-3px) rotate(-4deg); }
+}
+
+@keyframes talgol-buddy-goodbye {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(-10deg); }
+  55% { transform: translateY(-4px) rotate(12deg); }
+  80% { transform: translateY(-2px) rotate(-8deg); }
+}
+
+@keyframes talgol-buddy-music-bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg) scale(1.04); }
+}
+
+.animate-talgol-buddy-wake {
+  animation: talgol-buddy-wake 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-talgol-buddy-fast-dance {
+  animation: talgol-buddy-fast-dance 420ms ease-in-out infinite;
+}
+
+.animate-talgol-buddy-tired {
+  animation: talgol-buddy-tired-sit 1.9s ease-in-out infinite;
+}
+
+.animate-talgol-buddy-surprised {
+  animation: talgol-buddy-surprised 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-talgol-buddy-clap {
+  animation: talgol-buddy-clap 380ms ease-in-out;
+}
+
+.animate-talgol-buddy-laugh {
+  animation: talgol-buddy-laugh 440ms ease-in-out;
+}
+
+.animate-talgol-buddy-goodbye {
+  animation: talgol-buddy-goodbye 620ms ease-in-out;
+}
+
+.animate-talgol-buddy-music {
+  animation: talgol-buddy-music-bob 0.65s ease-in-out infinite;
+}
+
+/* Pandora Animated Floating Ambient Particles */
+@keyframes talgol-pandora-fall {
+  0% {
+    transform: translate3d(0px, -12%, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--pdx, 18px), 115%, 0) rotate(220deg);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-pandora-rise {
+  0% {
+    transform: translate3d(0px, 110%, 0) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(var(--pdx, -12px), -18%, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes talgol-pandora-firefly {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(0.75);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(var(--pdx, 14px), var(--pdy, -16px), 0) scale(1.25);
+    opacity: 0.95;
+  }
+}
+
+.animate-talgol-pandora-fall {
+  animation: talgol-pandora-fall var(--pdur, 5.2s) linear infinite;
+}
+
+.animate-talgol-pandora-rise {
+  animation: talgol-pandora-rise var(--pdur, 4.8s) ease-in-out infinite;
+}
+
+.animate-talgol-pandora-firefly {
+  animation: talgol-pandora-firefly var(--pdur, 3.6s) ease-in-out infinite;
+}

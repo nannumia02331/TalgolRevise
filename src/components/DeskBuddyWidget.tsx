@@ -1,141 +1,418 @@
 import React, { useEffect, useState } from 'react';
 import {
   DeskBuddyAccessory,
+  DeskBuddyAnimationPreset,
+  DeskBuddyExtraAccessory,
   DeskBuddyId,
   DeskBuddyMood,
+  DeskBuddyOutfit,
 } from '../types/keyboard';
+import { BuddyArtworkSvg, HatOverlay } from './DeskBuddyCharacters';
 
-export type BuddyActionTrigger =
-  | { type: 'none'; id: number; xPct?: number; yPct?: number }
-  | { type: 'typing'; id: number; xPct?: number; yPct?: number }
-  | { type: 'space'; id: number; xPct?: number; yPct?: number }
-  | { type: 'word_select'; id: number; xPct?: number; yPct?: number }
-  | { type: 'backspace'; id: number; xPct?: number; yPct?: number };
+export type BuddyActionTriggerType =
+  | 'none'
+  | 'typing'
+  | 'wake_up'
+  | 'fast_dance'
+  | 'tired_sit'
+  | 'space'
+  | 'enter'
+  | 'emoji'
+  | 'word_select'
+  | 'backspace'
+  | 'goodbye';
 
-interface DeskBuddyWidgetProps {
-  buddy: DeskBuddyId;
-  accessory: DeskBuddyAccessory;
-  mood: DeskBuddyMood;
-  moodReactive: boolean;
-  tapReactions: boolean;
-  dynamicMotion?: boolean;
-  scale?: number;
-  trigger?: BuddyActionTrigger;
-  headLookBias?: number; // -1 to 1 horizontal glance
-  compact?: boolean;
+export type BuddyActionTrigger = {
+  type: BuddyActionTriggerType;
+  id: number;
+  xPct?: number;
+  yPct?: number;
+};
+
+export interface BuddyMetaInfo {
+  name: string;
+  bnName: string;
+  tapQuote: string;
+  subtitle: string;
+  quirk: string;
+  previewImage?: string;
+  storePrice: number;
+  category: 'featured24' | 'typer' | 'classic';
 }
 
-export const BUDDY_META: Record<
-  Exclude<DeskBuddyId, 'none'>,
-  { name: string; bnName: string; tapQuote: string; subtitle: string }
-> = {
+export const FEATURED_24_BUDDY_IDS: Array<Exclude<DeskBuddyId, 'none'>> = [
+  'fluffy_chick',
+  'white_kitten',
+  'baby_penguin',
+  'peeking_panda',
+  'pastel_robot',
+  'white_bunny',
+  'ember_fox',
+  'pastel_ghost',
+  'mint_dino',
+  'kawaii_strawberry',
+  'red_panda',
+  'caramel_bear',
+  'blue_alien',
+  'golden_duckling',
+  'happy_frog',
+  'chill_capybara',
+  'mint_dragon',
+  'dj_dino',
+  'fluffy_owl',
+  'honey_bee',
+  'mini_astronaut',
+  'happy_cloud',
+  'wizard_slime',
+  'gamer_girl',
+];
+
+export const BUDDY_META: Record<Exclude<DeskBuddyId, 'none'>, BuddyMetaInfo> = {
+  fluffy_chick: {
+    name: 'Fluffy Chick',
+    bnName: 'ফ্লাফি ছানা',
+    tapQuote: 'Cheep! 🐥',
+    subtitle: 'কিবোর্ডের পাশে বসে মাথা নাড়ে ও ভুল করলে চমকে ওঠে',
+    quirk: 'Head nod · Surprised jump',
+    previewImage: '/assets/aistudio/1796915433645_6a5baa74.jpg',
+    storePrice: 0,
+    category: 'featured24',
+  },
+  white_kitten: {
+    name: 'White Kitten',
+    bnName: 'সাদা বিড়ালছানা',
+    tapQuote: 'Purr~ 💖',
+    subtitle: 'ঘুমায়, চোখ টিপে দেয়, লেজ নাড়ে ও ট্যাপে আদর চায়',
+    quirk: 'Wink · Tail wag · Nap',
+    previewImage: '/assets/aistudio/1796915431416_09ced2da.jpg',
+    storePrice: 0,
+    category: 'featured24',
+  },
+  baby_penguin: {
+    name: 'Baby Penguin',
+    bnName: 'বেবি পেঙ্গুইন',
+    tapQuote: 'Noot! 🐧',
+    subtitle: 'ছোট ছোট পায়ে হেঁটে বেড়ায় ও আনন্দে ডানা ঝাপটায়',
+    quirk: 'Waddle walk · Wing flap',
+    previewImage: '/assets/aistudio/1796915439305_ae313e75.jpg',
+    storePrice: 0,
+    category: 'featured24',
+  },
+  peeking_panda: {
+    name: 'Peeking Panda',
+    bnName: 'কিউট পাণ্ডা',
+    tapQuote: 'Bamboo! 🐼',
+    subtitle: 'উঁকি দিয়ে বসে থাকে ও পড়া বা দেখার সময় চশমা পরে নেয়',
+    quirk: 'Reading glasses · Cozy chill',
+    previewImage: '/assets/aistudio/1796915428708_d716f8d2.jpg',
+    storePrice: 0,
+    category: 'featured24',
+  },
+  pastel_robot: {
+    name: 'Pastel Bot',
+    bnName: 'প্যাস্টেল রোবট',
+    tapQuote: 'Beep-Boop! 🤖',
+    subtitle: 'বুক ও চোখে LED জ্বালে, ভেসে থাকে ও গতি অনুযায়ী রিঅ্যাক্ট করে',
+    quirk: 'Float hover · LED signals',
+    previewImage: '/assets/aistudio/1796915437593_1e90b481.jpg',
+    storePrice: 50,
+    category: 'featured24',
+  },
+  white_bunny: {
+    name: 'Fluffy Bunny',
+    bnName: 'খরগোশ ছানা',
+    tapQuote: 'Hop! 🐰',
+    subtitle: 'টাইপ করার সময় আনন্দে লাফায় ও কান নাড়ে',
+    quirk: 'Typing hop · Ear bounce',
+    previewImage: '/assets/aistudio/1796915443645_d6d67463.jpg',
+    storePrice: 50,
+    category: 'featured24',
+  },
+  ember_fox: {
+    name: 'Ember Fox',
+    bnName: 'ফ্লেম শিয়াল',
+    tapQuote: 'Spark! 🦊',
+    subtitle: 'ঝোপালো লেজ নাড়ে, হাত মেলে দেয় ও চটপটে মুভমেন্ট করে',
+    quirk: 'Tail swish · Alert leap',
+    previewImage: '/assets/aistudio/1796915441827_a536d55e.jpg',
+    storePrice: 60,
+    category: 'featured24',
+  },
+  pastel_ghost: {
+    name: 'Kawaii Ghost',
+    bnName: 'কিউট প্যাস্টেল ভূত',
+    tapQuote: 'Boo~ 👻',
+    subtitle: 'বাতাসে ভেসে বেড়ায়, ব্যাকস্পেসে অবাক হয় ও ট্যাপে মজার মুখ করে',
+    quirk: 'Hover glide · Goofy Boo!',
+    previewImage: '/assets/aistudio/1796915446030_e07912e7.jpg',
+    storePrice: 60,
+    category: 'featured24',
+  },
+  mint_dino: {
+    name: 'Mint Baby Dino',
+    bnName: 'মিন্ট ডাইনো',
+    tapQuote: 'Rawr~ 🦖',
+    subtitle: 'ছোট ছোট পদক্ষেপে হাঁটে ও ডাইনো হাসিতে উৎসাহ দেয়',
+    quirk: 'Tiny footsteps · Grin bubble',
+    previewImage: '/assets/aistudio/1796915435282_5af971c2.jpg',
+    storePrice: 70,
+    category: 'featured24',
+  },
+  kawaii_strawberry: {
+    name: 'Berry Smile',
+    bnName: 'স্ট্রবেরি বাডি',
+    tapQuote: 'Sweet! 🍓',
+    subtitle: 'মজার মজার মুখ করে ও টাইপের তালে বাউন্স করে',
+    quirk: 'Funny face · Sweet bounce',
+    previewImage: '/assets/aistudio/1796915447840_cc6ed344.jpg',
+    storePrice: 70,
+    category: 'featured24',
+  },
+  red_panda: {
+    name: 'Red Panda',
+    bnName: 'লাল পাণ্ডা',
+    tapQuote: 'Hug! 💖',
+    subtitle: 'ফানি ড্যান্স করে, স্পেসে হাততালি দেয় ও গড়িয়ে মজা পায়',
+    quirk: 'Funny dance · Joyful roll',
+    previewImage: '/assets/aistudio/1796915455817_3b08b1b7.jpg',
+    storePrice: 80,
+    category: 'featured24',
+  },
+  caramel_bear: {
+    name: 'Teddy Bear',
+    bnName: 'ক্যারামেল টেডি',
+    tapQuote: 'Cozy! 🧸',
+    subtitle: 'শান্তভাবে বসে থাকে ও পড়ার সময় গোল চশমা পরে',
+    quirk: 'Calm sit · Cozy hug',
+    previewImage: '/assets/aistudio/1796915459502_9d29b990.jpg',
+    storePrice: 80,
+    category: 'featured24',
+  },
+  blue_alien: {
+    name: 'Space Alien',
+    bnName: 'ব্লু অ্যালিয়েন',
+    tapQuote: 'Nice! 👽',
+    subtitle: 'ডাবল থাম্বস আপ দেখায়, মজার মুখ করে ও তারা ওড়ায়',
+    quirk: 'Double thumbs up · Goofy dance',
+    previewImage: '/assets/aistudio/1796915458106_40bccab8.jpg',
+    storePrice: 90,
+    category: 'featured24',
+  },
+  golden_duckling: {
+    name: 'Golden Duck',
+    bnName: 'সোনালী হাঁসছানা',
+    tapQuote: 'Quack! 🐥',
+    subtitle: 'কিবোর্ডের ওপরে হাঁটে, ডানা ঝাপটায় ও স্পেসবারে লাফায়',
+    quirk: 'Walk & wing flap',
+    previewImage: '/assets/aistudio/1796915454168_c8dae75e.jpg',
+    storePrice: 90,
+    category: 'featured24',
+  },
+  happy_frog: {
+    name: 'Happy Frog',
+    bnName: 'হাসিখুশি ব্যাঙ',
+    tapQuote: 'Ribbit! 🐸',
+    subtitle: 'হাত নাড়ে, আনন্দে লাফায় ও মাঝে মাঝে ঘুমায়',
+    quirk: 'Wave & nap · Frog hop',
+    previewImage: '/assets/aistudio/1796915461632_1e5ed79c.jpg',
+    storePrice: 100,
+    category: 'featured24',
+  },
+  chill_capybara: {
+    name: 'Chill Capybara',
+    bnName: 'শান্ত ক্যাপিবারা',
+    tapQuote: 'Chill~ 🍊',
+    subtitle: 'চোখ পিটপিট করে, আরাম করে বসে ও স্ট্রেস ফ্রি রাখে',
+    quirk: 'Slow blink · Zen chill',
+    previewImage: '/assets/aistudio/1796915451863_3963e8f3.jpg',
+    storePrice: 100,
+    category: 'featured24',
+  },
+  mint_dragon: {
+    name: 'Mint Dragon',
+    bnName: 'মিন্ট ড্রাগন',
+    tapQuote: 'Poof! 🐉',
+    subtitle: 'ছোট ডানায় উড়ে বেড়ায় ও শব্দ সিলেক্ট করলে স্পার্কল ছাড়ে',
+    quirk: 'Fly around · Wing glide',
+    previewImage: '/assets/aistudio/1796915466748_4ffbd67f.jpg',
+    storePrice: 120,
+    category: 'featured24',
+  },
+  dj_dino: {
+    name: 'DJ Music Dino',
+    bnName: 'ডিজে ডাইনো',
+    tapQuote: 'Vibe! 🎧',
+    subtitle: 'হেডফোন পরে গানের তালে তালে মাথা দোলায়',
+    quirk: 'Music head-bob · 🎵 beat',
+    previewImage: '/assets/aistudio/1796915474607_0a8c00ac.jpg',
+    storePrice: 120,
+    category: 'featured24',
+  },
+  fluffy_owl: {
+    name: 'Fluffy Owl',
+    bnName: 'গোলগাল পেঁচা',
+    tapQuote: 'Hoo-hoo! 🦉',
+    subtitle: 'পড়ার সময় চশমা পরে ও মাঝে মাঝে চোখ পিটপিট করে',
+    quirk: 'Reading glasses · Wing flap',
+    previewImage: '/assets/aistudio/1796915450456_a1598010.jpg',
+    storePrice: 120,
+    category: 'featured24',
+  },
+  honey_bee: {
+    name: 'Honey Bee',
+    bnName: 'মৌমাছি বাডি',
+    tapQuote: 'Buzz~ 🐝',
+    subtitle: 'স্বচ্ছ নীল ডানা ঝাপটায় ও দ্রুত টাইপিংয়ে উড়ে উৎসাহ দেয়',
+    quirk: 'Rapid wing flutter',
+    previewImage: '/assets/aistudio/1796915463167_536177c0.jpg',
+    storePrice: 130,
+    category: 'featured24',
+  },
+  mini_astronaut: {
+    name: 'Mini Astronaut',
+    bnName: 'মিনি অ্যাস্ট্রোনট',
+    tapQuote: 'Zero-G! 🚀',
+    subtitle: 'শূন্য মাধ্যাকর্ষণে ভেসে থাকে ও গ্রহের কক্ষপথে ঘোরে',
+    quirk: 'Zero-gravity drift',
+    previewImage: '/assets/aistudio/1796915470828_6559c17e.jpg',
+    storePrice: 140,
+    category: 'featured24',
+  },
+  happy_cloud: {
+    name: 'Weather Cloud',
+    bnName: 'মেঘ বন্ধু',
+    tapQuote: 'Fluffy! ☁️',
+    subtitle: 'ভেসে থাকে ও মুড অনুযায়ী রোদ, রংধনু বা বৃষ্টির আবহাওয়া দেখায়',
+    quirk: 'Weather mood expressions',
+    previewImage: '/assets/aistudio/1796915465392_6143d480.jpg',
+    storePrice: 140,
+    category: 'featured24',
+  },
+  wizard_slime: {
+    name: 'Wizard Spirit',
+    bnName: 'ম্যাজিক উইজার্ড',
+    tapQuote: 'Abracadabra! ✨',
+    subtitle: 'জাদুর কাঠি নাড়ে ও কিবোর্ডের ওপরে ঝিকিমিকি তারা ছড়ায়',
+    quirk: 'Magic wand · Star scatter',
+    previewImage: '/assets/aistudio/1796915472679_d6077832.jpg',
+    storePrice: 150,
+    category: 'featured24',
+  },
+  gamer_girl: {
+    name: 'Gamer Girl',
+    bnName: 'গেমার গার্ল',
+    tapQuote: 'GG! 🎮',
+    subtitle: 'রেইনবো হেডসেট ও কন্ট্রোলার হাতে নিয়ে দ্রুত টাইপিংয়ে চিয়ার করে',
+    quirk: 'Gamer celebration · Music bob',
+    previewImage: '/assets/aistudio/1796915476089_b066daa4.jpg',
+    storePrice: 150,
+    category: 'featured24',
+  },
+  // Classic Interactive Mini-Keyboard Typers (press keys with hands matching user tap!)
   gamer_boy: {
     name: 'Keyboard Boy',
     bnName: 'কিবোর্ড ছেলে (হাত নাড়ে)',
     tapQuote: 'Tip-Tap! ⌨️',
     subtitle: 'কিবোর্ড নিয়ে বসে ও আপনার কী-এর অবস্থান অনুযায়ী হাত দিয়ে টাইপ করে',
+    quirk: 'Hand tracks exact key',
+    storePrice: 0,
+    category: 'typer',
   },
   coder_girl: {
     name: 'Keyboard Girl',
     bnName: 'কিবোর্ড মেয়ে (হাত নাড়ে)',
     tapQuote: 'Super Fast! ✨',
     subtitle: 'কিবোর্ড নিয়ে বসে ও আপনার প্রেস করা কী অনুযায়ী ডান-বাম হাত নাড়ে',
+    quirk: 'Hand tracks exact key',
+    storePrice: 0,
+    category: 'typer',
   },
   bongo_cat: {
     name: 'Keyboard Cat',
     bnName: 'কিবোর্ড বিড়াল (থাবা মারে)',
     tapQuote: 'Meow Type! 🐾',
     subtitle: 'মিনি কিবোর্ড সামনে নিয়ে আপনার চাপা কী-এর অবস্থানে থাবা দিয়ে টাইপ করে',
+    quirk: 'Paws track exact key',
+    storePrice: 0,
+    category: 'typer',
   },
+  // Backward-compatible legacy aliases
   pixel_cat: {
     name: 'Pixel Cat',
     bnName: 'পিক্সেল বিড়াল',
     tapQuote: 'Meow! ✨',
     subtitle: 'হাঁটে, চুপ থাকলে ঘুমায় ও শব্দ নিলে লাফ দেয়',
+    quirk: 'Walk & purr',
+    storePrice: 0,
+    category: 'classic',
   },
   mini_robot: {
     name: 'Mini Robot',
     bnName: 'মিনি ফ্লোটিং রোবট',
     tapQuote: 'Beep-Boop! ⚡',
-    subtitle: 'ভাসতে থাকে, গতি অনুযায়ী চোখ বদলায় ও স্পার্কল ছড়ায়',
-  },
-  red_panda: {
-    name: 'Red Panda',
-    bnName: 'লাল পাণ্ডা',
-    tapQuote: 'Hug! 💖',
-    subtitle: 'স্পেসবারে গড়িয়ে যায় ও ট্যাপে হার্ট ইমোজি দেখায়',
+    subtitle: 'ভাসতে থাকে ও গতি অনুযায়ী চোখ বদলায়',
+    quirk: 'Hover glow',
+    storePrice: 0,
+    category: 'classic',
   },
   baby_dragon: {
     name: 'Baby Dragon',
     bnName: 'ছোট্ট ড্রাগন',
     tapQuote: 'Roar! 🔥',
-    subtitle: 'টাইপিংয়ে লেজ নাড়ে ও শব্দ নিলে আগুনের ফুলকি ছাড়ে',
+    subtitle: 'টাইপিংয়ে লেজ নাড়ে ও শব্দ নিলে ফুলকি ছাড়ে',
+    quirk: 'Flame burst',
+    storePrice: 0,
+    category: 'classic',
   },
   scholar_owl: {
     name: 'Scholar Owl',
     bnName: 'পড়ুয়া পেঁচা',
     tapQuote: 'Wise! 🦉',
     subtitle: 'চশমা পরে লেখার দিকে তাকায় ও শব্দ নিলে ডানা ঝাপটায়',
+    quirk: 'Reading glasses',
+    storePrice: 0,
+    category: 'classic',
   },
   cute_ghost: {
     name: 'Cute Ghost',
     bnName: 'কিউট ভূত',
     tapQuote: 'Boo! 👻',
     subtitle: 'ব্যাকস্পেস চাপলে অবাক হয় ও ট্যাপে "Boo!" বলে',
+    quirk: 'Float & boo',
+    storePrice: 0,
+    category: 'classic',
   },
   boba_tea: {
-    name: 'Boba Tea Cup',
-    bnName: 'বোবা টি মগ',
+    name: 'Boba Gamer',
+    bnName: 'বোবা গেমার',
     tapQuote: 'Yum! 🧋',
-    subtitle: 'টাইপিংয়ে বোবা বল নড়ে, চুপ থাকলে Zzz ধোঁয়া ছাড়ে',
-  },
-  mini_astronaut: {
-    name: 'Mini Astronaut',
-    bnName: 'মিনি অ্যাস্ট্রোনট',
-    tapQuote: 'Zero-G! 🚀',
-    subtitle: 'শূন্য মাধ্যাকর্ষণে বারের ওপর দিয়ে ভেসে বেড়ায়',
+    subtitle: 'টাইপিংয়ে উৎসাহ দেয় ও ট্যাপে আনন্দ করে',
+    quirk: 'Cheer bounce',
+    storePrice: 0,
+    category: 'classic',
   },
 };
 
-const AccessoryHatOverlay: React.FC<{ accessory: DeskBuddyAccessory; offsetX?: number; offsetY?: number }> = ({
-  accessory,
-  offsetX = 11,
-  offsetY = -3,
-}) => {
-  if (accessory === 'none') return null;
-  if (accessory === 'crown') {
-    return (
-      <g transform={`translate(${offsetX}, ${offsetY})`}>
-        <path
-          d="M1 10L3 3L7 6.5L11 1.5L15 6.5L19 3L21 10Z"
-          fill="#FBBF24"
-          stroke="#D97706"
-          strokeWidth="1.1"
-          strokeLinejoin="round"
-        />
-        <circle cx="11" cy="7" r="1.3" fill="#EC4899" />
-        <circle cx="5.5" cy="7.5" r="1" fill="#38BDF8" />
-        <circle cx="16.5" cy="7.5" r="1" fill="#38BDF8" />
-      </g>
-    );
-  }
-  if (accessory === 'cap') {
-    return (
-      <g transform={`translate(${offsetX - 1}, ${offsetY + 1})`}>
-        <path d="M2 9C2 4.5 6 2 11 2C16 2 19.5 4.5 19.5 9H2Z" fill="#0EA5E9" stroke="#0369A1" strokeWidth="1" />
-        <path d="M17 7.5H24.5C25 9 24 9.8 22 9.8H16.5Z" fill="#0284C7" />
-        <circle cx="11" cy="2" r="1.2" fill="#FDE047" />
-      </g>
-    );
-  }
-  return (
-    <g transform={`translate(${offsetX - 1}, ${offsetY})`}>
-      <path d="M3 10C4.5 3.5 9.5 1.5 16.5 2.5C15 5 17 7 18.5 9.8H3Z" fill="#EF4444" stroke="#B91C1C" strokeWidth="0.9" />
-      <rect x="2" y="8.8" width="17.5" height="3.2" rx="1.6" fill="#FFFFFF" />
-      <circle cx="17.5" cy="3" r="2.2" fill="#FFFFFF" />
-    </g>
-  );
-};
+interface DeskBuddyWidgetProps {
+  buddy: DeskBuddyId;
+  accessory: DeskBuddyAccessory;
+  outfit?: DeskBuddyOutfit;
+  primaryColor?: string;
+  extraAccessory?: DeskBuddyExtraAccessory;
+  animationPreset?: DeskBuddyAnimationPreset;
+  mood: DeskBuddyMood;
+  moodReactive: boolean;
+  tapReactions: boolean;
+  dynamicMotion?: boolean;
+  interactionLevel?: number; // 10..100
+  batterySaver?: boolean;
+  outsideAlpha?: number; // 0..100
+  scale?: number;
+  trigger?: BuddyActionTrigger;
+  headLookBias?: number;
+  compact?: boolean;
+  onBuddySound?: (kind: 'tap' | 'jump' | 'surprised' | 'magic' | 'bye') => void;
+}
 
 interface ActiveTapState {
   side: 'left' | 'right' | 'both';
@@ -150,12 +427,12 @@ const KeyboardTypingBuddySvg: React.FC<{
   mood: DeskBuddyMood;
   tapState: ActiveTapState;
   compact: boolean;
-}> = ({ buddy, accessory, mood, tapState, compact }) => {
-  const isSleepy = mood === 'sleepy';
-  const isExcited = mood === 'excited' || mood === 'happy';
-  const isWorried = mood === 'worried';
+  primaryColor: string;
+}> = ({ buddy, accessory, mood, tapState, compact, primaryColor }) => {
+  const isSleepy = mood === 'sleepy' || mood === 'tired';
+  const isExcited = mood === 'excited' || mood === 'happy' || mood === 'laughing';
+  const isWorried = mood === 'worried' || mood === 'surprised';
 
-  // Map 0..100 coordinates onto the mini keyboard region: x = [13..55], y = [33.5..42]
   const clampedX = Math.max(6, Math.min(94, tapState.x));
   const clampedY = Math.max(8, Math.min(92, tapState.y));
   const keyBedX = 13 + (clampedX / 100) * 42;
@@ -169,40 +446,31 @@ const KeyboardTypingBuddySvg: React.FC<{
   const rightHandX = pressingRight ? Math.max(33, keyBedX) : 46;
   const rightHandY = pressingRight ? keyBedY : 27.2;
 
-  // Subtle head/eye glance toward the tapped key
   const glanceDx = tapState.isDown ? ((clampedX - 50) / 50) * 2.1 : 0;
   const headBobDy = tapState.isDown ? 0.9 : 0;
+
+  const boyColor = primaryColor || '#0EA5E9';
+  const girlColor = primaryColor || '#8B5CF6';
 
   return (
     <svg
       viewBox="0 0 68 48"
       className={compact ? 'w-12 h-8 overflow-visible' : 'w-14 h-10 overflow-visible'}
     >
-      {/* Subtle Desk Shadow */}
       <ellipse cx="34" cy="45.5" rx="28" ry="2.2" fill="rgba(2, 6, 23, 0.35)" />
 
-      {/* CHARACTER BEHIND MINI KEYBOARD */}
       <g transform={`translate(${glanceDx * 0.45}, ${headBobDy})`}>
         {buddy === 'gamer_boy' && (
           <g>
-            {/* Hoodie / Shoulders */}
-            <path d="M18 33 C18 24 23 22 34 22 C45 22 50 24 50 33 Z" fill="#0EA5E9" stroke="#0284C7" strokeWidth="1" />
-            <path d="M28 24 L34 29 L40 24" fill="none" stroke="#E0F2FE" strokeWidth="1.3" strokeLinecap="round" />
-            {/* Head */}
+            <path d="M18 33 C18 24 23 22 34 22 C45 22 50 24 50 33 Z" fill={boyColor} stroke="#0284C7" strokeWidth="1" />
             <circle cx="34" cy="14.5" r="9.2" fill="#FED7AA" stroke="#F59E0B" strokeWidth="0.6" />
-            {/* Ears */}
-            <circle cx="24.5" cy="15" r="2.1" fill="#FDBA74" />
-            <circle cx="43.5" cy="15" r="2.1" fill="#FDBA74" />
-            {/* Modern Styled Hair + Spikes */}
             <path
               d="M24 14 C23.5 7.2 28.5 3.6 34.5 3.8 C40.5 4 44.5 7.5 44 14 C42.5 10.5 39.5 9.2 35.5 9.8 L32 7.5 L29.5 10.2 C26.8 10 25 11.4 24 14 Z"
               fill="#1E293B"
             />
-            {/* Cool Headphones Band & Cups */}
             <path d="M24 14 C24 6.5 29 3 34 3 C39 3 44 6.5 44 14" fill="none" stroke="#334155" strokeWidth="2.1" />
-            <rect x="22" y="12.2" width="3.2" height="5.5" rx="1.4" fill="#38BDF8" stroke="#0F172A" strokeWidth="0.8" />
-            <rect x="42.8" y="12.2" width="3.2" height="5.5" rx="1.4" fill="#38BDF8" stroke="#0F172A" strokeWidth="0.8" />
-            {/* Eyes + Mouth */}
+            <rect x="22" y="12.2" width="3.2" height="5.5" rx="1.4" fill="#38BDF8" />
+            <rect x="42.8" y="12.2" width="3.2" height="5.5" rx="1.4" fill="#38BDF8" />
             <g transform={`translate(${glanceDx * 0.65}, 0)`}>
               {isSleepy ? (
                 <>
@@ -213,14 +481,12 @@ const KeyboardTypingBuddySvg: React.FC<{
                 <>
                   <circle cx="30.5" cy="14.4" r="1.4" fill="#0F172A" />
                   <circle cx="37.5" cy="14.4" r="1.4" fill="#0F172A" />
-                  <circle cx="30.1" cy="13.9" r="0.45" fill="#FFFFFF" />
-                  <circle cx="37.1" cy="13.9" r="0.45" fill="#FFFFFF" />
                 </>
               )}
               <ellipse cx="28" cy="16.8" rx="1.5" ry="0.8" fill="#FB7185" opacity="0.45" />
               <ellipse cx="40" cy="16.8" rx="1.5" ry="0.8" fill="#FB7185" opacity="0.45" />
               {isWorried ? (
-                <path d="M32 18.8 Q34 17.6 36 18.8" stroke="#9A3412" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+                <circle cx="34" cy="18.5" r="1.3" fill="#9A3412" />
               ) : isExcited ? (
                 <path d="M31.6 17.6 Q34 20.4 36.4 17.6 Z" fill="#F43F5E" />
               ) : (
@@ -232,27 +498,16 @@ const KeyboardTypingBuddySvg: React.FC<{
 
         {buddy === 'coder_girl' && (
           <g>
-            {/* Ponytail / Back Hair */}
             <ellipse cx="22.5" cy="15.5" rx="3.4" ry="5.5" fill="#431407" />
             <ellipse cx="45.5" cy="15.5" rx="3.4" ry="5.5" fill="#431407" />
-            {/* Pink Hair Clips */}
-            <circle cx="24" cy="11.5" r="1.7" fill="#F43F5E" />
-            <circle cx="44" cy="11.5" r="1.7" fill="#F43F5E" />
-            {/* Cozy Lavender Sweater */}
-            <path d="M18 33 C18 24 23 22 34 22 C45 22 50 24 50 33 Z" fill="#8B5CF6" stroke="#6D28D9" strokeWidth="1" />
-            <path d="M29 22.5 Q34 26 39 22.5" fill="#F5F3FF" />
-            {/* Head */}
+            <path d="M18 33 C18 24 23 22 34 22 C45 22 50 24 50 33 Z" fill={girlColor} stroke="#6D28D9" strokeWidth="1" />
             <circle cx="34" cy="14.5" r="9" fill="#FFEDD5" stroke="#FDBA74" strokeWidth="0.6" />
-            {/* Bangs & Crown Hair */}
             <path
               d="M24.2 13.5 C24.5 6.8 29 3.6 34 3.6 C39 3.6 43.5 6.8 43.8 13.5 C42 10 38.5 8.8 35.5 10.6 C34 8.5 32.5 8.5 30.8 10.5 C28 9 25.6 10.2 24.2 13.5 Z"
               fill="#431407"
             />
-            {/* Cute Ribbon Bow */}
             <path d="M31 4.2 L34 6.2 L31 8 Z" fill="#EC4899" />
             <path d="M37 4.2 L34 6.2 L37 8 Z" fill="#EC4899" />
-            <circle cx="34" cy="6.2" r="1.2" fill="#FDF2F8" />
-            {/* Eyes + Rosy Cheeks */}
             <g transform={`translate(${glanceDx * 0.65}, 0)`}>
               {isSleepy ? (
                 <>
@@ -263,15 +518,11 @@ const KeyboardTypingBuddySvg: React.FC<{
                 <>
                   <circle cx="30.5" cy="14.5" r="1.45" fill="#1E1B4B" />
                   <circle cx="37.5" cy="14.5" r="1.45" fill="#1E1B4B" />
-                  <circle cx="30" cy="14" r="0.5" fill="#FFFFFF" />
-                  <circle cx="37" cy="14" r="0.5" fill="#FFFFFF" />
                 </>
               )}
               <ellipse cx="27.8" cy="16.8" rx="1.8" ry="0.95" fill="#FB7185" opacity="0.58" />
               <ellipse cx="40.2" cy="16.8" rx="1.8" ry="0.95" fill="#FB7185" opacity="0.58" />
-              {isWorried ? (
-                <circle cx="34" cy="18.3" r="1.1" fill="#F43F5E" />
-              ) : isExcited ? (
+              {isExcited ? (
                 <path d="M31.6 17.5 Q34 20.5 36.4 17.5 Z" fill="#F43F5E" />
               ) : (
                 <path d="M32 18 Q34 19.8 36 18" stroke="#9F1239" strokeWidth="1.2" fill="none" strokeLinecap="round" />
@@ -282,20 +533,10 @@ const KeyboardTypingBuddySvg: React.FC<{
 
         {buddy === 'bongo_cat' && (
           <g>
-            {/* Fluffy Cat Body */}
             <ellipse cx="34" cy="28" rx="14.5" ry="9.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
-            {/* Ears */}
-            <polygon points="22,12 24.5,3 30,9.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" strokeLinejoin="round" />
-            <polygon points="24,10.5 25.3,5.2 28.5,9.5" fill="#FDA4AF" />
-            <polygon points="46,12 43.5,3 38,9.5" fill="#FB923C" stroke="#EA580C" strokeWidth="0.9" strokeLinejoin="round" />
-            <polygon points="44,10.5 42.7,5.2 39.5,9.5" fill="#FDA4AF" />
-            {/* Head */}
+            <polygon points="22,12 24.5,3 30,9.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
+            <polygon points="46,12 43.5,3 38,9.5" fill="#FB923C" stroke="#EA580C" strokeWidth="0.9" />
             <ellipse cx="34" cy="16.5" rx="12" ry="9.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
-            {/* Cute Orange Forehead Patch */}
-            <path d="M35.5 7.4 C41 8 44.5 11.2 44.8 14.5 C41.5 14 38 11.8 35.5 7.4 Z" fill="#FB923C" opacity="0.88" />
-            {/* Stripes */}
-            <line x1="34" y1="7.5" x2="34" y2="10.2" stroke="#D97706" strokeWidth="1.6" strokeLinecap="round" />
-            {/* Face & Glance */}
             <g transform={`translate(${glanceDx * 0.7}, 0)`}>
               {isSleepy ? (
                 <>
@@ -306,74 +547,28 @@ const KeyboardTypingBuddySvg: React.FC<{
                 <>
                   <circle cx="29.2" cy="15.4" r="1.6" fill="#0F172A" />
                   <circle cx="38.8" cy="15.4" r="1.6" fill="#0F172A" />
-                  <circle cx="28.7" cy="14.8" r="0.55" fill="#FFFFFF" />
-                  <circle cx="38.3" cy="14.8" r="0.55" fill="#FFFFFF" />
                 </>
               )}
-              <ellipse cx="26.5" cy="17.8" rx="1.7" ry="0.95" fill="#FDA4AF" opacity="0.7" />
-              <ellipse cx="41.5" cy="17.8" rx="1.7" ry="0.95" fill="#FDA4AF" opacity="0.7" />
-              {/* Nose & ":3" Cat Mouth */}
               <polygon points="33,17.2 35,17.2 34,18.4" fill="#F43F5E" />
-              <path
-                d="M31.6 19 Q32.8 20.3 34 19 Q35.2 20.3 36.4 19"
-                stroke="#431407"
-                strokeWidth="1.2"
-                fill="none"
-                strokeLinecap="round"
-              />
-              {/* Whiskers */}
-              <line x1="20.5" y1="15.5" x2="24" y2="16.2" stroke="#92400E" strokeWidth="0.9" strokeLinecap="round" />
-              <line x1="20" y1="18" x2="24" y2="17.8" stroke="#92400E" strokeWidth="0.9" strokeLinecap="round" />
-              <line x1="47.5" y1="15.5" x2="44" y2="16.2" stroke="#92400E" strokeWidth="0.9" strokeLinecap="round" />
-              <line x1="48" y1="18" x2="44" y2="17.8" stroke="#92400E" strokeWidth="0.9" strokeLinecap="round" />
+              <path d="M31.6 19 Q32.8 20.3 34 19 Q35.2 20.3 36.4 19" stroke="#431407" strokeWidth="1.2" fill="none" />
             </g>
           </g>
         )}
 
-        {/* Accessory Hat Overlay centered cleanly on Character Head */}
-        <AccessoryHatOverlay accessory={accessory} offsetX={23} offsetY={-4.5} />
+        <HatOverlay hat={accessory} color={primaryColor} y={-5} />
       </g>
 
-      {/* MINI DESK KEYBOARD */}
+      {/* Mini Desk Keyboard */}
       <g>
-        <polygon
-          points="7,31.5 61,31.5 65,44.5 3,44.5"
-          fill="#0F172A"
-          stroke="#475569"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
+        <polygon points="7,31.5 61,31.5 65,44.5 3,44.5" fill="#0F172A" stroke="#475569" strokeWidth="1.2" />
         <polygon points="8.5,32.5 59.5,32.5 62.5,42.5 5.5,42.5" fill="#1E293B" />
-        {/* Row 1 mini keys */}
         {Array.from({ length: 8 }).map((_, idx) => (
-          <rect
-            key={`mk1-${idx}`}
-            x={11.5 + idx * 5.8}
-            y={33.6}
-            width={4.5}
-            height={2.2}
-            rx={0.7}
-            fill="#64748B"
-          />
+          <rect key={`mk1-${idx}`} x={11.5 + idx * 5.8} y={33.6} width={4.5} height={2.2} rx={0.7} fill="#64748B" />
         ))}
-        {/* Row 2 mini keys */}
         {Array.from({ length: 7 }).map((_, idx) => (
-          <rect
-            key={`mk2-${idx}`}
-            x={14.2 + idx * 5.8}
-            y={36.6}
-            width={4.6}
-            height={2.2}
-            rx={0.7}
-            fill="#94A3B8"
-          />
+          <rect key={`mk2-${idx}`} x={14.2 + idx * 5.8} y={36.6} width={4.6} height={2.2} rx={0.7} fill="#94A3B8" />
         ))}
-        {/* Row 3 mini keys + Spacebar */}
-        <rect x={12} y={39.6} width={7} height={2.1} rx={0.7} fill="#64748B" />
         <rect x={21} y={39.6} width={26} height={2.1} rx={1} fill="#CBD5E1" />
-        <rect x={49} y={39.6} width={7} height={2.1} rx={0.7} fill="#64748B" />
-
-        {/* Live Glowing Target Key Impact Flash exactly at tapped x,y */}
         {tapState.isDown && (
           <g>
             <circle cx={keyBedX} cy={keyBedY} r={3.6} fill="#38BDF8" opacity="0.45" />
@@ -382,82 +577,29 @@ const KeyboardTypingBuddySvg: React.FC<{
         )}
       </g>
 
-      {/* ANIMATED LEFT & RIGHT ARMS / HANDS REACHING TO PRESSED KEY */}
-      <g>
-        {/* Left Arm */}
-        <line
-          x1={23}
-          y1={25.5}
-          x2={leftHandX}
-          y2={leftHandY}
-          stroke={
-            buddy === 'gamer_boy'
-              ? '#0EA5E9'
-              : buddy === 'coder_girl'
-              ? '#8B5CF6'
-              : '#FFFBEB'
-          }
-          strokeWidth="3.6"
-          strokeLinecap="round"
-          style={{ transition: 'all 85ms cubic-bezier(0.22, 1, 0.36, 1)' }}
-        />
-        {/* Left Hand / Paw */}
-        <g
-          style={{
-            transform: `translate(${leftHandX}px, ${leftHandY}px)`,
-            transition: 'transform 85ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          <circle
-            cx={0}
-            cy={0}
-            r={pressingLeft ? 2.8 : 2.5}
-            fill={buddy === 'bongo_cat' ? '#FFFBEB' : '#FED7AA'}
-            stroke={buddy === 'bongo_cat' ? '#F59E0B' : '#EA580C'}
-            strokeWidth="0.7"
-          />
-          {buddy === 'bongo_cat' && (
-            <circle cx={0} cy={0.3} r={1} fill="#FDA4AF" />
-          )}
-        </g>
-
-        {/* Right Arm */}
-        <line
-          x1={45}
-          y1={25.5}
-          x2={rightHandX}
-          y2={rightHandY}
-          stroke={
-            buddy === 'gamer_boy'
-              ? '#0EA5E9'
-              : buddy === 'coder_girl'
-              ? '#8B5CF6'
-              : '#FFFBEB'
-          }
-          strokeWidth="3.6"
-          strokeLinecap="round"
-          style={{ transition: 'all 85ms cubic-bezier(0.22, 1, 0.36, 1)' }}
-        />
-        {/* Right Hand / Paw */}
-        <g
-          style={{
-            transform: `translate(${rightHandX}px, ${rightHandY}px)`,
-            transition: 'transform 85ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          <circle
-            cx={0}
-            cy={0}
-            r={pressingRight ? 2.8 : 2.5}
-            fill={buddy === 'bongo_cat' ? '#FFFBEB' : '#FED7AA'}
-            stroke={buddy === 'bongo_cat' ? '#F59E0B' : '#EA580C'}
-            strokeWidth="0.7"
-          />
-          {buddy === 'bongo_cat' && (
-            <circle cx={0} cy={0.3} r={1} fill="#FDA4AF" />
-          )}
-        </g>
-      </g>
+      {/* Animated Left & Right Arms */}
+      <line
+        x1={23}
+        y1={25.5}
+        x2={leftHandX}
+        y2={leftHandY}
+        stroke={buddy === 'gamer_boy' ? boyColor : buddy === 'coder_girl' ? girlColor : '#FFFBEB'}
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        style={{ transition: 'all 85ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+      />
+      <circle cx={leftHandX} cy={leftHandY} r={pressingLeft ? 2.8 : 2.5} fill="#FED7AA" />
+      <line
+        x1={45}
+        y1={25.5}
+        x2={rightHandX}
+        y2={rightHandY}
+        stroke={buddy === 'gamer_boy' ? boyColor : buddy === 'coder_girl' ? girlColor : '#FFFBEB'}
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        style={{ transition: 'all 85ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+      />
+      <circle cx={rightHandX} cy={rightHandY} r={pressingRight ? 2.8 : 2.5} fill="#FED7AA" />
     </svg>
   );
 };
@@ -465,25 +607,40 @@ const KeyboardTypingBuddySvg: React.FC<{
 export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   buddy,
   accessory,
+  outfit = 'none',
+  primaryColor = '#38BDF8',
+  extraAccessory = 'none',
+  animationPreset = 'auto_smart',
   mood,
   moodReactive,
   tapReactions,
   dynamicMotion = true,
+  interactionLevel = 70,
+  batterySaver = false,
+  outsideAlpha = 0,
   scale = 1,
   trigger,
   headLookBias = 0,
   compact = false,
+  onBuddySound,
 }) => {
   const [tapHearts, setTapHearts] = useState<Array<{ id: number; x: number; emoji: string }>>([]);
   const [typingPops, setTypingPops] = useState<Array<{ id: number; x: number; symbol: string }>>([]);
   const [bubbleText, setBubbleText] = useState<string | null>(null);
   const [jumping, setJumping] = useState(false);
+  const [clapping, setClapping] = useState(false);
+  const [laughing, setLaughing] = useState(false);
+  const [waking, setWaking] = useState(false);
+  const [surprised, setSurprised] = useState(false);
   const [rolling, setRolling] = useState(false);
-  const [flameBurst, setFlameBurst] = useState(false);
   const [wingFlap, setWingFlap] = useState(false);
   const [waving, setWaving] = useState(false);
+  const [magicSpark, setMagicSpark] = useState(false);
+  const [blinkClosed, setBlinkClosed] = useState(false);
+  const [readingGlassesAuto, setReadingGlassesAuto] = useState(false);
+  const [weatherPhase, setWeatherPhase] = useState<'sun' | 'rainbow' | 'rain'>('sun');
+  const [goofyPhase, setGoofyPhase] = useState(false);
   const [typingBeat, setTypingBeat] = useState(0);
-  const [typingMotionIdx, setTypingMotionIdx] = useState(0);
   const [roamX, setRoamX] = useState(0);
   const [isTypingPulse, setIsTypingPulse] = useState(false);
 
@@ -498,10 +655,68 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   const isKeyboardTyperBuddy =
     buddy === 'gamer_boy' || buddy === 'coder_girl' || buddy === 'bongo_cat';
 
+  const pushPop = (symbol: string, xOffset?: number) => {
+    const popId = Date.now() + Math.random();
+    const x = xOffset ?? (Math.random() > 0.5 ? 12 : -12);
+    setTypingPops((prev) => [...prev.slice(-3), { id: popId, x, symbol }]);
+    window.setTimeout(() => {
+      setTypingPops((prev) => prev.filter((p) => p.id !== popId));
+    }, 760);
+  };
+
+  // Natural blinking & random autonomous idle quirks controlled by Interaction Level & Battery Saver
+  useEffect(() => {
+    if (buddy === 'none' || compact || batterySaver) return;
+
+    const freqFactor = Math.max(0.25, Math.min(1.6, interactionLevel / 65));
+    const blinkInterval = window.setInterval(() => {
+      setBlinkClosed(true);
+      window.setTimeout(() => setBlinkClosed(false), 160);
+    }, Math.round(3600 / freqFactor));
+
+    const quirkInterval = window.setInterval(() => {
+      if (effectiveMood === 'sleepy' || effectiveMood === 'tired') return;
+      const roll = Math.random();
+      if (buddy === 'happy_cloud') {
+        const phases: Array<'sun' | 'rainbow' | 'rain'> = ['sun', 'rainbow', 'rain'];
+        setWeatherPhase(phases[Math.floor(Math.random() * phases.length)]);
+      } else if (buddy === 'wizard_slime' && roll < 0.55) {
+        setMagicSpark(true);
+        pushPop('✨');
+        window.setTimeout(() => setMagicSpark(false), 750);
+      } else if (
+        (buddy === 'fluffy_owl' || buddy === 'scholar_owl' || buddy === 'peeking_panda' || buddy === 'caramel_bear') &&
+        roll < 0.45
+      ) {
+        setReadingGlassesAuto((v) => !v);
+      } else if (
+        buddy === 'fluffy_chick' ||
+        buddy === 'golden_duckling' ||
+        buddy === 'baby_penguin' ||
+        buddy === 'mint_dragon' ||
+        buddy === 'honey_bee'
+      ) {
+        setWingFlap(true);
+        window.setTimeout(() => setWingFlap(false), 550);
+      } else if (roll < 0.4) {
+        setGoofyPhase(true);
+        window.setTimeout(() => setGoofyPhase(false), 750);
+      } else {
+        setWaving(true);
+        window.setTimeout(() => setWaving(false), 450);
+      }
+    }, Math.max(2200, Math.round(5200 / freqFactor)));
+
+    return () => {
+      window.clearInterval(blinkInterval);
+      window.clearInterval(quirkInterval);
+    };
+  }, [buddy, compact, batterySaver, interactionLevel, effectiveMood]);
+
+  // Handle user typing action triggers
   useEffect(() => {
     if (!trigger || trigger.type === 'none') return;
 
-    // Position-aware typing hand movement for Boy / Girl / Keyboard Cat buddies
     if (isKeyboardTyperBuddy) {
       const nextX =
         trigger.xPct !== undefined
@@ -510,7 +725,9 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
           ? 50
           : trigger.type === 'backspace'
           ? 90
-          : (typingBeat % 2 === 0 ? 28 : 72);
+          : typingBeat % 2 === 0
+          ? 28
+          : 72;
       const nextY =
         trigger.yPct !== undefined
           ? trigger.yPct
@@ -530,99 +747,153 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
           : 'right';
 
       setTypingBeat((b) => b + 1);
-      setHandTapState({
-        side,
-        x: nextX,
-        y: nextY,
-        isDown: true,
-      });
+      setHandTapState({ side, x: nextX, y: nextY, isDown: true });
       const releaseT = window.setTimeout(() => {
         setHandTapState((curr) => ({ ...curr, isDown: false }));
       }, 170);
       return () => window.clearTimeout(releaseT);
     }
 
+    if (trigger.type === 'wake_up') {
+      setWaking(true);
+      pushPop('✨');
+      const t = window.setTimeout(() => setWaking(false), 420);
+      return () => window.clearTimeout(t);
+    }
+
+    if (trigger.type === 'fast_dance') {
+      setWingFlap(true);
+      pushPop('⚡');
+      const t = window.setTimeout(() => setWingFlap(false), 620);
+      return () => window.clearTimeout(t);
+    }
+
+    if (trigger.type === 'tired_sit') {
+      pushPop('💧');
+      return undefined;
+    }
+
     if (trigger.type === 'typing' && dynamicMotion) {
       setTypingBeat((b) => {
         const nextBeat = b + 1;
-        setTypingMotionIdx(nextBeat % 4);
-        if (!compact) {
-          const swing = ((nextBeat % 9) - 4) * 3.8;
+        if (!compact && (!batterySaver || nextBeat % 2 === 0)) {
+          const swing = ((nextBeat % 9) - 4) * 3.4;
           setRoamX(Math.max(-18, Math.min(18, swing)));
         }
-        if (nextBeat % 4 === 0) {
-          const symbols = ['✨', '🎵', '💫', '⚡'];
-          const popId = Date.now() + Math.random();
-          const symbol = symbols[Math.floor(nextBeat / 4) % symbols.length];
-          setTypingPops((prev) => [
-            ...prev.slice(-2),
-            { id: popId, x: nextBeat % 8 === 0 ? -12 : 12, symbol },
-          ]);
-          window.setTimeout(() => {
-            setTypingPops((prev) => prev.filter((p) => p.id !== popId));
-          }, 680);
+        if (nextBeat % 5 === 0) {
+          const symbols =
+            buddy === 'wizard_slime'
+              ? ['✨', '⭐', '🪄']
+              : buddy === 'dj_dino' || buddy === 'gamer_girl'
+              ? ['🎵', '🎶', '🎧']
+              : ['✨', '💫', '🌟'];
+          pushPop(symbols[Math.floor(nextBeat / 5) % symbols.length]);
+        }
+        if (buddy === 'wizard_slime' && nextBeat % 3 === 0) {
+          setMagicSpark(true);
+          window.setTimeout(() => setMagicSpark(false), 500);
         }
         return nextBeat;
       });
       setIsTypingPulse(true);
-      const t = window.setTimeout(() => setIsTypingPulse(false), 290);
+      const t = window.setTimeout(() => setIsTypingPulse(false), 260);
       return () => window.clearTimeout(t);
     }
 
     if (trigger.type === 'space') {
-      if (buddy === 'red_panda' || (dynamicMotion && typingBeat % 2 === 0)) {
+      setClapping(true);
+      pushPop('👏', 0);
+      if (buddy === 'red_panda') {
         setRolling(true);
-        const t = window.setTimeout(() => setRolling(false), 550);
-        return () => window.clearTimeout(t);
+        window.setTimeout(() => setRolling(false), 550);
       }
-      if (dynamicMotion) {
-        setJumping(true);
-        const t = window.setTimeout(() => setJumping(false), 440);
-        return () => window.clearTimeout(t);
-      }
+      const t = window.setTimeout(() => setClapping(false), 420);
+      return () => window.clearTimeout(t);
+    }
+
+    if (trigger.type === 'enter') {
+      setJumping(true);
+      pushPop('🎉', 0);
+      onBuddySound?.('jump');
+      const t = window.setTimeout(() => setJumping(false), 480);
+      return () => window.clearTimeout(t);
+    }
+
+    if (trigger.type === 'emoji') {
+      setLaughing(true);
+      pushPop('😂', 0);
+      const t = window.setTimeout(() => setLaughing(false), 520);
+      return () => window.clearTimeout(t);
     }
 
     if (trigger.type === 'word_select') {
-      if (buddy === 'baby_dragon') {
-        setFlameBurst(true);
-        const t = window.setTimeout(() => setFlameBurst(false), 540);
-        return () => window.clearTimeout(t);
-      }
-      if (buddy === 'scholar_owl') {
+      if (buddy === 'wizard_slime') {
+        setMagicSpark(true);
+        onBuddySound?.('magic');
+        window.setTimeout(() => setMagicSpark(false), 620);
+      } else {
         setWingFlap(true);
-        const t = window.setTimeout(() => setWingFlap(false), 540);
-        return () => window.clearTimeout(t);
+        window.setTimeout(() => setWingFlap(false), 520);
       }
       setJumping(true);
       const t = window.setTimeout(() => setJumping(false), 460);
       return () => window.clearTimeout(t);
     }
 
-    if (trigger.type === 'backspace' && dynamicMotion) {
-      setTypingMotionIdx(2);
-      setIsTypingPulse(true);
-      const t = window.setTimeout(() => setIsTypingPulse(false), 260);
+    if (trigger.type === 'backspace') {
+      setSurprised(true);
+      pushPop('😮', 8);
+      onBuddySound?.('surprised');
+      const t = window.setTimeout(() => setSurprised(false), 420);
       return () => window.clearTimeout(t);
     }
+
+    if (trigger.type === 'goodbye') {
+      setWaving(true);
+      setBubbleText('Bye! 👋');
+      onBuddySound?.('bye');
+      const t = window.setTimeout(() => {
+        setWaving(false);
+        setBubbleText(null);
+      }, 750);
+      return () => window.clearTimeout(t);
+    }
+
     return undefined;
-  }, [trigger, buddy, dynamicMotion, compact, isKeyboardTyperBuddy]);
+  }, [trigger, buddy, dynamicMotion, compact, isKeyboardTyperBuddy, batterySaver, onBuddySound, typingBeat]);
 
   if (buddy === 'none') return null;
+
+  const meta = BUDDY_META[buddy] ?? BUDDY_META.fluffy_chick;
 
   const handleBuddyTap = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!tapReactions) return;
 
     setWaving(true);
-    window.setTimeout(() => setWaving(false), 450);
+    setJumping(true);
+    setMagicSpark(true);
+    onBuddySound?.(buddy === 'wizard_slime' ? 'magic' : 'tap');
+    window.setTimeout(() => {
+      setWaving(false);
+      setJumping(false);
+      setMagicSpark(false);
+    }, 520);
 
-    const meta = BUDDY_META[buddy];
     setBubbleText(meta.tapQuote);
     window.setTimeout(() => {
       setBubbleText((curr) => (curr === meta.tapQuote ? null : curr));
     }, 1350);
 
-    const emojis = buddy === 'cute_ghost' ? ['👻', '✨', '💜'] : ['💖', '✨', '💛'];
+    const emojis =
+      buddy === 'wizard_slime'
+        ? ['✨', '🪄', '⭐']
+        : buddy === 'dj_dino' || buddy === 'gamer_girl'
+        ? ['🎵', '🎧', '💜']
+        : buddy === 'pastel_ghost' || buddy === 'cute_ghost'
+        ? ['👻', '✨', '🌸']
+        : ['💖', '✨', '💛'];
+
     const idBase = Date.now() + Math.random();
     const newHearts = emojis.map((em, idx) => ({
       id: idBase + idx,
@@ -635,51 +906,73 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     }, 950);
   };
 
-  const typingDanceClass =
-    typingMotionIdx === 0
-      ? 'animate-talgol-buddy-type-bob'
-      : typingMotionIdx === 1
-      ? 'animate-talgol-buddy-dance-step'
-      : typingMotionIdx === 2
-      ? 'animate-talgol-buddy-ear-wiggle'
-      : 'animate-talgol-buddy-happy-flip';
+  // Resolve active animation class
+  let motionClass = '';
+  if (waving && effectiveMood === 'goodbye') {
+    motionClass = 'animate-talgol-buddy-goodbye';
+  } else if (rolling) {
+    motionClass = 'animate-talgol-buddy-roll';
+  } else if (clapping) {
+    motionClass = 'animate-talgol-buddy-clap';
+  } else if (laughing) {
+    motionClass = 'animate-talgol-buddy-laugh';
+  } else if (surprised) {
+    motionClass = 'animate-talgol-buddy-surprised';
+  } else if (waking) {
+    motionClass = 'animate-talgol-buddy-wake';
+  } else if (jumping || waving) {
+    motionClass = 'animate-talgol-buddy-jump';
+  } else if (effectiveMood === 'tired') {
+    motionClass = 'animate-talgol-buddy-tired';
+  } else if (effectiveMood === 'excited') {
+    motionClass = 'animate-talgol-buddy-fast-dance';
+  } else if (isTypingPulse && dynamicMotion) {
+    motionClass =
+      animationPreset === 'happy_dance'
+        ? 'animate-talgol-buddy-dance-step'
+        : 'animate-talgol-buddy-type-bob';
+  } else if (batterySaver && !compact) {
+    motionClass = '';
+  } else if (!compact) {
+    if (animationPreset === 'zero_g' || buddy === 'mini_astronaut') {
+      motionClass = 'animate-talgol-buddy-astro';
+    } else if (animationPreset === 'music_bob' || buddy === 'dj_dino' || buddy === 'gamer_girl') {
+      motionClass = 'animate-talgol-buddy-music';
+    } else if (animationPreset === 'walk_patrol' || buddy === 'baby_penguin' || buddy === 'golden_duckling') {
+      motionClass = 'animate-talgol-buddy-walk';
+    } else if (animationPreset === 'happy_dance') {
+      motionClass = 'animate-talgol-buddy-fast-dance';
+    } else if (animationPreset === 'calm_sit') {
+      motionClass = '';
+    } else {
+      motionClass = 'animate-talgol-buddy-float';
+    }
+  }
 
-  const motionClass = isKeyboardTyperBuddy
-    ? waving
-      ? 'animate-talgol-buddy-jump'
-      : ''
-    : rolling
-    ? 'animate-talgol-buddy-roll'
-    : jumping || waving
-    ? 'animate-talgol-buddy-jump'
-    : isTypingPulse && dynamicMotion
-    ? typingDanceClass
-    : buddy === 'pixel_cat' && effectiveMood !== 'sleepy' && !compact
-    ? 'animate-talgol-buddy-walk'
-    : buddy === 'mini_astronaut' && !compact
-    ? 'animate-talgol-buddy-astro'
-    : buddy === 'mini_robot' || buddy === 'cute_ghost'
-    ? 'animate-talgol-buddy-float'
-    : '';
+  const isSleepy = effectiveMood === 'sleepy' || effectiveMood === 'tired';
+  const forceGlasses =
+    animationPreset === 'reading_glasses' || readingGlassesAuto || extraAccessory === 'reading_glasses';
 
-  const isWorried = effectiveMood === 'worried';
-  const isExcited = effectiveMood === 'excited';
-  const isSleepy = effectiveMood === 'sleepy';
-  const bobaBounceY = isExcited || isTypingPulse ? -2.4 : trigger?.type === 'typing' ? -1.4 : 0;
-  const owlTilt = Math.max(-10, Math.min(10, Math.round(headLookBias * 10 + (isTypingPulse ? (typingBeat % 2 === 0 ? 4 : -4) : 0))));
+  const outsideAlpha01 = Math.max(0, Math.min(1, outsideAlpha / 100));
 
   return (
     <button
       type="button"
       onClick={handleBuddyTap}
-      title={`${BUDDY_META[buddy].bnName} (${BUDDY_META[buddy].name})`}
+      title={`${meta.bnName} (${meta.name})`}
       style={{
         transform: `translateX(${compact || isKeyboardTyperBuddy ? 0 : roamX}px) scale(${scale})`,
         transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+        backgroundColor:
+          outsideAlpha01 > 0.02 ? `rgba(15, 23, 42, ${(outsideAlpha01 * 0.58).toFixed(2)})` : 'transparent',
+        boxShadow:
+          outsideAlpha01 > 0.05
+            ? `0 4px 14px rgba(2, 6, 23, ${(outsideAlpha01 * 0.35).toFixed(2)}), 0 0 0 1px rgba(255,255,255,${(outsideAlpha01 * 0.25).toFixed(2)})`
+            : undefined,
       }}
-      className="relative inline-flex items-center justify-center select-none cursor-pointer focus:outline-none group"
+      className="relative inline-flex items-center justify-center rounded-2xl px-1.5 py-0.5 select-none cursor-pointer focus:outline-none group"
     >
-      {/* Floating Typing Micro Sparkles / Notes */}
+      {/* Floating Typing Micro Sparkles / Emoji */}
       {typingPops.map((p) => (
         <span
           key={p.id}
@@ -689,7 +982,8 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
           {p.symbol}
         </span>
       ))}
-      {/* Floating Tap Hearts / Sparks */}
+
+      {/* Tap Hearts / Sparks */}
       {tapHearts.map((h) => (
         <span
           key={h.id}
@@ -700,11 +994,11 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
         </span>
       ))}
 
-      {/* Tap Speech Bubble ("Boo!", "Meow!", etc.) */}
+      {/* Tap / Goodbye Speech Bubble */}
       {bubbleText && (
         <span
           className={`absolute ${
-            compact ? 'top-0' : '-top-5'
+            compact ? '-top-1' : '-top-5'
           } left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-slate-900/95 text-white text-[10px] font-bold whitespace-nowrap shadow-md border border-white/20 pointer-events-none z-30`}
         >
           {bubbleText}
@@ -712,23 +1006,9 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       )}
 
       {/* Idle Zzz badge */}
-      {isSleepy && (buddy === 'pixel_cat' || buddy === 'boba_tea' || isKeyboardTyperBuddy) && (
+      {isSleepy && (
         <span className="absolute -top-2.5 right-0 text-[9px] font-bold text-sky-300 animate-talgol-steam-rise pointer-events-none z-20">
-          Zzz
-        </span>
-      )}
-
-      {/* Baby Dragon Fire Sparkles */}
-      {flameBurst && buddy === 'baby_dragon' && (
-        <span className="absolute -left-3 top-1.5 text-xs pointer-events-none animate-talgol-flame-burst z-30">
-          🔥✨
-        </span>
-      )}
-
-      {/* Mini Robot Sparkles when excited or word selected */}
-      {(isExcited || jumping) && buddy === 'mini_robot' && (
-        <span className="absolute -top-2 -right-1 text-[10px] pointer-events-none animate-pulse z-20">
-          ⚡
+          {effectiveMood === 'tired' ? '😮‍💨' : 'Zzz'}
         </span>
       )}
 
@@ -740,247 +1020,31 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
             mood={effectiveMood}
             tapState={handTapState}
             compact={compact}
+            primaryColor={primaryColor}
           />
         </div>
       ) : (
-        <div key={`${typingBeat}-${motionClass}`} className={motionClass}>
-          <svg viewBox="0 0 44 38" className={compact ? 'w-8 h-7 overflow-visible' : 'w-10 h-8 overflow-visible'}>
-            {/* 1. PIXEL CAT */}
-            {buddy === 'pixel_cat' && (
-              <g>
-                {/* Tail */}
-                <path
-                  d={isExcited ? 'M34 25 L39 17 L41 18 L36 27 Z' : 'M33 27 L39 22 L40 24 L34 29 Z'}
-                  fill="#F97316"
-                />
-                {/* Pixel body & head */}
-                <rect x="11" y="10" width="20" height="15" rx="3" fill="#FB923C" />
-                <polygon points="12,11 14,4 18,10" fill="#EA580C" />
-                <polygon points="24,10 28,4 30,11" fill="#EA580C" />
-                {/* Stripes */}
-                <rect x="19" y="10" width="2.4" height="3.5" fill="#9A3412" />
-                {/* Feet */}
-                <rect x="13" y="25" width="4" height="5" rx="1" fill="#FED7AA" />
-                <rect x="25" y="25" width="4" height="5" rx="1" fill="#FED7AA" />
-                {/* Eyes based on mood */}
-                {isSleepy ? (
-                  <>
-                    <path d="M15 17H18" stroke="#431407" strokeWidth="1.6" strokeLinecap="round" />
-                    <path d="M24 17H27" stroke="#431407" strokeWidth="1.6" strokeLinecap="round" />
-                  </>
-                ) : isWorried ? (
-                  <>
-                    <path d="M15 16L18 18M18 16L15 18" stroke="#431407" strokeWidth="1.4" />
-                    <path d="M24 16L27 18M27 16L24 18" stroke="#431407" strokeWidth="1.4" />
-                  </>
-                ) : (
-                  <>
-                    <rect x="15.5" y="15.5" width="2.6" height="3" fill="#1E293B" />
-                    <rect x="24.5" y="15.5" width="2.6" height="3" fill="#1E293B" />
-                    <rect x="16" y="15.8" width="1" height="1" fill="#FFFFFF" />
-                    <rect x="25" y="15.8" width="1" height="1" fill="#FFFFFF" />
-                  </>
-                )}
-                <rect x="20" y="19" width="2.2" height="1.6" fill="#F43F5E" />
-              </g>
-            )}
-
-            {/* 2. MINI ROBOT */}
-            {buddy === 'mini_robot' && (
-              <g>
-                <line x1="22" y1="3" x2="22" y2="8" stroke="#38BDF8" strokeWidth="2" />
-                <circle cx="22" cy="3" r="2.2" fill={isExcited ? '#FBBF24' : '#22D3EE'} />
-                <rect x="10" y="8" width="24" height="17" rx="5" fill="#E2E8F0" stroke="#64748B" strokeWidth="1.4" />
-                <rect x="13" y="11" width="18" height="10" rx="3" fill="#0F172A" />
-                {/* Visor eyes */}
-                {isExcited ? (
-                  <>
-                    <path d="M16 17L18 14.5L20 17" stroke="#22D3EE" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-                    <path d="M24 17L26 14.5L28 17" stroke="#22D3EE" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-                  </>
-                ) : isWorried ? (
-                  <>
-                    <path d="M16 15L19 16.5L16 18" stroke="#FB7185" strokeWidth="1.7" fill="none" />
-                    <path d="M28 15L25 16.5L28 18" stroke="#FB7185" strokeWidth="1.7" fill="none" />
-                  </>
-                ) : (
-                  <>
-                    <circle cx="18" cy="16" r="2.1" fill="#38BDF8" />
-                    <circle cx="26" cy="16" r="2.1" fill="#38BDF8" />
-                  </>
-                )}
-                {/* Hover thruster glow */}
-                <ellipse cx="22" cy="31" rx="7" ry="2.2" fill="#38BDF8" opacity="0.45" />
-                <rect x="16" y="25" width="12" height="4" rx="2" fill="#94A3B8" />
-              </g>
-            )}
-
-            {/* 3. RED PANDA */}
-            {buddy === 'red_panda' && (
-              <g>
-                {/* Striped bushy tail */}
-                <path d="M30 25 Q41 22 39 14 Q35 13 31 20 Z" fill="#C2410C" />
-                <path d="M35 20 L38 17" stroke="#431407" strokeWidth="2" />
-                {/* Body perched on bar */}
-                <ellipse cx="21" cy="24" rx="10" ry="7" fill="#EA580C" />
-                <circle cx="21" cy="15" r="9" fill="#EA580C" />
-                {/* Ears */}
-                <circle cx="13" cy="9" r="3.4" fill="#FFF7ED" />
-                <circle cx="29" cy="9" r="3.4" fill="#FFF7ED" />
-                {/* Cream face cheeks */}
-                <ellipse cx="16.5" cy="17.5" rx="3" ry="2.2" fill="#FFF7ED" />
-                <ellipse cx="25.5" cy="17.5" rx="3" ry="2.2" fill="#FFF7ED" />
-                <ellipse cx="21" cy="19" rx="3.2" ry="2.4" fill="#FFF7ED" />
-                {/* Eyes */}
-                <circle cx="17.5" cy="15" r={isWorried ? 1.8 : 1.5} fill="#1E293B" />
-                <circle cx="24.5" cy="15" r={isWorried ? 1.8 : 1.5} fill="#1E293B" />
-                <circle cx="21" cy="18" r="1.3" fill="#1E293B" />
-                {/* Little paws resting */}
-                <ellipse cx="15" cy="29.5" rx="3" ry="1.8" fill="#431407" />
-                <ellipse cx="27" cy="29.5" rx="3" ry="1.8" fill="#431407" />
-              </g>
-            )}
-
-            {/* 4. BABY DRAGON */}
-            {buddy === 'baby_dragon' && (
-              <g>
-                {/* Tail wag */}
-                <path
-                  d={isExcited || trigger?.type === 'typing' ? 'M31 25 Q40 19 38 12' : 'M31 26 Q39 24 38 18'}
-                  stroke="#10B981"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                {/* Tiny wings */}
-                <path d="M27 16 L36 10 L32 21 Z" fill="#FBBF24" />
-                {/* Body */}
-                <ellipse cx="21" cy="22" rx="10" ry="8" fill="#10B981" />
-                <ellipse cx="20" cy="23" rx="6" ry="5" fill="#A7F3D0" />
-                {/* Head + Horns */}
-                <circle cx="19" cy="14" r="7.8" fill="#10B981" />
-                <polygon points="15,8 13,2 18,7" fill="#F59E0B" />
-                <polygon points="22,7 25,2 25,8" fill="#F59E0B" />
-                {/* Eyes */}
-                <circle cx="15.5" cy="13.5" r="1.7" fill="#064E3B" />
-                <circle cx="21.5" cy="13.5" r="1.7" fill="#064E3B" />
-                <circle cx="15.1" cy="13" r="0.6" fill="#FFFFFF" />
-                <circle cx="21.1" cy="13" r="0.6" fill="#FFFFFF" />
-              </g>
-            )}
-
-            {/* 5. SCHOLAR OWL */}
-            {buddy === 'scholar_owl' && (
-              <g>
-                {/* Wings (flap on word selection) */}
-                <path
-                  d={wingFlap ? 'M10 18 L2 11 L11 26 Z' : 'M11 19 Q7 23 11 28 Z'}
-                  fill="#92400E"
-                />
-                <path
-                  d={wingFlap ? 'M34 18 L42 11 L33 26 Z' : 'M33 19 Q37 23 33 28 Z'}
-                  fill="#92400E"
-                />
-                {/* Body */}
-                <ellipse cx="22" cy="21" rx="11" ry="10.5" fill="#B45309" />
-                <ellipse cx="22" cy="23.5" rx="7" ry="6.5" fill="#FEF3C7" />
-                {/* Head turns slightly toward text */}
-                <g transform={`rotate(${owlTilt} 22 14)`}>
-                  <polygon points="13,11 11,6 17,9" fill="#92400E" />
-                  <polygon points="31,11 33,6 27,9" fill="#92400E" />
-                  {/* Glasses */}
-                  <circle cx="17.5" cy="14" r="4" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="1.5" />
-                  <circle cx="26.5" cy="14" r="4" fill="#FFFFFF" stroke="#F59E0B" strokeWidth="1.5" />
-                  <line x1="21.5" y1="14" x2="22.5" y2="14" stroke="#F59E0B" strokeWidth="1.5" />
-                  <circle cx="17.5" cy="14" r="1.5" fill="#1E293B" />
-                  <circle cx="26.5" cy="14" r="1.5" fill="#1E293B" />
-                  <polygon points="20.5,17 23.5,17 22,19.5" fill="#F59E0B" />
-                </g>
-              </g>
-            )}
-
-            {/* 6. CUTE GHOST */}
-            {buddy === 'cute_ghost' && (
-              <g>
-                <path
-                  d="M11 28 V16 A11 11 0 0 1 33 16 V28 L29.5 25.5 L26 29 L22 25.5 L18 29 L14.5 25.5 Z"
-                  fill="#F8FAFC"
-                  stroke="#C4B5FD"
-                  strokeWidth="1.3"
-                />
-                {/* Blush */}
-                <ellipse cx="14.5" cy="18.5" rx="2" ry="1.1" fill="#FDA4AF" />
-                <ellipse cx="29.5" cy="18.5" rx="2" ry="1.1" fill="#FDA4AF" />
-                {/* Eyes + Expression */}
-                {isWorried ? (
-                  <>
-                    <circle cx="17.5" cy="15.5" r="2.2" fill="#1E1B4B" />
-                    <circle cx="26.5" cy="15.5" r="2.2" fill="#1E1B4B" />
-                    <ellipse cx="22" cy="21" rx="2.2" ry="2.8" fill="#1E1B4B" />
-                  </>
-                ) : (
-                  <>
-                    <circle cx="18" cy="15.5" r="1.8" fill="#1E1B4B" />
-                    <circle cx="26" cy="15.5" r="1.8" fill="#1E1B4B" />
-                    <path d="M20 19 Q22 21 24 19" stroke="#1E1B4B" strokeWidth="1.5" strokeLinecap="round" fill="none" />
-                  </>
-                )}
-              </g>
-            )}
-
-            {/* 7. BOBA TEA CUP */}
-            {buddy === 'boba_tea' && (
-              <g>
-                {/* Straw */}
-                <rect x="23" y="2" width="3.5" height="9" rx="1" fill="#EC4899" transform="rotate(10 23 2)" />
-                {/* Lid & Cup */}
-                <path d="M13 11 H31 L29 30 H15 Z" fill="#FDE68A" stroke="#D97706" strokeWidth="1.3" />
-                <rect x="11.5" y="9" width="21" height="3.5" rx="1.7" fill="#FFFBEB" stroke="#D97706" strokeWidth="1.2" />
-                {/* Boba pearls jiggle on typing */}
-                <g transform={`translate(0, ${bobaBounceY})`}>
-                  <circle cx="17.5" cy="26.5" r="1.7" fill="#3B2F2F" />
-                  <circle cx="22" cy="27.2" r="1.7" fill="#3B2F2F" />
-                  <circle cx="26.5" cy="26.4" r="1.7" fill="#3B2F2F" />
-                  <circle cx="19.5" cy="24" r="1.5" fill="#3B2F2F" />
-                  <circle cx="24.5" cy="24" r="1.5" fill="#3B2F2F" />
-                </g>
-                {/* Cute face */}
-                {isSleepy ? (
-                  <>
-                    <path d="M17 17H19.5" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" />
-                    <path d="M24.5 17H27" stroke="#78350F" strokeWidth="1.4" strokeLinecap="round" />
-                  </>
-                ) : (
-                  <>
-                    <circle cx="18" cy="17" r="1.3" fill="#451A03" />
-                    <circle cx="26" cy="17" r="1.3" fill="#451A03" />
-                    <path d="M20.5 18.5 Q22 20 23.5 18.5" stroke="#451A03" strokeWidth="1.2" fill="none" />
-                  </>
-                )}
-              </g>
-            )}
-
-            {/* 8. MINI ASTRONAUT */}
-            {buddy === 'mini_astronaut' && (
-              <g>
-                {/* Orbiting star */}
-                <circle cx="7" cy="11" r="1.3" fill="#FDE047" className="animate-pulse" />
-                <circle cx="37" cy="9" r="1.1" fill="#38BDF8" className="animate-pulse" />
-                {/* Jetpack & Suit */}
-                <rect x="13" y="21" width="18" height="10" rx="4" fill="#F1F5F9" stroke="#94A3B8" strokeWidth="1.2" />
-                <rect x="18" y="23" width="8" height="4" rx="1" fill="#38BDF8" />
-                {/* Helmet */}
-                <circle cx="22" cy="14" r="9" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1.3" />
-                <rect x="15.5" y="10" width="13" height="7.5" rx="3.5" fill="#0F172A" />
-                <circle cx="19" cy="13.5" r="1.3" fill="#38BDF8" />
-                <circle cx="25" cy="13.5" r="1.3" fill="#38BDF8" />
-                <path d="M17 11.5 Q20 10.5 22 11.2" stroke="#FFFFFF" strokeWidth="1" opacity="0.55" fill="none" />
-              </g>
-            )}
-
-            {/* Optional Accessory Hat */}
-            <AccessoryHatOverlay accessory={accessory} />
-          </svg>
+        <div className={motionClass}>
+          <BuddyArtworkSvg
+            ctx={{
+              buddy,
+              mood: effectiveMood,
+              outfit,
+              primaryColor,
+              hat: accessory,
+              extraAccessory,
+              blinkClosed,
+              wingFlap,
+              clapping,
+              waving,
+              magicSpark,
+              readingGlassesOn: forceGlasses,
+              weatherPhase,
+              goofyPhase,
+              headLookBias,
+            }}
+            sizeClass={compact ? 'w-9 h-8' : 'w-11 h-10'}
+          />
         </div>
       )}
     </button>

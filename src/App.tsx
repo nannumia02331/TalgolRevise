@@ -10,16 +10,20 @@ import {
   Maximize2,
   Palette,
   Settings,
+  Smile,
   Sparkles,
   Volume2,
+  Wand2,
 } from 'lucide-react';
 import { HomeCardGrid } from './components/HomeCardGrid';
 import { IntroSetupView } from './components/IntroSetupView';
 import { LiveKeyboardEmulator } from './components/LiveKeyboardEmulator';
 import { BackupTab } from './components/tabs/BackupTab';
+import { DeskBuddyTab } from './components/tabs/DeskBuddyTab';
 import { EffectTab } from './components/tabs/EffectTab';
 import { KeyRulesTab } from './components/tabs/KeyRulesTab';
 import { LayoutsTab } from './components/tabs/LayoutsTab';
+import { PandoraAnimatedTab } from './components/tabs/PandoraAnimatedTab';
 import { PandoraTab } from './components/tabs/PandoraTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
 import { SizeTab } from './components/tabs/SizeTab';
@@ -66,6 +70,8 @@ export default function App() {
       'sound',
       'backup',
       'pandora',
+      'desk_buddy',
+      'pandora_animated',
     ];
 
     const hydrateState = async () => {
@@ -230,6 +236,8 @@ export default function App() {
     { id: 'sound', label: 'Sound', icon: Volume2 },
     { id: 'backup', label: 'Backup', icon: HardDrive },
     { id: 'pandora', label: 'Pandora', icon: Compass },
+    { id: 'desk_buddy', label: 'Desk Buddy', icon: Smile },
+    { id: 'pandora_animated', label: 'Pandora Animated', icon: Wand2 },
   ];
 
   return (
@@ -394,6 +402,12 @@ export default function App() {
                 onUpdateState={setState}
                 onNavigateTab={(tab) => setActiveTab(tab)}
               />
+            )}
+            {activeTab === 'desk_buddy' && (
+              <DeskBuddyTab state={state} onUpdateState={setState} />
+            )}
+            {activeTab === 'pandora_animated' && (
+              <PandoraAnimatedTab state={state} onUpdateState={setState} />
             )}
           </div>
 

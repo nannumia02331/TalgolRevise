@@ -276,3 +276,42 @@ export function playTransitionSound(
   }
 }
 
+export function playBuddyReactionSound(
+  kind: 'tap' | 'jump' | 'surprised' | 'magic' | 'bye',
+  soundSettings: SoundSettings,
+  silentMode?: boolean
+): void {
+  if (silentMode || !soundSettings.enabled) return;
+  const vol = Math.max(0, Math.min(1, soundSettings.volume / 100));
+  const ctx = getAudioContext();
+  if (!ctx || vol <= 0) return;
+
+  const now = ctx.currentTime;
+  const amp = 0.14 * vol;
+  const notes =
+    kind === 'jump'
+      ? [523, 659, 784]
+      : kind === 'surprised'
+      ? [360, 540]
+      : kind === 'magic'
+      ? [659, 880, 1046]
+      : kind === 'bye'
+      ? [659, 523]
+      : [587, 880];
+
+  notes.forEach((freq, idx) => {
+    const t0 = now + idx * 0.045;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(amp, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.1);
+  });
+}
+
+

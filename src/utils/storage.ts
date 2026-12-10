@@ -1,4 +1,9 @@
-import { INITIAL_TALGOL_STATE, READY_THEMES, DEFAULT_SUGGESTION_TOOL_ORDER } from '../data/defaultData';
+import {
+  DEFAULT_PANDORA_ANIMATED_CONFIG,
+  DEFAULT_SUGGESTION_TOOL_ORDER,
+  INITIAL_TALGOL_STATE,
+  READY_THEMES,
+} from '../data/defaultData';
 import { SuggestionToolId, TalGolState } from '../types/keyboard';
 
 const DB_NAME = 'talgol_keyboard_db';
@@ -205,6 +210,16 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
       suggestionBarConfig: {
         ...INITIAL_TALGOL_STATE.effect.suggestionBarConfig!,
         ...(partial.effect?.suggestionBarConfig ?? {}),
+        buddySlots:
+          partial.effect?.suggestionBarConfig?.buddySlots ??
+          INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySlots,
+        buddyUnlockedIds:
+          partial.effect?.suggestionBarConfig?.buddyUnlockedIds ??
+          INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddyUnlockedIds,
+      },
+      pandoraAnimated: {
+        ...DEFAULT_PANDORA_ANIMATED_CONFIG,
+        ...(partial.effect?.pandoraAnimated ?? {}),
       },
     },
     sound: {

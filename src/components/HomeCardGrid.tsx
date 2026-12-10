@@ -8,8 +8,10 @@ import {
   Maximize2,
   Palette,
   Settings,
+  Smile,
   Sparkles,
   Volume2,
+  Wand2,
 } from 'lucide-react';
 import { HomeTab, TalGolState } from '../types/keyboard';
 
@@ -112,10 +114,65 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       accentBg: 'bg-violet-50',
       accentText: 'text-violet-700',
     },
+    {
+      id: 'desk_buddy',
+      title: 'Desk Buddy',
+      subtitle: '24 interactive companions, outfits, hats, store unlocks, multi-buddy & smart typing reactions',
+      metric: `${state.effect.suggestionBarConfig?.buddyCount ?? 1} Active`,
+      icon: Smile,
+      accentBg: 'bg-pink-50',
+      accentText: 'text-pink-700',
+    },
+    {
+      id: 'pandora_animated',
+      title: 'Pandora Animated',
+      subtitle: 'Living keyboard worlds, floating particle overlays & reactive typing animation presets',
+      metric: state.effect.pandoraAnimated?.enabled ? 'Live On' : 'Presets',
+      icon: Wand2,
+      accentBg: 'bg-fuchsia-50',
+      accentText: 'text-fuchsia-700',
+    },
   ];
 
   return (
     <div className="space-y-6">
+      {/* Stylish Developer Credit Banner Above Workspace Header */}
+      <div
+        className="relative overflow-hidden rounded-2xl border border-teal-400/30 px-6 py-5 text-white shadow-lg shadow-slate-900/10"
+        style={{
+          background:
+            'linear-gradient(125deg, #0F172A 0%, #134E4A 48%, #1E1B4B 100%)',
+        }}
+      >
+        <div
+          className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-35"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(45,212,191,0.7) 0%, transparent 70%)',
+          }}
+        />
+        <div
+          className="pointer-events-none absolute -left-8 -bottom-12 h-32 w-32 rounded-full opacity-25"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(167,139,250,0.65) 0%, transparent 70%)',
+          }}
+        />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <p className="text-base sm:text-lg font-bold tracking-tight text-white">
+              Developed by Md. Nannu Mia
+            </p>
+            <p className="text-xs sm:text-sm font-medium text-teal-200 mt-0.5">
+              Ramnather Vita, Gaibandha.
+            </p>
+          </div>
+          <div className="text-xs font-medium text-slate-200/90 sm:text-right">
+            TalGol Bangla Keyboard Studio
+          </div>
+        </div>
+      </div>
+
       <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-teal-700">TalGol Studio</p>
