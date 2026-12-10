@@ -75,6 +75,16 @@ export type KeyRole =
   | 'lang'
   | 'action';
 
+export interface KeyAfterCharRule {
+  chars: string;
+  output: string;
+}
+
+export interface KeyBeforeNextCharRule {
+  nextChars: string;
+  output: string;
+}
+
 export interface KeyBehaviorConfig {
   afterPunctuation?: string;
   atSentenceStart?: string;
@@ -82,6 +92,8 @@ export interface KeyBehaviorConfig {
   afterConsonant?: string;
   afterSpace?: string;
   onSpaceAfter?: string;
+  afterCharRules?: KeyAfterCharRule[];
+  beforeNextCharRules?: KeyBeforeNextCharRule[];
 }
 
 export interface KeyboardKey {
@@ -339,6 +351,14 @@ export type PressEffectType =
   | 'aurora_prism'
   | 'heart_pop'
   | 'matrix_flash'
+  | 'petal_bloom'
+  | 'neon_orbit'
+  | 'pixel_shatter'
+  | 'bubble_pop_fx'
+  | 'starburst'
+  | 'aqua_splash'
+  | 'plasma_arc'
+  | 'prism_tile'
   | 'ripple'
   | 'glow'
   | 'bounce'
@@ -367,7 +387,16 @@ export type ToolbarOutlineStyle =
   | 'electric_lightning'
   | 'starlight_meteors'
   | 'cyber_pulse_rim'
-  | 'royal_gold_rim';
+  | 'royal_gold_rim'
+  | 'stylish_animated'
+  | 'water_flow'
+  | 'flower_petals'
+  | 'bird_flew'
+  | 'fish_wavering'
+  | 'fireworks_spark'
+  | 'butterflies_flutter'
+  | 'music_spectrum'
+  | 'sakura_drift';
 
 export interface ToolbarOutlineConfig {
   enabled: boolean;
@@ -403,6 +432,14 @@ export type PopupEffectType =
   | 'teardrop_3d'
   | 'glass_pill'
   | 'neon_card'
+  | 'magnetic_bloom'
+  | 'cyber_hud'
+  | 'liquid_drop'
+  | 'clay_3d'
+  | 'aurora_glass'
+  | 'retro_flip'
+  | 'sparkle_crown'
+  | 'comic_pop'
   | 'none';
 
 export type PopupShapeStyle =
@@ -414,14 +451,69 @@ export type PopupShapeStyle =
   | 'pill_circle'
   | 'teardrop_3d'
   | 'glass_pill'
-  | 'neon_card';
+  | 'neon_card'
+  | 'magnetic_bloom'
+  | 'cyber_hud'
+  | 'liquid_drop'
+  | 'clay_3d'
+  | 'aurora_glass'
+  | 'retro_flip'
+  | 'sparkle_crown'
+  | 'comic_pop';
+
+export type PopupAnimationType =
+  | 'spring_pop'
+  | 'elastic_bounce'
+  | 'slide_glide'
+  | 'flip_3d'
+  | 'zoom_glow'
+  | 'none';
 
 export type SuggestionBarVisualStyle =
   | 'theme_default'
   | 'glassmorphism'
   | 'cyberpunk_neon'
   | 'claymorphism_3d'
-  | 'minimalist_pastel';
+  | 'minimalist_pastel'
+  | 'gradient_style'
+  | 'solid_color'
+  | 'aurora_bar'
+  | 'neon_glass'
+  | 'neumorphic_soft'
+  | 'holographic_bar'
+  | 'sunset_pill';
+
+export type SuggestionBarThemeId =
+  | 'aurora_glow'
+  | 'liquid_rainbow'
+  | 'neon_pulse'
+  | 'golden_sparkle'
+  | 'bubble_float'
+  | 'fire_glow'
+  | 'galaxy_motion'
+  | 'pastel_dream'
+  | 'candy_pop'
+  | 'sunset_vibe'
+  | 'rainbow_glass'
+  | 'electric_blue'
+  | 'tropical_fresh'
+  | 'royal_gold'
+  | 'crystal_white'
+  | 'midnight_blue'
+  | 'emerald_luxury'
+  | 'rose_gold'
+  | '3d_arcade'
+  | 'soft_neumorphism'
+  | 'frosted_glass'
+  | 'holographic_hud'
+  | 'sakura_bloom'
+  | 'ocean_wave'
+  | 'dreamy_mesh'
+  | 'obsidian_solid'
+  | 'ivory_cloud'
+  | 'emerald_solid'
+  | 'amber_sunset_grad'
+  | 'cobalt_cyan_grad';
 
 export type SuggestionEntranceAnimation = 'pop' | 'slide' | 'bounce' | 'none';
 export type SuggestionTapEffect = 'squish_bounce' | 'ripple' | 'none';
@@ -445,8 +537,30 @@ export type DeskBuddyPosition = 'left' | 'center' | 'right';
 export type DeskBuddyPlacement = 'above' | 'beside';
 export type DeskBuddyMood = 'calm' | 'excited' | 'worried' | 'sleepy' | 'happy';
 
+export type SuggestionBarColorMode = 'auto' | 'light' | 'dark';
+export type SuggestionBarBgMode = 'theme' | 'solid' | 'gradient';
+
 export interface SuggestionBarConfig {
   visualStyle: SuggestionBarVisualStyle;
+  themeId?: SuggestionBarThemeId | null;
+  colorMode?: SuggestionBarColorMode;
+  bgMode?: SuggestionBarBgMode;
+  customBgColor?: string;
+  customGradientFrom?: string;
+  customGradientTo?: string;
+  customGradientAngle?: number;
+  customTextColor?: string;
+  dynamicChipColors?: boolean;
+  glassEnabled?: boolean;
+  glassOpacity?: number;
+  customBorderEnabled?: boolean;
+  borderColor?: string;
+  borderWidthPx?: number;
+  borderRadiusPx?: number;
+  bnFontFamily?: string;
+  enFontFamily?: string;
+  fontSizePx?: number;
+  animationSpeed?: number;
   entranceAnimation: SuggestionEntranceAnimation;
   tapEffect: SuggestionTapEffect;
   ambientGlowOnPrimary: boolean;
@@ -480,6 +594,7 @@ export interface EffectSettings {
   perspective3dPx?: number;
   popupEffect: PopupEffectType;
   popupShapeStyle?: PopupShapeStyle;
+  popupAnimation?: PopupAnimationType;
   popupColor: string;
   popupScale: number;
   popupImageUrl?: string;

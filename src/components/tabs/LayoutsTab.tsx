@@ -616,6 +616,30 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
     }));
   };
 
+  const updateKeyBehaviorValue = <K extends keyof KeyBehaviorConfig>(
+    field: K,
+    value: KeyBehaviorConfig[K]
+  ) => {
+    if (!selectedKey) return;
+    updateEditingLayout((lay) => ({
+      ...lay,
+      rows: lay.rows.map((r) => ({
+        ...r,
+        keys: r.keys.map((k) =>
+          k.id === selectedKey.id
+            ? {
+                ...k,
+                behavior: {
+                  ...(k.behavior ?? {}),
+                  [field]: value,
+                },
+              }
+            : k
+        ),
+      })),
+    }));
+  };
+
   const updateRowField = <K extends keyof KeyboardRow>(rowId: string, field: K, value: KeyboardRow[K]) => {
     updateEditingLayout((lay) => ({
       ...lay,
@@ -1568,6 +1592,164 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
                   />
                 </label>
+
+                {/* 7. নির্দিষ্ট বর্ণের পরে এই key press করলে output কী হবে */}
+                <div className="sm:col-span-2 rounded-xl border border-teal-200/80 bg-teal-50/35 p-3 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-bold text-slate-800 block">
+                        7. নির্দিষ্ট বর্ণের পরে এই key press করলে output কী হবে
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        কার্সারের ঠিক আগে নির্ধারিত বর্ণ থাকলে এই key-তে চাপলে নির্ধারিত আউটপুট লিখবে (একাধিক বর্ণ হলে কমা দিয়ে লিখুন)
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const existing = selectedKey.behavior?.afterCharRules ?? [];
+                        updateKeyBehaviorValue('afterCharRules', [
+                          ...existing,
+                          { chars: '', output: '' },
+                        ]);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold flex items-center gap-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      নিয়ম যোগ করুন
+                    </button>
+                  </div>
+
+                  {(selectedKey.behavior?.afterCharRules ?? []).length === 0 ? (
+                    <div className="text-[11px] text-slate-500 bg-white/80 rounded-lg border border-dashed border-slate-200 px-3 py-2">
+                      কোনো নিয়ম যোগ করা হয়নি। যেমন: আগের বর্ণ &ldquo;ক,গ&rdquo; হলে আউটপুট &ldquo;া&rdquo; বা &ldquo;্য&rdquo; সেট করুন।
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {(selectedKey.behavior?.afterCharRules ?? []).map((rule, rIdx) => (
+                        <div
+                          key={rIdx}
+                          className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-center bg-white rounded-lg border border-slate-200 p-2"
+                        >
+                          <input
+                            type="text"
+                            value={rule.chars}
+                            onChange={(e) => {
+                              const next = [...(selectedKey.behavior?.afterCharRules ?? [])];
+                              next[rIdx] = { ...next[rIdx], chars: e.target.value };
+                              updateKeyBehaviorValue('afterCharRules', next);
+                            }}
+                            placeholder="নির্দিষ্ট পূর্বের বর্ণ (যেমন: ক,গ বা অ)"
+                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={rule.output}
+                            onChange={(e) => {
+                              const next = [...(selectedKey.behavior?.afterCharRules ?? [])];
+                              next[rIdx] = { ...next[rIdx], output: e.target.value };
+                              updateKeyBehaviorValue('afterCharRules', next);
+                            }}
+                            placeholder="আউটপুট কী হবে (যেমন: ক্ষ বা া)"
+                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = (selectedKey.behavior?.afterCharRules ?? []).filter(
+                                (_, idx) => idx !== rIdx
+                              );
+                              updateKeyBehaviorValue('afterCharRules', next);
+                            }}
+                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 justify-self-end"
+                            title="নিয়ম মুছুন"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* 8. এই key press করার পর নির্দিষ্ট বর্ণ টাইপ করলে সেক্ষেত্রে output কী হবে */}
+                <div className="sm:col-span-2 rounded-xl border border-indigo-200/80 bg-indigo-50/35 p-3 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-xs font-bold text-slate-800 block">
+                        8. এই key press করার পর নির্দিষ্ট বর্ণ টাইপ করলে সেক্ষেত্রে output কী হবে
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        প্রথমে এই key চাপার ঠিক পরের ধাপে নির্ধারিত বর্ণটি টাইপ করলে দুটো মিলে সরাসরি নতুন আউটপুটে রূপান্তরিত হবে
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const existing = selectedKey.behavior?.beforeNextCharRules ?? [];
+                        updateKeyBehaviorValue('beforeNextCharRules', [
+                          ...existing,
+                          { nextChars: '', output: '' },
+                        ]);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold flex items-center gap-1"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      নিয়ম যোগ করুন
+                    </button>
+                  </div>
+
+                  {(selectedKey.behavior?.beforeNextCharRules ?? []).length === 0 ? (
+                    <div className="text-[11px] text-slate-500 bg-white/80 rounded-lg border border-dashed border-slate-200 px-3 py-2">
+                      কোনো নিয়ম যোগ করা হয়নি। যেমন: এই key (&ldquo;ক&rdquo;) চাপার পর &ldquo;ষ&rdquo; বা &ldquo;s&rdquo; টাইপ করলে আউটপুট &ldquo;ক্ষ&rdquo; হবে।
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {(selectedKey.behavior?.beforeNextCharRules ?? []).map((rule, rIdx) => (
+                        <div
+                          key={rIdx}
+                          className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 items-center bg-white rounded-lg border border-slate-200 p-2"
+                        >
+                          <input
+                            type="text"
+                            value={rule.nextChars}
+                            onChange={(e) => {
+                              const next = [...(selectedKey.behavior?.beforeNextCharRules ?? [])];
+                              next[rIdx] = { ...next[rIdx], nextChars: e.target.value };
+                              updateKeyBehaviorValue('beforeNextCharRules', next);
+                            }}
+                            placeholder="পরবর্তী টাইপ করা বর্ণ (যেমন: ষ,স)"
+                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={rule.output}
+                            onChange={(e) => {
+                              const next = [...(selectedKey.behavior?.beforeNextCharRules ?? [])];
+                              next[rIdx] = { ...next[rIdx], output: e.target.value };
+                              updateKeyBehaviorValue('beforeNextCharRules', next);
+                            }}
+                            placeholder="সম্মিলিত আউটপুট (যেমন: ক্ষ)"
+                            className="w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = (
+                                selectedKey.behavior?.beforeNextCharRules ?? []
+                              ).filter((_, idx) => idx !== rIdx);
+                              updateKeyBehaviorValue('beforeNextCharRules', next);
+                            }}
+                            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 justify-self-end"
+                            title="নিয়ম মুছুন"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

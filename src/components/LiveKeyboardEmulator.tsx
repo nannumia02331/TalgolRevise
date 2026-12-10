@@ -41,6 +41,7 @@ import {
   RECENT_EMOJI_STORAGE_KEY,
 } from '../data/emojiCatalog';
 import {
+  CustomFontAsset,
   DeskBuddyMood,
   GestureDirection,
   HomeTab,
@@ -58,6 +59,7 @@ import {
   startNativeAndroidVoice,
   stopNativeAndroidVoice,
 } from '../utils/androidBridge';
+import { resolveSuggestionBarVisuals } from '../data/suggestionThemes';
 import { parseCustomCss } from '../utils/cssParser';
 import {
   getEmojiSpriteUrl,
@@ -67,6 +69,7 @@ import {
 import { getKeyImageObjectStyle } from '../utils/keyImageScale';
 import {
   getKeyShapeStylePatch,
+  getPopupAnimationClass,
   getPopupPresentationConfig,
   resolveEffectivePopupShape,
 } from '../utils/keyShapes';
@@ -164,9 +167,47 @@ function evaluateMathExpression(rawExpr: string): string | null {
   return null;
 }
 
+function parseTriggerTokens(raw: string): string[] {
+  if (!raw) return [];
+  if (raw.includes(',') || raw.includes('|')) {
+    return raw
+      .split(/[,|]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [raw];
+}
+
+function resolveSuggestionFont(
+  spec: string | undefined,
+  customFonts: CustomFontAsset[]
+): string | undefined {
+  if (!spec || !spec.trim()) return undefined;
+  if (spec.startsWith('__custom__:')) {
+    const id = spec.slice('__custom__:'.length);
+    const asset = customFonts.find((f) => f.id === id);
+    if (asset) {
+      return `'${asset.family}', 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif`;
+    }
+  }
+  return spec;
+}
+
 function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): string | null {
   const b = key.behavior;
   if (!b) return null;
+
+  // 0. Exact preceding specific characters rule (নির্দিষ্ট বর্ণের পরে কী press করলে output)
+  if (b.afterCharRules && b.afterCharRules.length > 0 && beforeCursor.length > 0) {
+    for (const rule of b.afterCharRules) {
+      if (!rule.chars || rule.output === undefined || rule.output === '') continue;
+      const triggers = parseTriggerTokens(rule.chars);
+      if (triggers.some((t) => t.length > 0 && beforeCursor.endsWith(t))) {
+        return rule.output;
+      }
+    }
+  }
+
   if (
     !b.afterPunctuation &&
     !b.atSentenceStart &&
@@ -442,6 +483,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const idleTimerRef = useRef<number | null>(null);
   const lastPressedPosRef = useRef<{ xPct: number; yPct: number }>({ xPct: 50, yPct: 50 });
   const lastPointerBuddyRef = useRef<{ keyId: string; at: number }>({ keyId: '', at: 0 });
+  const lastContextualOriginRef = useRef<{ key: KeyboardKey; insertedText: string } | null>(null);
 
   const recordBuddyActivity = useCallback(
     (
@@ -1679,6 +1721,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
 
       if (key.role === 'backspace') {
+        lastContextualOriginRef.current = null;
         if (
           lastPointerBuddyRef.current.keyId !== key.id ||
           Date.now() - lastPointerBuddyRef.current.at > 260
@@ -1690,6 +1733,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
 
       if (key.role === 'enter') {
+        lastContextualOriginRef.current = null;
         if (
           lastPointerBuddyRef.current.keyId !== key.id ||
           Date.now() - lastPointerBuddyRef.current.at > 260
@@ -1701,6 +1745,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
 
       if (key.role === 'space') {
+        lastContextualOriginRef.current = null;
         if (
           lastPointerBuddyRef.current.keyId !== key.id ||
           Date.now() - lastPointerBuddyRef.current.at > 260
@@ -1829,17 +1874,73 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         }
       }
 
+      const nativeBeforeForRules = imeOnlyMode
+        ? getNativeImeConnection()?.getTextBeforeCursor?.(64)
+        : undefined;
+      const beforeTextForRules =
+        imeOnlyMode && typeof nativeBeforeForRules === 'string'
+          ? nativeBeforeForRules
+          : text.slice(0, cursor);
+
       if (nextTapCount === 1 && !isShiftActive && key.behavior) {
-        const nativeBefore = imeOnlyMode
-          ? getNativeImeConnection()?.getTextBeforeCursor?.(64)
-          : undefined;
-        const beforeText =
-          imeOnlyMode && typeof nativeBefore === 'string'
-            ? nativeBefore
-            : text.slice(0, cursor);
-        const contextual = resolveContextualKeyOutput(key, beforeText);
+        const contextual = resolveContextualKeyOutput(key, beforeTextForRules);
         if (contextual) {
           output = contextual;
+        }
+      }
+
+      // Check rule 8: After previous key press, typing this specific next char/key combines/replaces output
+      let fusedFromPrevRule = false;
+      if (nextTapCount === 1 && output) {
+        const candidates = [
+          output,
+          key.singlePress,
+          isShiftActive ? key.shiftOutput : '',
+          key.label,
+        ].filter((c): c is string => Boolean(c));
+
+        const origin = lastContextualOriginRef.current;
+        if (
+          origin &&
+          origin.insertedText &&
+          beforeTextForRules.endsWith(origin.insertedText) &&
+          origin.key.behavior?.beforeNextCharRules?.length
+        ) {
+          const matchedRule = origin.key.behavior.beforeNextCharRules.find((r) => {
+            if (!r.nextChars || r.output === undefined || r.output === '') return false;
+            const tokens = parseTriggerTokens(r.nextChars);
+            return tokens.some((t) => candidates.includes(t));
+          });
+          if (matchedRule) {
+            output = matchedRule.output;
+            replaceCount = origin.insertedText.length;
+            fusedFromPrevRule = true;
+          }
+        } else if (beforeTextForRules.length > 0) {
+          const prevChar = beforeTextForRules.slice(-1);
+          for (const row of activeLayout.rows) {
+            for (const rowKey of row.keys) {
+              if (
+                rowKey.behavior?.beforeNextCharRules?.length &&
+                (rowKey.singlePress === prevChar ||
+                  rowKey.shiftOutput === prevChar ||
+                  rowKey.doublePress === prevChar)
+              ) {
+                const matchedRule = rowKey.behavior.beforeNextCharRules.find((r) => {
+                  if (!r.nextChars || r.output === undefined || r.output === '') return false;
+                  const tokens = parseTriggerTokens(r.nextChars);
+                  return tokens.some((t) => candidates.includes(t));
+                });
+                if (matchedRule) {
+                  output = matchedRule.output;
+                  replaceCount = prevChar.length;
+                  fusedFromPrevRule = true;
+                  break;
+                }
+              }
+            }
+            if (fusedFromPrevRule) break;
+          }
         }
       }
 
@@ -1851,12 +1952,20 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           recordBuddyActivity('typing', lastPressedPosRef.current);
         }
         insertStringAtCursor(output, replaceCount, false);
-        lastTapRef.current = {
-          keyId: key.id,
-          time: now,
-          count: nextTapCount,
-          insertedLen: output.length,
-        };
+        lastContextualOriginRef.current =
+          !fusedFromPrevRule &&
+          nextTapCount === 1 &&
+          key.behavior?.beforeNextCharRules?.some((r) => r.nextChars && r.output)
+            ? { key, insertedText: output }
+            : null;
+        lastTapRef.current = fusedFromPrevRule
+          ? null
+          : {
+              keyId: key.id,
+              time: now,
+              count: nextTapCount,
+              insertedLen: output.length,
+            };
       }
 
       if (shiftOnce && !capsLock) {
@@ -2772,56 +2881,20 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ? ((currentTypedWord.length % 7) - 3) / 3
                   : ((cursor % 9) - 4) / 4;
 
-              const barContainerStyle: React.CSSProperties = (() => {
-                const base: React.CSSProperties = {
-                  height: `${suggestionBarH}px`,
-                  minHeight: `${suggestionBarH}px`,
-                };
-                switch (sugCfg.visualStyle) {
-                  case 'glassmorphism':
-                    return {
-                      ...base,
-                      background:
-                        'linear-gradient(135deg, rgba(15, 23, 42, 0.62), rgba(30, 41, 59, 0.44))',
-                      backdropFilter: 'blur(14px) saturate(150%)',
-                      WebkitBackdropFilter: 'blur(14px) saturate(150%)',
-                      borderBottom: '1px solid rgba(255, 255, 255, 0.28)',
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 18px rgba(15, 23, 42, 0.22)',
-                      color: '#F8FAFC',
-                    };
-                  case 'cyberpunk_neon':
-                    return {
-                      ...base,
-                      background: 'linear-gradient(90deg, #070A12 0%, #111827 50%, #090D16 100%)',
-                      borderBottom: '1px solid rgba(34, 211, 238, 0.78)',
-                      color: '#67E8F9',
-                    };
-                  case 'claymorphism_3d':
-                    return {
-                      ...base,
-                      background: 'linear-gradient(180deg, #F5F7FF 0%, #E0E7FF 100%)',
-                      borderBottom: '1px solid rgba(165, 180, 252, 0.6)',
-                      boxShadow:
-                        'inset 0 2px 0 rgba(255, 255, 255, 0.92), inset 0 -2px 0 rgba(165, 180, 252, 0.45)',
-                      color: '#1E1B4B',
-                    };
-                  case 'minimalist_pastel':
-                    return {
-                      ...base,
-                      background: 'linear-gradient(90deg, #FCE7F3 0%, #FEF3C7 52%, #CCFBF1 100%)',
-                      borderBottom: '1px solid rgba(251, 113, 133, 0.22)',
-                      color: '#1E293B',
-                    };
-                  case 'theme_default':
-                  default:
-                    return {
-                      ...base,
-                      backgroundColor: activeTheme.suggestionBar.backgroundColor,
-                      color: activeTheme.suggestionBar.textColor,
-                    };
-                }
-              })();
+              const systemPrefersDark =
+                typeof window !== 'undefined' &&
+                window.matchMedia?.('(prefers-color-scheme: dark)').matches !== false;
+              const sugVisuals = resolveSuggestionBarVisuals(
+                sugCfg,
+                activeTheme,
+                systemPrefersDark
+              );
+
+              const barContainerStyle: React.CSSProperties = {
+                height: `${suggestionBarH}px`,
+                minHeight: `${suggestionBarH}px`,
+                ...sugVisuals.barStyle,
+              };
 
               const entranceAnimClass =
                 sugCfg.entranceAnimation === 'pop'
@@ -2832,20 +2905,17 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ? 'animate-talgol-sug-bounce'
                   : '';
 
-              const isLightBar =
-                sugCfg.visualStyle === 'claymorphism_3d' ||
-                sugCfg.visualStyle === 'minimalist_pastel';
+              const isLightBar = sugVisuals.isLightBar;
+              const bnSugFont = resolveSuggestionFont(sugCfg.bnFontFamily, state.customFonts ?? []);
+              const enSugFont = resolveSuggestionFont(sugCfg.enFontFamily, state.customFonts ?? []);
+              const customSugFontSize = sugCfg.fontSizePx;
 
               const chipBaseClass =
-                sugCfg.visualStyle === 'claymorphism_3d'
-                  ? 'rounded-xl bg-white/95 text-indigo-950 shadow-[0_3px_0_#C7D2FE,inset_0_1px_0_#FFFFFF] active:translate-y-[2px] active:shadow-[0_1px_0_#C7D2FE]'
+                sugCfg.visualStyle === 'claymorphism_3d' || sugVisuals.themeDef?.light.is3D
+                  ? 'rounded-xl active:translate-y-[2px]'
                   : sugCfg.visualStyle === 'cyberpunk_neon'
-                  ? 'rounded-lg bg-cyan-950/55 border border-cyan-400/50 text-cyan-200 hover:border-pink-400 hover:text-pink-200 shadow-[0_0_8px_rgba(34,211,238,0.22)]'
-                  : sugCfg.visualStyle === 'glassmorphism'
-                  ? 'rounded-xl bg-white/15 border border-white/25 text-white backdrop-blur-sm hover:bg-white/25'
-                  : sugCfg.visualStyle === 'minimalist_pastel'
-                  ? 'rounded-xl bg-white/75 border border-rose-200/70 text-slate-800 hover:bg-white shadow-xs'
-                  : 'rounded-lg hover:bg-white/10';
+                  ? 'rounded-lg hover:brightness-110'
+                  : 'rounded-xl hover:brightness-105';
 
               const renderBesideBuddy = () =>
                 buddyEnabled && sugCfg.buddyPlacement === 'beside' ? (
@@ -2907,6 +2977,85 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   }
                 : {};
 
+              const renderSugParticles = () => {
+                const pk = sugVisuals.particleKind;
+                if (pk === 'none') return null;
+                if (pk === 'sparkles' || pk === 'stars') {
+                  return (
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-85 z-0">
+                      {[16, 37, 61, 82].map((lp, idx) => (
+                        <span
+                          key={lp}
+                          className="absolute text-[9px] text-amber-200 animate-talgol-sug-particle"
+                          style={{
+                            left: `${lp}%`,
+                            top: idx % 2 === 0 ? '20%' : '56%',
+                            animationDelay: `${idx * 0.45}s`,
+                          }}
+                        >
+                          {pk === 'stars' ? '★' : '✦'}
+                        </span>
+                      ))}
+                    </div>
+                  );
+                }
+                if (pk === 'bubbles' || pk === 'embers') {
+                  return (
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-75 z-0">
+                      {[14, 34, 62, 85].map((lp, idx) => (
+                        <span
+                          key={lp}
+                          className="absolute rounded-full animate-talgol-sug-particle"
+                          style={{
+                            left: `${lp}%`,
+                            bottom: '4px',
+                            width: `${5 + (idx % 2) * 2}px`,
+                            height: `${5 + (idx % 2) * 2}px`,
+                            background:
+                              pk === 'embers'
+                                ? idx % 2 === 0
+                                  ? '#FDE047'
+                                  : '#FB923C'
+                                : 'rgba(255,255,255,0.38)',
+                            border: pk === 'bubbles' ? '1px solid rgba(255,255,255,0.65)' : undefined,
+                            animationDelay: `${idx * 0.45}s`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  );
+                }
+                if (pk === 'sakura') {
+                  return (
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-80 z-0">
+                      {[18, 46, 74, 90].map((lp, idx) => (
+                        <span
+                          key={lp}
+                          className="absolute w-2.5 h-1.5 rounded-full bg-pink-300/80 animate-talgol-sug-particle"
+                          style={{
+                            left: `${lp}%`,
+                            top: '22%',
+                            transform: `rotate(${25 + idx * 24}deg)`,
+                            animationDelay: `${idx * 0.5}s`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  );
+                }
+                if (pk === 'scanline') {
+                  return (
+                    <div
+                      className="pointer-events-none absolute inset-y-0 left-0 w-16 animate-talgol-sug-scanline opacity-60 z-0"
+                      style={{
+                        background: `linear-gradient(90deg, transparent, ${sugVisuals.accentColor}66, transparent)`,
+                      }}
+                    />
+                  );
+                }
+                return null;
+              };
+
               return (
               <>
                 {buddyEnabled && sugCfg.buddyPlacement === 'above' && (
@@ -2942,7 +3091,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     : topShape === 'rounded'
                     ? 'rounded-t-[26px] overflow-hidden'
                     : 'overflow-hidden'
-                } ${
+                } ${sugVisuals.barAnimClass} ${
                   sugCfg.visualStyle === 'cyberpunk_neon'
                     ? 'animate-talgol-cyber-glow'
                     : activeTheme.suggestionBar.animation === 'shimmer'
@@ -2956,6 +3105,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ...detachedBarEnhancement,
                 }}
               >
+              {renderSugParticles()}
               {/* Animated Top Border / Outline Connector */}
               {outlineCfg.enabled && (
                 <KeyboardTopOutlineEffect config={outlineCfg} topShape={topShape} />
@@ -3435,6 +3585,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       const canReplaceTyped = currentTypedWord.length > 0;
                       const isPrimary = sIdx === 0;
                       const isTapped = tappedSuggestionWord === word;
+                      const isBanglaWord = /[\u0980-\u09FF]/.test(word);
+                      const wordFontFamily = isBanglaWord ? bnSugFont : enSugFont;
+                      const dynColor =
+                        sugCfg.dynamicChipColors !== false &&
+                        sugVisuals.dynamicChipColors.length > 0
+                          ? sugVisuals.dynamicChipColors[
+                              sIdx % sugVisuals.dynamicChipColors.length
+                            ]
+                          : undefined;
                       return (
                         <button
                           key={`${currentTypedWord}:${word}`}
@@ -3455,6 +3614,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             );
                           }}
                           style={{
+                            ...(isPrimary ? sugVisuals.primaryChipStyle : sugVisuals.chipBaseStyle),
+                            ...(dynColor && !isPrimary
+                              ? {
+                                  borderColor: `${dynColor}88`,
+                                  boxShadow: `0 2px 8px ${dynColor}26`,
+                                }
+                              : {}),
+                            ...(wordFontFamily ? { fontFamily: wordFontFamily } : {}),
+                            ...(customSugFontSize ? { fontSize: `${customSugFontSize}px` } : {}),
                             animationDelay: entranceAnimClass ? `${Math.min(5, sIdx) * 28}ms` : undefined,
                           }}
                           className={`relative overflow-hidden px-3 font-medium transition-transform duration-150 hover:scale-[1.04] active:scale-95 whitespace-nowrap shrink-0 flex items-center ${chipBaseClass} ${
@@ -3466,7 +3634,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               ? 'animate-talgol-sug-squish'
                               : entranceAnimClass
                           } ${
-                            isCompactBar
+                            customSugFontSize
+                              ? 'py-1'
+                              : isCompactBar
                               ? 'py-0.5 text-[11px]'
                               : isTallBar
                               ? 'py-1.5 text-sm'
@@ -4506,9 +4676,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         {/* Key Press Floating Popup Preview */}
                         {popupKey?.id === key.id && (
                           <div
-                            className={`absolute ${popupCfg.positionClass} z-30 text-white font-bold flex items-center justify-center pointer-events-none transition-transform overflow-hidden ${popupCfg.shapeClass}`}
+                            className={`absolute ${popupCfg.positionClass} z-30 font-bold flex items-center justify-center pointer-events-none transition-transform overflow-hidden ${popupCfg.shapeClass} ${getPopupAnimationClass(state.effect.popupAnimation)}`}
                             style={{
                               ...popupCfg.inlineStyle,
+                              color:
+                                effectivePopupShape === 'comic_pop' ? '#111827' : '#FFFFFF',
                               fontFamily: resolveKeyFontFamily(mergedKeyStyle, state.customFonts),
                               fontSize: `${finalFont + 4}px`,
                               fontWeight: mergedKeyStyle.fontWeight ?? 700,
@@ -4523,6 +4695,14 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                   className="w-full h-full pointer-events-none select-none"
                                 />
                               </span>
+                            )}
+                            {popupCfg.badgeIcon === 'sparkle' && (
+                              <span className="absolute top-0.5 right-1 text-[9px] text-amber-200 pointer-events-none z-10">
+                                ✦
+                              </span>
+                            )}
+                            {popupCfg.badgeIcon === 'hud' && (
+                              <span className="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-cyan-300 pointer-events-none z-10" />
                             )}
                             <span className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
                               {popupKey.label}
@@ -4543,7 +4723,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             (state.effect.pressEffect === 'key_blaze' ||
                               state.effect.pressEffect === 'heart_pop' ||
                               state.effect.pressEffect === 'particle_burst' ||
-                              state.effect.pressEffect === 'frost_crystal')
+                              state.effect.pressEffect === 'frost_crystal' ||
+                              state.effect.pressEffect === 'petal_bloom' ||
+                              state.effect.pressEffect === 'neon_orbit' ||
+                              state.effect.pressEffect === 'pixel_shatter' ||
+                              state.effect.pressEffect === 'bubble_pop_fx' ||
+                              state.effect.pressEffect === 'starburst' ||
+                              state.effect.pressEffect === 'aqua_splash')
                               ? 'overflow-visible'
                               : 'overflow-hidden'
                           } flex flex-col items-center justify-center font-medium transition-all select-none ${
@@ -4830,6 +5016,135 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 <span
                                   className="absolute inset-0 opacity-35 pointer-events-none"
                                   style={{ backgroundColor: activeTheme.accentColor }}
+                                />
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'petal_bloom' && (
+                                <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
+                                  {[
+                                    { tx: '-14px', ty: '-18px', rot: '-25deg', col: '#F472B6' },
+                                    { tx: '14px', ty: '-18px', rot: '25deg', col: '#FB7185' },
+                                    { tx: '-8px', ty: '-24px', rot: '-10deg', col: '#FDE047' },
+                                    { tx: '9px', ty: '-22px', rot: '18deg', col: '#C084FC' },
+                                  ].map((pt, pIdx) => (
+                                    <span
+                                      key={pIdx}
+                                      className="absolute w-2.5 h-1.5 rounded-full animate-talgol-petal-scatter"
+                                      style={
+                                        {
+                                          backgroundColor: pt.col,
+                                          '--tx': pt.tx,
+                                          '--ty': pt.ty,
+                                          '--rot': pt.rot,
+                                        } as React.CSSProperties
+                                      }
+                                    />
+                                  ))}
+                                </span>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'neon_orbit' && (
+                                <span
+                                  className="absolute inset-[-3px] rounded-xl border-2 border-dashed border-cyan-400 pointer-events-none animate-talgol-orbit-spin z-30"
+                                  style={{ boxShadow: '0 0 10px rgba(34, 211, 238, 0.7)' }}
+                                />
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'pixel_shatter' && (
+                                <>
+                                  {[
+                                    { tx: '-16px', ty: '-14px', c: '#38BDF8' },
+                                    { tx: '16px', ty: '-14px', c: '#A855F7' },
+                                    { tx: '-14px', ty: '12px', c: '#10B981' },
+                                    { tx: '14px', ty: '12px', c: '#F59E0B' },
+                                  ].map((px, pIdx) => (
+                                    <span
+                                      key={pIdx}
+                                      className="absolute w-2 h-2 rounded-[2px] pointer-events-none animate-talgol-spark z-30"
+                                      style={
+                                        {
+                                          backgroundColor: px.c,
+                                          '--tx': px.tx,
+                                          '--ty': px.ty,
+                                        } as React.CSSProperties
+                                      }
+                                    />
+                                  ))}
+                                </>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'bubble_pop_fx' && (
+                                <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
+                                  {[
+                                    { tx: '-10px', ty: '-20px', sz: 8 },
+                                    { tx: '4px', ty: '-26px', sz: 10 },
+                                    { tx: '14px', ty: '-18px', sz: 7 },
+                                  ].map((bb, bIdx) => (
+                                    <span
+                                      key={bIdx}
+                                      className="absolute rounded-full border border-sky-200 bg-sky-300/35 animate-talgol-bubble-pop-up"
+                                      style={
+                                        {
+                                          width: `${bb.sz}px`,
+                                          height: `${bb.sz}px`,
+                                          '--tx': bb.tx,
+                                          '--ty': bb.ty,
+                                        } as React.CSSProperties
+                                      }
+                                    />
+                                  ))}
+                                </span>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'starburst' && (
+                                <span
+                                  className="absolute inset-0 flex items-center justify-center pointer-events-none animate-talgol-starburst z-30"
+                                  style={{ color: '#FACC15', textShadow: '0 0 8px #F59E0B' }}
+                                >
+                                  ✦
+                                </span>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'aqua_splash' && (
+                                <>
+                                  <span className="absolute w-9 h-9 rounded-full border-2 border-cyan-300 pointer-events-none animate-talgol-shockwave z-20" />
+                                  {[
+                                    { tx: '-15px', ty: '-16px' },
+                                    { tx: '15px', ty: '-16px' },
+                                    { tx: '0px', ty: '-22px' },
+                                  ].map((aq, aIdx) => (
+                                    <span
+                                      key={aIdx}
+                                      className="absolute w-1.5 h-1.5 rounded-full bg-cyan-300 pointer-events-none animate-talgol-spark z-30"
+                                      style={
+                                        {
+                                          '--tx': aq.tx,
+                                          '--ty': aq.ty,
+                                        } as React.CSSProperties
+                                      }
+                                    />
+                                  ))}
+                                </>
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'plasma_arc' && (
+                                <span
+                                  className="absolute inset-0 pointer-events-none rounded-[inherit] z-20"
+                                  style={{
+                                    border: '2px solid #C084FC',
+                                    background:
+                                      'linear-gradient(120deg, rgba(168,85,247,0.34), rgba(56,189,248,0.34))',
+                                    boxShadow: '0 0 14px rgba(168,85,247,0.75)',
+                                  }}
+                                />
+                              )}
+
+                              {isBursting && state.effect.pressEffect === 'prism_tile' && (
+                                <span
+                                  className="absolute inset-1 border-2 border-pink-400 rotate-45 pointer-events-none animate-talgol-frost-shatter z-30"
+                                  style={{
+                                    boxShadow: '0 0 10px rgba(236,72,153,0.6)',
+                                  }}
                                 />
                               )}
                             </>

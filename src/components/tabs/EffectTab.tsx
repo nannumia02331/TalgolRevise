@@ -12,17 +12,21 @@ import {
   Effect3DType,
   EffectSettings,
   KeyboardTopShape,
+  PopupAnimationType,
   PopupEffectType,
   PressAnimationType,
   PressEffectType,
   SuggestionBarConfig,
-  SuggestionBarVisualStyle,
-  SuggestionEntranceAnimation,
-  SuggestionTapEffect,
   TalGolState,
   ToolbarOutlineConfig,
-  ToolbarOutlineStyle,
 } from '../../types/keyboard';
+import {
+  getPopupAnimationClass,
+  getPopupPresentationConfig,
+  POPUP_ANIMATION_OPTIONS,
+  POPUP_SHAPE_OPTIONS,
+  resolveEffectivePopupShape,
+} from '../../utils/keyShapes';
 import {
   BUDDY_META,
   BuddyActionTrigger,
@@ -34,6 +38,7 @@ import {
   ToolbarOutlineThumbnail,
   TopShapeThumbnail,
 } from '../KeyboardTopOutlineEffect';
+import { SuggestionBarThemeSection } from './SuggestionBarThemeSection';
 
 interface EffectTabProps {
   state: TalGolState;
@@ -52,9 +57,12 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
   };
   const topShape: KeyboardTopShape = effect.keyboardTopShape ?? 'rounded';
   const pressEffectsOn = effect.pressEffectEnabled !== false;
+  const activeTheme =
+    state.themes.find((t) => t.id === state.activeThemeId) ?? state.themes[0];
 
   const [previewMood, setPreviewMood] = useState<DeskBuddyMood>('calm');
   const [previewTrigger, setPreviewTrigger] = useState<BuddyActionTrigger>({ type: 'none', id: 0 });
+  const [popupTestNonce, setPopupTestNonce] = useState(0);
 
   const updateEffect = (patch: Partial<EffectSettings>) => {
     onUpdateState((prev) => ({
@@ -104,15 +112,23 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
 
   return (
     <div className="space-y-6">
-      {/* 0. Suggestion Bar Styles, Micro-Animations & Desk Buddies */}
+      {/* 0. Suggestion Bar Style, Extra Customizer & 30 Suggestion Bar Themes */}
+      <SuggestionBarThemeSection
+        state={state}
+        activeTheme={activeTheme}
+        sugCfg={sugCfg}
+        onUpdateSuggestionCfg={updateSuggestionCfg}
+      />
+
+      {/* 0B. Animated Desk Buddies */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900">
-              Suggestion Bar &amp; Animated Desk Buddies
+              Animated Desk Buddies (কিউট অ্যানিমেটেড সঙ্গী)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              সাজেশন বারের ভিজ্যুয়াল স্টাইল, অ্যানিমেটেড আইকন এবং কিউট Desk Buddy সঙ্গী নির্বাচন ও এডিট করুন
+              টাইপ করার সময় কিবোর্ডের ওপর বসে রিঅ্যাকশন দেওয়া কিউট ডেস্ক বাডি সঙ্গী নির্বাচন ও এডিট করুন
             </p>
           </div>
           {sugCfg.buddy !== 'none' && (
@@ -166,152 +182,6 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </div>
             </div>
           )}
-        </div>
-
-        {/* Visual Graphics Style Switcher */}
-        <div className="space-y-2.5">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-            1. Suggestion Bar Visual Style (গ্রাফিক্স স্টাইল)
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {(
-              [
-                {
-                  id: 'glassmorphism',
-                  title: 'Glassmorphism',
-                  desc: 'স্বচ্ছ ঝাপসা কাঁচ, উজ্জ্বল বর্ডার ও সফট শ্যাডো',
-                  previewStyle:
-                    'bg-gradient-to-r from-slate-900/75 via-teal-900/65 to-indigo-900/75 backdrop-blur-md border-white/40 text-white shadow-md',
-                },
-                {
-                  id: 'cyberpunk_neon',
-                  title: 'Cyberpunk / Neon',
-                  desc: 'ডার্ক ব্যাকগ্রাউন্ড, নিয়নের উজ্জ্বল লেখা ও ইলেকট্রিক গ্লো',
-                  previewStyle:
-                    'bg-slate-950 border-cyan-400 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.45)]',
-                },
-                {
-                  id: 'claymorphism_3d',
-                  title: 'Playful 3D / Claymorphism',
-                  desc: 'নরম ও ফোলা থ্রিডি বাটন, ট্যাপে স্পঞ্জের মতো বাউন্স',
-                  previewStyle:
-                    'bg-indigo-50 border-indigo-200 text-indigo-950 shadow-[0_4px_0_#C7D2FE,inset_0_2px_0_#FFFFFF]',
-                },
-                {
-                  id: 'minimalist_pastel',
-                  title: 'Minimalist Pastel',
-                  desc: 'চোখের আরামদায়ক হালকা গ্রেডিয়েন্ট ও স্মুথ কর্নার',
-                  previewStyle:
-                    'bg-gradient-to-r from-rose-100 via-amber-50 to-teal-100 border-rose-200 text-slate-800',
-                },
-                {
-                  id: 'theme_default',
-                  title: 'Theme Default',
-                  desc: 'অ্যাক্টিভ কিবোর্ড থিমের নিজস্ব কালার অনুসরণ করে',
-                  previewStyle: 'bg-slate-800 border-slate-700 text-white',
-                },
-              ] as Array<{
-                id: SuggestionBarVisualStyle;
-                title: string;
-                desc: string;
-                previewStyle: string;
-              }>
-            ).map((item) => {
-              const active = sugCfg.visualStyle === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => updateSuggestionCfg({ visualStyle: item.id })}
-                  className={`text-left p-3 rounded-xl border transition-all space-y-2 ${
-                    active
-                      ? 'border-teal-600 ring-2 ring-teal-500/20 bg-teal-50/40'
-                      : 'border-slate-200 hover:border-slate-300 bg-white'
-                  }`}
-                >
-                  <div
-                    className={`h-8 rounded-lg border px-2.5 flex items-center gap-2 text-[11px] font-semibold ${item.previewStyle}`}
-                  >
-                    <span className="px-2 py-0.5 rounded bg-white/20">বাংলা</span>
-                    <span className="opacity-85">TalGol</span>
-                    <span className="opacity-70">Hello</span>
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-900">{item.title}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Animations & Colorful Icons */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
-          <label>
-            <span className="text-xs font-medium text-slate-700 block mb-1">
-              Word Entrance Animation
-            </span>
-            <select
-              value={sugCfg.entranceAnimation}
-              onChange={(e) =>
-                updateSuggestionCfg({
-                  entranceAnimation: e.target.value as SuggestionEntranceAnimation,
-                })
-              }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium"
-            >
-              <option value="pop">Pop-Up Scale</option>
-              <option value="slide">Smooth Slide</option>
-              <option value="bounce">Spring Bounce</option>
-              <option value="none">None</option>
-            </select>
-          </label>
-
-          <label>
-            <span className="text-xs font-medium text-slate-700 block mb-1">
-              Hover &amp; Tap Effect
-            </span>
-            <select
-              value={sugCfg.tapEffect}
-              onChange={(e) =>
-                updateSuggestionCfg({ tapEffect: e.target.value as SuggestionTapEffect })
-              }
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium"
-            >
-              <option value="squish_bounce">Squish &amp; Bounce</option>
-              <option value="ripple">Water Ripple</option>
-              <option value="none">None</option>
-            </select>
-          </label>
-
-          <button
-            type="button"
-            onClick={() =>
-              updateSuggestionCfg({ ambientGlowOnPrimary: !sugCfg.ambientGlowOnPrimary })
-            }
-            className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between self-end ${
-              sugCfg.ambientGlowOnPrimary
-                ? 'border-teal-600 bg-teal-50 text-teal-800'
-                : 'border-slate-200 bg-white text-slate-700'
-            }`}
-          >
-            <span>Primary Shimmer Glow</span>
-            <span>{sugCfg.ambientGlowOnPrimary ? 'ON' : 'OFF'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => updateSuggestionCfg({ colorfulIcons: !sugCfg.colorfulIcons })}
-            className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between self-end ${
-              sugCfg.colorfulIcons
-                ? 'border-teal-600 bg-teal-50 text-teal-800'
-                : 'border-slate-200 bg-white text-slate-700'
-            }`}
-          >
-            <span>Colorful Vector Icons</span>
-            <span>{sugCfg.colorfulIcons ? 'ON' : 'OFF'}</span>
-          </button>
         </div>
 
         {/* Desk Buddies Selector */}
@@ -636,6 +506,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               { id: 'laser_cross', title: 'ক্রসহেয়ার ফ্ল্যাশ', desc: 'লেজার ক্রস ঝলকানি' },
               { id: 'glow', title: 'গ্লো ফ্ল্যাশ', desc: 'সম্পূর্ণ কী-ক্যাপ আলো' },
               { id: 'ink', title: 'ইঙ্ক স্প্ল্যাশ', desc: 'হাই-কন্ট্রাস্ট কালি ঢেউ' },
+              { id: 'petal_bloom', title: 'ফুলের পাপড়ি (Petal Bloom)', desc: 'ট্যাপে ফুটে ওঠা রঙিন ফুলের পাপড়ি' },
+              { id: 'neon_orbit', title: 'নিওন অরবিট রিং', desc: 'কী-এর চারপাশে ঘূর্ণায়মান নিয়ন রিং' },
+              { id: 'pixel_shatter', title: 'পিক্সেল স্পার্ক', desc: 'ডিজিটাল পিক্সেল কণার ঝিলিক' },
+              { id: 'bubble_pop_fx', title: 'বাবল পপ (Bubble)', desc: 'হালকা স্বচ্ছ বুদবুদের বিস্ফোরণ' },
+              { id: 'starburst', title: 'তারকা বিচ্ছুরণ (Starburst)', desc: 'চারদিকে ঝলসে ওঠা সোনালি রশ্মি' },
+              { id: 'aqua_splash', title: 'জল স্প্ল্যাশ (Aqua)', desc: 'নীল পানির কণা ও তরঙ্গ স্প্ল্যাশ' },
+              { id: 'plasma_arc', title: 'প্লাজমা আর্ক', desc: 'বেগুনি-নীল এনার্জি ওয়েভ ফ্ল্যাশ' },
+              { id: 'prism_tile', title: 'প্রিজম ডায়মন্ড', desc: 'হীরক কোণায় রঙিন প্রিজম ঝলক' },
             ] as Array<{ id: PressEffectType; title: string; desc: string }>
           ).map((item) => {
             const active = pressEffectsOn && effect.pressEffect === item.id;
@@ -1201,28 +1079,156 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
         </div>
       </div>
 
-      {/* 4. Key Popup Style, Touch Trail & Voice Wave */}
+      {/* 4. Stylish Animated Key Popup Style, Touch Trail & Voice Wave */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
-        <h2 className="text-base font-bold text-slate-900">
-          Popup Styles, Touch Trail &amp; Voice Animation
-        </h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Stylish Key Pop-up Styles, Touch Trail &amp; Voice Animation
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              কী চাপার সময় অক্ষর ভেসে ওঠার স্টাইলিশ অ্যানিমেটেড পপ-আপ ডিজাইন ও প্রিভিউ বেছে নিন
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPopupTestNonce((n) => n + 1)}
+            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold"
+          >
+            Test Pop-up Animation
+          </button>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label>
-            <span className="text-xs font-medium text-slate-700 block mb-1">Popup Style</span>
-            <select
-              value={effect.popupEffect}
-              onChange={(e) => updateEffect({ popupEffect: e.target.value as PopupEffectType })}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
-            >
-              <option value="bubble">Floating Bubble</option>
-              <option value="slide_up">Slide Up Badge</option>
-              <option value="teardrop_3d">3D Teardrop Cap</option>
-              <option value="glass_pill">Frosted Glass Card</option>
-              <option value="neon_card">Glowing Rim Card</option>
-              <option value="none">Disabled</option>
-            </select>
-          </label>
+        {/* Visual Pop-Up Style Cards + Live Animated Test Preview */}
+        {(() => {
+          const currentPopupStyle = effect.popupShapeStyle ?? 'auto';
+          const resolvedEff = resolveEffectivePopupShape(
+            currentPopupStyle,
+            activeTheme.keyShape,
+            effect.popupEffect
+          );
+          const popupCfg = getPopupPresentationConfig(
+            resolvedEff,
+            effect.popupColor,
+            1,
+            activeTheme.accentColor,
+            Boolean(effect.popupImageUrl)
+          );
+          const currentAnim: PopupAnimationType = effect.popupAnimation ?? 'spring_pop';
+
+          return (
+            <div className="space-y-4">
+              <div className="rounded-xl bg-slate-950 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-bold text-white">Live Animated Pop-Up Test</div>
+                  <div className="text-[11px] text-slate-400">
+                    Style: {POPUP_SHAPE_OPTIONS.find((x) => x.id === currentPopupStyle)?.label ?? currentPopupStyle} · Motion: {POPUP_ANIMATION_OPTIONS.find((x) => x.id === currentAnim)?.label ?? currentAnim}
+                  </div>
+                </div>
+                <div className="flex items-center gap-5 px-2">
+                  {['ক', 'G', '৭'].map((ch) => (
+                    <button
+                      key={`${ch}-${popupTestNonce}`}
+                      type="button"
+                      onClick={() => setPopupTestNonce((n) => n + 1)}
+                      className={`relative min-w-[44px] h-11 px-3 flex items-center justify-center font-bold cursor-pointer ${popupCfg.shapeClass} ${getPopupAnimationClass(currentAnim)}`}
+                      style={{
+                        ...popupCfg.inlineStyle,
+                        transform: 'none',
+                        fontSize: '19px',
+                        color: resolvedEff === 'comic_pop' ? '#111827' : '#FFFFFF',
+                      }}
+                    >
+                      {popupCfg.badgeIcon === 'sparkle' && (
+                        <span className="absolute top-0.5 right-1 text-[9px] text-amber-200 pointer-events-none">
+                          ✦
+                        </span>
+                      )}
+                      {popupCfg.badgeIcon === 'hud' && (
+                        <span className="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-cyan-300 pointer-events-none" />
+                      )}
+                      {ch}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                {POPUP_SHAPE_OPTIONS.map((opt) => {
+                  const active = currentPopupStyle === opt.id && effect.popupEffect !== 'none';
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        setPopupTestNonce((n) => n + 1);
+                        updateEffect({
+                          popupShapeStyle: opt.id,
+                          popupEffect:
+                            opt.id === 'auto'
+                              ? effect.popupEffect === 'none'
+                                ? 'magnetic_bloom'
+                                : effect.popupEffect
+                              : (opt.id as PopupEffectType),
+                        });
+                      }}
+                      className={`p-2.5 rounded-xl border text-left transition-all ${
+                        active
+                          ? 'border-emerald-600 bg-emerald-50/70 ring-1 ring-emerald-500'
+                          : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="text-xs font-bold text-slate-900">{opt.label}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{opt.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                {POPUP_ANIMATION_OPTIONS.map((anim) => {
+                  const active = currentAnim === anim.id;
+                  return (
+                    <button
+                      key={anim.id}
+                      type="button"
+                      onClick={() => {
+                        setPopupTestNonce((n) => n + 1);
+                        updateEffect({ popupAnimation: anim.id });
+                      }}
+                      className={`p-2 rounded-xl border text-left transition-all ${
+                        active
+                          ? 'border-teal-600 bg-teal-50/70 text-teal-900'
+                          : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 text-slate-800'
+                      }`}
+                    >
+                      <div className="text-xs font-bold">{anim.label}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5">{anim.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={() =>
+              updateEffect({
+                popupEffect: effect.popupEffect === 'none' ? 'magnetic_bloom' : 'none',
+              })
+            }
+            className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+              effect.popupEffect !== 'none'
+                ? 'border-teal-600 bg-teal-50 text-teal-800'
+                : 'border-slate-200 bg-white text-slate-700'
+            }`}
+          >
+            <span>Key Pop-up Display</span>
+            <span>{effect.popupEffect !== 'none' ? 'ON' : 'OFF'}</span>
+          </button>
           <label>
             <span className="text-xs font-medium text-slate-700 block mb-1">Popup Color</span>
             <input

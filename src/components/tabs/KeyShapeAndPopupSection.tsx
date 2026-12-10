@@ -1,16 +1,19 @@
-import React, { useRef } from 'react';
-import { Check, Image as ImageIcon, RotateCcw, Trash2, Upload } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Check, Image as ImageIcon, RotateCcw, Sparkles, Trash2, Upload } from 'lucide-react';
 import {
   KeyboardTheme,
   KeyImageScaleType,
   KeyShapeType,
+  PopupAnimationType,
   PopupShapeStyle,
   TalGolState,
 } from '../../types/keyboard';
 import { getKeyImageObjectStyle, KEY_IMAGE_SCALE_OPTIONS } from '../../utils/keyImageScale';
 import {
+  getPopupAnimationClass,
   getPopupPresentationConfig,
   KEY_SHAPE_OPTIONS,
+  POPUP_ANIMATION_OPTIONS,
   POPUP_SHAPE_OPTIONS,
   resolveEffectivePopupShape,
 } from '../../utils/keyShapes';
@@ -497,8 +500,10 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
   onUpdateState,
 }) => {
   const popupImgRef = useRef<HTMLInputElement | null>(null);
+  const [popupAnimNonce, setPopupAnimNonce] = useState(0);
   const currentKeyShape: KeyShapeType = activeTheme.keyShape ?? 'standard';
   const currentPopupStyle: PopupShapeStyle = state.effect.popupShapeStyle ?? 'auto';
+  const currentPopupAnim: PopupAnimationType = state.effect.popupAnimation ?? 'spring_pop';
   const activeKeyShapeLabel =
     KEY_SHAPE_OPTIONS.find((k) => k.id === currentKeyShape)?.label ?? 'সাধারণ';
   const cornerRadius = activeTheme.keyStyle.cornerRadius ?? 8;
@@ -686,21 +691,35 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
               <button
                 key={opt.id}
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  setPopupAnimNonce((n) => n + 1);
                   onUpdateState((prev) => ({
                     ...prev,
                     effect: {
                       ...prev.effect,
                       popupShapeStyle: opt.id,
                       popupEffect:
-                        prev.effect.popupEffect === 'none' ? 'bubble' : prev.effect.popupEffect,
+                        opt.id === 'magnetic_bloom' ||
+                        opt.id === 'cyber_hud' ||
+                        opt.id === 'liquid_drop' ||
+                        opt.id === 'clay_3d' ||
+                        opt.id === 'aurora_glass' ||
+                        opt.id === 'retro_flip' ||
+                        opt.id === 'sparkle_crown' ||
+                        opt.id === 'comic_pop' ||
+                        opt.id === 'teardrop_3d' ||
+                        opt.id === 'neon_card'
+                          ? (opt.id as TalGolState['effect']['popupEffect'])
+                          : prev.effect.popupEffect === 'none'
+                          ? 'bubble'
+                          : prev.effect.popupEffect,
                     },
                     settings: {
                       ...prev.settings,
                       keyPopupPreview: true,
                     },
-                  }))
-                }
+                  }));
+                }}
                 className={`rounded-2xl p-2.5 flex flex-col items-center transition-all ${
                   active
                     ? 'border-2 border-emerald-600 bg-emerald-50/45 shadow-xs'
@@ -728,6 +747,51 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
               </button>
             );
           })}
+        </div>
+
+        {/* Stylish Pop-Up Entrance Animation Picker */}
+        <div className="pt-3 border-t border-slate-100 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h4 className="text-xs font-bold text-slate-900">
+                পপ-আপ অ্যানিমেশন স্টাইল (Pop-Up Motion)
+              </h4>
+              <p className="text-[11px] text-slate-500">
+                কী চাপলে পপ-আপ কীভাবে পর্দায় ভেসে উঠবে তা নির্বাচন করুন
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPopupAnimNonce((n) => n + 1)}
+              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1"
+            >
+              <Sparkles className="w-3 h-3" />
+              Test Animation
+            </button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            {POPUP_ANIMATION_OPTIONS.map((anim) => {
+              const active = currentPopupAnim === anim.id;
+              return (
+                <button
+                  key={anim.id}
+                  type="button"
+                  onClick={() => {
+                    updateEffectField({ popupAnimation: anim.id });
+                    setPopupAnimNonce((n) => n + 1);
+                  }}
+                  className={`p-2 rounded-xl border text-left transition-all ${
+                    active
+                      ? 'border-emerald-600 bg-emerald-50/70 text-emerald-900 ring-1 ring-emerald-500'
+                      : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 text-slate-800'
+                  }`}
+                >
+                  <div className="text-xs font-bold">{anim.label}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{anim.desc}</div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Popup Key Background Image & Scale Type */}
@@ -781,22 +845,29 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
           {/* Live Popup Preview Bubble */}
           <div className="rounded-xl bg-slate-900/95 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="text-xs font-bold text-white">Live Pop-up Preview</div>
+              <div className="text-xs font-bold text-white">Live Pop-up Preview (ট্যাপ করে দেখুন)</div>
               <div className="text-[11px] text-slate-400">
-                Shape: {POPUP_SHAPE_OPTIONS.find((x) => x.id === currentPopupStyle)?.label ?? currentPopupStyle}
+                Shape: {POPUP_SHAPE_OPTIONS.find((x) => x.id === currentPopupStyle)?.label ?? currentPopupStyle} · Motion: {POPUP_ANIMATION_OPTIONS.find((x) => x.id === currentPopupAnim)?.label ?? currentPopupAnim}
                 {state.effect.popupImageUrl ? ' · Custom Image Active' : ' · Color Fill'}
               </div>
             </div>
 
             <div className="relative flex items-center gap-6 px-4">
               {['ক', 'A'].map((sampleChar) => (
-                <div key={sampleChar} className="relative flex flex-col items-center">
+                <button
+                  key={`${sampleChar}-${popupAnimNonce}`}
+                  type="button"
+                  onClick={() => setPopupAnimNonce((n) => n + 1)}
+                  className="relative flex flex-col items-center cursor-pointer"
+                >
                   <div
-                    className={`relative overflow-hidden min-w-[44px] h-12 px-3 flex items-center justify-center text-white font-bold ${previewConfig.shapeClass}`}
+                    className={`relative overflow-hidden min-w-[46px] h-12 px-3 flex items-center justify-center font-bold ${previewConfig.shapeClass} ${getPopupAnimationClass(currentPopupAnim)}`}
                     style={{
                       ...previewConfig.inlineStyle,
                       transform: 'none',
                       fontSize: '20px',
+                      color:
+                        resolvedPopupEffective === 'comic_pop' ? '#111827' : '#FFFFFF',
                     }}
                   >
                     {state.effect.popupImageUrl && (
@@ -809,11 +880,19 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
                         />
                       </span>
                     )}
+                    {previewConfig.badgeIcon === 'sparkle' && (
+                      <span className="absolute top-0.5 right-1 text-[9px] text-amber-200 pointer-events-none">
+                        ✦
+                      </span>
+                    )}
+                    {previewConfig.badgeIcon === 'hud' && (
+                      <span className="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-cyan-300 pointer-events-none" />
+                    )}
                     <span className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
                       {sampleChar}
                     </span>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>

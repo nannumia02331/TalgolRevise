@@ -196,6 +196,8 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         INITIAL_TALGOL_STATE.effect.topShapeMatrixRadiusPx,
       popupShapeStyle:
         partial.effect?.popupShapeStyle ?? INITIAL_TALGOL_STATE.effect.popupShapeStyle,
+      popupAnimation:
+        partial.effect?.popupAnimation ?? INITIAL_TALGOL_STATE.effect.popupAnimation,
       toolbarOutline: {
         ...INITIAL_TALGOL_STATE.effect.toolbarOutline!,
         ...(partial.effect?.toolbarOutline ?? {}),

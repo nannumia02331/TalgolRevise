@@ -80,6 +80,78 @@ export const TOOLBAR_OUTLINE_PRESETS: ToolbarOutlinePresetMeta[] = [
     defaultPrimary: '#F59E0B',
     defaultSecondary: '#FEF08A',
   },
+  {
+    id: 'stylish_animated',
+    title: 'স্টাইলিশ অ্যানিমেটেড রিম',
+    subtitle: 'মসৃণ ডুয়াল প্রিজম শিমার ও ছুটে চলা হীরক কণা বর্ডার',
+    dotColor: '#EC4899',
+    defaultPrimary: '#A855F7',
+    defaultSecondary: '#22D3EE',
+  },
+  {
+    id: 'water_flow',
+    title: 'ওয়াটার ফ্লো (পানির প্রবাহ)',
+    subtitle: 'প্রবহমান স্বচ্ছ জলতরঙ্গ ও উচ্ছ্বসিত নীল ঢেউয়ের স্রোত',
+    dotColor: '#0EA5E9',
+    defaultPrimary: '#0284C7',
+    defaultSecondary: '#38BDF8',
+  },
+  {
+    id: 'flower_petals',
+    title: 'ফ্লাওয়ার গার্ডেন (ফুল ও পাপড়ি)',
+    subtitle: 'বাতাসে দুলতে থাকা রঙিন ফুল ও ভাসমান ফুলের কুঁড়ি',
+    dotColor: '#F472B6',
+    defaultPrimary: '#EC4899',
+    defaultSecondary: '#FDE047',
+  },
+  {
+    id: 'bird_flew',
+    title: 'বার্ড ফ্লিউ (উড়ন্ত পাখি)',
+    subtitle: 'টপ বর্ডার জুড়ে ডানা মেলে উড়ে যাওয়া ছোট পাখির ঝাঁক',
+    dotColor: '#38BDF8',
+    defaultPrimary: '#38BDF8',
+    defaultSecondary: '#F59E0B',
+  },
+  {
+    id: 'fish_wavering',
+    title: 'ফিশ ওয়েভারিং (সাঁতার কাটা মাছ)',
+    subtitle: 'জলতরঙ্গের মধ্যে ঢেউ তুলে ভেসে বেড়ানো রঙিন গোল্ডফিশ',
+    dotColor: '#FB923C',
+    defaultPrimary: '#06B6D4',
+    defaultSecondary: '#FB923C',
+  },
+  {
+    id: 'fireworks_spark',
+    title: 'আঁতশবাজি (Fireworks)',
+    subtitle: 'টুলবারের প্রান্তে ঝলসে ওঠা উৎসবের বর্ণিল আতশবাজি',
+    dotColor: '#FACC15',
+    defaultPrimary: '#F43F5E',
+    defaultSecondary: '#FACC15',
+  },
+  {
+    id: 'butterflies_flutter',
+    title: 'উড়ন্ত প্রজাপতি (Butterflies)',
+    subtitle: 'ডানা ঝাপটে ছুটে চলা রঙিন প্রজাপতি ও ফুলকির সারি',
+    dotColor: '#C084FC',
+    defaultPrimary: '#C084FC',
+    defaultSecondary: '#34D399',
+  },
+  {
+    id: 'music_spectrum',
+    title: 'মিউজিক স্পেকট্রাম (Beat EQ)',
+    subtitle: 'গানের তালে ওঠানামা করা রিদমিক নিয়ন ইকুয়ালাইজার বার',
+    dotColor: '#10B981',
+    defaultPrimary: '#10B981',
+    defaultSecondary: '#3B82F6',
+  },
+  {
+    id: 'sakura_drift',
+    title: 'সাকুরা ব্লসম (Sakura Drift)',
+    subtitle: 'গোলাপি চেরি ফুলের পাপড়ির ধীর ও নান্দনিক প্রবাহ',
+    dotColor: '#FDA4AF',
+    defaultPrimary: '#F472B6',
+    defaultSecondary: '#FECDD3',
+  },
 ];
 
 interface LiveTopOutlineProps {
@@ -120,6 +192,24 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
   const gradientStr =
     config.style === 'aurora_silk' && !config.useCustomColors
       ? 'linear-gradient(90deg, #00F5D4, #00BBF9, #7C3AED, #FF2E93, #FFE600, #00FF87, #00F5D4)'
+      : config.style === 'stylish_animated' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #6366F1, #EC4899, #22D3EE, #A855F7, #F59E0B, #6366F1)'
+      : config.style === 'water_flow' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #0369A1, #0EA5E9, #7DD3FC, #06B6D4, #38BDF8, #0369A1)'
+      : config.style === 'flower_petals' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #EC4899, #F472B6, #A7F3D0, #FBBF24, #F43F5E, #EC4899)'
+      : config.style === 'sakura_drift' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #FB7185, #F9A8D4, #FFE4E6, #F472B6, #FB7185)'
+      : config.style === 'bird_flew' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #0EA5E9, #7DD3FC, #FDE047, #38BDF8, #0EA5E9)'
+      : config.style === 'fish_wavering' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #06B6D4, #0EA5E9, #FB923C, #22D3EE, #06B6D4)'
+      : config.style === 'fireworks_spark' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #F43F5E, #FACC15, #A855F7, #38BDF8, #FB923C, #F43F5E)'
+      : config.style === 'butterflies_flutter' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #A855F7, #F472B6, #34D399, #38BDF8, #A855F7)'
+      : config.style === 'music_spectrum' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #10B981, #06B6D4, #3B82F6, #8B5CF6, #10B981)'
       : config.style === 'molten_lava' && !config.useCustomColors
       ? 'linear-gradient(90deg, #FF3D00, #FF9100, #FFEE00, #FF6D00, #FF1744, #FF9100)'
       : config.style === 'liquid_fountain' && !config.useCustomColors
@@ -295,6 +385,232 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
               style={{
                 boxShadow: hasGlow ? `0 0 ${Math.round(7 * glowRatio)}px ${c2}` : 'none',
                 animationDelay: `${idx * 240}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Stylish Animated Dual Shimmer Diamonds */}
+      {config.style === 'stylish_animated' && (
+        <div className="absolute inset-x-3 -top-1.5 flex items-center justify-between overflow-hidden">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span
+              key={idx}
+              className="w-2 h-2 rotate-45 rounded-[2px]"
+              style={{
+                background: idx % 2 === 0 ? c1 : c2,
+                boxShadow: hasGlow ? `0 0 ${Math.round(8 * glowRatio)}px ${c2}` : 'none',
+                animation: `talgol-flower-bloom-sway ${(1.3 + (idx % 3) * 0.2).toFixed(2)}s ease-in-out infinite`,
+                animationDelay: `${idx * 170}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Water Flow (Continuous Flowing Sine Wave) */}
+      {config.style === 'water_flow' && (
+        <div className="absolute inset-x-0 -top-1.5 h-4 overflow-hidden">
+          <svg
+            viewBox="0 0 640 16"
+            preserveAspectRatio="none"
+            className="w-[200%] h-4"
+            style={{
+              animation: `talgol-water-wave-glide ${(speedDur * 1.1).toFixed(2)}s linear infinite`,
+              filter: hasGlow ? `drop-shadow(0 0 ${Math.round(6 * glowRatio)}px ${c2})` : undefined,
+            }}
+          >
+            <path
+              d="M0,10 Q40,2 80,10 T160,10 T240,10 T320,10 T400,10 T480,10 T560,10 T640,10"
+              fill="none"
+              stroke={c2}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M0,12 Q40,6 80,12 T160,12 T240,12 T320,12 T400,12 T480,12 T560,12 T640,12"
+              fill="none"
+              stroke="#E0F2FE"
+              strokeWidth="1.4"
+              opacity="0.85"
+            />
+          </svg>
+        </div>
+      )}
+
+      {/* Flower Petals & Sakura Drift */}
+      {(config.style === 'flower_petals' || config.style === 'sakura_drift') && (
+        <div className="absolute inset-x-3 -top-2 flex items-center justify-between">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 18 18"
+              className="w-4 h-4"
+              style={{
+                animation: `talgol-flower-bloom-sway ${(1.6 + (idx % 3) * 0.25).toFixed(2)}s ease-in-out infinite`,
+                animationDelay: `${idx * 190}ms`,
+                filter: hasGlow ? `drop-shadow(0 0 ${Math.round(5 * glowRatio)}px ${c1})` : undefined,
+              }}
+            >
+              {[0, 72, 144, 216, 288].map((deg) => (
+                <ellipse
+                  key={deg}
+                  cx="9"
+                  cy="4.2"
+                  rx="2.3"
+                  ry="3.6"
+                  fill={
+                    config.style === 'sakura_drift'
+                      ? idx % 2 === 0
+                        ? '#F9A8D4'
+                        : '#FECDD3'
+                      : idx % 3 === 0
+                      ? '#F472B6'
+                      : idx % 3 === 1
+                      ? '#A78BFA'
+                      : '#FB7185'
+                  }
+                  transform={`rotate(${deg} 9 9)`}
+                />
+              ))}
+              <circle cx="9" cy="9" r="2.2" fill="#FDE047" />
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Bird Flew (Flapping Flying Birds Across Top Rim) */}
+      {config.style === 'bird_flew' && (
+        <div className="absolute inset-x-0 -top-2.5 h-5 overflow-hidden">
+          {[
+            { delay: '0s', top: '0px', col: '#38BDF8' },
+            { delay: '1.6s', top: '3px', col: '#FDE047' },
+            { delay: '3.1s', top: '1px', col: '#F472B6' },
+          ].map((bird, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 24 14"
+              className="absolute left-0 w-5 h-3.5"
+              style={{
+                top: bird.top,
+                animation: `talgol-bird-glide ${(speedDur * 1.8).toFixed(2)}s linear infinite`,
+                animationDelay: bird.delay,
+                filter: hasGlow ? `drop-shadow(0 0 ${Math.round(5 * glowRatio)}px ${bird.col})` : undefined,
+              }}
+            >
+              <path
+                d="M2,8 Q7,2 12,7 Q17,2 22,8"
+                fill="none"
+                stroke={bird.col}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                style={{
+                  transformOrigin: 'center',
+                  animation: 'talgol-wing-beat 0.38s ease-in-out infinite',
+                }}
+              />
+              <circle cx="12" cy="8.5" r="1.6" fill="#FFFFFF" />
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Fish Wavering (Graceful Swimming Goldfish & Cyan Fish) */}
+      {config.style === 'fish_wavering' && (
+        <div className="absolute inset-x-0 -top-2 h-5 overflow-hidden">
+          {[
+            { delay: '0s', body: '#FB923C', fin: '#FDE047' },
+            { delay: '2.2s', body: '#22D3EE', fin: '#E0F2FE' },
+          ].map((fish, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 28 14"
+              className="absolute left-0 w-6 h-3.5"
+              style={{
+                animation: `talgol-fish-swim-across ${(speedDur * 2.1).toFixed(2)}s ease-in-out infinite`,
+                animationDelay: fish.delay,
+                filter: hasGlow ? `drop-shadow(0 0 ${Math.round(5 * glowRatio)}px ${fish.body})` : undefined,
+              }}
+            >
+              <polygon points="0,3 6,7 0,11" fill={fish.fin} />
+              <ellipse cx="14" cy="7" rx="8.5" ry="4.5" fill={fish.body} />
+              <circle cx="19" cy="6" r="1.1" fill="#0F172A" />
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Fireworks Spark */}
+      {config.style === 'fireworks_spark' && (
+        <div className="absolute inset-x-4 -top-2 flex items-center justify-around">
+          {[
+            { col: '#FACC15', delay: '0ms' },
+            { col: '#F43F5E', delay: '450ms' },
+            { col: '#38BDF8', delay: '900ms' },
+            { col: '#A855F7', delay: '1300ms' },
+          ].map((fw, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 20 20"
+              className="w-5 h-5"
+              style={{
+                animation: `talgol-firework-burst ${Math.max(1.1, speedDur * 0.55).toFixed(2)}s ease-out infinite`,
+                animationDelay: fw.delay,
+                filter: hasGlow ? `drop-shadow(0 0 ${Math.round(6 * glowRatio)}px ${fw.col})` : undefined,
+              }}
+            >
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((ang) => (
+                <line
+                  key={ang}
+                  x1="10"
+                  y1="10"
+                  x2={10 + Math.cos((ang * Math.PI) / 180) * 8}
+                  y2={10 + Math.sin((ang * Math.PI) / 180) * 8}
+                  stroke={fw.col}
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              ))}
+              <circle cx="10" cy="10" r="1.8" fill="#FFFFFF" />
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Butterflies Flutter */}
+      {config.style === 'butterflies_flutter' && (
+        <div className="absolute inset-x-5 -top-2 flex items-center justify-between">
+          {['#C084FC', '#34D399', '#F472B6', '#38BDF8'].map((col, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 20 16"
+              className="w-4.5 h-3.5"
+              style={{
+                animation: `talgol-flower-bloom-sway ${(1.2 + idx * 0.18).toFixed(2)}s ease-in-out infinite`,
+                animationDelay: `${idx * 220}ms`,
+              }}
+            >
+              <ellipse cx="6.5" cy="7" rx="4.5" ry="5" fill={col} opacity="0.92" />
+              <ellipse cx="13.5" cy="7" rx="4.5" ry="5" fill={col} opacity="0.92" />
+              <rect x="9.2" y="3" width="1.6" height="9" rx="0.8" fill="#FFFFFF" />
+            </svg>
+          ))}
+        </div>
+      )}
+
+      {/* Music Spectrum Beat EQ */}
+      {config.style === 'music_spectrum' && (
+        <div className="absolute inset-x-4 -top-1.5 flex items-end justify-between h-3">
+          {Array.from({ length: 14 }).map((_, idx) => (
+            <span
+              key={idx}
+              className="w-1 rounded-full origin-bottom"
+              style={{
+                height: '10px',
+                backgroundColor: idx % 3 === 0 ? c1 : idx % 3 === 1 ? c2 : '#A855F7',
+                animation: `talgol-music-eq ${(0.55 + (idx % 4) * 0.14).toFixed(2)}s ease-in-out infinite`,
+                animationDelay: `${idx * 75}ms`,
               }}
             />
           ))}
@@ -504,6 +820,81 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
       )}
       {type === 'ink' && (
         <circle cx="62" cy="30" r="15" fill="#0F172A" opacity="0.32" />
+      )}
+      {type === 'petal_bloom' && (
+        <g>
+          {[0, 60, 120, 180, 240, 300].map((ang) => (
+            <ellipse
+              key={ang}
+              cx={62 + Math.cos((ang * Math.PI) / 180) * 14}
+              cy={30 + Math.sin((ang * Math.PI) / 180) * 14}
+              rx="4.2"
+              ry="2.5"
+              fill="#F472B6"
+              transform={`rotate(${ang} ${62 + Math.cos((ang * Math.PI) / 180) * 14} ${30 + Math.sin((ang * Math.PI) / 180) * 14})`}
+            />
+          ))}
+          <circle cx="62" cy="30" r="3.5" fill="#FACC15" />
+        </g>
+      )}
+      {type === 'neon_orbit' && (
+        <g>
+          <ellipse cx="62" cy="30" rx="22" ry="12" fill="none" stroke="#22D3EE" strokeWidth="2" strokeDasharray="5 3" />
+          <circle cx="84" cy="30" r="3" fill="#EC4899" />
+          <circle cx="40" cy="30" r="3" fill="#22D3EE" />
+        </g>
+      )}
+      {type === 'pixel_shatter' && (
+        <g>
+          <rect x="40" y="12" width="5" height="5" fill="#38BDF8" />
+          <rect x="78" y="14" width="5" height="5" fill="#A855F7" />
+          <rect x="44" y="42" width="5" height="5" fill="#10B981" />
+          <rect x="74" y="40" width="5" height="5" fill="#F59E0B" />
+        </g>
+      )}
+      {type === 'bubble_pop_fx' && (
+        <g stroke="#38BDF8" strokeWidth="1.5" fill="#E0F2FE" fillOpacity="0.45">
+          <circle cx="46" cy="18" r="5" />
+          <circle cx="78" cy="14" r="6" />
+          <circle cx="62" cy="46" r="4" />
+        </g>
+      )}
+      {type === 'starburst' && (
+        <g stroke="#FACC15" strokeWidth="2" strokeLinecap="round">
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((ang) => (
+            <line
+              key={ang}
+              x1={62 + Math.cos((ang * Math.PI) / 180) * 8}
+              y1={30 + Math.sin((ang * Math.PI) / 180) * 8}
+              x2={62 + Math.cos((ang * Math.PI) / 180) * 19}
+              y2={30 + Math.sin((ang * Math.PI) / 180) * 19}
+            />
+          ))}
+        </g>
+      )}
+      {type === 'aqua_splash' && (
+        <g fill="#0EA5E9" opacity="0.72">
+          <circle cx="44" cy="18" r="3.5" />
+          <circle cx="80" cy="20" r="4" />
+          <path d="M50,36 Q62,18 74,36" fill="none" stroke="#06B6D4" strokeWidth="2.4" />
+        </g>
+      )}
+      {type === 'plasma_arc' && (
+        <polyline
+          points="36,28 50,18 62,32 76,16 88,28"
+          fill="none"
+          stroke="#A855F7"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      )}
+      {type === 'prism_tile' && (
+        <polygon
+          points="62,12 82,30 62,48 42,30"
+          fill="none"
+          stroke="#EC4899"
+          strokeWidth="2"
+        />
       )}
     </svg>
   );
@@ -776,6 +1167,95 @@ export const ToolbarOutlineThumbnail: React.FC<{
           strokeWidth="3.8"
           strokeLinecap="round"
         />
+      )}
+
+      {styleId === 'stylish_animated' && (
+        <>
+          <path d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23" fill="none" stroke="#EC4899" strokeWidth="3.8" strokeLinecap="round" />
+          {[32, 70, 108].map((cx) => (
+            <polygon key={cx} points={`${cx},6 ${cx + 4},10 ${cx},14 ${cx - 4},10`} fill="#22D3EE" />
+          ))}
+        </>
+      )}
+
+      {styleId === 'water_flow' && (
+        <path
+          d="M10,15 Q26,7 42,13 T74,12 T106,12 T130,15"
+          fill="none"
+          stroke="#38BDF8"
+          strokeWidth="3.8"
+          strokeLinecap="round"
+        />
+      )}
+
+      {(styleId === 'flower_petals' || styleId === 'sakura_drift') && (
+        <>
+          <path d="M12,11 L128,11" stroke={styleId === 'sakura_drift' ? '#F9A8D4' : '#EC4899'} strokeWidth="3" strokeLinecap="round" />
+          {[30, 56, 84, 110].map((fx) => (
+            <g key={fx}>
+              <circle cx={fx} cy={10} r={4.5} fill={styleId === 'sakura_drift' ? '#FECDD3' : '#F472B6'} />
+              <circle cx={fx} cy={10} r={1.8} fill="#FDE047" />
+            </g>
+          ))}
+        </>
+      )}
+
+      {styleId === 'bird_flew' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#38BDF8" strokeWidth="3" strokeLinecap="round" />
+          <path d="M36,9 Q41,4 46,9 Q51,4 56,9" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M84,8 Q89,3 94,8 Q99,3 104,8" fill="none" stroke="#FDE047" strokeWidth="1.8" strokeLinecap="round" />
+        </>
+      )}
+
+      {styleId === 'fish_wavering' && (
+        <>
+          <path d="M12,11 Q42,8 70,11 T128,11" fill="none" stroke="#06B6D4" strokeWidth="3" strokeLinecap="round" />
+          <ellipse cx="52" cy="10" rx="6.5" ry="3.2" fill="#FB923C" />
+          <polygon points="41,7 46,10 41,13" fill="#FDE047" />
+          <ellipse cx="94" cy="10" rx="5.5" ry="2.8" fill="#38BDF8" />
+        </>
+      )}
+
+      {styleId === 'fireworks_spark' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#F43F5E" strokeWidth="3" strokeLinecap="round" />
+          {[38, 70, 102].map((fx, i) => (
+            <g key={fx} stroke={i === 1 ? '#FACC15' : i === 0 ? '#38BDF8' : '#FB7185'} strokeWidth="1.6">
+              <line x1={fx - 5} y1={5} x2={fx + 5} y2={15} />
+              <line x1={fx + 5} y1={5} x2={fx - 5} y2={15} />
+              <line x1={fx} y1={3} x2={fx} y2={17} />
+            </g>
+          ))}
+        </>
+      )}
+
+      {styleId === 'butterflies_flutter' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#C084FC" strokeWidth="3" strokeLinecap="round" />
+          {[42, 94].map((bx, i) => (
+            <g key={bx}>
+              <ellipse cx={bx - 3} cy={9} rx={3} ry={3.5} fill={i === 0 ? '#C084FC' : '#34D399'} />
+              <ellipse cx={bx + 3} cy={9} rx={3} ry={3.5} fill={i === 0 ? '#C084FC' : '#34D399'} />
+            </g>
+          ))}
+        </>
+      )}
+
+      {styleId === 'music_spectrum' && (
+        <>
+          {[20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100, 108, 116].map((mx, i) => (
+            <rect
+              key={mx}
+              x={mx}
+              y={11 - ((i % 4) + 2) * 1.5}
+              width={4}
+              height={((i % 4) + 2) * 1.5}
+              rx={1.5}
+              fill={i % 2 === 0 ? '#10B981' : '#38BDF8'}
+            />
+          ))}
+        </>
       )}
 
       {/* Toolbar dots */}
