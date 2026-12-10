@@ -7,6 +7,7 @@ import {
   ChevronUp,
   CopyPlus,
   Download,
+  GripHorizontal,
   Plus,
   Save,
   Star,
@@ -124,8 +125,19 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
   const [funcGroupFilter, setFuncGroupFilter] = useState<FunctionalPresetGroup | 'all'>('all');
   const [showFuncPalette, setShowFuncPalette] = useState(false);
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
+  const [dragState, setDragState] = useState<{
+    key: KeyboardKey;
+    sourceRowId: string;
+    sourceIndex: number;
+    x: number;
+    y: number;
+    width: number;
+  } | null>(null);
+  const [dropTarget, setDropTarget] = useState<{ rowId: string; index: number } | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
   const funcPaletteRef = useRef<HTMLDivElement | null>(null);
+  const overviewMatrixRef = useRef<HTMLDivElement | null>(null);
+  const suppressNextClickRef = useRef<boolean>(false);
 
   const editingLayout =
     state.layouts.find((l) => l.id === editingLayoutId) || state.layouts[0];
@@ -369,6 +381,180 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
         return { ...r, keys: copy };
       }),
     }));
+  };
+
+  const handleDropMoveKey = (
+    sourceRowId: string,
+    keyId: string,
+    targetRowId: string,
+    targetIndex: number
+  ) => {
+    let movedSuccessfully = false;
+    updateEditingLayout((lay) => {
+      const srcRow = lay.rows.find((r) => r.id === sourceRowId);
+      if (!srcRow) return lay;
+      const srcIdx = srcRow.keys.findIndex((k) => k.id === keyId);
+      if (srcIdx < 0) return lay;
+      const movingKey = srcRow.keys[srcIdx];
+
+      if (sourceRowId === targetRowId) {
+        const clamped = Math.max(0, Math.min(srcRow.keys.length, targetIndex));
+        const adjusted = srcIdx < clamped ? clamped - 1 : clamped;
+        if (adjusted === srcIdx) return lay;
+        const nextKeys = [...srcRow.keys];
+        nextKeys.splice(srcIdx, 1);
+        nextKeys.splice(adjusted, 0, movingKey);
+        movedSuccessfully = true;
+        return {
+          ...lay,
+          rows: lay.rows.map((r) => (r.id === sourceRowId ? { ...r, keys: nextKeys } : r)),
+        };
+      }
+
+      movedSuccessfully = true;
+      return {
+        ...lay,
+        rows: lay.rows.map((r) => {
+          if (r.id === sourceRowId) {
+            return { ...r, keys: r.keys.filter((k) => k.id !== keyId) };
+          }
+          if (r.id === targetRowId) {
+            const nextKeys = [...r.keys];
+            const clamped = Math.max(0, Math.min(nextKeys.length, targetIndex));
+            nextKeys.splice(clamped, 0, movingKey);
+            return { ...r, keys: nextKeys };
+          }
+          return r;
+        }),
+      };
+    });
+
+    if (movedSuccessfully) {
+      setSelectedRowId(targetRowId);
+      setSelectedKeyId(keyId);
+      onSelectKeyForSizing?.(keyId);
+      flashBanner('Moved key to new position');
+    }
+  };
+
+  const startKeyDragAttempt = (
+    e: React.PointerEvent<HTMLButtonElement>,
+    rowId: string,
+    keyObj: KeyboardKey,
+    keyIdx: number
+  ) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const btnRect = e.currentTarget.getBoundingClientRect();
+    let dragging = false;
+    let latestDrop: { rowId: string; index: number } | null = null;
+    let touchHoldReady = e.pointerType !== 'touch';
+    const holdTimer =
+      e.pointerType === 'touch'
+        ? window.setTimeout(() => {
+            touchHoldReady = true;
+          }, 135)
+        : null;
+
+    const computeDropTarget = (cx: number, cy: number): { rowId: string; index: number } | null => {
+      const matrixEl = overviewMatrixRef.current;
+      if (!matrixEl) return null;
+      const rowEls = Array.from(matrixEl.querySelectorAll<HTMLElement>('[data-layout-row-id]'));
+      if (rowEls.length === 0) return null;
+
+      let chosenRowEl = rowEls[0];
+      let bestDist = Infinity;
+      for (const el of rowEls) {
+        const r = el.getBoundingClientRect();
+        if (cy >= r.top && cy <= r.bottom) {
+          chosenRowEl = el;
+          bestDist = 0;
+          break;
+        }
+        const d = Math.min(Math.abs(cy - r.top), Math.abs(cy - r.bottom));
+        if (d < bestDist) {
+          bestDist = d;
+          chosenRowEl = el;
+        }
+      }
+
+      const rowIdAttr = chosenRowEl.getAttribute('data-layout-row-id');
+      if (!rowIdAttr) return null;
+
+      const keyEls = Array.from(chosenRowEl.querySelectorAll<HTMLElement>('[data-layout-key-idx]'));
+      if (keyEls.length === 0) {
+        return { rowId: rowIdAttr, index: 0 };
+      }
+
+      for (let i = 0; i < keyEls.length; i++) {
+        const kr = keyEls[i].getBoundingClientRect();
+        const midX = kr.left + kr.width / 2;
+        if (cx < midX) {
+          return { rowId: rowIdAttr, index: i };
+        }
+      }
+      return { rowId: rowIdAttr, index: keyEls.length };
+    };
+
+    const cleanup = () => {
+      if (holdTimer) window.clearTimeout(holdTimer);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      const dist = Math.hypot(dx, dy);
+
+      if (!dragging) {
+        if (!touchHoldReady && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+          cleanup();
+          return;
+        }
+        if (dist >= 6 && (touchHoldReady || Math.abs(dx) >= 8)) {
+          dragging = true;
+          suppressNextClickRef.current = true;
+          latestDrop = computeDropTarget(ev.clientX, ev.clientY);
+          setDropTarget(latestDrop);
+          setDragState({
+            key: keyObj,
+            sourceRowId: rowId,
+            sourceIndex: keyIdx,
+            x: ev.clientX,
+            y: ev.clientY,
+            width: Math.max(40, Math.min(96, btnRect.width)),
+          });
+        } else {
+          return;
+        }
+      }
+
+      if (dragging) {
+        ev.preventDefault();
+        latestDrop = computeDropTarget(ev.clientX, ev.clientY);
+        setDropTarget(latestDrop);
+        setDragState((prev) => (prev ? { ...prev, x: ev.clientX, y: ev.clientY } : null));
+      }
+    };
+
+    const onUp = () => {
+      cleanup();
+      if (dragging && latestDrop) {
+        handleDropMoveKey(rowId, keyObj.id, latestDrop.rowId, latestDrop.index);
+        window.setTimeout(() => {
+          suppressNextClickRef.current = false;
+        }, 60);
+      }
+      setDragState(null);
+      setDropTarget(null);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   };
 
   const handleDuplicateKey = (rowId: string, key: KeyboardKey) => {
@@ -732,16 +918,32 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
           </div>
         </div>
 
-        {/* Interactive Row & Key Picker Grid (Single-line per row, edge-to-edge fit) */}
-        <div className="bg-slate-900 rounded-2xl p-2 sm:p-3 space-y-2">
+        {/* Interactive Row & Key Picker Grid (Drag & Drop Any Key Anywhere + Single-Line Per Row) */}
+        <div
+          ref={overviewMatrixRef}
+          className="bg-slate-900 rounded-2xl p-2 sm:p-3 space-y-2 select-none"
+        >
+          <div className="flex items-center justify-between px-1 text-[11px] text-slate-400">
+            <span className="flex items-center gap-1.5">
+              <GripHorizontal className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+              <span>যেকোনো Key ড্র্যাগ (মোবাইলে হালকা চেপে টানুন) করে যেকোনো Row-এর যেকোনো স্থানে বসান</span>
+            </span>
+          </div>
+
           {editingLayout.rows.map((row, rowIdx) => {
             const isRowSelected = selectedRow?.id === row.id;
             const manyKeys = row.keys.length > 12;
+            const isTargetRow = dropTarget?.rowId === row.id;
             return (
               <div
                 key={row.id}
+                data-layout-row-id={row.id}
                 className={`rounded-xl p-1 sm:p-1.5 transition-colors ${
-                  isRowSelected ? 'bg-slate-800/90 ring-1 ring-teal-500/50' : 'bg-slate-800/40'
+                  isTargetRow
+                    ? 'bg-teal-950/50 ring-2 ring-teal-400/70'
+                    : isRowSelected
+                    ? 'bg-slate-800/90 ring-1 ring-teal-500/50'
+                    : 'bg-slate-800/40'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-400 px-1 mb-1.5 overflow-x-auto no-scrollbar">
@@ -791,42 +993,82 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                     manyKeys ? 'overflow-x-auto no-scrollbar' : ''
                   }`}
                 >
-                  {row.keys.map((key) => {
-                    const active = selectedKey?.id === key.id;
-                    const isFunctional = key.role && key.role !== 'char';
-                    return (
-                      <button
-                        key={key.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedRowId(row.id);
-                          setSelectedKeyId(key.id);
-                          onSelectKeyForSizing?.(key.id);
-                        }}
-                        style={{
-                          flex: manyKeys
-                            ? `${key.width ?? 1} 0 26px`
-                            : `${key.width ?? 1} 1 0%`,
-                        }}
-                        className={`h-9 sm:h-10 min-w-0 px-0.5 sm:px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all truncate flex items-center justify-center ${
-                          active
-                            ? 'bg-teal-600 text-white ring-2 ring-teal-300'
-                            : isFunctional
-                            ? 'bg-slate-600 text-amber-200 hover:bg-slate-500'
-                            : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
-                        }`}
-                      >
-                        <span className="truncate">
-                          {key.label || key.singlePress || 'Key'}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {row.keys.length === 0 ? (
+                    <div className="w-full h-9 rounded-lg border border-dashed border-slate-600 flex items-center justify-center text-[11px] text-slate-400">
+                      এখানে Key ড্র্যাগ করে ছাড়ুন
+                    </div>
+                  ) : (
+                    row.keys.map((key, keyIdx) => {
+                      const active = selectedKey?.id === key.id;
+                      const isFunctional = key.role && key.role !== 'char';
+                      const isBeingDragged = dragState?.key.id === key.id;
+                      const showInsertBefore =
+                        isTargetRow && dropTarget?.index === keyIdx;
+                      const showInsertAfterLast =
+                        isTargetRow &&
+                        keyIdx === row.keys.length - 1 &&
+                        (dropTarget?.index ?? -1) >= row.keys.length;
+
+                      return (
+                        <React.Fragment key={key.id}>
+                          {showInsertBefore && (
+                            <span className="w-1 h-9 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE] shrink-0" />
+                          )}
+                          <button
+                            type="button"
+                            data-layout-key-idx={keyIdx}
+                            onPointerDown={(e) => startKeyDragAttempt(e, row.id, key, keyIdx)}
+                            onClick={() => {
+                              if (suppressNextClickRef.current) return;
+                              setSelectedRowId(row.id);
+                              setSelectedKeyId(key.id);
+                              onSelectKeyForSizing?.(key.id);
+                            }}
+                            style={{
+                              flex: manyKeys
+                                ? `${key.width ?? 1} 0 26px`
+                                : `${key.width ?? 1} 1 0%`,
+                            }}
+                            className={`h-9 sm:h-10 min-w-0 px-0.5 sm:px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all truncate flex items-center justify-center cursor-grab active:cursor-grabbing ${
+                              isBeingDragged
+                                ? 'opacity-35 scale-95 ring-1 ring-cyan-400'
+                                : active
+                                ? 'bg-teal-600 text-white ring-2 ring-teal-300'
+                                : isFunctional
+                                ? 'bg-slate-600 text-amber-200 hover:bg-slate-500'
+                                : 'bg-slate-700 text-slate-100 hover:bg-slate-600'
+                            }`}
+                          >
+                            <span className="truncate">
+                              {key.label || key.singlePress || 'Key'}
+                            </span>
+                          </button>
+                          {showInsertAfterLast && (
+                            <span className="w-1 h-9 rounded-full bg-cyan-400 shadow-[0_0_8px_#22D3EE] shrink-0" />
+                          )}
+                        </React.Fragment>
+                      );
+                    })
+                  )}
                 </div>
               </div>
             );
           })}
         </div>
+
+        {/* Floating Drag Preview Ghost Pill */}
+        {dragState && (
+          <div
+            className="fixed z-50 pointer-events-none h-9 px-3 rounded-lg bg-teal-500 text-white text-xs font-bold shadow-2xl ring-2 ring-white/80 flex items-center justify-center -translate-x-1/2 -translate-y-1/2"
+            style={{
+              left: `${dragState.x}px`,
+              top: `${dragState.y}px`,
+              minWidth: `${dragState.width}px`,
+            }}
+          >
+            {dragState.key.label || dragState.key.singlePress || 'Key'}
+          </div>
+        )}
 
         {/* Real-Time Selected Key Width Slider & Numeric Input */}
         {selectedKey && (

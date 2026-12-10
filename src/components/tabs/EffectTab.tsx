@@ -472,6 +472,38 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               className="w-full accent-teal-600"
             />
           </label>
+
+          <label>
+            <span className="text-xs font-medium text-slate-700 block mb-1">
+              Desk Buddy Area Height ({sugCfg.buddyHeightPx ?? 38} px)
+            </span>
+            <input
+              type="range"
+              min={22}
+              max={80}
+              step={2}
+              value={sugCfg.buddyHeightPx ?? 38}
+              onChange={(e) =>
+                updateSuggestionCfg({ buddyHeightPx: Number(e.target.value) })
+              }
+              className="w-full accent-teal-600"
+            />
+          </label>
+
+          <button
+            type="button"
+            onClick={() =>
+              updateSuggestionCfg({ buddyDynamicMotion: !(sugCfg.buddyDynamicMotion !== false) })
+            }
+            className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+              sugCfg.buddyDynamicMotion !== false
+                ? 'border-teal-600 bg-teal-50 text-teal-800'
+                : 'border-slate-200 bg-white text-slate-700'
+            }`}
+          >
+            <span>Dynamic Typing Dance (টাইপ অ্যানিমেশন)</span>
+            <span>{sugCfg.buddyDynamicMotion !== false ? 'ON' : 'OFF'}</span>
+          </button>
         </div>
       </div>
 
@@ -847,7 +879,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </span>
               <input
                 type="range"
-                min={20}
+                min={0}
                 max={100}
                 step={5}
                 value={outlineCfg.glowIntensity}

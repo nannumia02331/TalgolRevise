@@ -272,6 +272,20 @@ export type ThemeVariantId =
   | 'kpop_sunny'
   | 'rose_hearts';
 
+export type KeyShapeType =
+  | 'standard'
+  | 'pill_round'
+  | 'rectangle'
+  | 'keycap_3d'
+  | 'soft_3d'
+  | 'typewriter'
+  | 'pixel_3d'
+  | 'cyber_tab'
+  | 'squircle_pro'
+  | 'chamfer_gem'
+  | 'floating_glass'
+  | 'neon_frame';
+
 export interface KeyboardTheme {
   id: string;
   name: string;
@@ -280,6 +294,7 @@ export interface KeyboardTheme {
   themeVariant?: ThemeVariantId;
   disableVariantStickers?: boolean;
   isFavorite: boolean;
+  keyShape?: KeyShapeType;
   defaultBackground: LayoutBackgroundConfig;
   perLayoutBackgrounds: Record<string, LayoutBackgroundConfig>; // keyed by layoutId or category
   keyStyle: KeyVisualStyle;
@@ -297,6 +312,7 @@ export interface SizeSettings {
   horizontalGapPx: number;
   verticalGapPx: number;
   suggestionBarHeightPx: number;
+  paddingTopPx?: number;
   marginBottomPx: number;
   marginLeftPx: number;
   marginRightPx: number;
@@ -340,7 +356,7 @@ export interface ToolbarOutlineConfig {
   style: ToolbarOutlineStyle;
   speed: number; // 0.5 to 2.5
   thicknessPx: number; // 2 to 8
-  glowIntensity: number; // 20 to 100
+  glowIntensity: number; // 0 to 100
   useCustomColors: boolean;
   primaryColor: string;
   secondaryColor: string;
@@ -370,6 +386,17 @@ export type PopupEffectType =
   | 'glass_pill'
   | 'neon_card'
   | 'none';
+
+export type PopupShapeStyle =
+  | 'auto'
+  | 'rectangle'
+  | 'large_rectangle'
+  | 'large_rounded'
+  | 'normal'
+  | 'pill_circle'
+  | 'teardrop_3d'
+  | 'glass_pill'
+  | 'neon_card';
 
 export type SuggestionBarVisualStyle =
   | 'theme_default'
@@ -410,6 +437,8 @@ export interface SuggestionBarConfig {
   buddyMoodReactive: boolean;
   buddyTapReactions: boolean;
   buddySizeScale: number;
+  buddyHeightPx?: number;
+  buddyDynamicMotion?: boolean;
 }
 
 export interface EffectSettings {
@@ -422,8 +451,11 @@ export interface EffectSettings {
   depth3dPx?: number;
   perspective3dPx?: number;
   popupEffect: PopupEffectType;
+  popupShapeStyle?: PopupShapeStyle;
   popupColor: string;
   popupScale: number;
+  popupImageUrl?: string;
+  popupImageScale?: KeyImageScaleType;
   swipeTrailEnabled: boolean;
   swipeTrailColor: string;
   swipeTrailStyle?: 'glow_line' | 'spark_dots' | 'ribbon';

@@ -20,64 +20,64 @@ export const TOOLBAR_OUTLINE_PRESETS: ToolbarOutlinePresetMeta[] = [
     id: 'aurora_silk',
     title: 'অরোরা সিল্ক রিম',
     subtitle: 'টুলবারের উপরের প্রান্ত জুড়ে প্রবাহিত নরম অরোরা আলো ও ক্রিস্টাল শিমার',
-    dotColor: '#22D3EE',
-    defaultPrimary: '#22D3EE',
-    defaultSecondary: '#EC4899',
+    dotColor: '#00F5D4',
+    defaultPrimary: '#00F5D4',
+    defaultSecondary: '#FF3D9A',
   },
   {
     id: 'liquid_fountain',
     title: 'তরল ঝরনা ও ঢেউ',
     subtitle: 'উপর থেকে ছিটকে পড়া নীল জলধারা ও ঢেউয়ের মতো প্রবাহিত বর্ডার',
-    dotColor: '#10B981',
-    defaultPrimary: '#38BDF8',
-    defaultSecondary: '#2DD4BF',
+    dotColor: '#00FF9C',
+    defaultPrimary: '#00D9FF',
+    defaultSecondary: '#00FFA3',
   },
   {
     id: 'molten_lava',
     title: 'গলিত লাভা ও শিখা',
     subtitle: 'উত্তপ্ত সোনালি-কমলা আগুনের শিখা ও ভাসমান ফুলকির বর্ডার',
-    dotColor: '#F97316',
-    defaultPrimary: '#F59E0B',
-    defaultSecondary: '#EF4444',
+    dotColor: '#FF6B00',
+    defaultPrimary: '#FFB800',
+    defaultSecondary: '#FF2E00',
   },
   {
     id: 'desk_buddy_rim',
     title: 'ডেস্ক বাডি',
     subtitle: 'গ্লোয়িং নিয়ন রিমের ওপর হাঁটাচলা ও লাফানো কিউট ডেস্ক বাডি',
-    dotColor: '#06B6D4',
-    defaultPrimary: '#22D3EE',
-    defaultSecondary: '#A855F7',
+    dotColor: '#00E5FF',
+    defaultPrimary: '#00E5FF',
+    defaultSecondary: '#C026D3',
   },
   {
     id: 'electric_lightning',
     title: 'ইলেকট্রিক লাইটনিং',
     subtitle: 'বজ্রবিদ্যুতের নীল-বেগুনি ঝলকানি ও প্লাজমা স্পার্ক',
-    dotColor: '#60A5FA',
-    defaultPrimary: '#3B82F6',
-    defaultSecondary: '#C084FC',
+    dotColor: '#38BDF8',
+    defaultPrimary: '#2563EB',
+    defaultSecondary: '#E879F9',
   },
   {
     id: 'starlight_meteors',
     title: 'উল্কা ও স্টারলাইট',
     subtitle: 'রাতের আকাশের মতো চলমান উল্কা ও জ্বলজ্বলে তারার শিমার',
-    dotColor: '#A78BFA',
-    defaultPrimary: '#818CF8',
-    defaultSecondary: '#FDE68A',
+    dotColor: '#A855F7',
+    defaultPrimary: '#6366F1',
+    defaultSecondary: '#FDE047',
   },
   {
     id: 'cyber_pulse_rim',
     title: 'সাইবার নিয়ন পালস',
     subtitle: 'দ্রুতগতির ডুয়াল লেজার ট্রেস ও নিয়ন-পিসিবির আলো',
-    dotColor: '#EC4899',
-    defaultPrimary: '#F43F5E',
-    defaultSecondary: '#22D3EE',
+    dotColor: '#FF2E93',
+    defaultPrimary: '#FF2E93',
+    defaultSecondary: '#00F0FF',
   },
   {
     id: 'royal_gold_rim',
     title: 'রয়্যাল গোল্ড শিমার',
     subtitle: 'রাজকীয় তরল সোনা ও ক্রিস্টাল শাইন বর্ডার',
-    dotColor: '#FBBF24',
-    defaultPrimary: '#FBBF24',
+    dotColor: '#FACC15',
+    defaultPrimary: '#F59E0B',
     defaultSecondary: '#FEF08A',
   },
 ];
@@ -100,7 +100,8 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
   const c1 = config.useCustomColors ? config.primaryColor : preset.defaultPrimary;
   const c2 = config.useCustomColors ? config.secondaryColor : preset.defaultSecondary;
   const thickness = Math.max(2, Math.min(8, config.thicknessPx || 3));
-  const glowRatio = Math.max(0.2, Math.min(1, (config.glowIntensity ?? 78) / 100));
+  const glowRatio = Math.max(0, Math.min(1, (config.glowIntensity ?? 78) / 100));
+  const hasGlow = glowRatio > 0.01;
   const speedDur = Math.max(0.9, 4.2 / Math.max(0.4, config.speed || 1.2));
 
   const radiusClass =
@@ -112,16 +113,18 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
 
   const gradientStr =
     config.style === 'aurora_silk' && !config.useCustomColors
-      ? 'linear-gradient(90deg, #22D3EE, #38BDF8, #818CF8, #EC4899, #FACC15, #34D399, #22D3EE)'
+      ? 'linear-gradient(90deg, #00F5D4, #00BBF9, #7C3AED, #FF2E93, #FFE600, #00FF87, #00F5D4)'
       : config.style === 'molten_lava' && !config.useCustomColors
-      ? 'linear-gradient(90deg, #EA580C, #F59E0B, #FEF08A, #F97316, #DC2626, #F59E0B)'
+      ? 'linear-gradient(90deg, #FF3D00, #FF9100, #FFEE00, #FF6D00, #FF1744, #FF9100)'
       : config.style === 'liquid_fountain' && !config.useCustomColors
-      ? 'linear-gradient(90deg, #0284C7, #38BDF8, #67E8F9, #2DD4BF, #0EA5E9, #38BDF8)'
+      ? 'linear-gradient(90deg, #0099FF, #00E5FF, #72F7FF, #00FFA3, #00B4D8, #00E5FF)'
       : config.style === 'royal_gold_rim' && !config.useCustomColors
-      ? 'linear-gradient(90deg, #B45309, #F59E0B, #FEF08A, #FBBF24, #D97706, #FEF08A)'
-      : `linear-gradient(90deg, ${c1}, ${c2}, #FFFFFF, ${c1}, ${c2})`;
+      ? 'linear-gradient(90deg, #D97706, #FFB800, #FFF3B0, #FACC15, #B45309, #FFF3B0)'
+      : config.style === 'cyber_pulse_rim' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #FF007F, #FF55B8, #00F0FF, #7000FF, #FF007F)'
+      : `linear-gradient(90deg, ${c1}, ${c2}, ${c1}, ${c2})`;
 
-  const glowSpread = Math.round((8 + thickness * 2.2) * glowRatio);
+  const glowSpread = Math.round((8 + thickness * 2.4) * glowRatio);
 
   return (
     <div
@@ -129,7 +132,7 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
       style={{ height: `${Math.max(26, thickness + 20)}px` }}
       aria-hidden="true"
     >
-      {/* Main Top Rim Strip (Clipped to Top Contour) */}
+      {/* Main Top Rim Strip (Crisp & Vivid Contour) */}
       <div
         className={`absolute inset-x-0 top-0 overflow-hidden ${radiusClass}`}
         style={{ height: `${Math.max(18, thickness + 12)}px` }}
@@ -139,20 +142,25 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
           style={{
             height: `${thickness}px`,
             backgroundImage: gradientStr,
-            backgroundSize: '260% 100%',
+            backgroundSize: '240% 100%',
             animation: `talgol-border-flow ${speedDur.toFixed(2)}s linear infinite`,
-            boxShadow: `0 0 ${glowSpread}px ${c1}, 0 2px ${Math.round(glowSpread * 0.8)}px ${c2}`,
-            opacity: 0.96,
+            boxShadow: hasGlow
+              ? `0 0 ${glowSpread}px ${c1}, 0 2px ${Math.round(glowSpread * 0.85)}px ${c2}`
+              : 'none',
+            filter: 'saturate(1.22) contrast(1.12)',
+            opacity: 1,
           }}
         />
-        {/* Soft Downward Light Wash */}
-        <div
-          className="w-full h-3.5"
-          style={{
-            background: `linear-gradient(180deg, ${c1}38 0%, transparent 100%)`,
-            opacity: glowRatio,
-          }}
-        />
+        {/* Soft Downward Light Wash (0 opacity when Glow is 0%) */}
+        {hasGlow && (
+          <div
+            className="w-full h-3.5"
+            style={{
+              background: `linear-gradient(180deg, ${c1}52 0%, transparent 100%)`,
+              opacity: glowRatio,
+            }}
+          />
+        )}
 
         {/* Cyber / Starlight Racing Streak */}
         {(config.style === 'starlight_meteors' ||
@@ -163,7 +171,7 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
             style={{
               height: `${thickness}px`,
               background: `linear-gradient(90deg, transparent, #FFFFFF, ${c2}, transparent)`,
-              filter: `drop-shadow(0 0 6px ${c2})`,
+              filter: hasGlow ? `drop-shadow(0 0 ${Math.max(2, Math.round(7 * glowRatio))}px ${c2})` : undefined,
               animation: `talgol-meteor-streak ${(speedDur * 0.85).toFixed(2)}s ease-in-out infinite`,
             }}
           />
@@ -183,7 +191,7 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
               points="0,2 34,2 42,6 54,1 74,2 112,2 122,7 132,1 168,2 208,2 218,6 229,1 264,2 276,5 288,1 320,2"
               fill="none"
               stroke="#E0F2FE"
-              strokeWidth="1.8"
+              strokeWidth="2"
               strokeLinecap="round"
             />
           </svg>
@@ -193,10 +201,12 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
       {/* Liquid Fountain Center Spout + Spraying Droplets */}
       {config.style === 'liquid_fountain' && (
         <div className="absolute left-1/2 -top-1 -translate-x-1/2 flex items-center justify-center">
-          <span
-            className="w-4 h-2.5 rounded-full blur-[2px]"
-            style={{ backgroundColor: c2, opacity: glowRatio }}
-          />
+          {hasGlow && (
+            <span
+              className="w-4 h-2.5 rounded-full blur-[2px]"
+              style={{ backgroundColor: c2, opacity: glowRatio }}
+            />
+          )}
           {[
             { fx: '-18px', fy: '-12px', d: '0ms', col: c1 },
             { fx: '-10px', fy: '-15px', d: '160ms', col: '#E0F2FE' },
@@ -212,7 +222,7 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
               style={
                 {
                   backgroundColor: drop.col,
-                  boxShadow: `0 0 6px ${drop.col}`,
+                  boxShadow: hasGlow ? `0 0 ${Math.round(7 * glowRatio)}px ${drop.col}` : 'none',
                   '--fx': drop.fx,
                   '--fy': drop.fy,
                   animation: `talgol-fountain-spray ${Math.max(0.75, speedDur * 0.42).toFixed(2)}s ease-out infinite`,
@@ -236,18 +246,18 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
                   transformOrigin: 'bottom center',
                   animation: `talgol-lava-flame-tongue ${(0.75 + (idx % 3) * 0.18).toFixed(2)}s ease-in-out infinite`,
                   animationDelay: `${idx * 110}ms`,
-                  filter: `drop-shadow(0 0 5px ${c1})`,
+                  filter: hasGlow ? `drop-shadow(0 0 ${Math.round(6 * glowRatio)}px ${c1})` : undefined,
                 }}
               >
                 <path
                   d="M2,14 Q5,5 10,1 Q15,6 18,14 Z"
                   fill={c1}
-                  opacity={0.92}
+                  opacity={0.96}
                 />
                 <path
                   d="M6,14 Q8,8 10,4 Q12,8 14,14 Z"
-                  fill="#FEF08A"
-                  opacity={0.95}
+                  fill="#FFF066"
+                  opacity={0.98}
                 />
               </svg>
               {idx % 2 === 0 && (
@@ -255,8 +265,8 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
                   className="absolute -top-1 w-1 h-1 rounded-full"
                   style={
                     {
-                      backgroundColor: '#FEF08A',
-                      boxShadow: `0 0 5px ${c2}`,
+                      backgroundColor: '#FFF066',
+                      boxShadow: hasGlow ? `0 0 ${Math.round(6 * glowRatio)}px ${c2}` : 'none',
                       '--ex': idx % 4 === 0 ? '-6px' : '6px',
                       animation: `talgol-lava-ember ${Math.max(0.8, speedDur * 0.48).toFixed(2)}s ease-out infinite`,
                       animationDelay: `${idx * 140}ms`,
@@ -277,7 +287,7 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
               key={idx}
               className="w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse"
               style={{
-                boxShadow: `0 0 6px ${c2}`,
+                boxShadow: hasGlow ? `0 0 ${Math.round(7 * glowRatio)}px ${c2}` : 'none',
                 animationDelay: `${idx * 240}ms`,
               }}
             />
@@ -576,17 +586,17 @@ export const ToolbarOutlineThumbnail: React.FC<{
         <>
           <defs>
             <linearGradient id="thumbAurora" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#22D3EE" />
-              <stop offset="35%" stopColor="#818CF8" />
-              <stop offset="70%" stopColor="#EC4899" />
-              <stop offset="100%" stopColor="#34D399" />
+              <stop offset="0%" stopColor="#00F5D4" />
+              <stop offset="35%" stopColor="#7C3AED" />
+              <stop offset="70%" stopColor="#FF2E93" />
+              <stop offset="100%" stopColor="#00FF87" />
             </linearGradient>
           </defs>
           <path
             d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
             fill="none"
             stroke="url(#thumbAurora)"
-            strokeWidth="3.5"
+            strokeWidth="4"
             strokeLinecap="round"
           />
         </>
@@ -597,14 +607,14 @@ export const ToolbarOutlineThumbnail: React.FC<{
           <path
             d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
             fill="none"
-            stroke="#38BDF8"
-            strokeWidth="3"
+            stroke="#00E5FF"
+            strokeWidth="3.6"
             strokeLinecap="round"
           />
-          <path d="M56,10 Q64,3 70,9 Q76,3 84,10" fill="none" stroke="#E0F2FE" strokeWidth="1.8" />
-          <circle cx="70" cy="6" r="2" fill="#E0F2FE" />
-          <circle cx="60" cy="7" r="1.4" fill="#2DD4BF" />
-          <circle cx="80" cy="7" r="1.4" fill="#2DD4BF" />
+          <path d="M56,10 Q64,3 70,9 Q76,3 84,10" fill="none" stroke="#FFFFFF" strokeWidth="2" />
+          <circle cx="70" cy="6" r="2.2" fill="#E0F2FE" />
+          <circle cx="60" cy="7" r="1.6" fill="#00FFA3" />
+          <circle cx="80" cy="7" r="1.6" fill="#00FFA3" />
         </>
       )}
 
@@ -613,15 +623,15 @@ export const ToolbarOutlineThumbnail: React.FC<{
           <path
             d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
             fill="none"
-            stroke="#F97316"
-            strokeWidth="3.2"
+            stroke="#FF5500"
+            strokeWidth="3.8"
             strokeLinecap="round"
           />
           {[24, 44, 68, 92, 114].map((fx) => (
             <path
               key={fx}
               d={`M${fx - 5},10 Q${fx},2 ${fx + 5},10 Z`}
-              fill="#FACC15"
+              fill="#FFE600"
             />
           ))}
         </>
@@ -632,8 +642,8 @@ export const ToolbarOutlineThumbnail: React.FC<{
           <path
             d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
             fill="none"
-            stroke="#22D3EE"
-            strokeWidth="2.8"
+            stroke="#00E5FF"
+            strokeWidth="3.5"
             strokeLinecap="round"
           />
           {/* Cute Mini Buddy Perched on Top Center */}
@@ -649,25 +659,25 @@ export const ToolbarOutlineThumbnail: React.FC<{
         <polyline
           points="10,22 14,11 40,11 46,15 54,8 78,11 86,6 94,12 126,11 130,22"
           fill="none"
-          stroke="#60A5FA"
-          strokeWidth="2.5"
+          stroke="#38BDF8"
+          strokeWidth="3.2"
           strokeLinecap="round"
         />
       )}
 
       {styleId === 'starlight_meteors' && (
         <>
-          <path d="M12,11 L128,11" stroke="#6366F1" strokeWidth="2.5" strokeLinecap="round" />
-          <line x1="76" y1="11" x2="104" y2="11" stroke="#FEF08A" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="34" cy="9" r="1.5" fill="#FDE68A" />
-          <circle cx="106" cy="11" r="2" fill="#FFFFFF" />
+          <path d="M12,11 L128,11" stroke="#818CF8" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="76" y1="11" x2="104" y2="11" stroke="#FDE047" strokeWidth="3.6" strokeLinecap="round" />
+          <circle cx="34" cy="9" r="1.8" fill="#FDE047" />
+          <circle cx="106" cy="11" r="2.2" fill="#FFFFFF" />
         </>
       )}
 
       {styleId === 'cyber_pulse_rim' && (
         <>
-          <path d="M12,11 L70,11" stroke="#EC4899" strokeWidth="3" strokeLinecap="round" />
-          <path d="M70,11 L128,11" stroke="#22D3EE" strokeWidth="3" strokeLinecap="round" />
+          <path d="M12,11 L70,11" stroke="#FF2E93" strokeWidth="3.6" strokeLinecap="round" />
+          <path d="M70,11 L128,11" stroke="#00F0FF" strokeWidth="3.6" strokeLinecap="round" />
         </>
       )}
 
@@ -675,8 +685,8 @@ export const ToolbarOutlineThumbnail: React.FC<{
         <path
           d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
           fill="none"
-          stroke="#FBBF24"
-          strokeWidth="3.2"
+          stroke="#FACC15"
+          strokeWidth="3.8"
           strokeLinecap="round"
         />
       )}

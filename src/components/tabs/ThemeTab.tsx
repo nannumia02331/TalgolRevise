@@ -20,6 +20,7 @@ import {
   BackgroundMediaType,
   KeyboardLayout,
   KeyboardTheme,
+  KeyShapeType,
   KeyVisualStyle,
   LayoutBackgroundConfig,
   LiveWallpaperPreset,
@@ -36,10 +37,12 @@ import {
   resolveKeyFontFamily,
 } from '../../utils/fontManager';
 import { getKeyImageObjectStyle, KEY_IMAGE_SCALE_OPTIONS } from '../../utils/keyImageScale';
+import { getKeyShapeStylePatch } from '../../utils/keyShapes';
 import { parseExternalPlayStoreTheme } from '../../utils/playStoreThemeBridge';
 import { downloadJsonFile, fileToDataUrl } from '../../utils/storage';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
 import { getThemeVariantKeyOverride, sampleNeonSpectrum, SchemeMotifStickerSvg } from '../ThemeVariantRenderers';
+import { KeyShapeAndPopupSection } from './KeyShapeAndPopupSection';
 
 interface ThemeTabProps {
   state: TalGolState;
@@ -1112,6 +1115,34 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
           </div>
         </div>
 
+        {/* 1B. Key Shape Gallery, Corner Radius & Popup / Sub-key Shapes + Popup Image */}
+        <div className="pt-4 border-t border-slate-100">
+          <KeyShapeAndPopupSection
+            state={state}
+            activeTheme={activeTheme}
+            onSelectKeyShape={(shape: KeyShapeType, recommendedRadius: number) =>
+              mutateLiveTheme((t) => ({
+                ...t,
+                keyShape: shape,
+                keyStyle: {
+                  ...t.keyStyle,
+                  cornerRadius: recommendedRadius,
+                },
+              }))
+            }
+            onChangeCornerRadius={(radius: number) =>
+              mutateLiveTheme((t) => ({
+                ...t,
+                keyStyle: {
+                  ...t.keyStyle,
+                  cornerRadius: radius,
+                },
+              }))
+            }
+            onUpdateState={onUpdateState}
+          />
+        </div>
+
         {/* 2. Interactive Per-Key Independent Styling & Modern Key Design */}
         <div className="space-y-4 pt-4 border-t border-slate-100">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1255,6 +1286,13 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                       Boolean(merged.keyImageUrl),
                       false
                     );
+                    const shapePatch = getKeyShapeStylePatch(
+                      activeTheme.keyShape,
+                      merged,
+                      activeTheme.accentColor,
+                      k,
+                      false
+                    );
 
                     return (
                       <button
@@ -1265,7 +1303,8 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                           flex: `${k.width ?? 1} 1 0%`,
                           backgroundColor: tileBg,
                           color: tileFg,
-                          borderRadius: `${Math.min(14, merged.cornerRadius)}px`,
+                          borderRadius: shapePatch.borderRadius,
+                          clipPath: shapePatch.clipPath,
                           fontFamily: resolveKeyFontFamily(merged, state.customFonts),
                           fontWeight: merged.fontWeight ?? 600,
                           fontSize: `${Math.max(10, Math.min(18, Math.round((merged.fontSize || 16) * 0.78)))}px`,
@@ -1273,7 +1312,8 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                           opacity: merged.opacity ?? 1,
                           border: merged.borderWidth
                             ? `${merged.borderWidth}px solid ${merged.borderColor || 'rgba(255,255,255,0.25)'}`
-                            : undefined,
+                            : shapePatch.borderOverride,
+                          boxShadow: shapePatch.boxShadowExtra,
                           ...parseCustomCss(merged.customCss),
                           ...(variantTile?.stylePatch ?? {}),
                         }}

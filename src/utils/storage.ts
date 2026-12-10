@@ -164,6 +164,7 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
     size: {
       ...INITIAL_TALGOL_STATE.size,
       ...(partial.size ?? {}),
+      paddingTopPx: partial.size?.paddingTopPx ?? INITIAL_TALGOL_STATE.size.paddingTopPx,
     },
     effect: {
       ...INITIAL_TALGOL_STATE.effect,
@@ -172,6 +173,8 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         partial.effect?.pressEffectEnabled ?? INITIAL_TALGOL_STATE.effect.pressEffectEnabled,
       keyboardTopShape:
         partial.effect?.keyboardTopShape ?? INITIAL_TALGOL_STATE.effect.keyboardTopShape,
+      popupShapeStyle:
+        partial.effect?.popupShapeStyle ?? INITIAL_TALGOL_STATE.effect.popupShapeStyle,
       toolbarOutline: {
         ...INITIAL_TALGOL_STATE.effect.toolbarOutline!,
         ...(partial.effect?.toolbarOutline ?? {}),

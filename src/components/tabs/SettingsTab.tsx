@@ -4,6 +4,7 @@ import { LayoutCategory, TalGolState } from '../../types/keyboard';
 import { isRunningInsideAndroidApk } from '../../utils/androidBridge';
 import { ExtraRowsSettingsSection } from './ExtraRowsSettingsSection';
 import { KeyboardGestureSection } from './KeyboardGestureSection';
+import { PaddingSettingsSection } from './PaddingSettingsSection';
 import { SuggestionBarOrderAndEmojiSection } from './SuggestionBarOrderAndEmojiSection';
 import { TransitionSettingsSection } from './TransitionSettingsSection';
 
@@ -228,6 +229,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
       {/* Keyboard Show & Layout Switch Transitions + Transition Sounds */}
       <TransitionSettingsSection state={state} onUpdateState={onUpdateState} />
+
+      {/* Keyboard Padding Controls (Top, Bottom, Left, Right) */}
+      <PaddingSettingsSection state={state} onUpdateState={onUpdateState} />
 
       {/* Suggestion Bar Icon Order & Emoji Font Engine */}
       <SuggestionBarOrderAndEmojiSection state={state} onUpdateState={onUpdateState} />

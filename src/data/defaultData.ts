@@ -2226,6 +2226,8 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
   buddyMoodReactive: true,
   buddyTapReactions: true,
   buddySizeScale: 1,
+  buddyHeightPx: 38,
+  buddyDynamicMotion: true,
 };
 
 export const DEFAULT_TOOLBAR_OUTLINE_CONFIG: ToolbarOutlineConfig = {
@@ -2316,6 +2318,7 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     horizontalGapPx: 4,
     verticalGapPx: 6,
     suggestionBarHeightPx: 44,
+    paddingTopPx: 4,
     marginBottomPx: 8,
     marginLeftPx: 4,
     marginRightPx: 4,
@@ -2331,8 +2334,11 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     depth3dPx: 4,
     perspective3dPx: 750,
     popupEffect: 'bubble',
+    popupShapeStyle: 'auto',
     popupColor: '#0D9488',
     popupScale: 1.25,
+    popupImageUrl: undefined,
+    popupImageScale: 'center_crop',
     swipeTrailEnabled: true,
     swipeTrailColor: '#14B8A6',
     swipeTrailStyle: 'glow_line',

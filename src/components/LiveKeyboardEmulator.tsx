@@ -66,6 +66,11 @@ import {
 } from '../utils/fontManager';
 import { getKeyImageObjectStyle } from '../utils/keyImageScale';
 import {
+  getKeyShapeStylePatch,
+  getPopupPresentationConfig,
+  resolveEffectivePopupShape,
+} from '../utils/keyShapes';
+import {
   playBuiltInSound,
   playKeySound,
   playTransitionSound,
@@ -2606,6 +2611,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     width: `${floatingRect.width}px`,
                   }
                 : {}),
+              paddingTop: `${state.size.paddingTopPx ?? 0}px`,
               paddingBottom: `${state.size.marginBottomPx}px`,
               paddingLeft: `${state.size.marginLeftPx}px`,
               paddingRight: `${state.size.marginRightPx}px`,
@@ -2783,6 +2789,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       mood={buddyMood}
                       moodReactive={sugCfg.buddyMoodReactive}
                       tapReactions={sugCfg.buddyTapReactions}
+                      dynamicMotion={sugCfg.buddyDynamicMotion !== false}
                       scale={Math.min(1.05, sugCfg.buddySizeScale * 0.86)}
                       trigger={buddyTrigger}
                       headLookBias={owlLookBias}
@@ -2791,11 +2798,17 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   </div>
                 ) : null;
 
+              const buddyAreaH = Math.max(22, Math.min(84, sugCfg.buddyHeightPx ?? 38));
+              const buddyLiftBottom = Math.max(0, Math.round((buddyAreaH - 36) * 0.45));
+
               return (
               <>
                 {buddyEnabled && sugCfg.buddyPlacement === 'above' && (
                   <div
-                    style={{ height: `${Math.round(36 * Math.max(0.85, sugCfg.buddySizeScale))}px` }}
+                    style={{
+                      height: `${Math.round(buddyAreaH * Math.max(0.85, sugCfg.buddySizeScale))}px`,
+                      paddingBottom: `${buddyLiftBottom}px`,
+                    }}
                     className={`relative z-20 flex items-end px-3 pointer-events-none overflow-visible ${buddyAlignClass}`}
                   >
                     <div className="pointer-events-auto">
@@ -2805,6 +2818,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         mood={buddyMood}
                         moodReactive={sugCfg.buddyMoodReactive}
                         tapReactions={sugCfg.buddyTapReactions}
+                        dynamicMotion={sugCfg.buddyDynamicMotion !== false}
                         scale={sugCfg.buddySizeScale}
                         trigger={buddyTrigger}
                         headLookBias={owlLookBias}
@@ -4234,12 +4248,23 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     const extraH = perKeyStyle?.horizontalGapOverride ?? 0;
                     const extraV = perKeyStyle?.verticalGapOverride ?? 0;
 
+                    // Key Shape Resolution & Box Depth
+                    const keyShapePatch = getKeyShapeStylePatch(
+                      activeTheme.keyShape,
+                      mergedKeyStyle,
+                      activeTheme.accentColor,
+                      key,
+                      isPressed
+                    );
+
                     // 3D & Press Animation Classes & Transforms
-                    const depth3d =
+                    const baseDepth3d =
                       mergedKeyStyle.keyDepth3dPx ??
                       (state.effect.effect3d && state.effect.effect3d !== 'none'
                         ? state.effect.depth3dPx ?? 4
                         : 0);
+                    const depth3d =
+                      baseDepth3d > 0 ? baseDepth3d : keyShapePatch.extraDepthPx ?? 0;
                     const depthColor =
                       mergedKeyStyle.keyDepthColor || mergedKeyStyle.shadowColor || '#020617';
 
@@ -4286,12 +4311,20 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     const boxShadowParts = [
                       `0 2px ${mergedKeyStyle.shadowRadius}px ${mergedKeyStyle.shadowColor}`,
                     ];
-                    if (depth3d > 0 && (state.effect.effect3d !== 'none' || mergedKeyStyle.keyDepth3dPx)) {
+                    if (
+                      depth3d > 0 &&
+                      (state.effect.effect3d !== 'none' ||
+                        mergedKeyStyle.keyDepth3dPx ||
+                        keyShapePatch.extraDepthPx)
+                    ) {
                       const pressedDepth = isPressed ? 1 : depth3d;
                       boxShadowParts.push(`0 ${pressedDepth}px 0 ${depthColor}`);
                     }
                     if (mergedKeyStyle.glossy) {
                       boxShadowParts.push('inset 0 1px 0 rgba(255,255,255,0.42)');
+                    }
+                    if (keyShapePatch.boxShadowExtra) {
+                      boxShadowParts.push(keyShapePatch.boxShadowExtra);
                     }
 
                     const variantOverride = getThemeVariantKeyOverride(
@@ -4304,17 +4337,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       isShiftOn
                     );
 
-                    // Popup Style Class
-                    const popupShapeClass =
-                      state.effect.popupEffect === 'teardrop_3d'
-                        ? 'rounded-t-full rounded-b-lg shadow-2xl border border-white/30'
-                        : state.effect.popupEffect === 'glass_pill'
-                        ? 'rounded-2xl backdrop-blur-md border border-white/35 shadow-xl'
-                        : state.effect.popupEffect === 'neon_card'
-                        ? 'rounded-xl ring-2 ring-white/70 shadow-2xl'
-                        : state.effect.popupEffect === 'slide_up'
-                        ? 'rounded-lg -translate-y-1 shadow-md'
-                        : 'rounded-xl shadow-lg';
+                    // Popup Shape Style & Background Image Config
+                    const effectivePopupShape = resolveEffectivePopupShape(
+                      state.effect.popupShapeStyle,
+                      activeTheme.keyShape,
+                      state.effect.popupEffect
+                    );
+                    const popupCfg = getPopupPresentationConfig(
+                      effectivePopupShape,
+                      state.effect.popupColor,
+                      state.effect.popupScale,
+                      activeTheme.accentColor,
+                      Boolean(state.effect.popupImageUrl)
+                    );
 
                     return (
                       <div
@@ -4341,19 +4376,27 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         {/* Key Press Floating Popup Preview */}
                         {popupKey?.id === key.id && (
                           <div
-                            className={`absolute -top-12 left-1/2 -translate-x-1/2 z-30 min-w-[40px] h-10 px-2.5 text-white font-bold flex items-center justify-center pointer-events-none transition-transform ${popupShapeClass}`}
+                            className={`absolute ${popupCfg.positionClass} z-30 text-white font-bold flex items-center justify-center pointer-events-none transition-transform overflow-hidden ${popupCfg.shapeClass}`}
                             style={{
-                              backgroundColor:
-                                state.effect.popupEffect === 'glass_pill'
-                                  ? 'rgba(15, 23, 42, 0.72)'
-                                  : state.effect.popupColor,
-                              transform: `translateX(-50%) scale(${state.effect.popupScale})`,
+                              ...popupCfg.inlineStyle,
                               fontFamily: resolveKeyFontFamily(mergedKeyStyle, state.customFonts),
                               fontSize: `${finalFont + 4}px`,
                               fontWeight: mergedKeyStyle.fontWeight ?? 700,
                             }}
                           >
-                            {popupKey.label}
+                            {state.effect.popupImageUrl && (
+                              <span className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none z-0">
+                                <img
+                                  src={state.effect.popupImageUrl}
+                                  alt=""
+                                  style={getKeyImageObjectStyle(state.effect.popupImageScale)}
+                                  className="w-full h-full pointer-events-none select-none"
+                                />
+                              </span>
+                            )}
+                            <span className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
+                              {popupKey.label}
+                            </span>
                           </div>
                         )}
 
@@ -4384,7 +4427,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             height: `${finalHeight}px`,
                             backgroundColor: bg,
                             color: fg,
-                            borderRadius: `${mergedKeyStyle.cornerRadius}px`,
+                            borderRadius: keyShapePatch.borderRadius,
+                            clipPath: keyShapePatch.clipPath,
                             fontFamily: resolveKeyFontFamily(mergedKeyStyle, state.customFonts),
                             fontSize: isExtraEditRow
                               ? `${Math.max(11, Math.min(13, finalFont - 2))}px`
@@ -4398,7 +4442,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               ? `${mergedKeyStyle.borderWidth}px solid ${
                                   mergedKeyStyle.borderColor || 'rgba(255,255,255,0.2)'
                                 }`
-                              : undefined,
+                              : keyShapePatch.borderOverride,
                             backdropFilter: mergedKeyStyle.backdropBlurPx
                               ? `blur(${mergedKeyStyle.backdropBlurPx}px)`
                               : undefined,

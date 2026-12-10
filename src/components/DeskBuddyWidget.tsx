@@ -18,6 +18,7 @@ interface DeskBuddyWidgetProps {
   mood: DeskBuddyMood;
   moodReactive: boolean;
   tapReactions: boolean;
+  dynamicMotion?: boolean;
   scale?: number;
   trigger?: BuddyActionTrigger;
   headLookBias?: number; // -1 to 1 horizontal glance
@@ -120,34 +121,71 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   mood,
   moodReactive,
   tapReactions,
+  dynamicMotion = true,
   scale = 1,
   trigger,
   headLookBias = 0,
   compact = false,
 }) => {
   const [tapHearts, setTapHearts] = useState<Array<{ id: number; x: number; emoji: string }>>([]);
+  const [typingPops, setTypingPops] = useState<Array<{ id: number; x: number; symbol: string }>>([]);
   const [bubbleText, setBubbleText] = useState<string | null>(null);
   const [jumping, setJumping] = useState(false);
   const [rolling, setRolling] = useState(false);
   const [flameBurst, setFlameBurst] = useState(false);
   const [wingFlap, setWingFlap] = useState(false);
   const [waving, setWaving] = useState(false);
+  const [typingBeat, setTypingBeat] = useState(0);
+  const [typingMotionIdx, setTypingMotionIdx] = useState(0);
+  const [roamX, setRoamX] = useState(0);
+  const [isTypingPulse, setIsTypingPulse] = useState(false);
 
   const effectiveMood: DeskBuddyMood = moodReactive ? mood : 'calm';
 
   useEffect(() => {
     if (!trigger || trigger.type === 'none') return;
-    if (trigger.type === 'space' && buddy === 'red_panda') {
-      setRolling(true);
-      const t = window.setTimeout(() => setRolling(false), 550);
+
+    if (trigger.type === 'typing' && dynamicMotion) {
+      setTypingBeat((b) => {
+        const nextBeat = b + 1;
+        setTypingMotionIdx(nextBeat % 4);
+        if (!compact) {
+          const swing = ((nextBeat % 9) - 4) * 3.8;
+          setRoamX(Math.max(-18, Math.min(18, swing)));
+        }
+        if (nextBeat % 4 === 0) {
+          const symbols = ['✨', '🎵', '💫', '⚡'];
+          const popId = Date.now() + Math.random();
+          const symbol = symbols[Math.floor(nextBeat / 4) % symbols.length];
+          setTypingPops((prev) => [
+            ...prev.slice(-2),
+            { id: popId, x: nextBeat % 8 === 0 ? -12 : 12, symbol },
+          ]);
+          window.setTimeout(() => {
+            setTypingPops((prev) => prev.filter((p) => p.id !== popId));
+          }, 680);
+        }
+        return nextBeat;
+      });
+      setIsTypingPulse(true);
+      const t = window.setTimeout(() => setIsTypingPulse(false), 290);
       return () => window.clearTimeout(t);
     }
-    if (trigger.type === 'word_select') {
-      if (buddy === 'pixel_cat' || buddy === 'mini_robot' || buddy === 'red_panda') {
-        setJumping(true);
-        const t = window.setTimeout(() => setJumping(false), 460);
+
+    if (trigger.type === 'space') {
+      if (buddy === 'red_panda' || (dynamicMotion && typingBeat % 2 === 0)) {
+        setRolling(true);
+        const t = window.setTimeout(() => setRolling(false), 550);
         return () => window.clearTimeout(t);
       }
+      if (dynamicMotion) {
+        setJumping(true);
+        const t = window.setTimeout(() => setJumping(false), 440);
+        return () => window.clearTimeout(t);
+      }
+    }
+
+    if (trigger.type === 'word_select') {
       if (buddy === 'baby_dragon') {
         setFlameBurst(true);
         const t = window.setTimeout(() => setFlameBurst(false), 540);
@@ -158,9 +196,19 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
         const t = window.setTimeout(() => setWingFlap(false), 540);
         return () => window.clearTimeout(t);
       }
+      setJumping(true);
+      const t = window.setTimeout(() => setJumping(false), 460);
+      return () => window.clearTimeout(t);
+    }
+
+    if (trigger.type === 'backspace' && dynamicMotion) {
+      setTypingMotionIdx(2);
+      setIsTypingPulse(true);
+      const t = window.setTimeout(() => setIsTypingPulse(false), 260);
+      return () => window.clearTimeout(t);
     }
     return undefined;
-  }, [trigger, buddy]);
+  }, [trigger, buddy, dynamicMotion, compact]);
 
   if (buddy === 'none') return null;
 
@@ -190,10 +238,21 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     }, 950);
   };
 
+  const typingDanceClass =
+    typingMotionIdx === 0
+      ? 'animate-talgol-buddy-type-bob'
+      : typingMotionIdx === 1
+      ? 'animate-talgol-buddy-dance-step'
+      : typingMotionIdx === 2
+      ? 'animate-talgol-buddy-ear-wiggle'
+      : 'animate-talgol-buddy-happy-flip';
+
   const motionClass = rolling
     ? 'animate-talgol-buddy-roll'
     : jumping || waving
     ? 'animate-talgol-buddy-jump'
+    : isTypingPulse && dynamicMotion
+    ? typingDanceClass
     : buddy === 'pixel_cat' && effectiveMood !== 'sleepy' && !compact
     ? 'animate-talgol-buddy-walk'
     : buddy === 'mini_astronaut' && !compact
@@ -205,17 +264,30 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   const isWorried = effectiveMood === 'worried';
   const isExcited = effectiveMood === 'excited';
   const isSleepy = effectiveMood === 'sleepy';
-  const bobaBounceY = isExcited ? -2.2 : trigger?.type === 'typing' ? -1.1 : 0;
-  const owlTilt = Math.max(-8, Math.min(8, Math.round(headLookBias * 8)));
+  const bobaBounceY = isExcited || isTypingPulse ? -2.4 : trigger?.type === 'typing' ? -1.4 : 0;
+  const owlTilt = Math.max(-10, Math.min(10, Math.round(headLookBias * 10 + (isTypingPulse ? (typingBeat % 2 === 0 ? 4 : -4) : 0))));
 
   return (
     <button
       type="button"
       onClick={handleBuddyTap}
       title={`${BUDDY_META[buddy].bnName} (${BUDDY_META[buddy].name})`}
-      style={{ transform: `scale(${scale})` }}
+      style={{
+        transform: `translateX(${compact ? 0 : roamX}px) scale(${scale})`,
+        transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
       className="relative inline-flex items-center justify-center select-none cursor-pointer focus:outline-none group"
     >
+      {/* Floating Typing Micro Sparkles / Notes */}
+      {typingPops.map((p) => (
+        <span
+          key={p.id}
+          style={{ left: `calc(50% + ${p.x}px)` }}
+          className={`absolute ${compact ? 'top-0' : '-top-2'} text-[10px] pointer-events-none animate-talgol-buddy-sparkle-pop z-30`}
+        >
+          {p.symbol}
+        </span>
+      ))}
       {/* Floating Tap Hearts / Sparks */}
       {tapHearts.map((h) => (
         <span
@@ -259,7 +331,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
         </span>
       )}
 
-      <div className={motionClass}>
+      <div key={`${typingBeat}-${motionClass}`} className={motionClass}>
         <svg viewBox="0 0 44 38" className={compact ? 'w-8 h-7 overflow-visible' : 'w-10 h-8 overflow-visible'}>
           {/* 1. PIXEL CAT */}
           {buddy === 'pixel_cat' && (
