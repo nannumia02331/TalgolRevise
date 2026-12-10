@@ -91,9 +91,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
     }));
   };
 
-  const triggerPreviewEvent = (type: BuddyActionTrigger['type'], mood: DeskBuddyMood) => {
+  const triggerPreviewEvent = (
+    type: BuddyActionTrigger['type'],
+    mood: DeskBuddyMood,
+    xPct?: number,
+    yPct?: number
+  ) => {
     setPreviewMood(mood);
-    setPreviewTrigger({ type, id: Date.now() });
+    setPreviewTrigger({ type, id: Date.now(), xPct, yPct });
     window.setTimeout(() => setPreviewMood('calm'), 1800);
   };
 
@@ -125,28 +130,35 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               <div className="flex flex-wrap gap-1">
                 <button
                   type="button"
-                  onClick={() => triggerPreviewEvent('typing', 'excited')}
+                  onClick={() => triggerPreviewEvent('typing', 'excited', 18, 36)}
                   className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-medium"
                 >
-                  Fast Type
+                  Left Key
                 </button>
                 <button
                   type="button"
-                  onClick={() => triggerPreviewEvent('space', 'happy')}
+                  onClick={() => triggerPreviewEvent('typing', 'excited', 82, 36)}
+                  className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-medium"
+                >
+                  Right Key
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerPreviewEvent('space', 'happy', 50, 88)}
                   className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-medium"
                 >
                   Space Roll
                 </button>
                 <button
                   type="button"
-                  onClick={() => triggerPreviewEvent('word_select', 'happy')}
+                  onClick={() => triggerPreviewEvent('word_select', 'happy', 50, 12)}
                   className="px-2 py-0.5 rounded bg-teal-500/80 hover:bg-teal-500 text-[10px] font-medium"
                 >
                   Select Spark
                 </button>
                 <button
                   type="button"
-                  onClick={() => triggerPreviewEvent('backspace', 'worried')}
+                  onClick={() => triggerPreviewEvent('backspace', 'worried', 92, 65)}
                   className="px-2 py-0.5 rounded bg-rose-500/80 hover:bg-rose-500 text-[10px] font-medium"
                 >
                   Backspace
@@ -473,22 +485,46 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             />
           </label>
 
-          <label>
-            <span className="text-xs font-medium text-slate-700 block mb-1">
-              Desk Buddy Area Height ({sugCfg.buddyHeightPx ?? 38} px)
-            </span>
-            <input
-              type="range"
-              min={22}
-              max={80}
-              step={2}
-              value={sugCfg.buddyHeightPx ?? 38}
-              onChange={(e) =>
-                updateSuggestionCfg({ buddyHeightPx: Number(e.target.value) })
-              }
-              className="w-full accent-teal-600"
-            />
-          </label>
+          <div className="sm:col-span-2 lg:col-span-2 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+            <label className="block">
+              <span className="text-xs font-medium text-slate-700 block mb-1">
+                Desk Buddy Area Height ({sugCfg.buddyHeightPx ?? 38} px)
+              </span>
+              <input
+                type="range"
+                min={22}
+                max={80}
+                step={2}
+                value={sugCfg.buddyHeightPx ?? 38}
+                onChange={(e) =>
+                  updateSuggestionCfg({ buddyHeightPx: Number(e.target.value) })
+                }
+                className="w-full accent-teal-600"
+              />
+            </label>
+
+            <label className="block pt-2 border-t border-slate-200/80">
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-xs font-semibold text-slate-800">
+                  আউটলাইন কানেক্টর থেকে বাডির উচ্চতা (Buddy Height Above Outline)
+                </span>
+                <span className="text-xs font-bold font-mono-tabular text-teal-700">
+                  {sugCfg.buddyOffsetAboveOutlinePx ?? 4} px
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={42}
+                step={1}
+                value={sugCfg.buddyOffsetAboveOutlinePx ?? 4}
+                onChange={(e) =>
+                  updateSuggestionCfg({ buddyOffsetAboveOutlinePx: Number(e.target.value) })
+                }
+                className="w-full accent-teal-600"
+              />
+            </label>
+          </div>
 
           <button
             type="button"
@@ -657,12 +693,12 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
           <div>
             <h2 className="text-base font-bold text-slate-900">কিবোর্ডের উপরের অংশের ধরন</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              কিবোর্ডের উপরের প্রান্ত ও টুলবার কেমন দেখাবে তা প্রিভিউ দেখে সরাসরি বেছে নিন
+              কিবোর্ডের উপরের প্রান্ত ও টুলবার কেমন দেখাবে তা প্রিভিউ দেখে সরাসরি বেছে নিন ও ইচ্ছামতো কাস্টমাইজ করুন
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(
             [
               {
@@ -678,7 +714,32 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               {
                 id: 'pill_gap',
                 title: 'পিল টুলবার ও ফাঁক',
-                desc: 'আলাদা ক্যাপসুল টুলবার ও কী-গুলোর মাঝে ফাঁক',
+                desc: 'আলাদা ক্যাপসুল টুলবার, উজ্জ্বল রিম ও ফাঁক',
+              },
+              {
+                id: 'notch_island',
+                title: 'ডায়নামিক আইল্যান্ড',
+                desc: 'মাঝে ভাসমান কম্প্যাক্ট পিল ও আধুনিক কার্ড',
+              },
+              {
+                id: 'floating_bar',
+                title: 'ফ্লোটিং গ্লাস ডক',
+                desc: 'ফ্রস্টেড গ্লাস ডক ও কী বোর্ডের মধ্যে ফাঁক',
+              },
+              {
+                id: 'split_deck',
+                title: 'ডুয়াল স্প্লিট ডেক',
+                desc: 'আলাদা বাম বাটন পিল ও ডান টুলবার প্যানেল',
+              },
+              {
+                id: 'curved_wave',
+                title: 'তরঙ্গ কার্ভড আর্চ',
+                desc: 'মসৃণ বাঁকানো গম্বুজ আকৃতির উপরের বর্ডার',
+              },
+              {
+                id: 'chamfer_cyber',
+                title: 'সাইবার কাট কর্নার',
+                desc: 'কৌণিক কাটা-কোণা ফিউচারিস্টিক ফ্রেম',
               },
             ] as Array<{ id: KeyboardTopShape; title: string; desc: string }>
           ).map((item) => {
@@ -690,7 +751,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                 onClick={() => updateEffect({ keyboardTopShape: item.id })}
                 className={`text-left rounded-2xl p-2.5 transition-all ${
                   active
-                    ? 'border-2 border-emerald-600 bg-emerald-50/30 shadow-xs'
+                    ? 'border-2 border-emerald-600 bg-emerald-50/35 shadow-xs'
                     : 'border border-slate-200 bg-slate-50/70 hover:border-slate-300'
                 }`}
               >
@@ -712,11 +773,135 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   >
                     {item.title}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">{item.desc}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{item.desc}</div>
                 </div>
               </button>
             );
           })}
+        </div>
+
+        {/* Customizer Panel for Pill Toolbar & Top Separated/Detached Modes */}
+        <div className="pt-4 border-t border-slate-100 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold text-slate-900">
+                পিল ও ফ্লোটিং টুলবার কাস্টমাইজেশন (Gap, Radius &amp; Glow Rim)
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                টুলবার ও কী-গুলোর মাঝের ফাঁক, পাশে ছাড় ও কার্ডের গোলাকারত্ব ইচ্ছামতো সাজান
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                updateEffect({
+                  topShapeGapPx: 8,
+                  topShapeSideInsetPx: 8,
+                  topShapeRadiusPx: 22,
+                  topShapeMatrixRadiusPx: 18,
+                  topShapeGlassTint: true,
+                  topShapeAccentRim: true,
+                })
+              }
+              className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-600"
+            >
+              Reset Default
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>টুলবার ও কী ফাঁক</span>
+                <span className="font-mono-tabular text-indigo-700">{effect.topShapeGapPx ?? 8}px</span>
+              </div>
+              <input
+                type="range"
+                min={2}
+                max={20}
+                step={1}
+                value={effect.topShapeGapPx ?? 8}
+                onChange={(e) => updateEffect({ topShapeGapPx: Number(e.target.value) })}
+                className="w-full accent-indigo-600"
+              />
+            </label>
+
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>টুলবার পাশের ইনসেট</span>
+                <span className="font-mono-tabular text-indigo-700">{effect.topShapeSideInsetPx ?? 8}px</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={40}
+                step={1}
+                value={effect.topShapeSideInsetPx ?? 8}
+                onChange={(e) => updateEffect({ topShapeSideInsetPx: Number(e.target.value) })}
+                className="w-full accent-indigo-600"
+              />
+            </label>
+
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>টুলবার কর্নার রেডিয়াস</span>
+                <span className="font-mono-tabular text-indigo-700">{effect.topShapeRadiusPx ?? 22}px</span>
+              </div>
+              <input
+                type="range"
+                min={6}
+                max={30}
+                step={1}
+                value={effect.topShapeRadiusPx ?? 22}
+                onChange={(e) => updateEffect({ topShapeRadiusPx: Number(e.target.value) })}
+                className="w-full accent-indigo-600"
+              />
+            </label>
+
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>কী কার্ড কর্নার রেডিয়াস</span>
+                <span className="font-mono-tabular text-indigo-700">{effect.topShapeMatrixRadiusPx ?? 18}px</span>
+              </div>
+              <input
+                type="range"
+                min={4}
+                max={28}
+                step={1}
+                value={effect.topShapeMatrixRadiusPx ?? 18}
+                onChange={(e) => updateEffect({ topShapeMatrixRadiusPx: Number(e.target.value) })}
+                className="w-full accent-indigo-600"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => updateEffect({ topShapeAccentRim: !(effect.topShapeAccentRim !== false) })}
+              className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+                effect.topShapeAccentRim !== false
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                  : 'border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              <span>Accent Luminous Border Rim (উজ্জ্বল রিম বর্ডার)</span>
+              <span>{effect.topShapeAccentRim !== false ? 'ON' : 'OFF'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => updateEffect({ topShapeGlassTint: !(effect.topShapeGlassTint !== false) })}
+              className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+                effect.topShapeGlassTint !== false
+                  ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+                  : 'border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              <span>Floating Frosted Card Depth (গ্লাস ছায়া ও হাইলাইট)</span>
+              <span>{effect.topShapeGlassTint !== false ? 'ON' : 'OFF'}</span>
+            </button>
+          </div>
         </div>
       </div>
 

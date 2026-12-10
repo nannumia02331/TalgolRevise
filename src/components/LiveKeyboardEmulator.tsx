@@ -440,10 +440,18 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const keyTimestampsRef = useRef<number[]>([]);
   const backspaceTimesRef = useRef<number[]>([]);
   const idleTimerRef = useRef<number | null>(null);
+  const lastPressedPosRef = useRef<{ xPct: number; yPct: number }>({ xPct: 50, yPct: 50 });
+  const lastPointerBuddyRef = useRef<{ keyId: string; at: number }>({ keyId: '', at: 0 });
 
   const recordBuddyActivity = useCallback(
-    (kind: 'typing' | 'backspace' | 'space' | 'word_select') => {
+    (
+      kind: 'typing' | 'backspace' | 'space' | 'word_select',
+      pos?: { xPct?: number; yPct?: number }
+    ) => {
       const now = Date.now();
+      const xPct = pos?.xPct ?? lastPressedPosRef.current.xPct;
+      const yPct = pos?.yPct ?? lastPressedPosRef.current.yPct;
+
       if (idleTimerRef.current) {
         window.clearTimeout(idleTimerRef.current);
       }
@@ -455,7 +463,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         backspaceTimesRef.current = backspaceTimesRef.current
           .filter((t) => now - t <= 1800)
           .concat(now);
-        setBuddyTrigger({ type: 'backspace', id: now });
+        setBuddyTrigger({ type: 'backspace', id: now, xPct, yPct });
         setBuddyMood('worried');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'worried' ? 'calm' : m));
@@ -464,7 +472,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
 
       if (kind === 'space') {
-        setBuddyTrigger({ type: 'space', id: now });
+        setBuddyTrigger({ type: 'space', id: now, xPct, yPct });
         setBuddyMood('happy');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'happy' ? 'calm' : m));
@@ -473,7 +481,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
 
       if (kind === 'word_select') {
-        setBuddyTrigger({ type: 'word_select', id: now });
+        setBuddyTrigger({ type: 'word_select', id: now, xPct, yPct });
         setBuddyMood('happy');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'happy' ? 'calm' : m));
@@ -484,7 +492,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       keyTimestampsRef.current = keyTimestampsRef.current
         .filter((t) => now - t <= 1200)
         .concat(now);
-      setBuddyTrigger({ type: 'typing', id: now });
+      setBuddyTrigger({ type: 'typing', id: now, xPct, yPct });
       if (keyTimestampsRef.current.length >= 4) {
         setBuddyMood('excited');
       } else {
@@ -1671,19 +1679,34 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
 
       if (key.role === 'backspace') {
-        recordBuddyActivity('backspace');
+        if (
+          lastPointerBuddyRef.current.keyId !== key.id ||
+          Date.now() - lastPointerBuddyRef.current.at > 260
+        ) {
+          recordBuddyActivity('backspace', lastPressedPosRef.current);
+        }
         deleteOneChar(false);
         return;
       }
 
       if (key.role === 'enter') {
-        recordBuddyActivity('typing');
+        if (
+          lastPointerBuddyRef.current.keyId !== key.id ||
+          Date.now() - lastPointerBuddyRef.current.at > 260
+        ) {
+          recordBuddyActivity('typing', lastPressedPosRef.current);
+        }
         insertStringAtCursor(key.singlePress || '\n');
         return;
       }
 
       if (key.role === 'space') {
-        recordBuddyActivity('space');
+        if (
+          lastPointerBuddyRef.current.keyId !== key.id ||
+          Date.now() - lastPointerBuddyRef.current.at > 260
+        ) {
+          recordBuddyActivity('space', lastPressedPosRef.current);
+        }
         const nativeBefore = imeOnlyMode
           ? getNativeImeConnection()?.getTextBeforeCursor?.(64)
           : undefined;
@@ -1821,7 +1844,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
 
       if (output) {
-        recordBuddyActivity('typing');
+        if (
+          lastPointerBuddyRef.current.keyId !== key.id ||
+          Date.now() - lastPointerBuddyRef.current.at > 260
+        ) {
+          recordBuddyActivity('typing', lastPressedPosRef.current);
+        }
         insertStringAtCursor(output, replaceCount, false);
         lastTapRef.current = {
           keyId: key.id,
@@ -1925,6 +1953,31 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     keyIdx = 0
   ) => {
     setPressedKeyId(key.id);
+
+    const matrixEl = matrixRef.current;
+    let computedPos: { xPct: number; yPct: number } | undefined;
+    if (matrixEl) {
+      const mRect = matrixEl.getBoundingClientRect();
+      const kRect = e.currentTarget.getBoundingClientRect();
+      if (mRect.width > 0 && mRect.height > 0) {
+        const xPct = Math.max(
+          4,
+          Math.min(96, ((kRect.left + kRect.width / 2 - mRect.left) / mRect.width) * 100)
+        );
+        const yPct = Math.max(
+          6,
+          Math.min(94, ((kRect.top + kRect.height / 2 - mRect.top) / mRect.height) * 100)
+        );
+        computedPos = { xPct, yPct };
+        lastPressedPosRef.current = computedPos;
+      }
+    }
+
+    const pointerKind: 'typing' | 'backspace' | 'space' =
+      key.role === 'backspace' ? 'backspace' : key.role === 'space' ? 'space' : 'typing';
+    lastPointerBuddyRef.current = { keyId: key.id, at: Date.now() };
+    recordBuddyActivity(pointerKind, computedPos);
+
     const pressEffectsEnabled = state.effect.pressEffectEnabled !== false;
     if (pressEffectsEnabled && state.effect.pressEffect !== 'none') {
       setBurstKeyId(key.id);
@@ -1933,26 +1986,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         Math.max(240, state.effect.animationDurationMs + 180)
       );
 
-      const matrixEl = matrixRef.current;
-      if (matrixEl) {
-        const mRect = matrixEl.getBoundingClientRect();
-        const kRect = e.currentTarget.getBoundingClientRect();
-        if (mRect.width > 0 && mRect.height > 0) {
-          const xPct = Math.max(
-            4,
-            Math.min(96, ((kRect.left + kRect.width / 2 - mRect.left) / mRect.width) * 100)
-          );
-          const yPct = Math.max(
-            6,
-            Math.min(94, ((kRect.top + kRect.height / 2 - mRect.top) / mRect.height) * 100)
-          );
-          const waveId = Date.now() + Math.random();
-          setPressWaveOrigin({ xPct, yPct, rowIdx, keyIdx, id: waveId });
-          window.setTimeout(
-            () => setPressWaveOrigin((prev) => (prev?.id === waveId ? null : prev)),
-            540
-          );
-        }
+      if (computedPos) {
+        const waveId = Date.now() + Math.random();
+        setPressWaveOrigin({
+          xPct: computedPos.xPct,
+          yPct: computedPos.yPct,
+          rowIdx,
+          keyIdx,
+          id: waveId,
+        });
+        window.setTimeout(
+          () => setPressWaveOrigin((prev) => (prev?.id === waveId ? null : prev)),
+          540
+        );
       }
     }
 
@@ -2584,15 +2630,35 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               ...DEFAULT_TOOLBAR_OUTLINE_CONFIG,
               ...(state.effect.toolbarOutline ?? {}),
             };
-            const isPillGap = topShape === 'pill_gap';
-            const isRoundedTop = topShape === 'rounded';
+            const isDetachedTop =
+              topShape === 'pill_gap' ||
+              topShape === 'notch_island' ||
+              topShape === 'floating_bar' ||
+              topShape === 'split_deck';
+            const topGapPx = Math.max(2, Math.min(20, state.effect.topShapeGapPx ?? 8));
+            const topSideInsetPx = Math.max(0, Math.min(40, state.effect.topShapeSideInsetPx ?? 8));
+            const topRadiusPx = Math.max(6, Math.min(30, state.effect.topShapeRadiusPx ?? 22));
+            const matrixRadiusPx = Math.max(4, Math.min(28, state.effect.topShapeMatrixRadiusPx ?? 18));
+            const useAccentRim = state.effect.topShapeAccentRim !== false;
+            const useGlassTint = state.effect.topShapeGlassTint !== false;
+
             const outerShapeClass = state.settings.floatingMode
               ? 'rounded-2xl shadow-2xl border border-white/20'
-              : isPillGap
+              : isDetachedTop
               ? 'bg-transparent overflow-visible'
-              : isRoundedTop
+              : topShape === 'curved_wave'
+              ? 'rounded-t-[34px] overflow-hidden'
+              : topShape === 'rounded'
               ? 'rounded-t-[26px] overflow-hidden'
               : 'overflow-hidden';
+
+            const chamferOuterStyle: React.CSSProperties =
+              !state.settings.floatingMode && topShape === 'chamfer_cyber'
+                ? {
+                    clipPath:
+                      'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px)',
+                  }
+                : {};
 
             return (
           <div
@@ -2616,10 +2682,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               paddingLeft: `${state.size.marginLeftPx}px`,
               paddingRight: `${state.size.marginRightPx}px`,
               '--talgol-tr-duration': `${transitionDurationMs}ms`,
+              ...chamferOuterStyle,
             } as React.CSSProperties}
           >
-            {/* Theme Background Layer (Split into Key Matrix when Pill Toolbar & Gap is active) */}
-            {!isPillGap && <ThemeBackgroundLayer config={resolvedBackground} />}
+            {/* Theme Background Layer (Split into Key Matrix when Detached Top Mode is active) */}
+            {!isDetachedTop && <ThemeBackgroundLayer config={resolvedBackground} />}
 
             {/* Animated Top Border when Suggestion Bar is hidden */}
             {!state.settings.showSuggestionBar && outlineCfg.enabled && (
@@ -2799,14 +2866,53 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 ) : null;
 
               const buddyAreaH = Math.max(22, Math.min(84, sugCfg.buddyHeightPx ?? 38));
-              const buddyLiftBottom = Math.max(0, Math.round((buddyAreaH - 36) * 0.45));
+              const buddyLiftBottom = Math.max(
+                0,
+                Math.min(48, sugCfg.buddyOffsetAboveOutlinePx ?? 4)
+              );
+              const buddyStageH = Math.max(
+                Math.round(buddyAreaH * Math.max(0.85, sugCfg.buddySizeScale)),
+                30 + buddyLiftBottom
+              );
+
+              const detachedBarSideMargin =
+                topShape === 'notch_island'
+                  ? Math.max(18, topSideInsetPx + 14)
+                  : topSideInsetPx;
+              const detachedBarRadius =
+                topShape === 'pill_gap' || topShape === 'notch_island'
+                  ? Math.max(16, topRadiusPx)
+                  : Math.min(20, topRadiusPx);
+
+              const detachedBarEnhancement: React.CSSProperties = isDetachedTop
+                ? {
+                    marginLeft: `${detachedBarSideMargin}px`,
+                    marginRight: `${detachedBarSideMargin}px`,
+                    marginBottom: `${topGapPx}px`,
+                    borderRadius: `${detachedBarRadius}px`,
+                    border: useAccentRim
+                      ? `1.5px solid ${activeTheme.accentColor}99`
+                      : '1px solid rgba(255,255,255,0.24)',
+                    boxShadow: useAccentRim
+                      ? `0 6px 18px rgba(2,6,23,0.28), 0 0 12px ${activeTheme.accentColor}38, inset 0 1px 0 rgba(255,255,255,0.34)`
+                      : useGlassTint
+                      ? '0 8px 20px rgba(2,6,23,0.24), inset 0 1px 0 rgba(255,255,255,0.28)'
+                      : '0 4px 12px rgba(2,6,23,0.18)',
+                    ...(useGlassTint
+                      ? {
+                          backdropFilter: 'blur(16px) saturate(160%)',
+                          WebkitBackdropFilter: 'blur(16px) saturate(160%)',
+                        }
+                      : {}),
+                  }
+                : {};
 
               return (
               <>
                 {buddyEnabled && sugCfg.buddyPlacement === 'above' && (
                   <div
                     style={{
-                      height: `${Math.round(buddyAreaH * Math.max(0.85, sugCfg.buddySizeScale))}px`,
+                      height: `${buddyStageH}px`,
                       paddingBottom: `${buddyLiftBottom}px`,
                     }}
                     className={`relative z-20 flex items-end px-3 pointer-events-none overflow-visible ${buddyAlignClass}`}
@@ -2829,9 +2935,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
               <div
                 className={`relative z-10 flex items-center gap-1.5 px-2 ${
-                  isPillGap
-                    ? 'rounded-full mx-1 mb-2 shadow-lg border border-white/25 overflow-visible'
-                    : isRoundedTop
+                  isDetachedTop
+                    ? 'overflow-visible'
+                    : topShape === 'curved_wave'
+                    ? 'rounded-t-[34px] overflow-hidden'
+                    : topShape === 'rounded'
                     ? 'rounded-t-[26px] overflow-hidden'
                     : 'overflow-hidden'
                 } ${
@@ -2843,7 +2951,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     ? 'animate-pulse'
                     : ''
                 }`}
-                style={barContainerStyle}
+                style={{
+                  ...barContainerStyle,
+                  ...detachedBarEnhancement,
+                }}
               >
               {/* Animated Top Border / Outline Connector */}
               {outlineCfg.enabled && (
@@ -2893,7 +3004,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         : 'Toggle Suggestion Bar Tools & Voice Input'
                     }
                     style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                    className={`group relative z-10 rounded-lg flex items-center justify-center shrink-0 transition-all ${
+                    className={`group relative z-10 flex items-center justify-center shrink-0 transition-all ${
+                      topShape === 'split_deck'
+                        ? 'rounded-xl bg-white/15 border border-white/25 shadow-sm'
+                        : 'rounded-lg'
+                    } ${
                       isLightBar ? 'hover:bg-black/10' : 'hover:bg-white/15'
                     }`}
                   >
@@ -3456,12 +3571,23 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           {/* Key Matrix Container with Overlay Panels (preserves exact keyboard height) */}
           <div
             className={`relative z-10 ${
-              isPillGap
-                ? 'rounded-2xl overflow-hidden shadow-md border border-black/10'
-                : ''
+              isDetachedTop ? 'overflow-hidden shadow-lg' : ''
             }`}
+            style={
+              isDetachedTop
+                ? {
+                    borderRadius: `${matrixRadiusPx}px`,
+                    border: useAccentRim
+                      ? `1px solid ${activeTheme.accentColor}44`
+                      : '1px solid rgba(148,163,184,0.22)',
+                    boxShadow: useGlassTint
+                      ? '0 -2px 14px rgba(2,6,23,0.16), inset 0 1px 0 rgba(255,255,255,0.18)'
+                      : '0 4px 12px rgba(2,6,23,0.12)',
+                  }
+                : undefined
+            }
           >
-            {isPillGap && <ThemeBackgroundLayer config={resolvedBackground} />}
+            {isDetachedTop && <ThemeBackgroundLayer config={resolvedBackground} />}
             {/* Interactive Theme Switcher Layout (replaces Phone Dialer mode) */}
             {activeLayout.category === 'phone' && activeSubPanel === 'none' && (
               <div className="absolute inset-0 z-20 bg-slate-950/92 backdrop-blur-md text-white p-3 flex flex-col overflow-hidden">
@@ -4054,12 +4180,16 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               setTrailPoints([]);
             }}
             onPointerMove={handleMatrixPointerMove}
-            className={`relative z-10 p-1.5 flex flex-col ${
+            className={`relative z-10 flex flex-col ${
               layoutAnimActive && layoutChangeTransition !== 'none'
                 ? `animate-talgol-layout-${layoutChangeTransition}`
                 : ''
             }`}
             style={{
+              paddingLeft: `${state.size.borderKeyGapLeftPx ?? 6}px`,
+              paddingRight: `${state.size.borderKeyGapRightPx ?? 6}px`,
+              paddingTop: `${state.size.borderKeyGapTopPx ?? 6}px`,
+              paddingBottom: `${state.size.borderKeyGapBottomPx ?? 6}px`,
               perspective:
                 state.effect.effect3d && state.effect.effect3d !== 'none'
                   ? `${state.effect.perspective3dPx ?? 750}px`
@@ -4467,6 +4597,25 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 className="w-full h-full pointer-events-none select-none"
                               />
                             </span>
+                          )}
+
+                          {/* Clipped Polygon Key Shape Outline (Folder Tab, Cyber Tab, Hex, Crystal Notch) */}
+                          {keyShapePatch.polygonOutlinePoints && (
+                            <svg
+                              viewBox="0 0 100 100"
+                              preserveAspectRatio="none"
+                              className="absolute inset-0 w-full h-full pointer-events-none z-[1]"
+                              aria-hidden="true"
+                            >
+                              <polygon
+                                points={keyShapePatch.polygonOutlinePoints}
+                                fill="none"
+                                stroke={keyShapePatch.polygonOutlineStroke || 'rgba(148,163,184,0.65)'}
+                                strokeWidth={Math.max(1.2, mergedKeyStyle.borderWidth || 1.4)}
+                                vectorEffect="non-scaling-stroke"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
                           )}
 
                           {/* Touch Burst Effects */}

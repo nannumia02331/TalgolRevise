@@ -16,6 +16,7 @@ export interface KeyShapeMeta {
 
 export const KEY_SHAPE_OPTIONS: KeyShapeMeta[] = [
   { id: 'standard', label: 'সাধারণ', desc: 'মসৃণ ক্লাসিক রাউন্ডেড', recommendedRadius: 8 },
+  { id: 'folder_tab', label: 'ফোল্ডার ট্যাব', desc: 'বাম-উঁচু ট্যাব ও কাটা কোণা (স্ক্রিনশট স্টাইল)', recommendedRadius: 4 },
   { id: 'pill_round', label: 'পিল / রাউন্ড', desc: 'ক্যাপসুল ও গোল ফাংশনাল কী', recommendedRadius: 22 },
   { id: 'rectangle', label: 'আয়তক্ষেত্র', desc: 'তীক্ষ্ণ কোণা, ফুল-গ্রিড লুক', recommendedRadius: 2 },
   { id: 'keycap_3d', label: '3D কীক্যাপ', desc: 'গভীর থ্রিডি হার্ডওয়্যার কীক্যাপ', recommendedRadius: 8 },
@@ -27,11 +28,18 @@ export const KEY_SHAPE_OPTIONS: KeyShapeMeta[] = [
   { id: 'chamfer_gem', label: 'ডায়মন্ড বেভেল', desc: 'চার কোণা কাটা রত্ন আকৃতি', recommendedRadius: 2 },
   { id: 'floating_glass', label: 'গ্লাস ফ্লোটিং', desc: 'ভাসমান স্বচ্ছ কাঁচের রিম', recommendedRadius: 13 },
   { id: 'neon_frame', label: 'নিওন ফ্রেম', desc: 'উজ্জ্বল হোলো আউটলাইন ফ্রেম', recommendedRadius: 10 },
+  { id: 'leaf_petal', label: 'লিফ পেটাল', desc: 'পাতার মতো দুই কোণা বাঁকানো স্টাইল', recommendedRadius: 16 },
+  { id: 'hex_bevel', label: 'হেক্সা স্লাইস', desc: 'ষড়ভুজ অ্যাঙ্গেলড জ্যামিতিক শেপ', recommendedRadius: 4 },
+  { id: 'macaron_cushion', label: 'ম্যাকারন কুশন', desc: 'গ্লসি ডুয়াল-রিম নরম পিলো কী', recommendedRadius: 18 },
+  { id: 'crystal_notch', label: 'ক্রিস্টাল নচ', desc: 'চারপাশে খোদাই করা প্রিজম বর্ডার', recommendedRadius: 4 },
+  { id: 'wave_arch', label: 'ওয়েভ আর্চ', desc: 'উপরে গম্বুজ আর্চ ও নিচে সমতল বেস', recommendedRadius: 14 },
 ];
 
 export interface ResolvedKeyShapeStyles {
   borderRadius: string;
   clipPath?: string;
+  polygonOutlinePoints?: string;
+  polygonOutlineStroke?: string;
   borderOverride?: string;
   boxShadowExtra?: string;
   backgroundOverlay?: string;
@@ -49,8 +57,31 @@ export function getKeyShapeStylePatch(
   const r = keyStyle.cornerRadius ?? 8;
   const isSpecial = Boolean(key?.role && key.role !== 'char');
   const isSpace = key?.role === 'space';
+  const customBorderCol = keyStyle.borderColor || 'rgba(148,163,184,0.58)';
 
   switch (s) {
+    case 'folder_tab': {
+      // Exact folder-tab chamfer silhouette from reference screenshot:
+      // Raised left tab along top edge stepping down onto right shoulder, plus 4-corner chamfers
+      const poly = isSpace
+        ? 'polygon(3% 0%, 44% 0%, 49% 14%, 97% 14%, 100% 24%, 100% 84%, 96% 100%, 4% 100%, 0% 84%, 0% 14%)'
+        : 'polygon(10% 0%, 45% 0%, 56% 14%, 90% 14%, 100% 24%, 100% 86%, 89% 100%, 11% 100%, 0% 86%, 0% 12%)';
+      const svgPts = isSpace
+        ? '3,1 44,1 49,14 97,14 99,24 99,84 96,99 4,99 1,84 1,14'
+        : '10,1 45,1 56,14 90,14 99,24 99,86 89,99 11,99 1,86 1,12';
+      return {
+        borderRadius: '2px',
+        clipPath: poly,
+        polygonOutlinePoints: svgPts,
+        polygonOutlineStroke:
+          keyStyle.borderWidth && keyStyle.borderWidth > 0 ? keyStyle.borderColor || accentColor : customBorderCol,
+        borderOverride: 'none',
+        boxShadowExtra: isPressed
+          ? 'inset 0 2px 6px rgba(0,0,0,0.45)'
+          : 'inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -2px 6px rgba(0,0,0,0.28)',
+      };
+    }
+
     case 'rectangle':
       return {
         borderRadius: `${Math.min(4, r)}px`,
@@ -59,7 +90,7 @@ export function getKeyShapeStylePatch(
     case 'pill_round':
       return {
         borderRadius: '9999px',
-        boxShadowExtra: isSpecial ? `inset 0 1px 0 rgba(255,255,255,0.28)` : undefined,
+        boxShadowExtra: isSpecial ? 'inset 0 1px 0 rgba(255,255,255,0.28)' : undefined,
       };
 
     case 'keycap_3d':
@@ -105,6 +136,11 @@ export function getKeyShapeStylePatch(
         clipPath: isSpace
           ? 'polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px))'
           : 'polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 7px 100%, 0 calc(100% - 7px))',
+        polygonOutlinePoints: isSpace
+          ? '1,1 96,1 99,18 99,99 4,99 1,82'
+          : '1,1 86,1 99,18 99,99 14,99 1,82',
+        polygonOutlineStroke: `${accentColor}AA`,
+        borderOverride: 'none',
         boxShadowExtra: `inset 0 0 0 1px ${accentColor}66`,
       };
 
@@ -119,6 +155,9 @@ export function getKeyShapeStylePatch(
         borderRadius: '2px',
         clipPath:
           'polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px)',
+        polygonOutlinePoints: '14,1 86,1 99,18 99,82 86,99 14,99 1,82 1,18',
+        polygonOutlineStroke: customBorderCol,
+        borderOverride: 'none',
       };
 
     case 'floating_glass':
@@ -135,6 +174,73 @@ export function getKeyShapeStylePatch(
         borderOverride: `1.5px solid ${accentColor}`,
         boxShadowExtra: `0 0 8px ${accentColor}77, inset 0 0 6px ${accentColor}33`,
       };
+
+    case 'leaf_petal': {
+      const large = Math.max(12, Math.min(24, r + 6));
+      const small = Math.max(3, Math.round(r * 0.35));
+      return {
+        borderRadius: `${large}px ${small}px ${large}px ${small}px`,
+        borderOverride: `1px solid ${keyStyle.borderColor || 'rgba(255,255,255,0.26)'}`,
+        boxShadowExtra:
+          'inset 0 1px 2px rgba(255,255,255,0.35), 0 2px 5px rgba(15,23,42,0.2)',
+      };
+    }
+
+    case 'hex_bevel': {
+      const poly = isSpace
+        ? 'polygon(4% 0%, 96% 0%, 100% 50%, 96% 100%, 4% 100%, 0% 50%)'
+        : 'polygon(12% 0%, 88% 0%, 100% 50%, 88% 100%, 12% 100%, 0% 50%)';
+      const svgPts = isSpace
+        ? '4,1 96,1 99,50 96,99 4,99 1,50'
+        : '12,1 88,1 99,50 88,99 12,99 1,50';
+      return {
+        borderRadius: '2px',
+        clipPath: poly,
+        polygonOutlinePoints: svgPts,
+        polygonOutlineStroke:
+          keyStyle.borderWidth && keyStyle.borderWidth > 0 ? keyStyle.borderColor || accentColor : `${accentColor}99`,
+        borderOverride: 'none',
+        boxShadowExtra: 'inset 0 1px 0 rgba(255,255,255,0.22)',
+      };
+    }
+
+    case 'macaron_cushion':
+      return {
+        borderRadius: `${Math.max(14, Math.min(24, r + 8))}px`,
+        extraDepthPx: isPressed ? 1 : 4,
+        borderOverride: '1.5px solid rgba(255,255,255,0.48)',
+        boxShadowExtra:
+          'inset 0 3px 6px rgba(255,255,255,0.5), inset 0 -3px 5px rgba(15,23,42,0.18), 0 4px 10px rgba(15,23,42,0.2)',
+      };
+
+    case 'crystal_notch': {
+      const poly = isSpace
+        ? 'polygon(0% 18%, 4% 0%, 96% 0%, 100% 18%, 100% 82%, 96% 100%, 4% 100%, 0% 82%)'
+        : 'polygon(0% 18%, 14% 0%, 86% 0%, 100% 18%, 100% 82%, 86% 100%, 14% 100%, 0% 82%)';
+      const svgPts = isSpace
+        ? '1,18 4,1 96,1 99,18 99,82 96,99 4,99 1,82'
+        : '1,18 14,1 86,1 99,18 99,82 86,99 14,99 1,82';
+      return {
+        borderRadius: '3px',
+        clipPath: poly,
+        polygonOutlinePoints: svgPts,
+        polygonOutlineStroke: `rgba(255,255,255,0.52)`,
+        borderOverride: 'none',
+        boxShadowExtra: `inset 0 2px 6px rgba(255,255,255,0.22), 0 0 8px ${accentColor}33`,
+      };
+    }
+
+    case 'wave_arch': {
+      const archTop = Math.max(14, Math.min(26, r + 8));
+      const baseBottom = Math.max(4, Math.round(r * 0.45));
+      return {
+        borderRadius: `${archTop}px ${archTop}px ${baseBottom}px ${baseBottom}px`,
+        extraDepthPx: isPressed ? 1 : 3,
+        borderOverride: `1px solid ${keyStyle.borderColor || 'rgba(255,255,255,0.26)'}`,
+        boxShadowExtra:
+          'inset 0 2px 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(0,0,0,0.22)',
+      };
+    }
 
     case 'standard':
     default:
@@ -170,11 +276,17 @@ export function resolveEffectivePopupShape(
   if (popupShapeStyle && popupShapeStyle !== 'auto') {
     return popupShapeStyle;
   }
-  if (keyShape === 'rectangle' || keyShape === 'pixel_3d') return 'rectangle';
-  if (keyShape === 'pill_round' || keyShape === 'typewriter') return 'pill_circle';
-  if (keyShape === 'floating_glass') return 'glass_pill';
+  if (keyShape === 'rectangle' || keyShape === 'pixel_3d' || keyShape === 'folder_tab' || keyShape === 'hex_bevel') {
+    return 'rectangle';
+  }
+  if (keyShape === 'pill_round' || keyShape === 'typewriter' || keyShape === 'macaron_cushion') {
+    return 'pill_circle';
+  }
+  if (keyShape === 'floating_glass' || keyShape === 'crystal_notch') return 'glass_pill';
   if (keyShape === 'neon_frame') return 'neon_card';
-  if (keyShape === 'soft_3d' || keyShape === 'squircle_pro') return 'large_rounded';
+  if (keyShape === 'soft_3d' || keyShape === 'squircle_pro' || keyShape === 'wave_arch' || keyShape === 'leaf_petal') {
+    return 'large_rounded';
+  }
   if (popupEffect === 'teardrop_3d') return 'teardrop_3d';
   if (popupEffect === 'glass_pill') return 'glass_pill';
   if (popupEffect === 'neon_card') return 'neon_card';

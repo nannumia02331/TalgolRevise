@@ -1,5 +1,5 @@
 import React from 'react';
-import { Maximize2, RotateCcw } from 'lucide-react';
+import { Maximize2, MoveHorizontal, RotateCcw } from 'lucide-react';
 import { TalGolState } from '../../types/keyboard';
 
 interface PaddingSettingsSectionProps {
@@ -17,12 +17,21 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
   const paddingLeft = size.marginLeftPx ?? 0;
   const paddingRight = size.marginRightPx ?? 0;
 
+  const edgeLeft = size.borderKeyGapLeftPx ?? 6;
+  const edgeRight = size.borderKeyGapRightPx ?? 6;
+  const edgeTop = size.borderKeyGapTopPx ?? 6;
+  const edgeBottom = size.borderKeyGapBottomPx ?? 6;
+
   const updatePadding = (
     patch: Partial<{
       paddingTopPx: number;
       marginBottomPx: number;
       marginLeftPx: number;
       marginRightPx: number;
+      borderKeyGapLeftPx: number;
+      borderKeyGapRightPx: number;
+      borderKeyGapTopPx: number;
+      borderKeyGapBottomPx: number;
     }>
   ) => {
     onUpdateState((prev) => ({
@@ -46,119 +55,266 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
     });
   };
 
+  const applyHorizontalEdgeGap = (val: number) => {
+    const c = clampPad(val);
+    updatePadding({
+      borderKeyGapLeftPx: c,
+      borderKeyGapRightPx: c,
+    });
+  };
+
   const sides: Array<{
     key: 'paddingTopPx' | 'marginBottomPx' | 'marginLeftPx' | 'marginRightPx';
     label: string;
     bnLabel: string;
     value: number;
   }> = [
-    { key: 'paddingTopPx', label: 'Top Padding', bnLabel: 'উপরের প্যাডিং', value: paddingTop },
-    { key: 'marginBottomPx', label: 'Bottom Padding', bnLabel: 'নিচের প্যাডিং', value: paddingBottom },
-    { key: 'marginLeftPx', label: 'Left Padding', bnLabel: 'বামের প্যাডিং', value: paddingLeft },
-    { key: 'marginRightPx', label: 'Right Padding', bnLabel: 'ডানের প্যাডিং', value: paddingRight },
+    { key: 'paddingTopPx', label: 'Outer Top Padding', bnLabel: 'বাইরের উপরের প্যাডিং', value: paddingTop },
+    { key: 'marginBottomPx', label: 'Outer Bottom Padding', bnLabel: 'বাইরের নিচের প্যাডিং', value: paddingBottom },
+    { key: 'marginLeftPx', label: 'Outer Left Padding', bnLabel: 'বাইরের বামের প্যাডিং', value: paddingLeft },
+    { key: 'marginRightPx', label: 'Outer Right Padding', bnLabel: 'বাইরের ডানের প্যাডিং', value: paddingRight },
   ];
 
+  const syncedHorizEdge = edgeLeft === edgeRight ? edgeLeft : Math.round((edgeLeft + edgeRight) / 2);
+
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
-            <Maximize2 className="w-5 h-5" />
+    <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+      {/* 1. Keyboard Border-to-Key Edge Gap (Exact Inner Side Margin Between Frame & First/Last Keys) */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <MoveHorizontal className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Keyboard Border &amp; Key Gap (বর্ডার ও কী-এর মাঝের ফাঁক)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                কিবোর্ডের পাশের বর্ডার এবং প্রথম/শেষ কী-গুলোর মাঝের দূরত্ব কমান বা বাড়ান (0–36 px)
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Keyboard Padding Controls (কিবোর্ড প্যাডিং)
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              কিবোর্ডের চারপাশের (উপর, নিচ, বাম, ডান) ফাঁকা জায়গা ও প্যাডিং রিয়েল-টাইমে নিয়ন্ত্রণ করুন
-            </p>
+
+          <button
+            type="button"
+            onClick={() =>
+              updatePadding({
+                borderKeyGapLeftPx: 6,
+                borderKeyGapRightPx: 6,
+                borderKeyGapTopPx: 6,
+                borderKeyGapBottomPx: 6,
+              })
+            }
+            className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset Gap (6px)
+          </button>
+        </div>
+
+        {/* Linked Left & Right Horizontal Border-to-Key Gap Control */}
+        <div className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold text-slate-900">
+                দুই পাশের বর্ডার ও কী-এর মাঝের ফাঁক (Both Side Horizontal Gap)
+              </div>
+              <div className="text-[11px] text-slate-500">
+                একসাথে বাম ও ডান পাশের কী-গুলোর সাথে কিবোর্ড বর্ডারের দূরত্ব নিয়ন্ত্রণ করুন
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <input
+                type="number"
+                min={0}
+                max={36}
+                value={syncedHorizEdge}
+                onChange={(e) => {
+                  const parsed = parseInt(e.target.value, 10);
+                  if (!Number.isNaN(parsed)) {
+                    applyHorizontalEdgeGap(parsed);
+                  }
+                }}
+                aria-label="Both side keyboard border to key gap"
+                className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular font-bold text-slate-900 text-center focus:outline-none focus:border-rose-500"
+              />
+              <span className="text-[11px] font-mono-tabular text-slate-600">px</span>
+            </div>
+          </div>
+
+          <input
+            type="range"
+            min={0}
+            max={36}
+            step={1}
+            value={syncedHorizEdge}
+            onChange={(e) => applyHorizontalEdgeGap(Number(e.target.value))}
+            aria-label="Horizontal border key gap slider"
+            className="w-full accent-rose-600 cursor-pointer"
+          />
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-semibold text-slate-500 mr-1">Quick Presets:</span>
+            {[0, 2, 4, 6, 10, 16, 24].map((px) => {
+              const active = edgeLeft === px && edgeRight === px;
+              return (
+                <button
+                  key={px}
+                  type="button"
+                  onClick={() => applyHorizontalEdgeGap(px)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
+                    active
+                      ? 'bg-rose-600 text-white'
+                      : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {px}px
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            updatePadding({
-              paddingTopPx: 4,
-              marginBottomPx: 0,
-              marginLeftPx: 0,
-              marginRightPx: 0,
-            })
-          }
-          className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Reset Padding
-        </button>
-      </div>
-
-      {/* Quick Uniform Presets */}
-      <div className="flex flex-wrap items-center gap-2 pt-1">
-        <span className="text-[11px] font-semibold text-slate-500 mr-1">Quick All-Sides:</span>
-        {[0, 4, 8, 12, 18].map((px) => {
-          const matched =
-            paddingTop === px &&
-            paddingBottom === px &&
-            paddingLeft === px &&
-            paddingRight === px;
-          return (
-            <button
-              key={px}
-              type="button"
-              onClick={() => applyUniform(px)}
-              className={`px-2.5 py-1 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
-                matched
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+        {/* Fine-Grained Per-Side Inner Border-Key Gaps */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {(
+            [
+              { key: 'borderKeyGapLeftPx', label: 'Left Edge Gap', bn: 'বাম বর্ডার গ্যাপ', val: edgeLeft },
+              { key: 'borderKeyGapRightPx', label: 'Right Edge Gap', bn: 'ডান বর্ডার গ্যাপ', val: edgeRight },
+              { key: 'borderKeyGapTopPx', label: 'Top Inner Gap', bn: 'উপরের ভেতরের গ্যাপ', val: edgeTop },
+              { key: 'borderKeyGapBottomPx', label: 'Bottom Inner Gap', bn: 'নিচের ভেতরের গ্যাপ', val: edgeBottom },
+            ] as const
+          ).map((item) => (
+            <div
+              key={item.key}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2"
             >
-              {px}px
-            </button>
-          );
-        })}
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold text-slate-900">{item.label}</div>
+                  <div className="text-[10px] text-slate-500">{item.bn}</div>
+                </div>
+                <span className="text-xs font-mono-tabular font-bold text-rose-700">
+                  {item.val}px
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={36}
+                step={1}
+                value={item.val}
+                onChange={(e) =>
+                  updatePadding({ [item.key]: clampPad(Number(e.target.value)) })
+                }
+                className="w-full accent-rose-600 cursor-pointer"
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* 4-Side Sliders + Direct Numeric Inputs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-        {sides.map((side) => (
-          <div
-            key={side.key}
-            className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-bold text-slate-900">{side.label}</div>
-                <div className="text-[10px] text-slate-500">{side.bnLabel}</div>
-              </div>
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  min={0}
-                  max={36}
-                  value={side.value}
-                  onChange={(e) => {
-                    const parsed = parseInt(e.target.value, 10);
-                    if (!Number.isNaN(parsed)) {
-                      updatePadding({ [side.key]: clampPad(parsed) });
-                    }
-                  }}
-                  aria-label={side.label}
-                  className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular font-bold text-slate-900 text-center focus:outline-none focus:border-indigo-600"
-                />
-                <span className="text-[11px] font-mono-tabular text-slate-500">px</span>
-              </div>
+      {/* 2. Outer Keyboard Container Padding Controls */}
+      <div className="pt-5 border-t border-slate-100 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+              <Maximize2 className="w-5 h-5" />
             </div>
-            <input
-              type="range"
-              min={0}
-              max={36}
-              step={1}
-              value={side.value}
-              onChange={(e) => updatePadding({ [side.key]: clampPad(Number(e.target.value)) })}
-              className="w-full accent-indigo-600 cursor-pointer"
-            />
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Keyboard Padding Controls (কিবোর্ডের বাইরের প্যাডিং)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                কিবোর্ডের চারপাশের (উপর, নিচ, বাম, ডান) বাইরের প্যাডিং রিয়েল-টাইমে নিয়ন্ত্রণ করুন
+              </p>
+            </div>
           </div>
-        ))}
+
+          <button
+            type="button"
+            onClick={() =>
+              updatePadding({
+                paddingTopPx: 4,
+                marginBottomPx: 0,
+                marginLeftPx: 0,
+                marginRightPx: 0,
+              })
+            }
+            className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset Padding
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="text-[11px] font-semibold text-slate-500 mr-1">Quick All-Sides:</span>
+          {[0, 4, 8, 12, 18].map((px) => {
+            const matched =
+              paddingTop === px &&
+              paddingBottom === px &&
+              paddingLeft === px &&
+              paddingRight === px;
+            return (
+              <button
+                key={px}
+                type="button"
+                onClick={() => applyUniform(px)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-mono-tabular font-semibold transition-colors ${
+                  matched
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {px}px
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          {sides.map((side) => (
+            <div
+              key={side.key}
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-xs font-bold text-slate-900">{side.label}</div>
+                  <div className="text-[10px] text-slate-500">{side.bnLabel}</div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    min={0}
+                    max={36}
+                    value={side.value}
+                    onChange={(e) => {
+                      const parsed = parseInt(e.target.value, 10);
+                      if (!Number.isNaN(parsed)) {
+                        updatePadding({ [side.key]: clampPad(parsed) });
+                      }
+                    }}
+                    aria-label={side.label}
+                    className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular font-bold text-slate-900 text-center focus:outline-none focus:border-indigo-600"
+                  />
+                  <span className="text-[11px] font-mono-tabular text-slate-500">px</span>
+                </div>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={36}
+                step={1}
+                value={side.value}
+                onChange={(e) => updatePadding({ [side.key]: clampPad(Number(e.target.value)) })}
+                className="w-full accent-indigo-600 cursor-pointer"
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

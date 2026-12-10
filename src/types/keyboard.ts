@@ -274,6 +274,7 @@ export type ThemeVariantId =
 
 export type KeyShapeType =
   | 'standard'
+  | 'folder_tab'
   | 'pill_round'
   | 'rectangle'
   | 'keycap_3d'
@@ -284,7 +285,12 @@ export type KeyShapeType =
   | 'squircle_pro'
   | 'chamfer_gem'
   | 'floating_glass'
-  | 'neon_frame';
+  | 'neon_frame'
+  | 'leaf_petal'
+  | 'hex_bevel'
+  | 'macaron_cushion'
+  | 'crystal_notch'
+  | 'wave_arch';
 
 export interface KeyboardTheme {
   id: string;
@@ -316,6 +322,10 @@ export interface SizeSettings {
   marginBottomPx: number;
   marginLeftPx: number;
   marginRightPx: number;
+  borderKeyGapLeftPx?: number;
+  borderKeyGapRightPx?: number;
+  borderKeyGapTopPx?: number;
+  borderKeyGapBottomPx?: number;
   doubleTripleTapWindowMs: number;
 }
 
@@ -339,7 +349,15 @@ export type PressEffectType =
   | 'laser_cross'
   | 'none';
 
-export type KeyboardTopShape = 'default' | 'rounded' | 'pill_gap';
+export type KeyboardTopShape =
+  | 'default'
+  | 'rounded'
+  | 'pill_gap'
+  | 'notch_island'
+  | 'curved_wave'
+  | 'chamfer_cyber'
+  | 'split_deck'
+  | 'floating_bar';
 
 export type ToolbarOutlineStyle =
   | 'aurora_silk'
@@ -410,6 +428,9 @@ export type SuggestionTapEffect = 'squish_bounce' | 'ripple' | 'none';
 
 export type DeskBuddyId =
   | 'none'
+  | 'gamer_boy'
+  | 'coder_girl'
+  | 'bongo_cat'
   | 'pixel_cat'
   | 'mini_robot'
   | 'red_panda'
@@ -438,6 +459,7 @@ export interface SuggestionBarConfig {
   buddyTapReactions: boolean;
   buddySizeScale: number;
   buddyHeightPx?: number;
+  buddyOffsetAboveOutlinePx?: number;
   buddyDynamicMotion?: boolean;
 }
 
@@ -445,6 +467,12 @@ export interface EffectSettings {
   pressEffectEnabled?: boolean;
   pressEffect: PressEffectType;
   keyboardTopShape?: KeyboardTopShape;
+  topShapeGapPx?: number;
+  topShapeSideInsetPx?: number;
+  topShapeRadiusPx?: number;
+  topShapeGlassTint?: boolean;
+  topShapeAccentRim?: boolean;
+  topShapeMatrixRadiusPx?: number;
   toolbarOutline?: ToolbarOutlineConfig;
   pressAnimation?: PressAnimationType;
   effect3d?: Effect3DType;

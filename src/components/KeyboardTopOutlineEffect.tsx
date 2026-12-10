@@ -105,8 +105,14 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
   const speedDur = Math.max(0.9, 4.2 / Math.max(0.4, config.speed || 1.2));
 
   const radiusClass =
-    topShape === 'pill_gap'
+    topShape === 'pill_gap' || topShape === 'notch_island'
       ? 'rounded-full'
+      : topShape === 'floating_bar' || topShape === 'split_deck'
+      ? 'rounded-2xl'
+      : topShape === 'curved_wave'
+      ? 'rounded-t-[32px]'
+      : topShape === 'chamfer_cyber'
+      ? 'rounded-none'
       : topShape === 'rounded'
       ? 'rounded-t-[26px]'
       : 'rounded-t-md';
@@ -530,14 +536,95 @@ export const TopShapeThumbnail: React.FC<{ shape: KeyboardTopShape }> = ({
   if (shape === 'pill_gap') {
     return (
       <svg viewBox="0 0 132 82" className="w-full h-20">
-        {/* Floating Pill Toolbar */}
-        <rect x={10} y={7} width={112} height={15} rx={7.5} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-        {[22, 44, 66, 88, 110].map((cx) => (
-          <circle key={cx} cx={cx} cy={14.5} r={1.8} fill="#64748B" />
+        {/* Elevated Accent-Rimmed Capsule Toolbar */}
+        <rect x={10} y={6} width={112} height={15} rx={7.5} fill="#0F172A" stroke="#14B8A6" strokeWidth="1.6" />
+        {[22, 44, 66, 88, 110].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={13.5} r={1.9} fill={i === 2 ? '#2DD4BF' : '#94A3B8'} />
         ))}
-        {/* Separated Rounded Key Matrix */}
-        <rect x={8} y={27} width={116} height={49} rx={11} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-        {renderKeyGrid(32)}
+        {/* Separated Elevated Key Matrix */}
+        <rect x={8} y={26} width={116} height={50} rx={12} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {renderKeyGrid(31)}
+      </svg>
+    );
+  }
+
+  if (shape === 'notch_island') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Compact Centered Dynamic Island Pill */}
+        <rect x={22} y={6} width={88} height={14} rx={7} fill="#0F172A" stroke="#38BDF8" strokeWidth="1.5" />
+        {[34, 50, 66, 82, 98].map((cx) => (
+          <circle key={cx} cx={cx} cy={13} r={1.6} fill="#E0F2FE" />
+        ))}
+        {/* Sleek Key Deck Below */}
+        <rect x={8} y={25} width={116} height={51} rx={13} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {renderKeyGrid(31)}
+      </svg>
+    );
+  }
+
+  if (shape === 'curved_wave') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <path
+          d="M8,76 L8,18 Q66,2 124,18 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#6366F1"
+          strokeWidth="1.5"
+        />
+        {[24, 45, 66, 87, 108].map((cx) => (
+          <circle key={cx} cx={cx} cy={16} r={1.8} fill="#6366F1" />
+        ))}
+        <path d="M12,24 Q66,18 120,24" fill="none" stroke="#E2E8F0" strokeWidth="1.2" />
+        {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
+  if (shape === 'chamfer_cyber') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <polygon
+          points="19,7 113,7 124,18 124,76 8,76 8,18"
+          fill="#0F172A"
+          stroke="#22D3EE"
+          strokeWidth="1.5"
+        />
+        {[24, 45, 66, 87, 108].map((cx) => (
+          <circle key={cx} cx={cx} cy={15.5} r={1.7} fill="#22D3EE" />
+        ))}
+        <line x1="14" y1="23" x2="118" y2="23" stroke="#1E293B" strokeWidth="1.2" />
+        {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
+  if (shape === 'split_deck') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Left Mini Toggle Capsule */}
+        <rect x={8} y={6} width={22} height={15} rx={6} fill="#FFFFFF" stroke="#8B5CF6" strokeWidth="1.5" />
+        <circle cx={19} cy={13.5} r={2} fill="#8B5CF6" />
+        {/* Right Action Strip */}
+        <rect x={34} y={6} width={90} height={15} rx={6} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {[48, 66, 84, 102, 114].map((cx) => (
+          <circle key={cx} cx={cx} cy={13.5} r={1.6} fill="#64748B" />
+        ))}
+        <rect x={8} y={26} width={116} height={50} rx={11} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {renderKeyGrid(31)}
+      </svg>
+    );
+  }
+
+  if (shape === 'floating_bar') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <rect x={12} y={6} width={108} height={15} rx={5.5} fill="#F8FAFC" stroke="#0EA5E9" strokeWidth="1.5" />
+        {[24, 45, 66, 87, 108].map((cx) => (
+          <circle key={cx} cx={cx} cy={13.5} r={1.7} fill="#0EA5E9" />
+        ))}
+        <rect x={8} y={26} width={116} height={50} rx={9} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {renderKeyGrid(31)}
       </svg>
     );
   }

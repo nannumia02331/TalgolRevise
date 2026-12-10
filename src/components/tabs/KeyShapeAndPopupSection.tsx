@@ -24,11 +24,140 @@ interface KeyShapeAndPopupSectionProps {
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
 }
 
+const FolderTabKeySvg: React.FC<{
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fill?: string;
+  stroke?: string;
+}> = ({ x, y, w, h, fill = '#161C24', stroke = '#64748B' }) => {
+  const x1 = x + w * 0.1;
+  const x2 = x + w * 0.45;
+  const x3 = x + w * 0.56;
+  const x4 = x + w * 0.9;
+  const xR = x + w;
+  const y1 = y + h * 0.14;
+  const y2 = y + h * 0.24;
+  const yB = y + h;
+  const yCham = y + h * 0.85;
+  const xBl = x + w * 0.11;
+  const xBr = x + w * 0.89;
+  const pts = `${x1},${y} ${x2},${y} ${x3},${y1} ${x4},${y1} ${xR},${y2} ${xR},${yCham} ${xBr},${yB} ${xBl},${yB} ${x},${yCham} ${x},${y1}`;
+  return <polygon points={pts} fill={fill} stroke={stroke} strokeWidth="0.75" strokeLinejoin="round" />;
+};
+
+const HexBevelKeySvg: React.FC<{
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fill?: string;
+  stroke?: string;
+}> = ({ x, y, w, h, fill = '#FFFFFF', stroke = '#64748B' }) => {
+  const dx = Math.min(2.4, w * 0.14);
+  const ym = y + h / 2;
+  const pts = `${x + dx},${y} ${x + w - dx},${y} ${x + w},${ym} ${x + w - dx},${y + h} ${x + dx},${y + h} ${x},${ym}`;
+  return <polygon points={pts} fill={fill} stroke={stroke} strokeWidth="0.75" />;
+};
+
 const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = ({
   shape,
   selected,
 }) => {
   const accent = selected ? '#10B981' : '#94A3B8';
+
+  if (shape === 'folder_tab') {
+    return (
+      <svg viewBox="0 0 120 90" className="w-full h-24 rounded-xl bg-slate-900/90 p-1">
+        <rect x="3" y="3" width="114" height="84" rx="11" fill="#0B0F14" />
+        {Array.from({ length: 10 }).map((_, i) => (
+          <FolderTabKeySvg key={`ft1-${i}`} x={8 + i * 10.6} y={9} w={8.8} h={14.5} stroke="#475569" />
+        ))}
+        {Array.from({ length: 9 }).map((_, i) => (
+          <FolderTabKeySvg key={`ft2-${i}`} x={13 + i * 10.6} y={27} w={8.8} h={14.5} stroke="#475569" />
+        ))}
+        <FolderTabKeySvg x={8} y={45} w={14} h={15} fill="#1E293B" stroke="#38BDF8" />
+        {Array.from({ length: 7 }).map((_, i) => (
+          <FolderTabKeySvg key={`ft3-${i}`} x={24 + i * 10.4} y={45} w={8.6} h={15} stroke="#475569" />
+        ))}
+        <FolderTabKeySvg x={98} y={45} w={14} h={15} fill="#1E293B" stroke="#38BDF8" />
+        <FolderTabKeySvg x={8} y={64} w={12} h={16} fill="#1E293B" stroke="#64748B" />
+        <FolderTabKeySvg x={22} y={64} w={9} h={16} stroke="#475569" />
+        <FolderTabKeySvg x={33} y={64} w={52} h={16} fill="#131922" stroke="#64748B" />
+        <line x1="51" y1="72.5" x2="67" y2="72.5" stroke="#EC4899" strokeWidth="1.7" strokeLinecap="round" />
+        <FolderTabKeySvg x={87} y={64} w={9} h={16} stroke="#475569" />
+        <FolderTabKeySvg x={98} y={64} w={14} h={16} fill="#1E293B" stroke="#22C55E" />
+      </svg>
+    );
+  }
+
+  if (shape === 'hex_bevel') {
+    return (
+      <svg viewBox="0 0 120 90" className="w-full h-24 rounded-xl bg-slate-200/75 p-1">
+        <rect x="3" y="3" width="114" height="84" rx="12" fill="#0F172A" />
+        {Array.from({ length: 10 }).map((_, i) => (
+          <HexBevelKeySvg key={`hx1-${i}`} x={8 + i * 10.6} y={9} w={8.6} h={14.5} fill="#1E293B" stroke="#38BDF8" />
+        ))}
+        {Array.from({ length: 9 }).map((_, i) => (
+          <HexBevelKeySvg key={`hx2-${i}`} x={13 + i * 10.6} y={27} w={8.6} h={14.5} fill="#1E293B" stroke="#38BDF8" />
+        ))}
+        <HexBevelKeySvg x={8} y={45} w={14} h={15} fill="#334155" stroke="#38BDF8" />
+        {Array.from({ length: 7 }).map((_, i) => (
+          <HexBevelKeySvg key={`hx3-${i}`} x={24 + i * 10.4} y={45} w={8.6} h={15} fill="#1E293B" stroke="#38BDF8" />
+        ))}
+        <HexBevelKeySvg x={98} y={45} w={14} h={15} fill="#334155" stroke="#38BDF8" />
+        <HexBevelKeySvg x={8} y={64} w={12} h={16} fill="#334155" stroke="#38BDF8" />
+        <HexBevelKeySvg x={22} y={64} w={9} h={16} fill="#1E293B" stroke="#38BDF8" />
+        <HexBevelKeySvg x={33} y={64} w={52} h={16} fill="#1E293B" stroke="#38BDF8" />
+        <HexBevelKeySvg x={87} y={64} w={9} h={16} fill="#1E293B" stroke="#38BDF8" />
+        <HexBevelKeySvg x={98} y={64} w={14} h={16} fill="#334155" stroke="#38BDF8" />
+      </svg>
+    );
+  }
+
+  if (shape === 'leaf_petal') {
+    return (
+      <svg viewBox="0 0 120 90" className="w-full h-24 rounded-xl bg-slate-200/75 p-1">
+        <rect x="3" y="3" width="114" height="84" rx="12" fill="#ECFDF5" />
+        {Array.from({ length: 10 }).map((_, i) => (
+          <path
+            key={`lp1-${i}`}
+            d={`M${8 + i * 10.6 + 4},9 H${8 + i * 10.6 + 8.4} V${19} Q${8 + i * 10.6 + 8.4},23.5 ${8 + i * 10.6 + 4},23.5 H${8 + i * 10.6} V13 Q${8 + i * 10.6},9 ${8 + i * 10.6 + 4},9 Z`}
+            fill="#FFFFFF"
+            stroke="#10B981"
+            strokeWidth="0.7"
+          />
+        ))}
+        {Array.from({ length: 9 }).map((_, i) => (
+          <path
+            key={`lp2-${i}`}
+            d={`M${13 + i * 10.6 + 4},27 H${13 + i * 10.6 + 8.4} V37 Q${13 + i * 10.6 + 8.4},41.5 ${13 + i * 10.6 + 4},41.5 H${13 + i * 10.6} V31 Q${13 + i * 10.6},27 ${13 + i * 10.6 + 4},27 Z`}
+            fill="#FFFFFF"
+            stroke="#10B981"
+            strokeWidth="0.7"
+          />
+        ))}
+        <rect x={8} y={45} width={14} height={15} rx={4} fill="#D1FAE5" stroke="#10B981" strokeWidth="0.8" />
+        {Array.from({ length: 7 }).map((_, i) => (
+          <path
+            key={`lp3-${i}`}
+            d={`M${24 + i * 10.4 + 4},45 H${24 + i * 10.4 + 8.4} V55.5 Q${24 + i * 10.4 + 8.4},60 ${24 + i * 10.4 + 4},60 H${24 + i * 10.4} V49.5 Q${24 + i * 10.4},45 ${24 + i * 10.4 + 4},45 Z`}
+            fill="#FFFFFF"
+            stroke="#10B981"
+            strokeWidth="0.7"
+          />
+        ))}
+        <rect x={98} y={45} width={14} height={15} rx={4} fill="#D1FAE5" stroke="#10B981" strokeWidth="0.8" />
+        <rect x={8} y={64} width={12} height={16} rx={4} fill="#D1FAE5" stroke="#10B981" strokeWidth="0.8" />
+        <rect x={22} y={64} width={9} height={16} rx={3} fill="#FFFFFF" stroke="#10B981" strokeWidth="0.7" />
+        <path d="M40,64 H85 V73 Q85,80 78,80 H33 V71 Q33,64 40,64 Z" fill="#FFFFFF" stroke="#10B981" strokeWidth="0.9" />
+        <line x1="51" y1="72" x2="67" y2="72" stroke="#10B981" strokeWidth="1.8" strokeLinecap="round" />
+        <rect x={87} y={64} width={9} height={16} rx={3} fill="#FFFFFF" stroke="#10B981" strokeWidth="0.7" />
+        <rect x={98} y={64} width={14} height={16} rx={4} fill="#D1FAE5" stroke="#10B981" strokeWidth="0.8" />
+      </svg>
+    );
+  }
 
   if (shape === 'typewriter') {
     return (
@@ -89,24 +218,28 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
   }
 
   const rx =
-    shape === 'rectangle' || shape === 'pixel_3d' || shape === 'chamfer_gem'
+    shape === 'rectangle' || shape === 'pixel_3d' || shape === 'chamfer_gem' || shape === 'crystal_notch'
       ? 0.8
-      : shape === 'pill_round'
+      : shape === 'pill_round' || shape === 'macaron_cushion'
       ? 5.5
-      : shape === 'squircle_pro'
-      ? 4.2
+      : shape === 'squircle_pro' || shape === 'wave_arch'
+      ? 4.4
       : shape === 'cyber_tab'
       ? 1.5
       : 2.5;
 
   const isPixel = shape === 'pixel_3d';
-  const is3D = shape === 'keycap_3d' || shape === 'soft_3d';
+  const is3D = shape === 'keycap_3d' || shape === 'soft_3d' || shape === 'macaron_cushion' || shape === 'wave_arch';
   const isNeon = shape === 'neon_frame';
-  const isGlass = shape === 'floating_glass';
+  const isGlass = shape === 'floating_glass' || shape === 'crystal_notch';
   const stroke = isPixel
     ? '#334155'
     : isNeon
     ? '#06B6D4'
+    : shape === 'macaron_cushion'
+    ? '#F472B6'
+    : shape === 'wave_arch'
+    ? '#6366F1'
     : isGlass
     ? '#FFFFFF'
     : shape === 'cyber_tab'
@@ -121,7 +254,17 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
         width="114"
         height="84"
         rx="12"
-        fill={isNeon ? '#0F172A' : isGlass ? '#CBD5E1' : '#E2E8F0'}
+        fill={
+          isNeon
+            ? '#0F172A'
+            : shape === 'macaron_cushion'
+            ? '#FCE7F3'
+            : shape === 'crystal_notch'
+            ? '#1E293B'
+            : isGlass
+            ? '#CBD5E1'
+            : '#E2E8F0'
+        }
       />
 
       {/* Row 1 (10 keys) */}
@@ -134,8 +277,8 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
               width={8.4}
               height={15}
               rx={rx}
-              fill="#94A3B8"
-              opacity={0.55}
+              fill={shape === 'macaron_cushion' ? '#F9A8D4' : '#94A3B8'}
+              opacity={0.65}
             />
           )}
           <rect
@@ -144,9 +287,9 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
             width={8.4}
             height={14.5}
             rx={rx}
-            fill={isNeon ? '#1E293B' : isGlass ? 'rgba(255,255,255,0.75)' : '#FFFFFF'}
+            fill={isNeon ? '#1E293B' : isGlass ? 'rgba(255,255,255,0.72)' : '#FFFFFF'}
             stroke={stroke}
-            strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+            strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
           />
         </g>
       ))}
@@ -161,8 +304,8 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
               width={8.4}
               height={15}
               rx={rx}
-              fill="#94A3B8"
-              opacity={0.55}
+              fill={shape === 'macaron_cushion' ? '#F9A8D4' : '#94A3B8'}
+              opacity={0.65}
             />
           )}
           <rect
@@ -171,9 +314,9 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
             width={8.4}
             height={14.5}
             rx={rx}
-            fill={isNeon ? '#1E293B' : isGlass ? 'rgba(255,255,255,0.75)' : '#FFFFFF'}
+            fill={isNeon ? '#1E293B' : isGlass ? 'rgba(255,255,255,0.72)' : '#FFFFFF'}
             stroke={stroke}
-            strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+            strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
           />
         </g>
       ))}
@@ -184,10 +327,10 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
         y={45}
         width={14}
         height={15}
-        rx={shape === 'pill_round' ? 7 : rx}
-        fill={isNeon ? '#1E293B' : '#CBD5E1'}
+        rx={shape === 'pill_round' || shape === 'macaron_cushion' ? 7 : rx}
+        fill={isNeon ? '#1E293B' : shape === 'macaron_cushion' ? '#FBCFE8' : '#CBD5E1'}
         stroke={stroke}
-        strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+        strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
       />
       {Array.from({ length: 7 }).map((_, i) => (
         <rect
@@ -197,9 +340,9 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
           width={8.4}
           height={15}
           rx={rx}
-          fill={isNeon ? '#1E293B' : isGlass ? 'rgba(255,255,255,0.75)' : '#FFFFFF'}
+          fill={isNeon ? '#1E293B' : isGlass ? 'rgba(255,255,255,0.72)' : '#FFFFFF'}
           stroke={stroke}
-          strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+          strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
         />
       ))}
       <rect
@@ -207,10 +350,10 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
         y={45}
         width={14}
         height={15}
-        rx={shape === 'pill_round' ? 7 : rx}
-        fill={isNeon ? '#1E293B' : '#CBD5E1'}
+        rx={shape === 'pill_round' || shape === 'macaron_cushion' ? 7 : rx}
+        fill={isNeon ? '#1E293B' : shape === 'macaron_cushion' ? '#FBCFE8' : '#CBD5E1'}
         stroke={stroke}
-        strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+        strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
       />
 
       {/* Row 4 (Special + Spacebar + Special) */}
@@ -219,30 +362,30 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
         y={64}
         width={12}
         height={16}
-        rx={shape === 'pill_round' ? 6 : rx}
-        fill={isNeon ? '#1E293B' : '#CBD5E1'}
+        rx={shape === 'pill_round' || shape === 'macaron_cushion' ? 6 : rx}
+        fill={isNeon ? '#1E293B' : shape === 'macaron_cushion' ? '#FBCFE8' : '#CBD5E1'}
         stroke={stroke}
-        strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+        strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
       />
       <rect
         x={22}
         y={64}
         width={9}
         height={16}
-        rx={shape === 'pill_round' ? 4.5 : rx}
+        rx={shape === 'pill_round' || shape === 'macaron_cushion' ? 4.5 : rx}
         fill={isNeon ? '#1E293B' : '#FFFFFF'}
         stroke={stroke}
-        strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+        strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
       />
       <rect
         x={33}
         y={64}
         width={52}
         height={16}
-        rx={shape === 'pill_round' || shape === 'squircle_pro' ? 8 : rx}
+        rx={shape === 'pill_round' || shape === 'squircle_pro' || shape === 'macaron_cushion' ? 8 : rx}
         fill={isNeon ? '#1E293B' : isGlass ? 'rgba(255,255,255,0.8)' : '#FFFFFF'}
         stroke={stroke}
-        strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+        strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
       />
       <line x1="51" y1="72" x2="67" y2="72" stroke={accent} strokeWidth="1.8" strokeLinecap="round" />
       <rect
@@ -250,20 +393,20 @@ const KeyShapeThumbnail: React.FC<{ shape: KeyShapeType; selected: boolean }> = 
         y={64}
         width={9}
         height={16}
-        rx={shape === 'pill_round' ? 4.5 : rx}
+        rx={shape === 'pill_round' || shape === 'macaron_cushion' ? 4.5 : rx}
         fill={isNeon ? '#1E293B' : '#FFFFFF'}
         stroke={stroke}
-        strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+        strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
       />
       <rect
         x={98}
         y={64}
         width={14}
         height={16}
-        rx={shape === 'pill_round' ? 7 : rx}
-        fill={isNeon ? '#1E293B' : '#CBD5E1'}
+        rx={shape === 'pill_round' || shape === 'macaron_cushion' ? 7 : rx}
+        fill={isNeon ? '#1E293B' : shape === 'macaron_cushion' ? '#FBCFE8' : '#CBD5E1'}
         stroke={stroke}
-        strokeWidth={isPixel || isNeon ? 1.1 : 0.7}
+        strokeWidth={isPixel || isNeon ? 1.1 : 0.75}
       />
 
       {shape === 'cyber_tab' && (

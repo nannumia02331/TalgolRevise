@@ -165,6 +165,14 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
       ...INITIAL_TALGOL_STATE.size,
       ...(partial.size ?? {}),
       paddingTopPx: partial.size?.paddingTopPx ?? INITIAL_TALGOL_STATE.size.paddingTopPx,
+      borderKeyGapLeftPx:
+        partial.size?.borderKeyGapLeftPx ?? INITIAL_TALGOL_STATE.size.borderKeyGapLeftPx,
+      borderKeyGapRightPx:
+        partial.size?.borderKeyGapRightPx ?? INITIAL_TALGOL_STATE.size.borderKeyGapRightPx,
+      borderKeyGapTopPx:
+        partial.size?.borderKeyGapTopPx ?? INITIAL_TALGOL_STATE.size.borderKeyGapTopPx,
+      borderKeyGapBottomPx:
+        partial.size?.borderKeyGapBottomPx ?? INITIAL_TALGOL_STATE.size.borderKeyGapBottomPx,
     },
     effect: {
       ...INITIAL_TALGOL_STATE.effect,
@@ -173,6 +181,19 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         partial.effect?.pressEffectEnabled ?? INITIAL_TALGOL_STATE.effect.pressEffectEnabled,
       keyboardTopShape:
         partial.effect?.keyboardTopShape ?? INITIAL_TALGOL_STATE.effect.keyboardTopShape,
+      topShapeGapPx:
+        partial.effect?.topShapeGapPx ?? INITIAL_TALGOL_STATE.effect.topShapeGapPx,
+      topShapeSideInsetPx:
+        partial.effect?.topShapeSideInsetPx ?? INITIAL_TALGOL_STATE.effect.topShapeSideInsetPx,
+      topShapeRadiusPx:
+        partial.effect?.topShapeRadiusPx ?? INITIAL_TALGOL_STATE.effect.topShapeRadiusPx,
+      topShapeGlassTint:
+        partial.effect?.topShapeGlassTint ?? INITIAL_TALGOL_STATE.effect.topShapeGlassTint,
+      topShapeAccentRim:
+        partial.effect?.topShapeAccentRim ?? INITIAL_TALGOL_STATE.effect.topShapeAccentRim,
+      topShapeMatrixRadiusPx:
+        partial.effect?.topShapeMatrixRadiusPx ??
+        INITIAL_TALGOL_STATE.effect.topShapeMatrixRadiusPx,
       popupShapeStyle:
         partial.effect?.popupShapeStyle ?? INITIAL_TALGOL_STATE.effect.popupShapeStyle,
       toolbarOutline: {
