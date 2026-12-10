@@ -264,7 +264,17 @@ export default function App() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => setMobileShowPreview((p) => !p)}
+            onClick={() =>
+              setMobileShowPreview((p) => {
+                const next = !p;
+                if (next) {
+                  window.setTimeout(() => {
+                    window.dispatchEvent(new CustomEvent('talgol:preview-show-transition'));
+                  }, 16);
+                }
+                return next;
+              })
+            }
             className="lg:hidden px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Keyboard className="w-3.5 h-3.5" />
@@ -338,6 +348,7 @@ export default function App() {
                 state={state}
                 activePreviewLayoutId={activePreviewLayoutId}
                 onSelectPreviewLayout={setActivePreviewLayoutId}
+                onSelectKeyForSizing={setSelectedKeyForSizing}
                 onUpdateState={setState}
               />
             )}
@@ -397,7 +408,9 @@ export default function App() {
                 setMobileShowPreview(false);
               }}
               onUpdateState={setState}
-              selectedKeyForSizing={activeTab === 'size' ? selectedKeyForSizing : null}
+              selectedKeyForSizing={
+                activeTab === 'size' || activeTab === 'layouts' ? selectedKeyForSizing : null
+              }
               onSelectKeyForSizing={(id) => setSelectedKeyForSizing(id)}
             />
           </div>

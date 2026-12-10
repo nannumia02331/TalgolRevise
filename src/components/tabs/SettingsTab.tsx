@@ -5,6 +5,7 @@ import { isRunningInsideAndroidApk } from '../../utils/androidBridge';
 import { ExtraRowsSettingsSection } from './ExtraRowsSettingsSection';
 import { KeyboardGestureSection } from './KeyboardGestureSection';
 import { SuggestionBarOrderAndEmojiSection } from './SuggestionBarOrderAndEmojiSection';
+import { TransitionSettingsSection } from './TransitionSettingsSection';
 
 interface SettingsTabProps {
   state: TalGolState;
@@ -224,6 +225,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Keyboard Show & Layout Switch Transitions + Transition Sounds */}
+      <TransitionSettingsSection state={state} onUpdateState={onUpdateState} />
 
       {/* Suggestion Bar Icon Order & Emoji Font Engine */}
       <SuggestionBarOrderAndEmojiSection state={state} onUpdateState={onUpdateState} />

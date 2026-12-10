@@ -64,7 +64,13 @@ import {
   resolveEmojiFontFamily,
   resolveKeyFontFamily,
 } from '../utils/fontManager';
-import { playBuiltInSound, playKeySound, playVoiceCueSound } from '../utils/soundEngine';
+import { getKeyImageObjectStyle } from '../utils/keyImageScale';
+import {
+  playBuiltInSound,
+  playKeySound,
+  playTransitionSound,
+  playVoiceCueSound,
+} from '../utils/soundEngine';
 import {
   onSuggestionDbReady,
   preloadSuggestionDatabases,
@@ -502,6 +508,116 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       state.layouts[0]
     );
   }, [state.layouts, currentLayoutId, state.settings.defaultLayouts.main]);
+
+  // Smooth Keyboard Show & Layout Change Transitions + Sounds
+  const transitionDurationMs = Math.max(80, Math.min(600, state.settings.transitionDurationMs ?? 260));
+  const keyboardShowTransition = state.settings.keyboardShowTransition ?? 'spring_rise';
+  const layoutChangeTransition = state.settings.layoutChangeTransition ?? 'soft_fade';
+  const [showAnimActive, setShowAnimActive] = useState(false);
+  const [layoutAnimActive, setLayoutAnimActive] = useState(false);
+  const [layoutSlideDir, setLayoutSlideDir] = useState<1 | -1>(1);
+  const showAnimTimerRef = useRef<number | null>(null);
+  const layoutAnimTimerRef = useRef<number | null>(null);
+  const mountedAtRef = useRef<number>(Date.now());
+  const lastImeFocusAtRef = useRef<number>(0);
+  const prevLayoutIdRef = useRef<string>(activeLayout.id);
+  const transitionSoundRef = useRef(state.settings.transitionSound);
+  transitionSoundRef.current = state.settings.transitionSound;
+  const soundSettingsRef = useRef(state.sound);
+  soundSettingsRef.current = state.sound;
+  const durationRef = useRef(transitionDurationMs);
+  durationRef.current = transitionDurationMs;
+  const showTrTypeRef = useRef(keyboardShowTransition);
+  showTrTypeRef.current = keyboardShowTransition;
+  const layoutTrTypeRef = useRef(layoutChangeTransition);
+  layoutTrTypeRef.current = layoutChangeTransition;
+
+  const triggerShowTransition = useCallback((playAudio: boolean) => {
+    if (showAnimTimerRef.current) {
+      window.clearTimeout(showAnimTimerRef.current);
+      showAnimTimerRef.current = null;
+    }
+    if (showTrTypeRef.current !== 'none') {
+      setShowAnimActive(false);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setShowAnimActive(true);
+        });
+      });
+      showAnimTimerRef.current = window.setTimeout(() => {
+        setShowAnimActive(false);
+      }, durationRef.current + 60);
+    }
+    if (playAudio) {
+      playTransitionSound(transitionSoundRef.current, soundSettingsRef.current, 'show');
+    }
+  }, []);
+
+  const triggerLayoutTransition = useCallback((playAudio: boolean, dir: 1 | -1 = 1) => {
+    if (layoutAnimTimerRef.current) {
+      window.clearTimeout(layoutAnimTimerRef.current);
+      layoutAnimTimerRef.current = null;
+    }
+    setLayoutSlideDir(dir);
+    if (layoutTrTypeRef.current !== 'none') {
+      setLayoutAnimActive(false);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setLayoutAnimActive(true);
+        });
+      });
+      layoutAnimTimerRef.current = window.setTimeout(() => {
+        setLayoutAnimActive(false);
+      }, durationRef.current + 60);
+    }
+    if (playAudio) {
+      playTransitionSound(transitionSoundRef.current, soundSettingsRef.current, 'layout');
+    }
+  }, []);
+
+  useEffect(() => {
+    if (imeOnlyMode) {
+      triggerShowTransition(false);
+    }
+    const onShowPreview = () => {
+      setKeyboardHidden(false);
+      triggerShowTransition(true);
+    };
+    const onLayoutPreview = () => {
+      triggerLayoutTransition(true, 1);
+    };
+    window.addEventListener('talgol:preview-show-transition', onShowPreview);
+    window.addEventListener('talgol:preview-layout-transition', onLayoutPreview);
+    return () => {
+      window.removeEventListener('talgol:preview-show-transition', onShowPreview);
+      window.removeEventListener('talgol:preview-layout-transition', onLayoutPreview);
+      if (showAnimTimerRef.current) window.clearTimeout(showAnimTimerRef.current);
+      if (layoutAnimTimerRef.current) window.clearTimeout(layoutAnimTimerRef.current);
+    };
+  }, [imeOnlyMode, triggerShowTransition, triggerLayoutTransition]);
+
+  useEffect(() => {
+    if (!imeOnlyMode) return;
+    const onImeFocus = () => {
+      const now = Date.now();
+      if (now - lastImeFocusAtRef.current < 160) return;
+      lastImeFocusAtRef.current = now;
+      triggerShowTransition(true);
+    };
+    window.addEventListener('focus', onImeFocus);
+    return () => window.removeEventListener('focus', onImeFocus);
+  }, [imeOnlyMode, triggerShowTransition]);
+
+  useEffect(() => {
+    if (prevLayoutIdRef.current !== activeLayout.id) {
+      const prevIdx = state.layouts.findIndex((l) => l.id === prevLayoutIdRef.current);
+      const nextIdx = state.layouts.findIndex((l) => l.id === activeLayout.id);
+      const dir: 1 | -1 = prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx ? -1 : 1;
+      prevLayoutIdRef.current = activeLayout.id;
+      const shouldPlayAudio = Date.now() - mountedAtRef.current > 450;
+      triggerLayoutTransition(shouldPlayAudio, dir);
+    }
+  }, [activeLayout.id, state.layouts, triggerLayoutTransition]);
 
   const activeTheme = useMemo(() => {
     return state.themes.find((t) => t.id === state.activeThemeId) || state.themes[0];
@@ -2429,7 +2545,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       {keyboardHidden ? (
         <button
           type="button"
-          onClick={() => setKeyboardHidden(false)}
+          onClick={() => {
+            setKeyboardHidden(false);
+            triggerShowTransition(true);
+          }}
           className="w-full py-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
         >
           Show TalGol Keyboard
@@ -2473,7 +2592,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             return (
           <div
             ref={keyboardBoxRef}
-            className={`relative select-none pointer-events-auto ${outerShapeClass} ${innerContainerWidthClass}`}
+            className={`relative select-none pointer-events-auto ${outerShapeClass} ${innerContainerWidthClass} ${
+              showAnimActive && keyboardShowTransition !== 'none'
+                ? `animate-talgol-kb-${keyboardShowTransition}`
+                : ''
+            }`}
             style={{
               ...(state.settings.floatingMode
                 ? {
@@ -2486,7 +2609,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               paddingBottom: `${state.size.marginBottomPx}px`,
               paddingLeft: `${state.size.marginLeftPx}px`,
               paddingRight: `${state.size.marginRightPx}px`,
-            }}
+              '--talgol-tr-duration': `${transitionDurationMs}ms`,
+            } as React.CSSProperties}
           >
             {/* Theme Background Layer (Split into Key Matrix when Pill Toolbar & Gap is active) */}
             {!isPillGap && <ThemeBackgroundLayer config={resolvedBackground} />}
@@ -3916,7 +4040,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               setTrailPoints([]);
             }}
             onPointerMove={handleMatrixPointerMove}
-            className="relative z-10 p-1.5 flex flex-col"
+            className={`relative z-10 p-1.5 flex flex-col ${
+              layoutAnimActive && layoutChangeTransition !== 'none'
+                ? `animate-talgol-layout-${layoutChangeTransition}`
+                : ''
+            }`}
             style={{
               perspective:
                 state.effect.effect3d && state.effect.effect3d !== 'none'
@@ -3927,7 +4055,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ? 'rotateX(10deg)'
                   : undefined,
               transformStyle: 'preserve-3d',
-            }}
+              '--talgol-tr-duration': `${transitionDurationMs}ms`,
+              '--talgol-slide-x': `${layoutSlideDir * 16}px`,
+            } as React.CSSProperties}
           >
             {/* Whole-Keyboard Radial Wave, Circuit Trace & Matrix Scan Overlays */}
             {state.effect.pressEffectEnabled !== false && pressWaveOrigin && (
@@ -4050,14 +4180,18 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               return (
                 <div
                   key={row.id}
-                  className={
+                  className={`talgol-matrix-row ${
                     isScrollableEditRow
                       ? 'flex items-center justify-start w-full overflow-x-auto no-scrollbar'
                       : 'flex items-center justify-center w-full'
-                  }
+                  }`}
                   style={{
                     gap: `${hGap}px`,
                     marginBottom: rIdx < renderedRows.length - 1 ? `${vGap}px` : 0,
+                    animationDelay:
+                      layoutAnimActive && layoutChangeTransition === 'cascade_wave'
+                        ? `${rIdx * 28}ms`
+                        : undefined,
                   }}
                 >
                   {row.keys.map((key, keyIdx) => {
@@ -4138,7 +4272,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     }
 
                     const resolvedBgImage = mergedKeyStyle.keyImageUrl
-                      ? `url(${mergedKeyStyle.keyImageUrl})`
+                      ? mergedKeyStyle.glossy
+                        ? 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,0.1) 100%)'
+                        : undefined
                       : mergedKeyStyle.useGradient
                       ? `linear-gradient(${mergedKeyStyle.gradientAngle ?? 145}deg, ${
                           mergedKeyStyle.gradientFrom || bg
@@ -4272,14 +4408,23 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 ? `0 1px ${mergedKeyStyle.textShadowRadius}px ${mergedKeyStyle.textShadowColor}`
                                 : undefined,
                             backgroundImage: resolvedBgImage,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
                             transform: transform3d || undefined,
                             transitionDuration: `${state.effect.animationDurationMs}ms`,
                             ...customCssForKey,
                             ...(variantOverride?.stylePatch ?? {}),
                           }}
                         >
+                          {mergedKeyStyle.keyImageUrl && (
+                            <span className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none z-0">
+                              <img
+                                src={mergedKeyStyle.keyImageUrl}
+                                alt=""
+                                style={getKeyImageObjectStyle(mergedKeyStyle.keyImageScale)}
+                                className="w-full h-full pointer-events-none select-none"
+                              />
+                            </span>
+                          )}
+
                           {/* Touch Burst Effects */}
                           {state.effect.pressEffectEnabled !== false && (
                             <>

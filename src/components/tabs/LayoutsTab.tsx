@@ -30,6 +30,7 @@ interface LayoutsTabProps {
   state: TalGolState;
   activePreviewLayoutId: string;
   onSelectPreviewLayout: (layoutId: string) => void;
+  onSelectKeyForSizing?: (keyId: string | null) => void;
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
 }
 
@@ -108,6 +109,7 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
   state,
   activePreviewLayoutId,
   onSelectPreviewLayout,
+  onSelectKeyForSizing,
   onUpdateState,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<LayoutCategory | 'all'>('all');
@@ -799,6 +801,7 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
                         onClick={() => {
                           setSelectedRowId(row.id);
                           setSelectedKeyId(key.id);
+                          onSelectKeyForSizing?.(key.id);
                         }}
                         style={{
                           flex: manyKeys
@@ -824,6 +827,74 @@ export const LayoutsTab: React.FC<LayoutsTabProps> = ({
             );
           })}
         </div>
+
+        {/* Real-Time Selected Key Width Slider & Numeric Input */}
+        {selectedKey && (
+          <div className="bg-gradient-to-r from-teal-50/80 via-slate-50 to-indigo-50/70 border border-teal-200/80 rounded-2xl p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xs font-bold text-slate-900">Key Width</span>
+                <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[11px] font-semibold truncate max-w-[140px]">
+                  {selectedKey.label || selectedKey.singlePress || 'Key'}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {[0.8, 1, 1.5, 2, 4].map((presetW) => {
+                  const curW = Number((selectedKey.width ?? 1).toFixed(2));
+                  return (
+                    <button
+                      key={presetW}
+                      type="button"
+                      onClick={() => updateKeyField('width', presetW)}
+                      className={`px-2 py-1 rounded-lg text-[11px] font-mono-tabular font-semibold transition-colors ${
+                        Math.abs(curW - presetW) < 0.03
+                          ? 'bg-teal-600 text-white'
+                          : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                      }`}
+                    >
+                      {presetW}×
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                type="range"
+                min={0.4}
+                max={6}
+                step={0.05}
+                value={selectedKey.width ?? 1}
+                onChange={(e) => {
+                  onSelectKeyForSizing?.(selectedKey.id);
+                  updateKeyField('width', Number(e.target.value));
+                }}
+                aria-label="Key Width Slider"
+                className="flex-1 accent-teal-600 cursor-pointer"
+              />
+              <div className="flex items-center gap-1 shrink-0">
+                <input
+                  type="number"
+                  min={0.4}
+                  max={6}
+                  step={0.05}
+                  value={selectedKey.width ?? 1}
+                  onChange={(e) => {
+                    const parsed = parseFloat(e.target.value);
+                    if (!Number.isNaN(parsed)) {
+                      onSelectKeyForSizing?.(selectedKey.id);
+                      updateKeyField('width', Math.max(0.4, Math.min(6, parsed)));
+                    }
+                  }}
+                  aria-label="Key Width Input"
+                  className="w-20 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-mono-tabular font-bold text-slate-900 text-center focus:outline-none focus:border-teal-600"
+                />
+                <span className="text-[11px] font-mono-tabular text-slate-500">×</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Add Functional, Editing & Navigation Key Palette (Collapsible Hide / Show) */}
         <div ref={funcPaletteRef} className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">

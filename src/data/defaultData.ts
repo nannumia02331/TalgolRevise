@@ -2285,6 +2285,10 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     textEditingRowHeightPx: 36,
     textEditingRowKeys: DEFAULT_TEXT_EDITING_ROW_KEYS,
     guessMissingLetters: true,
+    keyboardShowTransition: 'spring_rise',
+    layoutChangeTransition: 'soft_fade',
+    transitionDurationMs: 260,
+    transitionSound: 'soft_whoosh',
     defaultLayouts: {
       main: 'layout-bn-talgol',
       numpad: 'layout-numpad-default',

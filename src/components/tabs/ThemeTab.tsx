@@ -35,6 +35,7 @@ import {
   registerAndInjectCustomFonts,
   resolveKeyFontFamily,
 } from '../../utils/fontManager';
+import { getKeyImageObjectStyle, KEY_IMAGE_SCALE_OPTIONS } from '../../utils/keyImageScale';
 import { parseExternalPlayStoreTheme } from '../../utils/playStoreThemeBridge';
 import { downloadJsonFile, fileToDataUrl } from '../../utils/storage';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
@@ -1235,7 +1236,9 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                         ? activeTheme.specialKeyTextColor
                         : merged.textColor;
                     const tileBgImg = merged.keyImageUrl
-                      ? `url(${merged.keyImageUrl})`
+                      ? merged.glossy
+                        ? 'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 52%, rgba(0,0,0,0.1) 100%)'
+                        : undefined
                       : merged.useGradient
                       ? `linear-gradient(${merged.gradientAngle ?? 145}deg, ${
                           merged.gradientFrom || tileBg
@@ -1267,8 +1270,6 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                           fontWeight: merged.fontWeight ?? 600,
                           fontSize: `${Math.max(10, Math.min(18, Math.round((merged.fontSize || 16) * 0.78)))}px`,
                           backgroundImage: tileBgImg,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
                           opacity: merged.opacity ?? 1,
                           border: merged.borderWidth
                             ? `${merged.borderWidth}px solid ${merged.borderColor || 'rgba(255,255,255,0.25)'}`
@@ -1276,19 +1277,29 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
                           ...parseCustomCss(merged.customCss),
                           ...(variantTile?.stylePatch ?? {}),
                         }}
-                        className={`relative h-10 transition-all truncate px-1 ${
+                        className={`relative h-10 overflow-hidden transition-all truncate px-1 ${
                           isSelected
                             ? 'ring-2 ring-teal-400 ring-offset-1 ring-offset-slate-900 scale-[1.03] z-10'
                             : 'opacity-90 hover:opacity-100'
                         }`}
                       >
+                        {merged.keyImageUrl && (
+                          <span className="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none z-0">
+                            <img
+                              src={merged.keyImageUrl}
+                              alt=""
+                              style={getKeyImageObjectStyle(merged.keyImageScale)}
+                              className="w-full h-full pointer-events-none select-none"
+                            />
+                          </span>
+                        )}
                         {keyOverride && (
                           <span
-                            className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-400"
+                            className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-400 z-20"
                             title="Customized key"
                           />
                         )}
-                        {k.label || k.singlePress}
+                        <span className="relative z-10 truncate">{k.label || k.singlePress}</span>
                       </button>
                     );
                   })}
@@ -1886,7 +1897,9 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
               {resolvedTargetKeyStyle.keyImageUrl && (
                 <button
                   type="button"
-                  onClick={() => updateTargetKeyStyle({ keyImageUrl: undefined })}
+                  onClick={() =>
+                    updateTargetKeyStyle({ keyImageUrl: undefined, keyImageScale: undefined })
+                  }
                   className="text-xs text-rose-600 font-semibold px-2"
                 >
                   Clear
@@ -1924,6 +1937,42 @@ export const ThemeTab: React.FC<ThemeTabProps> = ({
               </select>
             </label>
           </div>
+
+          {resolvedTargetKeyStyle.keyImageUrl && (
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-800">
+                  Key Image Scale Type (ছবির স্কেলিং ধরন)
+                </span>
+                <span className="text-[11px] font-mono-tabular text-teal-700 font-semibold">
+                  {resolvedTargetKeyStyle.keyImageScale ?? 'center_crop'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {KEY_IMAGE_SCALE_OPTIONS.map((opt) => {
+                  const active =
+                    (resolvedTargetKeyStyle.keyImageScale ?? 'center_crop') === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => updateTargetKeyStyle({ keyImageScale: opt.id })}
+                      className={`p-2 rounded-xl border text-left transition-all ${
+                        active
+                          ? 'border-teal-600 bg-teal-50/80 ring-1 ring-teal-500'
+                          : 'border-slate-200 bg-white hover:bg-slate-100'
+                      }`}
+                    >
+                      <div className="text-xs font-bold text-slate-900">{opt.label}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+                        {opt.desc}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <label className="block">
             <span className="text-xs font-medium text-slate-700 block mb-1">

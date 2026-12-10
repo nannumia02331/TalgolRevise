@@ -194,6 +194,15 @@ export interface SuggestionBarStyle {
   soundId?: string;
 }
 
+export type KeyImageScaleType =
+  | 'fit_xy'
+  | 'fit_center'
+  | 'fit_start'
+  | 'fit_end'
+  | 'center'
+  | 'center_crop'
+  | 'center_inside';
+
 export interface KeyVisualStyle {
   backgroundColor: string;
   textColor: string;
@@ -205,6 +214,7 @@ export interface KeyVisualStyle {
   textShadowRadius: number;
   glossy: boolean;
   keyImageUrl?: string;
+  keyImageScale?: KeyImageScaleType;
   customCss: string;
   tapSoundId?: string;
   widthOverride?: number;
@@ -499,6 +509,32 @@ export interface CustomFontAsset {
   dataUrl?: string;
 }
 
+export type KeyboardShowTransitionType =
+  | 'slide_up'
+  | 'fade'
+  | 'scale_pop'
+  | 'spring_rise'
+  | 'flip_up'
+  | 'glide_blur'
+  | 'none';
+
+export type LayoutChangeTransitionType =
+  | 'soft_fade'
+  | 'smooth_slide'
+  | 'gentle_zoom'
+  | 'silk_flip'
+  | 'cascade_wave'
+  | 'none';
+
+export type TransitionSoundType =
+  | 'none'
+  | 'soft_whoosh'
+  | 'crystal_chime'
+  | 'bubble_pop'
+  | 'silk_swipe'
+  | 'zen_bell'
+  | 'flutter';
+
 export interface AppSettings {
   imeEnabledInAndroid: boolean;
   imeSelectedAsActive: boolean;
@@ -516,6 +552,10 @@ export interface AppSettings {
   suggestionToolOrder?: SuggestionToolId[];
   emojiFontPreset?: EmojiFontPreset;
   customEmojiFontId?: string;
+  keyboardShowTransition?: KeyboardShowTransitionType;
+  layoutChangeTransition?: LayoutChangeTransitionType;
+  transitionDurationMs?: number;
+  transitionSound?: TransitionSoundType;
   floatingMode: boolean;
   floatingX?: number;
   floatingY?: number;

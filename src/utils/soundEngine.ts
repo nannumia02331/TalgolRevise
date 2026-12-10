@@ -1,4 +1,9 @@
-import { BuiltInSoundProfile, CustomSoundAsset, SoundSettings } from '../types/keyboard';
+import {
+  BuiltInSoundProfile,
+  CustomSoundAsset,
+  SoundSettings,
+  TransitionSoundType,
+} from '../types/keyboard';
 
 let audioCtx: AudioContext | null = null;
 const audioBufferCache = new Map<string, HTMLAudioElement>();
@@ -145,3 +150,129 @@ export function playVoiceCueSound(soundSettings: SoundSettings, type: 'start' | 
   osc.start(now);
   osc.stop(now + 0.11);
 }
+
+export function playTransitionSound(
+  transitionSound: TransitionSoundType | undefined,
+  soundSettings: SoundSettings,
+  kind: 'show' | 'layout' = 'layout'
+): void {
+  if (!soundSettings.enabled || !transitionSound || transitionSound === 'none') return;
+  const vol = Math.max(0, Math.min(1, soundSettings.volume / 100));
+  const ctx = getAudioContext();
+  if (!ctx || vol <= 0) return;
+
+  const now = ctx.currentTime;
+  const baseAmp = 0.16 * vol;
+  const pitchBoost = kind === 'show' ? 1.14 : 1.0;
+
+  if (transitionSound === 'soft_whoosh') {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(210 * pitchBoost, now);
+    osc.frequency.exponentialRampToValueAtTime(420 * pitchBoost, now + 0.095);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(950, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(baseAmp, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+    return;
+  }
+
+  if (transitionSound === 'crystal_chime') {
+    [784 * pitchBoost, 1174 * pitchBoost].forEach((freq, idx) => {
+      const t0 = now + idx * 0.028;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(baseAmp * 0.8, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.13);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.14);
+    });
+    return;
+  }
+
+  if (transitionSound === 'bubble_pop') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280 * pitchBoost, now);
+    osc.frequency.exponentialRampToValueAtTime(610 * pitchBoost, now + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(450 * pitchBoost, now + 0.075);
+    gain.gain.setValueAtTime(baseAmp * 1.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+    return;
+  }
+
+  if (transitionSound === 'silk_swipe') {
+    const bufferSize = Math.floor(ctx.sampleRate * 0.1);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(kind === 'show' ? 1200 : 880, now);
+    filter.frequency.exponentialRampToValueAtTime(kind === 'show' ? 2100 : 1450, now + 0.09);
+    filter.Q.value = 1.8;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(baseAmp * 0.9, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+    return;
+  }
+
+  if (transitionSound === 'zen_bell') {
+    [528 * pitchBoost, 792 * pitchBoost].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(baseAmp * (idx === 0 ? 0.9 : 0.35), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    });
+    return;
+  }
+
+  if (transitionSound === 'flutter') {
+    [420 * pitchBoost, 560 * pitchBoost, 700 * pitchBoost].forEach((freq, idx) => {
+      const t0 = now + idx * 0.026;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(baseAmp * 0.65, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.05);
+    });
+  }
+}
+
