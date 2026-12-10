@@ -64,7 +64,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
         <div className="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-8 flex flex-col justify-between relative overflow-hidden">
           <div className="relative z-10">
             <img
-              src="/assets/aistudio/TalGol_Keyboard_icon_f85245ba.png"
+              src="/talgol-icon.png"
               alt="TalGol Keyboard App Icon"
               className="w-16 h-16 rounded-2xl object-cover mb-6 shadow-lg border border-white/15"
             />
