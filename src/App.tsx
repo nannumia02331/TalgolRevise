@@ -22,7 +22,7 @@ import { BackupTab } from './components/tabs/BackupTab';
 import { DeskBuddyTab } from './components/tabs/DeskBuddyTab';
 import { EffectTab } from './components/tabs/EffectTab';
 import { KeyRulesTab } from './components/tabs/KeyRulesTab';
-import { LayoutsTab } from './components/tabs/LayoutsTab';
+import { LayoutEditorStudioTab } from './components/tabs/LayoutEditorStudioTab';
 import { PandoraAnimatedTab } from './components/tabs/PandoraAnimatedTab';
 import { PandoraTab } from './components/tabs/PandoraTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
@@ -62,7 +62,7 @@ export default function App() {
     const validTabs: HomeTab[] = [
       'home',
       'settings',
-      'layouts',
+      'layout_studio',
       'keyrules',
       'theme',
       'size',
@@ -228,7 +228,7 @@ export default function App() {
   }> = [
     { id: 'home', label: 'Home', icon: Home },
     { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'layouts', label: 'Layouts', icon: LayoutGrid },
+    { id: 'layout_studio', label: 'Layout Editor Studio', icon: LayoutGrid },
     { id: 'keyrules', label: 'Key Rules', icon: Combine },
     { id: 'theme', label: 'Theme', icon: Palette },
     { id: 'size', label: 'Size', icon: Maximize2 },
@@ -351,8 +351,8 @@ export default function App() {
                 onResetAll={handleResetAll}
               />
             )}
-            {activeTab === 'layouts' && (
-              <LayoutsTab
+            {activeTab === 'layout_studio' && (
+              <LayoutEditorStudioTab
                 state={state}
                 activePreviewLayoutId={activePreviewLayoutId}
                 onSelectPreviewLayout={setActivePreviewLayoutId}
@@ -423,7 +423,7 @@ export default function App() {
               }}
               onUpdateState={setState}
               selectedKeyForSizing={
-                activeTab === 'size' || activeTab === 'layouts' ? selectedKeyForSizing : null
+                activeTab === 'size' || activeTab === 'layout_studio' ? selectedKeyForSizing : null
               }
               onSelectKeyForSizing={(id) => setSelectedKeyForSizing(id)}
             />
@@ -436,7 +436,7 @@ export default function App() {
         {(
           [
             { id: 'home', label: 'Home', icon: Home },
-            { id: 'layouts', label: 'Layouts', icon: LayoutGrid },
+            { id: 'layout_studio', label: 'Editor Studio', icon: LayoutGrid },
             { id: 'keyrules', label: 'Rules', icon: Combine },
             { id: 'theme', label: 'Theme', icon: Palette },
             { id: 'settings', label: 'Settings', icon: Settings },

@@ -43,9 +43,9 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       accentText: 'text-slate-800',
     },
     {
-      id: 'layouts',
-      title: 'Layouts',
-      subtitle: 'Custom rows & keys, multi-tap outputs, long-press tools, numpad, calculator, edit & JSON backup',
+      id: 'layout_studio',
+      title: 'Layout Editor Studio',
+      subtitle: 'SAF backup & import, 9 categories, font set (.ttf/.otf/.zip), interactive drag-drop preview, 41 function keys & phonetic context rules',
       metric: `${state.layouts.length} Layouts`,
       icon: LayoutGrid,
       accentBg: 'bg-teal-50',
@@ -187,10 +187,10 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
         </div>
         <button
           type="button"
-          onClick={() => onSelectTab('layouts')}
+          onClick={() => onSelectTab('layout_studio')}
           className="px-4 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
         >
-          Open Layout Builder
+          Open Layout Editor Studio
         </button>
       </div>
 

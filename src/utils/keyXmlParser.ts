@@ -74,6 +74,66 @@ box-shadow: 0 3px 0 #4c1d95;`,
   <stroke android:width="1.5dp" android:color="#A78BFA" />
 </shape>`,
   },
+  {
+    id: 'liquid_glass_prism',
+    label: 'Liquid Glass Prism',
+    mode: 'css',
+    css: `background: linear-gradient(160deg, rgba(255,255,255,0.68), rgba(186,230,253,0.42));
+border: 1.5px solid rgba(255,255,255,0.88);
+border-radius: 16px;
+color: #0f172a;
+box-shadow: 0 6px 18px rgba(15,23,42,0.12), inset 0 2px 3px rgba(255,255,255,0.9);`,
+    xml: `<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <gradient android:startColor="#E0F2FE" android:endColor="#BAE6FD" android:angle="160" />
+  <corners android:radius="16dp" />
+  <stroke android:width="1.5dp" android:color="#FFFFFF" />
+</shape>`,
+  },
+  {
+    id: 'cobalt_orb_3d',
+    label: 'Cobalt Jewel 3D',
+    mode: 'css',
+    css: `background: radial-gradient(circle at 30% 25%, #60a5fa, #1d4ed8);
+border: 1.5px solid rgba(255,255,255,0.75);
+border-radius: 18px;
+color: #ffffff;
+box-shadow: 0 4px 12px rgba(29,78,216,0.35), inset 0 2px 4px rgba(255,255,255,0.65);`,
+    xml: `<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <gradient android:startColor="#60A5FA" android:endColor="#1D4ED8" android:angle="135" />
+  <corners android:radius="18dp" />
+  <stroke android:width="1.5dp" android:color="#DBEAFE" />
+</shape>`,
+  },
+  {
+    id: 'ruby_gloss_pill',
+    label: 'Ruby Glass Pill',
+    mode: 'css',
+    css: `background: linear-gradient(155deg, #f43f5e, #be123c);
+border: 1.5px solid rgba(255,255,255,0.72);
+border-radius: 999px;
+color: #ffffff;
+box-shadow: 0 4px 12px rgba(190,18,60,0.34), inset 0 2px 3px rgba(255,255,255,0.55);`,
+    xml: `<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <gradient android:startColor="#F43F5E" android:endColor="#BE123C" android:angle="155" />
+  <corners android:radius="999dp" />
+  <stroke android:width="1.5dp" android:color="#FFE4E6" />
+</shape>`,
+  },
+  {
+    id: 'aurora_pearl',
+    label: 'Aurora Frosted',
+    mode: 'xml',
+    css: `background: linear-gradient(135deg, rgba(167,243,208,0.62), rgba(196,181,253,0.58));
+border: 1.5px solid rgba(255,255,255,0.85);
+border-radius: 14px;
+color: #0f172a;
+box-shadow: 0 4px 14px rgba(15,23,42,0.1);`,
+    xml: `<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <gradient android:startColor="#A7F3D0" android:centerColor="#BAE6FD" android:endColor="#C4B5FD" android:angle="135" />
+  <corners android:radius="14dp" />
+  <stroke android:width="1.5dp" android:color="#FFFFFF" />
+</shape>`,
+  },
 ];
 
 function extractAttr(tagText: string, attrName: string): string | null {

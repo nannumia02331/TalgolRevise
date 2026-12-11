@@ -210,60 +210,92 @@ function resolveContextualKeyOutput(
   key: KeyboardKey,
   beforeCursor: string,
   charClasses?: LayoutCharClasses,
-  isDoublePress = false
+  tapCount: 1 | 2 | 3 = 1,
+  isShiftActive = false
 ): ContextualOutputResolution | null {
-  const b = key.behavior;
+  const b = isShiftActive ? key.shiftBehavior : key.behavior;
   if (!b) return null;
 
-  // 0. Exact preceding specific characters rule (নির্দিষ্ট বর্ণের পরে কী press করলে output)
+  const tapKey = tapCount === 3 ? 'triple' : tapCount === 2 ? 'double' : 'single';
+
+  // 0. Exact preceding specific characters rule (নির্দিষ্ট বর্ণ বা বর্ণসমষ্টির পরে S/D/T + Keep/Replace Prev)
   if (b.afterCharRules && b.afterCharRules.length > 0 && beforeCursor.length > 0) {
     for (const rule of b.afterCharRules) {
-      if (!rule.chars || rule.output === undefined || rule.output === '') continue;
+      if (!rule.chars) continue;
       const triggers = parseTriggerTokens(rule.chars);
       const matchedTrigger = triggers.find((t) => t.length > 0 && beforeCursor.endsWith(t));
-      if (matchedTrigger) {
-        return {
-          output: rule.output,
-          replacePrevChars: rule.replacePrev ? matchedTrigger.length : 0,
-        };
+      if (!matchedTrigger) continue;
+
+      if (tapCount === 3) {
+        if (rule.tripleReplaceOutput) {
+          return { output: rule.tripleReplaceOutput, replacePrevChars: matchedTrigger.length };
+        }
+        if (rule.tripleOutput) {
+          return { output: rule.tripleOutput, replacePrevChars: 0 };
+        }
+      } else if (tapCount === 2) {
+        if (rule.doubleReplaceOutput) {
+          return { output: rule.doubleReplaceOutput, replacePrevChars: matchedTrigger.length };
+        }
+        if (rule.doubleOutput) {
+          return { output: rule.doubleOutput, replacePrevChars: 0 };
+        }
+      } else {
+        if (rule.replaceOutput) {
+          return { output: rule.replaceOutput, replacePrevChars: matchedTrigger.length };
+        }
+        if (rule.output) {
+          return {
+            output: rule.output,
+            replacePrevChars: rule.replacePrev ? matchedTrigger.length : 0,
+          };
+        }
       }
     }
   }
 
-  if (
-    !b.afterPunctuation &&
-    !b.atSentenceStart &&
-    !b.afterVowelOrKar &&
-    !b.afterVowel &&
-    !b.afterVowelDouble &&
-    !b.afterKarcinho &&
-    !b.afterKarcinhoDouble &&
-    !b.afterConsonant &&
-    !b.afterConsonantDouble &&
-    !b.afterSpace
-  ) {
-    return null;
+  const endsWithSpace = /[ \t]$/.test(beforeCursor);
+  const isWordStart =
+    beforeCursor.length === 0 ||
+    /[\s.,!?;:।'"()[\]{}\-—…/\\@#%&*+=<>~`]$/.test(beforeCursor);
+
+  // 1. Word Start (শব্দের শুরুতে Single / Double / Triple) & Sentence Start
+  if (isWordStart) {
+    if (tapCount === 3 && b.wordStartTriple) {
+      return { output: b.wordStartTriple, replacePrevChars: 0 };
+    }
+    if (tapCount === 2 && b.wordStartDouble) {
+      return { output: b.wordStartDouble, replacePrevChars: 0 };
+    }
+    if (tapCount === 1 && (b.wordStartSingle || b.atSentenceStart)) {
+      return { output: (b.wordStartSingle || b.atSentenceStart)!, replacePrevChars: 0 };
+    }
   }
 
-  const endsWithSpace = /[ \t]$/.test(beforeCursor);
-
-  // 1. Sentence Start
   const isStartOrNewline =
     beforeCursor.length === 0 || /^\s*$/.test(beforeCursor) || /\n[ \t]*$/.test(beforeCursor);
   const isAfterSentenceEndSpace = /[.!?।][ \t]+$/.test(beforeCursor);
   if (isStartOrNewline || isAfterSentenceEndSpace) {
-    if (b.atSentenceStart) return { output: b.atSentenceStart, replacePrevChars: 0 };
-    if (isAfterSentenceEndSpace && b.afterPunctuation) {
+    if (tapCount === 1 && b.atSentenceStart) {
+      return { output: b.atSentenceStart, replacePrevChars: 0 };
+    }
+    if (isAfterSentenceEndSpace && b.afterPunctuation && tapCount === 1) {
       return { output: b.afterPunctuation, replacePrevChars: 0 };
     }
-    if (endsWithSpace && b.afterSpace) return { output: b.afterSpace, replacePrevChars: 0 };
+    if (endsWithSpace && b.afterSpace && tapCount === 1) {
+      return { output: b.afterSpace, replacePrevChars: 0 };
+    }
     return null;
   }
 
   // 2. After Punctuation
   if (/[.,!?;:।'"()[\]{}\-—…/\\@#%&*+=<>~`][ \t]*$/.test(beforeCursor)) {
-    if (b.afterPunctuation) return { output: b.afterPunctuation, replacePrevChars: 0 };
-    if (endsWithSpace && b.afterSpace) return { output: b.afterSpace, replacePrevChars: 0 };
+    if (tapCount === 1 && b.afterPunctuation) {
+      return { output: b.afterPunctuation, replacePrevChars: 0 };
+    }
+    if (endsWithSpace && b.afterSpace && tapCount === 1) {
+      return { output: b.afterSpace, replacePrevChars: 0 };
+    }
     return null;
   }
 
@@ -272,7 +304,7 @@ function resolveContextualKeyOutput(
 
   // 2b. Directly After Spacebar
   if (lastChar === ' ' || lastChar === '\t') {
-    return b.afterSpace ? { output: b.afterSpace, replacePrevChars: 0 } : null;
+    return tapCount === 1 && b.afterSpace ? { output: b.afterSpace, replacePrevChars: 0 } : null;
   }
   if (/\s/.test(lastChar)) {
     return null;
@@ -295,30 +327,62 @@ function resolveContextualKeyOutput(
         lastChar
       ));
 
-  // 3. After Karcinho
+  // 3. After Karcinho (Single / Double / Triple)
   if (isKar) {
-    if (isDoublePress && b.afterKarcinhoDouble) {
+    if (tapCount === 3 && b.afterKarcinhoTriple) {
+      return { output: b.afterKarcinhoTriple, replacePrevChars: 0 };
+    }
+    if (tapCount === 2 && b.afterKarcinhoDouble) {
       return { output: b.afterKarcinhoDouble, replacePrevChars: 0 };
     }
-    const out = b.afterKarcinho || b.afterVowelOrKar;
-    return out ? { output: out, replacePrevChars: 0 } : null;
+    if (tapCount === 1) {
+      const out = b.afterKarcinhoSingle || b.afterKarcinho || b.afterVowelOrKar;
+      return out ? { output: out, replacePrevChars: 0 } : null;
+    }
+    return null;
   }
 
-  // 4. After Vowel
+  // 4. After Vowel (Single / Double / Triple + Keep Prev vs Replace Prev)
   if (isVowel) {
-    if (isDoublePress && b.afterVowelDouble) {
+    const cond = b.afterVowelCond?.[tapKey];
+    if (cond?.replacePrevOutput) {
+      return { output: cond.replacePrevOutput, replacePrevChars: lastChar.length };
+    }
+    if (cond?.output) {
+      return { output: cond.output, replacePrevChars: 0 };
+    }
+    if (tapCount === 3 && b.afterVowelTriple) {
+      return { output: b.afterVowelTriple, replacePrevChars: 0 };
+    }
+    if (tapCount === 2 && b.afterVowelDouble) {
       return { output: b.afterVowelDouble, replacePrevChars: 0 };
     }
-    const out = b.afterVowel || b.afterVowelOrKar;
-    return out ? { output: out, replacePrevChars: 0 } : null;
+    if (tapCount === 1) {
+      const out = b.afterVowel || b.afterVowelOrKar;
+      return out ? { output: out, replacePrevChars: 0 } : null;
+    }
+    return null;
   }
 
-  // 5. After Consonant
+  // 5. After Consonant (Single / Double / Triple + Keep Prev vs Replace Prev)
   if (isConsonant) {
-    if (isDoublePress && b.afterConsonantDouble) {
+    const cond = b.afterConsonantCond?.[tapKey];
+    if (cond?.replacePrevOutput) {
+      return { output: cond.replacePrevOutput, replacePrevChars: lastChar.length };
+    }
+    if (cond?.output) {
+      return { output: cond.output, replacePrevChars: 0 };
+    }
+    if (tapCount === 3 && b.afterConsonantTriple) {
+      return { output: b.afterConsonantTriple, replacePrevChars: 0 };
+    }
+    if (tapCount === 2 && b.afterConsonantDouble) {
       return { output: b.afterConsonantDouble, replacePrevChars: 0 };
     }
-    return b.afterConsonant ? { output: b.afterConsonant, replacePrevChars: 0 } : null;
+    if (tapCount === 1 && b.afterConsonant) {
+      return { output: b.afterConsonant, replacePrevChars: 0 };
+    }
+    return null;
   }
 
   return null;
@@ -2082,7 +2146,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           }
         }
         if (spaceOutput === null && key.behavior) {
-          const ctxSpace = resolveContextualKeyOutput(key, beforeText, activeLayout.charClasses, false);
+          const ctxSpace = resolveContextualKeyOutput(key, beforeText, activeLayout.charClasses, 1, false);
           spaceOutput = ctxSpace ? ctxSpace.output : null;
         }
         insertStringAtCursor(spaceOutput ?? (key.singlePress || ' '));
@@ -2163,17 +2227,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
       let output = isShiftActive && key.shiftOutput ? key.shiftOutput : key.singlePress;
       let replaceCount = 0;
-      let nextTapCount = 1;
+      let nextTapCount: 1 | 2 | 3 = 1;
+      let priorContextReplaceCount = 0;
 
       if (prev && prev.keyId === key.id && now - prev.time <= windowMs) {
-        if (prev.count === 1 && key.doublePress) {
-          output = key.doublePress;
+        if (prev.count === 1) {
+          const dbl = isShiftActive ? key.shiftDoublePress || key.doublePress : key.doublePress;
+          if (dbl) output = dbl;
           replaceCount = prev.insertedLen;
           nextTapCount = 2;
-        } else if (prev.count === 2 && key.triplePress) {
-          output = key.triplePress;
+          priorContextReplaceCount = (prev as { priorContextReplaceCount?: number }).priorContextReplaceCount ?? 0;
+        } else if (prev.count === 2) {
+          const trp = isShiftActive ? key.shiftTriplePress || key.triplePress : key.triplePress;
+          if (trp) output = trp;
           replaceCount = prev.insertedLen;
           nextTapCount = 3;
+          priorContextReplaceCount = (prev as { priorContextReplaceCount?: number }).priorContextReplaceCount ?? 0;
         }
       }
 
@@ -2185,17 +2254,33 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           ? nativeBeforeForRules
           : text.slice(0, cursor);
 
-      if ((nextTapCount === 1 || nextTapCount === 2) && !isShiftActive && key.behavior) {
+      const baseContextBeforeTap =
+        nextTapCount > 1 && replaceCount > 0
+          ? beforeTextForRules.slice(0, Math.max(0, beforeTextForRules.length - replaceCount))
+          : beforeTextForRules;
+
+      const activeBeh = isShiftActive ? key.shiftBehavior : key.behavior;
+      let addedContextReplace = 0;
+      if (activeBeh) {
         const contextual = resolveContextualKeyOutput(
           key,
-          beforeTextForRules,
+          baseContextBeforeTap,
           activeLayout.charClasses,
-          nextTapCount === 2
+          nextTapCount,
+          isShiftActive
         );
         if (contextual) {
           output = contextual.output;
           if (contextual.replacePrevChars > 0) {
-            replaceCount += contextual.replacePrevChars;
+            if (nextTapCount === 1) {
+              replaceCount += contextual.replacePrevChars;
+              addedContextReplace = contextual.replacePrevChars;
+            } else if (priorContextReplaceCount === 0) {
+              replaceCount += contextual.replacePrevChars;
+              addedContextReplace = contextual.replacePrevChars;
+            } else {
+              addedContextReplace = priorContextReplaceCount;
+            }
           }
         }
       }
@@ -2301,12 +2386,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         }
         lastTapRef.current = fusedFromPrevRule
           ? null
-          : {
+          : ({
               keyId: key.id,
               time: now,
               count: nextTapCount,
               insertedLen: output.length,
-            };
+              priorContextReplaceCount: addedContextReplace,
+            } as typeof lastTapRef.current);
       }
 
       if (shiftOnce && !capsLock) {
@@ -2499,12 +2585,27 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       return;
     }
 
-    if ((key.longPressAction && key.longPressAction !== 'None') || key.longPressOutput) {
+    const isShiftOnPress = shiftOnce || capsLock;
+    const lpKeep =
+      (isShiftOnPress
+        ? key.shiftBehavior?.longPressKeepOutput
+        : key.behavior?.longPressKeepOutput) ?? key.longPressOutput;
+    const lpReplacePrev =
+      (isShiftOnPress
+        ? key.shiftBehavior?.longPressReplacePrevOutput
+        : key.behavior?.longPressReplacePrevOutput) ?? key.longPressReplacePrevOutput;
+
+    if ((key.longPressAction && key.longPressAction !== 'None') || lpKeep || lpReplacePrev) {
       longPressTimerRef.current = window.setTimeout(() => {
         longPressTriggeredRef.current = true;
         const triggerOnce = () => {
-          if (key.longPressOutput && (!key.longPressAction || key.longPressAction === 'None')) {
-            insertStringAtCursor(key.longPressOutput);
+          if (lpReplacePrev && (!key.longPressAction || key.longPressAction === 'None')) {
+            const curBefore = textRef.current.slice(0, cursorRef.current);
+            const chars = Array.from(curBefore);
+            const prevChar = chars.pop() ?? '';
+            insertStringAtCursor(lpReplacePrev, prevChar.length);
+          } else if (lpKeep && (!key.longPressAction || key.longPressAction === 'None')) {
+            insertStringAtCursor(lpKeep);
           } else if (key.longPressAction && key.longPressAction !== 'None') {
             executeAction(key.longPressAction, key.longPressTargetLayoutId);
           }
@@ -5644,9 +5745,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             />
                           ) : (
                             <span className="relative z-10 flex items-center justify-center gap-1 truncate px-0.5 leading-none">
-                              {(key.iconName || key.iconData) && (
+                              {(key.iconName || key.iconData || key.iconStyleId) && (
                                 <KeyIconRenderer
                                   iconFormat={key.iconFormat}
+                                  iconStyleId={key.iconStyleId}
                                   iconName={key.iconName}
                                   iconData={key.iconData}
                                   className="w-4 h-4 shrink-0"

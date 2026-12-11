@@ -1,7 +1,7 @@
 export type HomeTab =
   | 'home'
   | 'settings'
-  | 'layouts'
+  | 'layout_studio'
   | 'keyrules'
   | 'theme'
   | 'size'
@@ -92,10 +92,26 @@ export type KeyRole =
   | 'lang'
   | 'action';
 
+export interface ContextualConditionOutput {
+  output?: string;
+  replacePrevOutput?: string;
+}
+
+export interface ContextualTapTripletCond {
+  single?: ContextualConditionOutput;
+  double?: ContextualConditionOutput;
+  triple?: ContextualConditionOutput;
+}
+
 export interface KeyAfterCharRule {
   chars: string;
   output: string;
   replacePrev?: boolean;
+  replaceOutput?: string;
+  doubleOutput?: string;
+  doubleReplaceOutput?: string;
+  tripleOutput?: string;
+  tripleReplaceOutput?: string;
 }
 
 export interface KeyBeforeNextCharRule {
@@ -108,15 +124,26 @@ export interface KeyBeforeNextCharRule {
 export interface KeyBehaviorConfig {
   afterPunctuation?: string;
   atSentenceStart?: string;
+  wordStartSingle?: string;
+  wordStartDouble?: string;
+  wordStartTriple?: string;
   afterVowelOrKar?: string;
   afterVowel?: string;
   afterVowelDouble?: string;
+  afterVowelTriple?: string;
   afterKarcinho?: string;
+  afterKarcinhoSingle?: string;
   afterKarcinhoDouble?: string;
+  afterKarcinhoTriple?: string;
   afterConsonant?: string;
   afterConsonantDouble?: string;
+  afterConsonantTriple?: string;
+  afterVowelCond?: ContextualTapTripletCond;
+  afterConsonantCond?: ContextualTapTripletCond;
   afterSpace?: string;
   onSpaceAfter?: string;
+  longPressKeepOutput?: string;
+  longPressReplacePrevOutput?: string;
   afterCharRules?: KeyAfterCharRule[];
   beforeNextCharRules?: KeyBeforeNextCharRule[];
 }
@@ -129,16 +156,21 @@ export interface KeyboardKey {
   label: string;
   shiftLabel?: string;
   role?: KeyRole;
+  functionKeyId?: string;
   singlePress: string;
   doublePress: string;
   triplePress: string;
   shiftOutput: string;
+  shiftDoublePress?: string;
+  shiftTriplePress?: string;
   tapAction?: LongPressAction;
   longPressAction: LongPressAction;
   longPressOutput?: string;
+  longPressReplacePrevOutput?: string;
   longPressRepeat?: boolean;
   longPressTargetLayoutId?: string;
   behavior?: KeyBehaviorConfig;
+  shiftBehavior?: KeyBehaviorConfig;
   // Per-key geometry & visual overrides (optional; falls back to row/global defaults)
   width?: number; // flex weight or px width if widthUnit === 'px'; default weight 1 (e.g. 1 = standard, 1.5 = wide, 4 = spacebar)
   widthPx?: number; // explicit px width when customized in Size/Layout tab
@@ -150,6 +182,7 @@ export interface KeyboardKey {
   fontSizePx?: number;
   fontWeight?: number;
   iconFormat?: KeyIconFormat;
+  iconStyleId?: string;
   iconName?: string;
   iconData?: string;
   keyImageUrl?: string;
@@ -180,6 +213,7 @@ export interface KeyboardLayout {
   category: LayoutCategory;
   subCategory?: LayoutSubCategory;
   languageTag?: 'bn' | 'en' | 'universal';
+  inputMode?: 'normal' | 'phonetic';
   isBuiltIn?: boolean;
   fontFamily?: string;
   customFontId?: string;

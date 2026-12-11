@@ -18,6 +18,8 @@ export interface TalGolNativeBridge {
   saveBackupFile?: (folderType: BackupFolderType, fileName: string, jsonContent: string) => string;
   listBackupFiles?: (folderType: BackupFolderType) => string;
   readBackupFile?: (folderType: BackupFolderType, fileName: string) => string;
+  exportBackupSaf?: (suggestedFileName: string, initialFolderHint: string, jsonContent: string) => void;
+  importBackupSaf?: () => void;
 }
 
 export interface TalGolIMEConnectionBridge {
@@ -72,6 +74,23 @@ export interface NativeSaveResult {
   needsPermission?: boolean;
 }
 
+export interface NativeSafExportResult {
+  ok: boolean;
+  cancelled?: boolean;
+  name?: string;
+  uri?: string;
+  error?: string;
+}
+
+export interface NativeSafImportResult {
+  ok: boolean;
+  cancelled?: boolean;
+  name?: string;
+  uri?: string;
+  content?: string;
+  error?: string;
+}
+
 declare global {
   interface Window {
     TalGolNativeIME?: TalGolNativeBridge;
@@ -83,6 +102,8 @@ declare global {
     __talgolVoiceRms?: (rmsdB: number) => void;
     __talgolClipboardUpdated?: (historyJson: string) => void;
     __talgolOpenTab?: (tab: string) => void;
+    __talgolSafExportResult?: (payloadJson: string) => void;
+    __talgolSafImportResult?: (payloadJson: string) => void;
   }
 }
 
@@ -241,4 +262,72 @@ export function readNativeBackupFile(
   } catch {
     return null;
   }
+}
+
+export function requestNativeSafExport(options: {
+  fileName: string;
+  folderHint: string;
+  data: unknown;
+}): Promise<NativeSafExportResult> | null {
+  if (typeof window === 'undefined' || !window.TalGolNativeIME?.exportBackupSaf) {
+    return null;
+  }
+  return new Promise((resolve) => {
+    const timeout = window.setTimeout(() => {
+      delete window.__talgolSafExportResult;
+      resolve({ ok: false, error: 'SAF export timed out' });
+    }, 120000);
+
+    window.__talgolSafExportResult = (payloadJson: string) => {
+      window.clearTimeout(timeout);
+      delete window.__talgolSafExportResult;
+      try {
+        resolve(JSON.parse(payloadJson) as NativeSafExportResult);
+      } catch {
+        resolve({ ok: false, error: 'Invalid SAF export response' });
+      }
+    };
+
+    try {
+      window.TalGolNativeIME!.exportBackupSaf!(
+        options.fileName,
+        options.folderHint,
+        JSON.stringify(options.data, null, 2)
+      );
+    } catch {
+      window.clearTimeout(timeout);
+      delete window.__talgolSafExportResult;
+      resolve({ ok: false, error: 'Unable to invoke SAF export' });
+    }
+  });
+}
+
+export function requestNativeSafImport(): Promise<NativeSafImportResult> | null {
+  if (typeof window === 'undefined' || !window.TalGolNativeIME?.importBackupSaf) {
+    return null;
+  }
+  return new Promise((resolve) => {
+    const timeout = window.setTimeout(() => {
+      delete window.__talgolSafImportResult;
+      resolve({ ok: false, error: 'SAF import timed out' });
+    }, 120000);
+
+    window.__talgolSafImportResult = (payloadJson: string) => {
+      window.clearTimeout(timeout);
+      delete window.__talgolSafImportResult;
+      try {
+        resolve(JSON.parse(payloadJson) as NativeSafImportResult);
+      } catch {
+        resolve({ ok: false, error: 'Invalid SAF import response' });
+      }
+    };
+
+    try {
+      window.TalGolNativeIME!.importBackupSaf!();
+    } catch {
+      window.clearTimeout(timeout);
+      delete window.__talgolSafImportResult;
+      resolve({ ok: false, error: 'Unable to invoke SAF import' });
+    }
+  });
 }

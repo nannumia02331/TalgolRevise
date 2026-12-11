@@ -45,12 +45,16 @@ public class MainActivity extends Activity {
     private static final int REQ_RECORD_AUDIO = 1001;
     private static final int REQ_STORAGE_PERM = 1002;
     private static final int REQ_FILE_CHOOSER = 1003;
+    private static final int REQ_SAF_EXPORT = 1004;
+    private static final int REQ_SAF_IMPORT = 1005;
 
     private WebView webView;
     private PermissionRequest pendingWebPermission;
     private ValueCallback<Uri[]> fileChooserCallback;
     private NativeVoiceRecognizer voiceRecognizer;
     private String pendingOpenTab = "";
+    private String pendingSafExportContent = "";
+    private String pendingSafExportName = "talgol_layout.json";
 
     private void handleOpenTabIntent(Intent intent) {
         if (intent == null) return;
@@ -166,6 +170,31 @@ public class MainActivity extends Activity {
         }
     }
 
+    private String querySafDisplayName(Uri uri) {
+        if (uri == null) return "";
+        try (Cursor cursor = getContentResolver().query(
+                uri,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME},
+                null,
+                null,
+                null
+        )) {
+            if (cursor != null && cursor.moveToFirst()) {
+                String name = cursor.getString(0);
+                if (name != null) return name;
+            }
+        } catch (Exception ignored) {
+        }
+        String last = uri.getLastPathSegment();
+        return last != null ? last : "";
+    }
+
+    private void dispatchSafResultToWeb(String callbackName, JSONObject payload) {
+        if (webView == null) return;
+        final String js = "window." + callbackName + " && window." + callbackName + "(" + JSONObject.quote(payload.toString()) + ");";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -173,6 +202,68 @@ public class MainActivity extends Activity {
             Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
             fileChooserCallback.onReceiveValue(results);
             fileChooserCallback = null;
+            return;
+        }
+
+        if (requestCode == REQ_SAF_EXPORT) {
+            JSONObject res = new JSONObject();
+            try {
+                if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                    Uri uri = data.getData();
+                    try (OutputStream os = getContentResolver().openOutputStream(uri, "wt")) {
+                        if (os != null) {
+                            os.write(pendingSafExportContent.getBytes(StandardCharsets.UTF_8));
+                            os.flush();
+                        }
+                    }
+                    String displayName = querySafDisplayName(uri);
+                    res.put("ok", true);
+                    res.put("name", displayName.isEmpty() ? pendingSafExportName : displayName);
+                    res.put("uri", uri.toString());
+                } else {
+                    res.put("ok", false);
+                    res.put("cancelled", true);
+                }
+            } catch (Exception e) {
+                try {
+                    res.put("ok", false);
+                    res.put("error", e.getMessage() != null ? e.getMessage() : "SAF export failed");
+                } catch (Exception ignored) {
+                }
+            } finally {
+                pendingSafExportContent = "";
+            }
+            dispatchSafResultToWeb("__talgolSafExportResult", res);
+            return;
+        }
+
+        if (requestCode == REQ_SAF_IMPORT) {
+            JSONObject res = new JSONObject();
+            try {
+                if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                    Uri uri = data.getData();
+                    String content = "";
+                    try (InputStream is = getContentResolver().openInputStream(uri)) {
+                        if (is != null) {
+                            content = readAllBytes(is);
+                        }
+                    }
+                    res.put("ok", true);
+                    res.put("name", querySafDisplayName(uri));
+                    res.put("uri", uri.toString());
+                    res.put("content", content);
+                } else {
+                    res.put("ok", false);
+                    res.put("cancelled", true);
+                }
+            } catch (Exception e) {
+                try {
+                    res.put("ok", false);
+                    res.put("error", e.getMessage() != null ? e.getMessage() : "SAF import failed");
+                } catch (Exception ignored) {
+                }
+            }
+            dispatchSafResultToWeb("__talgolSafImportResult", res);
         }
     }
 
@@ -597,6 +688,71 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
             }
             return "";
+        }
+
+        @JavascriptInterface
+        public void exportBackupSaf(String suggestedFileName, String initialFolderHint, String jsonContent) {
+            final String safeFolder = sanitizeFolder(initialFolderHint);
+            final String safeName = sanitizeFileName(suggestedFileName, safeFolder);
+            pendingSafExportName = safeName;
+            pendingSafExportContent = jsonContent == null ? "{}" : jsonContent;
+
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("application/json");
+                    intent.putExtra(Intent.EXTRA_TITLE, safeName);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        Uri initialUri = Uri.parse(
+                                "content://com.android.externalstorage.documents/document/"
+                                        + Uri.encode("primary:TalGol/" + safeFolder)
+                        );
+                        intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, initialUri);
+                    }
+                    startActivityForResult(intent, REQ_SAF_EXPORT);
+                } catch (Exception e) {
+                    JSONObject err = new JSONObject();
+                    try {
+                        err.put("ok", false);
+                        err.put("error", e.getMessage() != null ? e.getMessage() : "Unable to open SAF export dialog");
+                    } catch (Exception ignored) {
+                    }
+                    pendingSafExportContent = "";
+                    dispatchSafResultToWeb("__talgolSafExportResult", err);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void importBackupSaf() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("*/*");
+                    intent.putExtra(
+                            Intent.EXTRA_MIME_TYPES,
+                            new String[]{"application/json", "text/plain"}
+                    );
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        Uri initialUri = Uri.parse(
+                                "content://com.android.externalstorage.documents/document/"
+                                        + Uri.encode("primary:TalGol/layout")
+                        );
+                        intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, initialUri);
+                    }
+                    startActivityForResult(intent, REQ_SAF_IMPORT);
+                } catch (Exception e) {
+                    JSONObject err = new JSONObject();
+                    try {
+                        err.put("ok", false);
+                        err.put("error", e.getMessage() != null ? e.getMessage() : "Unable to open SAF file picker");
+                    } catch (Exception ignored) {
+                    }
+                    dispatchSafResultToWeb("__talgolSafImportResult", err);
+                }
+            });
         }
     }
 }
