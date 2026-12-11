@@ -8,6 +8,7 @@ import {
   Keyboard,
   LayoutGrid,
   Maximize2,
+  Paintbrush,
   Palette,
   Settings,
   Smile,
@@ -28,6 +29,7 @@ import { PandoraTab } from './components/tabs/PandoraTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
 import { SizeTab } from './components/tabs/SizeTab';
 import { SoundTab } from './components/tabs/SoundTab';
+import { ThemeEditorStudioTab } from './components/tabs/ThemeEditorStudioTab';
 import { ThemeTab } from './components/tabs/ThemeTab';
 import { INITIAL_TALGOL_STATE } from './data/defaultData';
 import { HomeTab, TalGolState } from './types/keyboard';
@@ -65,6 +67,7 @@ export default function App() {
       'layout_studio',
       'keyrules',
       'theme',
+      'theme_studio',
       'size',
       'effect',
       'sound',
@@ -231,6 +234,7 @@ export default function App() {
     { id: 'layout_studio', label: 'Layout Editor Studio', icon: LayoutGrid },
     { id: 'keyrules', label: 'Key Rules', icon: Combine },
     { id: 'theme', label: 'Theme', icon: Palette },
+    { id: 'theme_studio', label: 'Theme Editor Studio', icon: Paintbrush },
     { id: 'size', label: 'Size', icon: Maximize2 },
     { id: 'effect', label: 'Effect', icon: Sparkles },
     { id: 'sound', label: 'Sound', icon: Volume2 },
@@ -239,6 +243,8 @@ export default function App() {
     { id: 'desk_buddy', label: 'Desk Buddy', icon: Smile },
     { id: 'pandora_animated', label: 'Pandora Animated', icon: Wand2 },
   ];
+
+  const isEdgeToEdgeStudio = activeTab === 'layout_studio' || activeTab === 'theme_studio';
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -299,9 +305,19 @@ export default function App() {
       </header>
 
       {/* Main Studio Workspace */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-5 sm:py-6 pb-24 lg:pb-10">
+      <main
+        className={
+          isEdgeToEdgeStudio
+            ? 'flex-1 w-full m-0 p-0 pb-20 lg:pb-0'
+            : 'flex-1 max-w-7xl w-full mx-auto px-2.5 sm:px-6 py-5 sm:py-6 pb-24 lg:pb-10'
+        }
+      >
         {/* Sub-Navigation Pills Row on Studio Workspace */}
-        <div className="flex items-center justify-between gap-3 mb-6">
+        <div
+          className={`flex items-center justify-between gap-3 ${
+            isEdgeToEdgeStudio ? 'mb-1.5 px-1.5 pt-1' : 'mb-6'
+          }`}
+        >
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
             {activeTab !== 'home' && (
               <button
@@ -337,7 +353,11 @@ export default function App() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div
+          className={`grid grid-cols-1 lg:grid-cols-12 items-start ${
+            isEdgeToEdgeStudio ? 'gap-2 lg:gap-4' : 'gap-6'
+          }`}
+        >
           {/* Configuration / Home Column */}
           <div className={`lg:col-span-7 ${mobileShowPreview ? 'hidden lg:block' : 'block'}`}>
             {activeTab === 'home' && (
@@ -371,6 +391,15 @@ export default function App() {
               <ThemeTab
                 state={state}
                 activePreviewLayoutId={activePreviewLayoutId}
+                onNavigateTab={(tab) => setActiveTab(tab)}
+                onUpdateState={setState}
+              />
+            )}
+            {activeTab === 'theme_studio' && (
+              <ThemeEditorStudioTab
+                state={state}
+                activePreviewLayoutId={activePreviewLayoutId}
+                onSelectPreviewLayout={setActivePreviewLayoutId}
                 onUpdateState={setState}
               />
             )}

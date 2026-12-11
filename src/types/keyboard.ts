@@ -4,6 +4,7 @@ export type HomeTab =
   | 'layout_studio'
   | 'keyrules'
   | 'theme'
+  | 'theme_studio'
   | 'size'
   | 'effect'
   | 'sound'

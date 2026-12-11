@@ -104,25 +104,31 @@ const SCALE_OPTIONS: Array<{ id: KeyImageScaleType; label: string }> = [
 ];
 
 const GLASS_CARD =
-  'rounded-3xl bg-white/70 backdrop-blur-xl border border-white/85 shadow-[0_8px_28px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)]';
+  'rounded-2xl bg-white/78 backdrop-blur-xl border border-white/95 shadow-[0_6px_22px_rgba(30,41,59,0.08),inset_0_1px_1px_rgba(255,255,255,0.98)]';
 
 const GLASS_SUBCARD =
-  'rounded-2xl bg-white/60 backdrop-blur-md border border-white/80 shadow-[0_4px_14px_rgba(15,23,42,0.05),inset_0_1px_1px_rgba(255,255,255,0.85)]';
+  'rounded-xl bg-white/65 backdrop-blur-md border border-sky-200/75 shadow-[0_3px_12px_rgba(15,23,42,0.04),inset_0_1px_1px_rgba(255,255,255,0.9)]';
+
+const STUDIO_INPUT_CLS =
+  'w-full min-h-[40px] rounded-2xl border-2 border-sky-300/80 bg-white/95 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-900 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-400/25 transition-colors';
+
+const STUDIO_COMPACT_INPUT_CLS =
+  'w-full min-h-[36px] rounded-xl border-2 border-sky-300/80 bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-900 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-400/25 transition-colors';
 
 const GLOSS_BTN_BLUE =
-  'min-h-[44px] px-4 py-2 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(37,99,235,0.32),inset_0_1.5px_2px_rgba(255,255,255,0.65)] border border-blue-300/70 bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 hover:brightness-105 active:scale-[0.98] transition-all';
+  'min-h-[40px] px-3.5 py-1.5 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_5px_14px_rgba(37,99,235,0.3),inset_0_1.5px_2px_rgba(255,255,255,0.65)] border border-blue-300/70 bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 hover:brightness-105 active:scale-[0.98] transition-all';
 
 const GLOSS_BTN_EMERALD =
-  'min-h-[44px] px-4 py-2 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(5,150,105,0.3),inset_0_1.5px_2px_rgba(255,255,255,0.65)] border border-emerald-300/70 bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-700 hover:brightness-105 active:scale-[0.98] transition-all';
+  'min-h-[40px] px-3.5 py-1.5 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_5px_14px_rgba(5,150,105,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.65)] border border-emerald-300/70 bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-700 hover:brightness-105 active:scale-[0.98] transition-all';
 
 const GLOSS_BTN_AMBER =
-  'min-h-[44px] px-4 py-2 rounded-2xl text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(217,119,6,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.75)] border border-amber-200/80 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 hover:brightness-105 active:scale-[0.98] transition-all';
+  'min-h-[40px] px-3.5 py-1.5 rounded-2xl text-slate-950 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_5px_14px_rgba(217,119,6,0.26),inset_0_1.5px_2px_rgba(255,255,255,0.75)] border border-amber-200/80 bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 hover:brightness-105 active:scale-[0.98] transition-all';
 
 const GLOSS_BTN_ROSE =
-  'min-h-[44px] px-3.5 py-2 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_6px_16px_rgba(225,29,72,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.6)] border border-rose-300/70 bg-gradient-to-b from-rose-400 via-rose-500 to-rose-700 hover:brightness-105 active:scale-[0.98] transition-all';
+  'min-h-[40px] px-3 py-1.5 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_5px_14px_rgba(225,29,72,0.26),inset_0_1.5px_2px_rgba(255,255,255,0.6)] border border-rose-300/70 bg-gradient-to-b from-rose-400 via-rose-500 to-rose-700 hover:brightness-105 active:scale-[0.98] transition-all';
 
 const GLOSS_BTN_GLASS =
-  'min-h-[44px] px-3.5 py-2 rounded-2xl text-slate-800 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_4px_12px_rgba(15,23,42,0.08),inset_0_1.5px_2px_rgba(255,255,255,0.95)] border border-white/90 bg-gradient-to-b from-white/90 to-slate-100/75 hover:bg-white active:scale-[0.98] transition-all';
+  'min-h-[40px] px-3 py-1.5 rounded-2xl text-slate-800 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_3px_10px_rgba(15,23,42,0.07),inset_0_1.5px_2px_rgba(255,255,255,0.95)] border border-sky-200/80 bg-gradient-to-b from-white/95 to-sky-50/75 hover:bg-white active:scale-[0.98] transition-all';
 
 function sanitizeSlug(raw: string, fallback: string): string {
   const cleaned = raw
@@ -1017,10 +1023,10 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
   return (
     <div
-      className="rounded-[2rem] p-3 sm:p-5 space-y-5 border border-white/85 shadow-[0_14px_42px_rgba(15,23,42,0.08)]"
+      className="m-0 p-0 rounded-none border-0 space-y-2"
       style={{
         background:
-          'linear-gradient(135deg, rgba(224,242,254,0.88) 0%, rgba(238,242,255,0.82) 48%, rgba(254,243,199,0.72) 100%)',
+          'linear-gradient(155deg, #e0f2fe 0%, #e0e7ff 38%, #f3e8ff 72%, #fef3c7 100%)',
       }}
     >
       {/* Hidden File Inputs */}
@@ -1081,17 +1087,17 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       )}
 
       {/* 1. TOP BAR: Android SAF Backup & Import + Folder/Filename Customizer */}
-      <div className={`${GLASS_CARD} p-4 sm:p-5 space-y-4`}>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-gradient-to-r from-white/85 via-sky-50/80 to-indigo-50/80`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100/80 border border-sky-200 px-2 py-0.5 rounded-full inline-block mb-0.5">
               Layout Editor Studio
             </span>
-            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-base sm:text-lg font-extrabold bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-800 bg-clip-text text-transparent tracking-tight">
               Liquid Glass Keyboard Architect
             </h2>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={handleSafBackup} className={GLOSS_BTN_BLUE}>
               <Download className="w-4 h-4" />
               Backup (SAF)
@@ -1103,16 +1109,16 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700 flex items-center gap-1 mb-1">
+            <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1 mb-0.5">
               <FolderOpen className="w-3.5 h-3.5 text-sky-600" />
               Storage Folder (SAF Initial)
             </span>
             <select
               value={backupFolder}
               onChange={(e) => setBackupFolder(e.target.value)}
-              className="w-full min-h-[42px] rounded-2xl border border-white/90 bg-white/80 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 shadow-inner focus:outline-none focus:ring-2 focus:ring-sky-400"
+              className={STUDIO_INPUT_CLS}
             >
               <option value="layout">TalGol/layout</option>
               <option value="layout/main">TalGol/layout/main</option>
@@ -1128,7 +1134,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700 block mb-1">
+            <span className="text-[11px] font-semibold text-slate-700 block mb-0.5">
               Custom Subfolder (Optional)
             </span>
             <input
@@ -1136,12 +1142,12 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               value={customFolderName}
               onChange={(e) => setCustomFolderName(e.target.value)}
               placeholder="e.g. my_themes"
-              className="w-full min-h-[42px] rounded-2xl border border-white/90 bg-white/80 px-3 py-2 text-xs sm:text-sm text-slate-800 shadow-inner focus:outline-none focus:ring-2 focus:ring-sky-400"
+              className={STUDIO_INPUT_CLS}
             />
           </label>
 
           <label className="block">
-            <span className="text-xs font-semibold text-slate-700 block mb-1">
+            <span className="text-[11px] font-semibold text-slate-700 block mb-0.5">
               Backup Filename (.json)
             </span>
             <input
@@ -1149,18 +1155,18 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               value={backupFileName}
               onChange={(e) => setBackupFileName(e.target.value)}
               placeholder="talgol_layout_backup"
-              className="w-full min-h-[42px] rounded-2xl border border-white/90 bg-white/80 px-3 py-2 text-xs sm:text-sm font-mono-tabular text-slate-800 shadow-inner focus:outline-none focus:ring-2 focus:ring-sky-400"
+              className={`${STUDIO_INPUT_CLS} font-mono-tabular`}
             />
           </label>
         </div>
       </div>
 
       {/* 2. EDIT EXISTING / CREATE NEW + NAME + LANGUAGE + HORIZONTAL CATEGORY + FONT + TYPE */}
-      <div className={`${GLASS_CARD} p-4 sm:p-5 space-y-4`}>
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5`}>
         {/* Edit Existing vs Create New */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:items-end justify-between">
+        <div className="flex flex-col sm:flex-row gap-2 sm:items-end justify-between">
           <label className="flex-1 block">
-            <span className="text-xs font-bold text-slate-700 block mb-1">
+            <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
               Edit Existing Layout ({state.layouts.length})
             </span>
             <select
@@ -1169,7 +1175,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                 const found = state.layouts.find((l) => l.id === e.target.value);
                 if (found) selectLayout(found);
               }}
-              className="w-full min-h-[44px] rounded-2xl border border-white/90 bg-white/85 px-3.5 py-2 text-sm font-semibold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
+              className={`${STUDIO_INPUT_CLS} font-semibold`}
             >
               {state.layouts.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -1191,20 +1197,20 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
         {/* Create New Layout Inline Drawer */}
         {showCreatePanel && (
-          <div className={`${GLASS_SUBCARD} p-4 space-y-3 border-amber-200/80`}>
+          <div className={`${GLASS_SUBCARD} p-2.5 space-y-2 border-amber-300/80 bg-amber-50/40`}>
             <p className="text-xs font-bold text-slate-800">নতুন লেআউট তৈরি করুন</p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Layout Name (যেমন: আমার বাংলা)"
-                className="min-h-[44px] rounded-2xl border border-white bg-white/90 px-3 py-2 text-sm text-slate-900"
+                className={STUDIO_INPUT_CLS}
               />
               <select
                 value={newLang}
                 onChange={(e) => setNewLang(e.target.value as 'bn' | 'en')}
-                className="min-h-[44px] rounded-2xl border border-white bg-white/90 px-3 py-2 text-sm text-slate-900"
+                className={STUDIO_INPUT_CLS}
               >
                 <option value="bn">Language: Bangla (বাংলা)</option>
                 <option value="en">Language: English</option>
@@ -1212,7 +1218,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               <select
                 value={newCategoryId}
                 onChange={(e) => setNewCategoryId(e.target.value as StudioCategoryDef['id'])}
-                className="min-h-[44px] rounded-2xl border border-white bg-white/90 px-3 py-2 text-sm text-slate-900"
+                className={STUDIO_INPUT_CLS}
               >
                 {STUDIO_LAYOUT_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -1231,16 +1237,16 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         )}
 
         {/* Name & Language Selection */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
           <label className="sm:col-span-7 block">
-            <span className="text-xs font-bold text-slate-700 block mb-1">
+            <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
               Name (লেআউটের নাম)
             </span>
             <input
               type="text"
               value={editingLayout.name}
               onChange={(e) => mutateLayout((l) => ({ ...l, name: e.target.value }))}
-              className="w-full min-h-[44px] rounded-2xl border border-white/90 bg-white/85 px-3.5 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-400"
+              className={`${STUDIO_INPUT_CLS} font-semibold`}
             />
           </label>
 
@@ -1271,10 +1277,10 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
         {/* Layout Category (Horizontally Scrollable 9 Categories) */}
         <div>
-          <span className="text-xs font-bold text-slate-700 block mb-2">
+          <span className="text-[11px] font-bold text-slate-700 block mb-1">
             Layout Category (Scroll Horizontally)
           </span>
-          <div className="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {STUDIO_LAYOUT_CATEGORIES.map((cat) => {
               const selected = activeCategoryDef.id === cat.id;
               return (
@@ -1289,10 +1295,10 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                     }));
                     setBackupFolder(cat.defaultFolder);
                   }}
-                  className={`shrink-0 whitespace-nowrap min-h-[42px] px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all ${
+                  className={`shrink-0 whitespace-nowrap min-h-[38px] px-3.5 py-1.5 rounded-2xl text-xs font-bold transition-all ${
                     selected
-                      ? 'text-white bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 border border-blue-200/80 shadow-[0_6px_16px_rgba(37,99,235,0.3),inset_0_1.5px_2px_rgba(255,255,255,0.65)]'
-                      : 'text-slate-800 bg-white/80 hover:bg-white border border-white/90 shadow-[0_3px_10px_rgba(15,23,42,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)]'
+                      ? 'text-white bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 border border-blue-200/80 shadow-[0_5px_14px_rgba(37,99,235,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.65)]'
+                      : 'text-slate-800 bg-white/85 hover:bg-white border border-sky-200/75 shadow-sm'
                   }`}
                 >
                   {cat.label}
@@ -1303,12 +1309,12 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         </div>
 
         {/* Layout Font Set (.ttf / .otf / .zip) + Phonetic vs Normal Mode */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
           <div className="md:col-span-5">
-            <span className="text-xs font-bold text-slate-700 block mb-1">
+            <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
               Layout Font Set (.ttf / .otf / .zip)
             </span>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5">
               <select
                 value={
                   editingLayout.customFontId
@@ -1335,7 +1341,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                     }));
                   }
                 }}
-                className="flex-1 min-h-[44px] rounded-2xl border border-white/90 bg-white/85 px-3 py-2 text-xs sm:text-sm text-slate-800"
+                className={`flex-1 ${STUDIO_INPUT_CLS}`}
               >
                 <optgroup label="Built-in Fonts">
                   {BUILT_IN_KEY_FONT_OPTIONS.map((f) => (
@@ -1367,10 +1373,10 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           </div>
 
           <div className="md:col-span-7">
-            <span className="text-xs font-bold text-slate-700 block mb-1">
+            <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
               Layout Mode (Phonetic / Normal)
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 onClick={() => mutateLayout((l) => ({ ...l, inputMode: 'normal' }))}
@@ -1396,7 +1402,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         </div>
 
         {/* Consonant / Vowel / Karcinho Definitions */}
-        <div className={`${GLASS_SUBCARD} p-3.5 space-y-2.5`}>
+        <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-800">
               বর্ণমালা শ্রেণি নির্ধারণ (Consonant / Vowel / Karcinho)
@@ -1420,14 +1426,14 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                         },
                 }))
               }
-              className="text-xs font-semibold text-blue-700 hover:underline px-2 py-1 rounded-lg bg-blue-50/80"
+              className="text-xs font-semibold text-blue-700 hover:underline px-2 py-0.5 rounded-xl bg-blue-50/80 border border-blue-200/70"
             >
               Auto-fill Defaults
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <label className="block">
-              <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                 Consonants (ব্যঞ্জনবর্ণ)
               </span>
               <input
@@ -1444,11 +1450,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   }))
                 }
                 placeholder="যেমন: কখগঘ..."
-                className="w-full min-h-[40px] rounded-xl border border-white bg-white/90 px-2.5 py-1.5 text-xs text-slate-900"
+                className={STUDIO_COMPACT_INPUT_CLS}
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                 Vowels (স্বরবর্ণ)
               </span>
               <input
@@ -1465,11 +1471,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   }))
                 }
                 placeholder="যেমন: অআইঈ..."
-                className="w-full min-h-[40px] rounded-xl border border-white bg-white/90 px-2.5 py-1.5 text-xs text-slate-900"
+                className={STUDIO_COMPACT_INPUT_CLS}
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+              <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                 Karcinho (কারচিহ্ন)
               </span>
               <input
@@ -1486,7 +1492,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   }))
                 }
                 placeholder="যেমন: ািীুূৃেৈোৌ"
-                className="w-full min-h-[40px] rounded-xl border border-white bg-white/90 px-2.5 py-1.5 text-xs text-slate-900"
+                className={STUDIO_COMPACT_INPUT_CLS}
               />
             </label>
           </div>
@@ -1494,17 +1500,17 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       </div>
 
       {/* 3. KEYBOARD PREVIEW SECTION (Themed, Interactive Selection & Drag-and-Drop) */}
-      <div className={`${GLASS_CARD} p-4 sm:p-5 space-y-4`}>
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+            <h3 className="text-sm font-extrabold text-slate-900">
               Keyboard Preview ({editingLayout.name})
             </h3>
-            <p className="text-xs text-slate-600">
+            <p className="text-[11px] text-slate-600">
               যেকোনো কী-তে ট্যাপ করে সিলেক্ট করুন অথবা ড্র্যাগ করে অন্য স্থানে/সারিতে বসান
             </p>
           </div>
-          <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-white/85 border border-white text-slate-700">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-sky-50/90 border border-sky-200 text-sky-900">
             Selected: {selectedKey?.label || selectedKey?.tapAction || 'None'}
           </span>
         </div>
@@ -1649,7 +1655,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         )}
 
         {/* Toolbar Below Preview: Add Key, Delete Key, Duplicate Key, Add Row, Remove Row */}
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           <button
             type="button"
             onClick={() => setShowAddKeyModal(true)}
@@ -1692,8 +1698,8 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         </div>
 
         {/* Key Left/Right & Row Up/Down Move + Live Key Width & Row Height Sliders */}
-        <div className={`${GLASS_SUBCARD} p-3.5 space-y-3`}>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-bold text-slate-700 mr-1 flex items-center gap-1">
               <GripHorizontal className="w-4 h-4 text-sky-600" />
               Position:
@@ -1736,9 +1742,9 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {/* Key Width Slider + Input */}
-            <div className="rounded-2xl bg-white/75 border border-white p-3 space-y-1.5">
+            <div className="rounded-xl bg-white/80 border border-sky-200/75 p-2 space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-800">Key Width (Weight)</span>
                 <input
@@ -1752,7 +1758,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                     const val = Math.max(0.4, Math.min(6, Number(e.target.value) || 1));
                     mutateSelectedKey((k) => ({ ...k, width: val, widthPx: undefined }));
                   }}
-                  className="w-20 rounded-xl border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular text-right font-bold"
+                  className="w-20 rounded-xl border-2 border-sky-300/80 bg-white px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none focus:border-blue-500"
                 />
               </div>
               <input
@@ -1771,7 +1777,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
             </div>
 
             {/* Row Height Slider + Input */}
-            <div className="rounded-2xl bg-white/75 border border-white p-3 space-y-1.5">
+            <div className="rounded-xl bg-white/80 border border-sky-200/75 p-2 space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-800">Row Height (px)</span>
                 <input
@@ -1791,7 +1797,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       ),
                     }));
                   }}
-                  className="w-20 rounded-xl border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular text-right font-bold"
+                  className="w-20 rounded-xl border-2 border-sky-300/80 bg-white px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none focus:border-blue-500"
                 />
               </div>
               <input
@@ -1820,41 +1826,41 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
       {/* 4. SELECTED KEY INSPECTOR: SWITCH (Key View | Key Property) + LABEL & ACTION */}
       {selectedKey && (
-        <div className={`${GLASS_CARD} p-4 sm:p-5 space-y-4`}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5`}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
                 {isCharKey ? 'Character Key Selected' : 'Function Key Selected'}
               </span>
-              <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+              <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
                 Key: {selectedKey.label || selectedKey.tapAction || 'Unassigned'}
               </h3>
             </div>
 
             {/* Switch Button: Key View vs Key Property */}
-            <div className="inline-flex p-1 rounded-2xl bg-slate-200/75 border border-white shadow-inner">
+            <div className="inline-flex p-1 rounded-2xl bg-slate-200/75 border border-sky-200/80 shadow-inner">
               <button
                 type="button"
                 onClick={() => setKeyEditorMode('view')}
-                className={`min-h-[42px] px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
+                className={`min-h-[38px] px-3.5 py-1 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
                   keyEditorMode === 'view'
                     ? 'text-white bg-gradient-to-b from-blue-400 to-blue-700 shadow-md'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
-                <Type className="w-4 h-4" />
+                <Type className="w-3.5 h-3.5" />
                 Key View
               </button>
               <button
                 type="button"
                 onClick={() => setKeyEditorMode('property')}
-                className={`min-h-[42px] px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
+                className={`min-h-[38px] px-3.5 py-1 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all ${
                   keyEditorMode === 'property'
                     ? 'text-white bg-gradient-to-b from-indigo-400 to-indigo-700 shadow-md'
                     : 'text-slate-700 hover:text-slate-900'
                 }`}
               >
-                <Sliders className="w-4 h-4" />
+                <Sliders className="w-3.5 h-3.5" />
                 Key Property
               </button>
             </div>
@@ -1862,7 +1868,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
           {/* MODE B: KEY PROPERTY (6 Sliders + Inputs; hides Label & Action) */}
           {keyEditorMode === 'property' && (
-            <div className="space-y-3 pt-1">
+            <div className="space-y-2 pt-0.5">
               <div className="flex items-center justify-between">
                 <p className="text-xs font-bold text-slate-700">
                   Per-Key Geometry & Typography (Live Preview)
@@ -1956,7 +1962,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             item.onChange(Math.max(item.min, Math.min(item.max, n)));
                           }
                         }}
-                        className="w-20 rounded-xl border border-white bg-white px-2 py-1 text-xs font-mono-tabular text-right font-bold"
+                        className="w-20 rounded-xl border-2 border-sky-300/80 bg-white px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none focus:border-blue-500"
                       />
                     </div>
                     <input
@@ -1976,11 +1982,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
           {/* MODE A: KEY VIEW -> LABEL & ACTION (Collapsible) */}
           {keyEditorMode === 'view' && (
-            <div className="space-y-3">
+            <div className="space-y-2">
               <button
                 type="button"
                 onClick={() => setLabelActionExpanded((v) => !v)}
-                className="w-full min-h-[46px] px-4 py-2.5 rounded-2xl bg-gradient-to-r from-white/90 via-sky-50/85 to-indigo-50/85 border border-white shadow-sm flex items-center justify-between text-sm font-extrabold text-slate-900"
+                className="w-full min-h-[40px] px-3.5 py-2 rounded-2xl bg-gradient-to-r from-white/95 via-sky-50/85 to-indigo-50/85 border border-sky-200/80 shadow-sm flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-900"
               >
                 <span className="flex items-center gap-2">
                   <Settings2 className="w-4 h-4 text-blue-600" />
@@ -1994,14 +2000,14 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               </button>
 
               {labelActionExpanded && (
-                <div className="space-y-4 pt-1">
+                <div className="space-y-2.5 pt-0.5">
                   {/* ================== CHARACTER KEY LABEL & ACTION ================== */}
                   {isCharKey ? (
-                    <div className="space-y-4">
+                    <div className="space-y-2.5">
                       {/* Normal Key Label & Shift Key Label */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <label className="block">
-                          <span className="text-xs font-bold text-slate-700 block mb-1">
+                          <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
                             Normal Key Label
                           </span>
                           <input
@@ -2010,11 +2016,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             onChange={(e) =>
                               mutateSelectedKey((k) => ({ ...k, label: e.target.value }))
                             }
-                            className="w-full min-h-[44px] rounded-2xl border border-white bg-white/90 px-3 py-2 text-sm font-bold text-slate-900"
+                            className={`${STUDIO_INPUT_CLS} font-bold`}
                           />
                         </label>
                         <label className="block">
-                          <span className="text-xs font-bold text-slate-700 block mb-1">
+                          <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
                             Shift Key Label
                           </span>
                           <input
@@ -2024,17 +2030,17 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               mutateSelectedKey((k) => ({ ...k, shiftLabel: e.target.value }))
                             }
                             placeholder={selectedKey.shiftOutput || 'Shift label'}
-                            className="w-full min-h-[44px] rounded-2xl border border-white bg-white/90 px-3 py-2 text-sm font-bold text-slate-900"
+                            className={`${STUDIO_INPUT_CLS} font-bold`}
                           />
                         </label>
                       </div>
 
                       {/* Normal vs Shift Mode Selector */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-900/5 border border-white">
+                      <div className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-2xl bg-slate-900/5 border border-sky-200/75">
                         <span className="text-xs font-bold text-slate-800 px-1">
                           Output & Condition Mode:
                         </span>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-1.5">
                           <button
                             type="button"
                             onClick={() => setCharBehaviorMode('normal')}
@@ -2057,15 +2063,15 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       </div>
 
                       {/* Base Outputs (Single / Double / Triple Press for Normal or Shift) */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-2.5`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
                           {charBehaviorMode === 'shift'
                             ? 'Shift Base Press Outputs (Single / Double / Triple)'
                             : 'Normal Base Press Outputs (Single / Double / Triple)'}
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Single Press
                             </span>
                             <input
@@ -2082,11 +2088,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     : { ...k, singlePress: e.target.value }
                                 )
                               }
-                              className="w-full min-h-[42px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_INPUT_CLS}
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Double Press
                             </span>
                             <input
@@ -2103,11 +2109,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     : { ...k, doublePress: e.target.value }
                                 )
                               }
-                              className="w-full min-h-[42px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_INPUT_CLS}
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Triple Press
                             </span>
                             <input
@@ -2124,20 +2130,20 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     : { ...k, triplePress: e.target.value }
                                 )
                               }
-                              className="w-full min-h-[42px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_INPUT_CLS}
                             />
                           </label>
                         </div>
                       </div>
 
                       {/* 1. শব্দের শুরুতে Single / Double / Triple */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-2.5`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
                           ১. শব্দের শুরুতে (Word Start) — Single / Double / Triple
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Single Press
                             </span>
                             <input
@@ -2154,11 +2160,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 })
                               }
                               placeholder="যেমন: অ"
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Double Press
                             </span>
                             <input
@@ -2168,11 +2174,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 updateActiveBehavior({ wordStartDouble: e.target.value })
                               }
                               placeholder="যেমন: আ"
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Triple Press
                             </span>
                             <input
@@ -2182,20 +2188,20 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 updateActiveBehavior({ wordStartTriple: e.target.value })
                               }
                               placeholder="যেমন: অ্যা"
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                           </label>
                         </div>
                       </div>
 
                       {/* 2. After Karcinho Single / Double / Triple */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-2.5`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
                           ২. After Karcinho (কারচিহ্নের পরে) — Single / Double / Triple
                         </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Single Press
                             </span>
                             <input
@@ -2211,11 +2217,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   afterKarcinho: e.target.value,
                                 })
                               }
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Double Press
                             </span>
                             <input
@@ -2224,11 +2230,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               onChange={(e) =>
                                 updateActiveBehavior({ afterKarcinhoDouble: e.target.value })
                               }
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Triple Press
                             </span>
                             <input
@@ -2237,14 +2243,14 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               onChange={(e) =>
                                 updateActiveBehavior({ afterKarcinhoTriple: e.target.value })
                               }
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                           </label>
                         </div>
                       </div>
 
                       {/* 3. After Consonant (S/D/T x Keep Prev vs Replace Prev) */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-3`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
                           ৩. After Consonant (ব্যঞ্জনবর্ণের পরে) — আগের বর্ণ রাখা ও বদলানো
                         </span>
@@ -2259,7 +2265,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           return (
                             <div
                               key={tap}
-                              className="grid grid-cols-1 sm:grid-cols-[90px_1fr_1fr] gap-2 items-center bg-white/80 rounded-xl p-2 border border-white"
+                              className="grid grid-cols-1 sm:grid-cols-[84px_1fr_1fr] gap-1.5 items-center bg-white/80 rounded-xl p-1.5 border border-sky-200/70"
                             >
                               <span className="text-xs font-bold capitalize text-sky-800 px-1">
                                 {tap} Press
@@ -2276,7 +2282,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   )
                                 }
                                 placeholder="আগের বর্ণ ঠিক রেখে output (যেমন: া)"
-                                className="w-full min-h-[38px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs"
+                                className={STUDIO_COMPACT_INPUT_CLS}
                               />
                               <input
                                 type="text"
@@ -2290,7 +2296,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   )
                                 }
                                 placeholder="আগের বর্ণসহ পরিবর্তন হয়ে output"
-                                className="w-full min-h-[38px] rounded-lg border border-amber-200 bg-amber-50/40 px-2.5 py-1 text-xs"
+                                className="w-full min-h-[36px] rounded-xl border-2 border-amber-300/85 bg-amber-50/50 px-2.5 py-1 text-xs focus:outline-none focus:border-amber-500"
                               />
                             </div>
                           );
@@ -2298,7 +2304,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       </div>
 
                       {/* 4. After Vowel (S/D/T x Keep Prev vs Replace Prev) */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-3`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
                           ৪. After Vowel (স্বরবর্ণের পরে) — আগের বর্ণ রাখা ও বদলানো
                         </span>
@@ -2313,7 +2319,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           return (
                             <div
                               key={tap}
-                              className="grid grid-cols-1 sm:grid-cols-[90px_1fr_1fr] gap-2 items-center bg-white/80 rounded-xl p-2 border border-white"
+                              className="grid grid-cols-1 sm:grid-cols-[84px_1fr_1fr] gap-1.5 items-center bg-white/80 rounded-xl p-1.5 border border-sky-200/70"
                             >
                               <span className="text-xs font-bold capitalize text-emerald-800 px-1">
                                 {tap} Press
@@ -2325,7 +2331,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   updateTripletField('afterVowelCond', tap, 'output', e.target.value)
                                 }
                                 placeholder="আগের বর্ণ ঠিক রেখে output"
-                                className="w-full min-h-[38px] rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs"
+                                className={STUDIO_COMPACT_INPUT_CLS}
                               />
                               <input
                                 type="text"
@@ -2339,7 +2345,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   )
                                 }
                                 placeholder="আগের বর্ণসহ পরিবর্তন হয়ে output"
-                                className="w-full min-h-[38px] rounded-lg border border-amber-200 bg-amber-50/40 px-2.5 py-1 text-xs"
+                                className="w-full min-h-[36px] rounded-xl border-2 border-amber-300/85 bg-amber-50/50 px-2.5 py-1 text-xs focus:outline-none focus:border-amber-500"
                               />
                             </div>
                           );
@@ -2347,7 +2353,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       </div>
 
                       {/* 5. After Specific Char / String (S/D/T x Keep Prev vs Replace Prev) */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-3`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-slate-900">
                             ৫. নির্দিষ্ট বর্ণ বা বর্ণসমষ্টির পরে (Specific Char/String — S/D/T)
@@ -2362,7 +2368,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 ],
                               })
                             }
-                            className="min-h-[36px] px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1"
+                            className="min-h-[34px] px-3 py-1 rounded-xl bg-blue-600 text-white text-xs font-bold inline-flex items-center gap-1"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             Add Rule
@@ -2370,11 +2376,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                         </div>
 
                         {afterCharRules.length === 0 ? (
-                          <p className="text-xs text-slate-500 bg-white/75 rounded-xl p-2.5">
+                          <p className="text-xs text-slate-500 bg-white/75 rounded-xl p-2">
                             নির্দিষ্ট পূর্ববর্তী বর্ণ (যেমন: ক,গ বা ক্ষ) দিয়ে Single/Double/Triple আউটপুট সেট করতে &ldquo;Add Rule&rdquo; চাপুন।
                           </p>
                         ) : (
-                          <div className="space-y-2.5">
+                          <div className="space-y-2">
                             {afterCharRules.map((rule, rIdx) => {
                               const updateRule = (patch: Partial<KeyAfterCharRule>) => {
                                 const next = [...afterCharRules];
@@ -2384,7 +2390,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               return (
                                 <div
                                   key={rIdx}
-                                  className="rounded-2xl bg-white/85 border border-white p-3 space-y-2 shadow-sm"
+                                  className="rounded-xl bg-white/85 border border-sky-200/70 p-2 space-y-1.5 shadow-sm"
                                 >
                                   <div className="flex items-center gap-2">
                                     <input
@@ -2392,7 +2398,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                       value={rule.chars}
                                       onChange={(e) => updateRule({ chars: e.target.value })}
                                       placeholder="নির্দিষ্ট পূর্বের বর্ণ বা বর্ণসমষ্টি (যেমন: ক,গ বা অ)"
-                                      className="flex-1 min-h-[38px] rounded-xl border border-slate-200 px-3 py-1 text-xs font-semibold"
+                                      className={`${STUDIO_COMPACT_INPUT_CLS} flex-1 font-semibold`}
                                     />
                                     <button
                                       type="button"
@@ -2401,13 +2407,13 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                           afterCharRules: afterCharRules.filter((_, i) => i !== rIdx),
                                         })
                                       }
-                                      className="min-w-[38px] min-h-[38px] rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"
+                                      className="min-w-[36px] min-h-[36px] rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"
                                     >
                                       <Trash2 className="w-4 h-4" />
                                     </button>
                                   </div>
-                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                    <div className="space-y-1 bg-slate-50 p-2 rounded-xl">
+                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+                                    <div className="space-y-1 bg-slate-50 p-1.5 rounded-xl">
                                       <span className="text-[10px] font-bold text-slate-600 uppercase">
                                         Single
                                       </span>
@@ -2418,7 +2424,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                           updateRule({ output: e.target.value, replacePrev: false })
                                         }
                                         placeholder="আগেরটি রেখে"
-                                        className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                                        className={STUDIO_COMPACT_INPUT_CLS}
                                       />
                                       <input
                                         type="text"
@@ -2427,10 +2433,10 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                         }
                                         onChange={(e) => updateRule({ replaceOutput: e.target.value })}
                                         placeholder="আগেরটিসহ বদলে"
-                                        className="w-full rounded-lg border border-amber-200 bg-amber-50/40 px-2 py-1 text-xs"
+                                        className="w-full min-h-[34px] rounded-xl border-2 border-amber-300/85 bg-amber-50/50 px-2.5 py-1 text-xs focus:outline-none focus:border-amber-500"
                                       />
                                     </div>
-                                    <div className="space-y-1 bg-slate-50 p-2 rounded-xl">
+                                    <div className="space-y-1 bg-slate-50 p-1.5 rounded-xl">
                                       <span className="text-[10px] font-bold text-slate-600 uppercase">
                                         Double
                                       </span>
@@ -2439,7 +2445,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                         value={rule.doubleOutput ?? ''}
                                         onChange={(e) => updateRule({ doubleOutput: e.target.value })}
                                         placeholder="আগেরটি রেখে"
-                                        className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                                        className={STUDIO_COMPACT_INPUT_CLS}
                                       />
                                       <input
                                         type="text"
@@ -2448,10 +2454,10 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                           updateRule({ doubleReplaceOutput: e.target.value })
                                         }
                                         placeholder="আগেরটিসহ বদলে"
-                                        className="w-full rounded-lg border border-amber-200 bg-amber-50/40 px-2 py-1 text-xs"
+                                        className="w-full min-h-[34px] rounded-xl border-2 border-amber-300/85 bg-amber-50/50 px-2.5 py-1 text-xs focus:outline-none focus:border-amber-500"
                                       />
                                     </div>
-                                    <div className="space-y-1 bg-slate-50 p-2 rounded-xl">
+                                    <div className="space-y-1 bg-slate-50 p-1.5 rounded-xl">
                                       <span className="text-[10px] font-bold text-slate-600 uppercase">
                                         Triple
                                       </span>
@@ -2460,7 +2466,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                         value={rule.tripleOutput ?? ''}
                                         onChange={(e) => updateRule({ tripleOutput: e.target.value })}
                                         placeholder="আগেরটি রেখে"
-                                        className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+                                        className={STUDIO_COMPACT_INPUT_CLS}
                                       />
                                       <input
                                         type="text"
@@ -2469,7 +2475,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                           updateRule({ tripleReplaceOutput: e.target.value })
                                         }
                                         placeholder="আগেরটিসহ বদলে"
-                                        className="w-full rounded-lg border border-amber-200 bg-amber-50/40 px-2 py-1 text-xs"
+                                        className="w-full min-h-[34px] rounded-xl border-2 border-amber-300/85 bg-amber-50/50 px-2.5 py-1 text-xs focus:outline-none focus:border-amber-500"
                                       />
                                     </div>
                                   </div>
@@ -2481,7 +2487,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       </div>
 
                       {/* 6. Before Next Char + Space + Long Press Output & Action */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-3`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-slate-900">
                             ৬. পরবর্তী বর্ণ ও Long Press Output / Action
@@ -2496,7 +2502,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 ],
                               })
                             }
-                            className="min-h-[34px] px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold inline-flex items-center gap-1"
+                            className="min-h-[32px] px-2.5 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold inline-flex items-center gap-1"
                           >
                             <Plus className="w-3.5 h-3.5" />
                             Next-Char Rule
@@ -2504,7 +2510,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                         </div>
 
                         {beforeNextCharRules.map((rule, idx) => (
-                          <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2 bg-white/85 p-2 rounded-xl">
+                          <div key={idx} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1.5 bg-white/85 p-1.5 rounded-xl">
                             <input
                               type="text"
                               value={rule.nextChars}
@@ -2514,7 +2520,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 updateActiveBehavior({ beforeNextCharRules: next });
                               }}
                               placeholder="পরের টাইপ করা বর্ণ (যেমন: ষ)"
-                              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                             <input
                               type="text"
@@ -2525,7 +2531,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 updateActiveBehavior({ beforeNextCharRules: next });
                               }}
                               placeholder="সম্মিলিত আউটপুট (যেমন: ক্ষ)"
-                              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                             <button
                               type="button"
@@ -2534,16 +2540,16 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   beforeNextCharRules: beforeNextCharRules.filter((_, i) => i !== idx),
                                 })
                               }
-                              className="min-w-[36px] min-h-[36px] rounded-lg text-rose-600 hover:bg-rose-50 flex items-center justify-center"
+                              className="min-w-[36px] min-h-[36px] rounded-xl text-rose-600 hover:bg-rose-50 flex items-center justify-center"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         ))}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Long Press (আগের বর্ণ রেখে)
                             </span>
                             <input
@@ -2561,11 +2567,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 }
                               }}
                               placeholder="যেমন: ঁ বা @"
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-sm"
+                              className={STUDIO_COMPACT_INPUT_CLS}
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Long Press (আগের বর্ণসহ বদলে)
                             </span>
                             <input
@@ -2586,11 +2592,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 }
                               }}
                               placeholder="যেমন: ক্র"
-                              className="w-full min-h-[40px] rounded-xl border border-amber-200 bg-amber-50/40 px-3 py-1.5 text-sm"
+                              className="w-full min-h-[36px] rounded-xl border-2 border-amber-300/85 bg-amber-50/50 px-2.5 py-1 text-xs focus:outline-none focus:border-amber-500"
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[11px] font-semibold text-slate-600 block mb-1">
+                            <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
                               Long Press Action
                             </span>
                             <select
@@ -2601,7 +2607,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   longPressAction: e.target.value as LongPressAction,
                                 }))
                               }
-                              className="w-full min-h-[40px] rounded-xl border border-white bg-white/95 px-2.5 py-1.5 text-xs font-semibold"
+                              className={`${STUDIO_COMPACT_INPUT_CLS} font-semibold`}
                             >
                               {LONG_PRESS_ACTIONS.map((a) => (
                                 <option key={a} value={a}>
@@ -2615,17 +2621,17 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                     </div>
                   ) : (
                     /* ================== FUNCTION KEY LABEL & ACTION ================== */
-                    <div className="space-y-4">
+                    <div className="space-y-2.5">
                       {/* 1st Option: Select Option (41 Function Keys) */}
-                      <div className={`${GLASS_SUBCARD} p-3.5 space-y-2`}>
+                      <div className={`${GLASS_SUBCARD} p-2.5 space-y-1.5`}>
                         <label className="block">
-                          <span className="text-xs font-extrabold text-slate-900 block mb-1.5">
+                          <span className="text-xs font-extrabold text-slate-900 block mb-1">
                             Select Option (41 Function Keys)
                           </span>
                           <select
                             value={resolvedFuncId}
                             onChange={(e) => handleSelectFunctionPreset(e.target.value)}
-                            className="w-full min-h-[46px] rounded-2xl border border-white bg-white/95 px-3.5 py-2 text-sm font-bold text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={`${STUDIO_INPUT_CLS} font-bold`}
                           >
                             <option value="">— Select Function Key Option (1–41) —</option>
                             {(['Core', 'Editing', 'Navigation', 'Tools', 'Window'] as const).map(
@@ -2650,9 +2656,9 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
                       {/* 6 Sub-options appear ONLY when a Function Key is selected */}
                       {resolvedFuncId && (
-                        <div className="space-y-4">
+                        <div className="space-y-2.5">
                           {/* Sub-option 1: Key Label */}
-                          <div className={`${GLASS_SUBCARD} p-3.5`}>
+                          <div className={`${GLASS_SUBCARD} p-2.5`}>
                             <label className="block">
                               <span className="text-xs font-extrabold text-slate-900 block mb-1">
                                 ১. Key Label
@@ -2664,13 +2670,13 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   mutateSelectedKey((k) => ({ ...k, label: e.target.value }))
                                 }
                                 placeholder="আইকন শুধু রাখতে চাইলে খালি রাখুন"
-                                className="w-full min-h-[44px] rounded-2xl border border-white bg-white/95 px-3.5 py-2 text-sm font-bold text-slate-900"
+                                className={`${STUDIO_INPUT_CLS} font-bold`}
                               />
                             </label>
                           </div>
 
                           {/* Sub-option 2: Key Icon (5 Formats x 10 Stylish Presets = 50!) */}
-                          <div className={`${GLASS_SUBCARD} p-3.5 space-y-3`}>
+                          <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                                 <Sparkles className="w-4 h-4 text-blue-600" />
@@ -2829,7 +2835,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           </div>
 
                           {/* Sub-option 3: Key Image */}
-                          <div className={`${GLASS_SUBCARD} p-3.5 space-y-2.5`}>
+                          <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                                 <ImageIcon className="w-4 h-4 text-emerald-600" />
@@ -2839,7 +2845,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => keyImageFileRef.current?.click()}
-                                  className="min-h-[38px] px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1"
+                                  className="min-h-[36px] px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1"
                                 >
                                   <Upload className="w-3.5 h-3.5" />
                                   Choose Image
@@ -2850,14 +2856,14 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     onClick={() =>
                                       mutateSelectedKey((k) => ({ ...k, keyImageUrl: undefined }))
                                     }
-                                    className="min-h-[38px] px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold"
+                                    className="min-h-[36px] px-2.5 py-1 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold"
                                   >
                                     Remove
                                   </button>
                                 )}
                               </div>
                             </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
                               <select
                                 value={selectedKey.keyImageScale || 'center_crop'}
                                 onChange={(e) =>
@@ -2866,7 +2872,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     keyImageScale: e.target.value as KeyImageScaleType,
                                   }))
                                 }
-                                className="min-h-[40px] rounded-xl border border-white bg-white/95 px-3 py-1.5 text-xs font-semibold"
+                                className={`${STUDIO_COMPACT_INPUT_CLS} font-semibold`}
                               >
                                 {SCALE_OPTIONS.map((opt) => (
                                   <option key={opt.id} value={opt.id}>
@@ -2875,7 +2881,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 ))}
                               </select>
                               {selectedKey.keyImageUrl && (
-                                <div className="h-12 rounded-xl overflow-hidden border border-white shadow-sm">
+                                <div className="h-10 rounded-xl overflow-hidden border border-sky-200 shadow-sm">
                                   <img
                                     src={selectedKey.keyImageUrl}
                                     alt="Key preview"
@@ -2887,7 +2893,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           </div>
 
                           {/* Sub-option 4: Key Design (CSS or XML) */}
-                          <div className={`${GLASS_SUBCARD} p-3.5 space-y-3`}>
+                          <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                                 <Palette className="w-4 h-4 text-indigo-600" />
@@ -2938,7 +2944,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                       customXml: preset.xml,
                                     }))
                                   }
-                                  className="shrink-0 min-h-[36px] px-3 py-1 rounded-xl bg-white/90 border border-white text-xs font-bold text-slate-800 hover:bg-sky-50"
+                                  className="shrink-0 min-h-[34px] px-2.5 py-1 rounded-xl bg-white/90 border border-sky-200/80 text-xs font-bold text-slate-800 hover:bg-sky-50"
                                 >
                                   {preset.label}
                                 </button>
@@ -2952,14 +2958,14 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     customXml: undefined,
                                   }))
                                 }
-                                className="shrink-0 min-h-[36px] px-3 py-1 rounded-xl bg-rose-50 text-xs font-bold text-rose-700"
+                                className="shrink-0 min-h-[34px] px-2.5 py-1 rounded-xl bg-rose-50 text-xs font-bold text-rose-700 border border-rose-200"
                               >
                                 Clear Design
                               </button>
                             </div>
 
                             <textarea
-                              rows={4}
+                              rows={3}
                               value={
                                 (selectedKey.designMode || 'css') === 'xml'
                                   ? selectedKey.customXml ?? ''
@@ -2978,14 +2984,14 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   ? DEFAULT_KEY_XML_TEMPLATE
                                   : DEFAULT_KEY_CSS_TEMPLATE
                               }
-                              className="w-full rounded-2xl border border-white bg-slate-950 text-sky-100 p-3 text-xs font-mono leading-relaxed"
+                              className="w-full rounded-2xl border-2 border-sky-400/70 bg-slate-950 text-sky-100 p-2.5 text-xs font-mono leading-relaxed focus:outline-none focus:border-cyan-400"
                             />
                           </div>
 
                           {/* Sub-option 5 & 6: Long Press Action + Long Press Action Repeat */}
-                          <div className={`${GLASS_SUBCARD} p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end`}>
+                          <div className={`${GLASS_SUBCARD} p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end`}>
                             <label className="sm:col-span-7 block">
-                              <span className="text-xs font-extrabold text-slate-900 block mb-1">
+                              <span className="text-xs font-extrabold text-slate-900 block mb-0.5">
                                 ৫. Long Press Action
                               </span>
                               <select
@@ -2996,7 +3002,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     longPressAction: e.target.value as LongPressAction,
                                   }))
                                 }
-                                className="w-full min-h-[44px] rounded-2xl border border-white bg-white/95 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900"
+                                className={`${STUDIO_INPUT_CLS} font-bold`}
                               >
                                 {LONG_PRESS_ACTIONS.map((a) => (
                                   <option key={a} value={a}>
@@ -3007,7 +3013,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             </label>
 
                             <div className="sm:col-span-5">
-                              <span className="text-xs font-extrabold text-slate-900 block mb-1">
+                              <span className="text-xs font-extrabold text-slate-900 block mb-0.5">
                                 ৬. Long Press Action Repeat
                               </span>
                               <button
@@ -3038,8 +3044,8 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       )}
 
       {/* 5. BOTTOM FOOTER: Backup, Import & Set Default Button */}
-      <div className={`${GLASS_CARD} p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3`}>
-        <div className="flex flex-wrap items-center gap-2">
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2`}>
+        <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={handleSafBackup} className={GLOSS_BTN_BLUE}>
             <Save className="w-4 h-4" />
             Backup
