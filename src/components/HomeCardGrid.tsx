@@ -1,19 +1,13 @@
 import React from 'react';
 import {
-  ChevronRight,
-  Combine,
-  Compass,
   HardDrive,
   LayoutGrid,
   Maximize2,
   Paintbrush,
   Palette,
-  Settings,
+  SlidersHorizontal,
   Smile,
   Sparkles,
-  Store,
-  Volume2,
-  Wand2,
 } from 'lucide-react';
 import { HomeTab, TalGolState } from '../types/keyboard';
 
@@ -26,131 +20,59 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
   const activeTheme = state.themes.find((t) => t.id === state.activeThemeId) ?? state.themes[0];
   const mainLayout = state.layouts.find((l) => l.id === state.settings.defaultLayouts.main);
 
-  const cards: Array<{
+  const quickTabs: Array<{
     id: HomeTab;
-    title: string;
-    subtitle: string;
-    metric: string;
+    label: string;
+    circleBg: string;
     icon: React.ComponentType<{ className?: string }>;
-    accentBg: string;
-    accentText: string;
   }> = [
     {
+      id: 'talgol_themes',
+      label: 'TalGol Themes',
+      circleBg: '#E91E63',
+      icon: Palette,
+    },
+    {
       id: 'settings',
-      title: 'Settings',
-      subtitle: 'IME setup, default layouts, voice language, floating & haptic preferences',
-      metric: state.settings.imeSelectedAsActive ? 'IME Active' : 'Setup Pending',
-      icon: Settings,
-      accentBg: 'bg-slate-100',
-      accentText: 'text-slate-800',
+      label: 'Settings',
+      circleBg: '#007BFF',
+      icon: SlidersHorizontal,
     },
     {
       id: 'layout_studio',
-      title: 'Layout Editor Studio',
-      subtitle: 'SAF backup & import, 9 categories, font set (.ttf/.otf/.zip), interactive drag-drop preview, 41 function keys & phonetic context rules',
-      metric: `${state.layouts.length} Layouts`,
+      label: 'Layout Studio',
+      circleBg: '#00897B',
       icon: LayoutGrid,
-      accentBg: 'bg-teal-50',
-      accentText: 'text-teal-700',
-    },
-    {
-      id: 'keyrules',
-      title: 'Key Rules',
-      subtitle: 'Double-tap Shift Caps Lock, backspace repeat, and multi-key combination rules per layout',
-      metric: `${state.rules.filter((r) => r.enabled).length} Active Rules`,
-      icon: Combine,
-      accentBg: 'bg-amber-50',
-      accentText: 'text-amber-700',
-    },
-    {
-      id: 'theme',
-      title: 'Theme',
-      subtitle: 'Browse ready, favorite & custom themes with quick one-tap apply & backup',
-      metric: activeTheme?.name ?? 'Default',
-      icon: Palette,
-      accentBg: 'bg-emerald-50',
-      accentText: 'text-emerald-700',
     },
     {
       id: 'theme_studio',
-      title: 'Theme Editor Studio',
-      subtitle: 'SAF backup/import, layout selector, Theme Design Studio (Live Sync), Play Store Theme Bridge & per-key styling',
-      metric: 'Live Studio',
+      label: 'Theme Studio',
+      circleBg: '#FF9800',
       icon: Paintbrush,
-      accentBg: 'bg-teal-50',
-      accentText: 'text-teal-700',
-    },
-    {
-      id: 'theme_store',
-      title: 'TalGol themeStore',
-      subtitle: '7 categories (Popular, Pandora Classic/Animated, Nature, 100 Animated, 3D, Colorful) with Full-Screen Preview & Test',
-      metric: '200+ Themes',
-      icon: Store,
-      accentBg: 'bg-violet-50',
-      accentText: 'text-violet-700',
     },
     {
       id: 'size',
-      title: 'Size',
-      subtitle: 'Row height, individual key width, margins, suggestion bar height & tap timing sliders',
-      metric: `${state.size.rowHeightPx}px Row`,
+      label: 'Size & Sound',
+      circleBg: '#10B981',
       icon: Maximize2,
-      accentBg: 'bg-sky-50',
-      accentText: 'text-sky-700',
     },
     {
       id: 'effect',
-      title: 'Effect',
-      subtitle: 'Key press ripple, glow, bounce, magnifier popup, swipe trail & voice waveform styles',
-      metric: state.effect.pressEffect,
+      label: 'Effect',
+      circleBg: '#8E24AA',
       icon: Sparkles,
-      accentBg: 'bg-indigo-50',
-      accentText: 'text-indigo-700',
-    },
-    {
-      id: 'sound',
-      title: 'Sound',
-      subtitle: 'Master volume, sound profiles & per-key custom MP3 / OGG audio assignments',
-      metric: state.sound.enabled ? `${state.sound.volume}% Vol` : 'Muted',
-      icon: Volume2,
-      accentBg: 'bg-rose-50',
-      accentText: 'text-rose-700',
     },
     {
       id: 'backup',
-      title: 'Backup',
-      subtitle: 'Save & restore Theme, Layout and Settings inside TalGol/ folder on storage',
-      metric: 'TalGol/',
+      label: 'Backup',
+      circleBg: '#16A34A',
       icon: HardDrive,
-      accentBg: 'bg-cyan-50',
-      accentText: 'text-cyan-700',
-    },
-    {
-      id: 'pandora',
-      title: 'Pandora',
-      subtitle: 'Curated Scheme 1 & Scheme 2 keyboard looks with instant one-tap preview & apply',
-      metric: 'Scheme 1 · 2',
-      icon: Compass,
-      accentBg: 'bg-violet-50',
-      accentText: 'text-violet-700',
     },
     {
       id: 'desk_buddy',
-      title: 'Desk Buddy',
-      subtitle: '24 interactive companions, outfits, hats, store unlocks, multi-buddy & smart typing reactions',
-      metric: `${state.effect.suggestionBarConfig?.buddyCount ?? 1} Active`,
+      label: 'Desk Buddy',
+      circleBg: '#0EA5E9',
       icon: Smile,
-      accentBg: 'bg-pink-50',
-      accentText: 'text-pink-700',
-    },
-    {
-      id: 'pandora_animated',
-      title: 'Pandora Animated',
-      subtitle: 'Living keyboard worlds, floating particle overlays & reactive typing animation presets',
-      metric: state.effect.pandoraAnimated?.enabled ? 'Live On' : 'Presets',
-      icon: Wand2,
-      accentBg: 'bg-fuchsia-50',
-      accentText: 'text-fuchsia-700',
     },
   ];
 
@@ -193,6 +115,7 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
         </div>
       </div>
 
+      {/* Workspace Status Header */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-teal-700">TalGol Studio</p>
@@ -214,40 +137,45 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
         </button>
       </div>
 
-      {/* Stylish CardView Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        {cards.map((card) => {
-          const Icon = card.icon;
-          return (
-            <button
-              key={card.id}
-              type="button"
-              onClick={() => onSelectTab(card.id)}
-              className="group text-left bg-white border border-slate-200 hover:border-teal-500/60 rounded-2xl p-5 transition-all hover:shadow-md hover:shadow-slate-900/5 flex flex-col justify-between min-h-[164px]"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className={`w-11 h-11 rounded-xl ${card.accentBg} ${card.accentText} flex items-center justify-center shrink-0`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <span className="text-xs font-medium text-slate-500 font-mono-tabular">
-                  {card.metric}
-                </span>
-              </div>
+      {/* 4-Column Circular Quick-Access Workspace Tabs Card */}
+      <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="7.5" height="7.5" rx="1.6" />
+              <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" />
+              <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" />
+              <rect x="14.5" y="3.5" width="6.5" height="6.5" rx="1.4" transform="rotate(45 17.75 6.75)" />
+            </svg>
+          </div>
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">
+            কুইক ফিচার ও শর্টকাট
+          </h2>
+        </div>
 
-              <div className="mt-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-base font-bold text-slate-900 group-hover:text-teal-700 transition-colors">
-                    {card.title}
-                  </h2>
-                  <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-all" />
+        <div className="grid grid-cols-4 gap-x-2 gap-y-6">
+          {quickTabs.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className="group flex flex-col items-center text-center gap-2 focus:outline-none"
+              >
+                <div
+                  style={{ backgroundColor: item.circleBg }}
+                  className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white shadow-sm transition-transform duration-150 group-hover:scale-105 group-active:scale-95"
+                >
+                  <Icon className="w-6 h-6 sm:w-7 sm:h-7" />
                 </div>
-                <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                  {card.subtitle}
-                </p>
-              </div>
-            </button>
-          );
-        })}
+                <span className="text-[11px] sm:text-xs font-semibold text-slate-800 leading-tight px-0.5">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

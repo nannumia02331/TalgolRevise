@@ -6,6 +6,7 @@ export const KEY_IMAGE_SCALE_OPTIONS: Array<{
   label: string;
   desc: string;
 }> = [
+  { id: 'full_cover', label: 'Full Cover', desc: 'কী-এর পুরো জায়গা জুড়ে থাকবে' },
   { id: 'fit_xy', label: 'Fit XY', desc: 'পুরো কী-তে স্ট্রেচ করে ফিট' },
   { id: 'fit_center', label: 'Fit Center', desc: 'অনুপাত ঠিক রেখে মাঝে ফিট' },
   { id: 'fit_start', label: 'Fit Start', desc: 'উপরে-বামে অনুপাতসহ ফিট' },
@@ -17,6 +18,8 @@ export const KEY_IMAGE_SCALE_OPTIONS: Array<{
 
 export function getKeyImageObjectStyle(scale?: KeyImageScaleType): React.CSSProperties {
   switch (scale) {
+    case 'full_cover':
+      return { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center center' };
     case 'fit_xy':
       return { objectFit: 'fill', objectPosition: 'center center' };
     case 'fit_center':

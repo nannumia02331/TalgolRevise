@@ -19,6 +19,7 @@ import { PandoraAnimatedOverlay } from '../PandoraAnimatedOverlay';
 interface PandoraAnimatedTabProps {
   state: TalGolState;
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
+  onPreviewPreset?: (preset: PandoraWorldPreset) => void;
 }
 
 export interface PandoraWorldPreset {
@@ -244,6 +245,7 @@ const PARTICLE_OPTIONS: Array<{ id: PandoraParticleEffect; label: string }> = [
 export const PandoraAnimatedTab: React.FC<PandoraAnimatedTabProps> = ({
   state,
   onUpdateState,
+  onPreviewPreset,
 }) => {
   const cfg: PandoraAnimatedConfig = {
     ...DEFAULT_PANDORA_ANIMATED_CONFIG,
@@ -551,18 +553,30 @@ export const PandoraAnimatedTab: React.FC<PandoraAnimatedTabProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => applyAnimatedPreset(preset)}
-                className={`w-full py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
-                  isActive
-                    ? 'bg-fuchsia-600 text-white'
-                    : 'bg-slate-900 hover:bg-slate-800 text-white'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                {isActive ? 'Active World Applied' : 'Apply Animated World'}
-              </button>
+              <div className="flex items-center gap-2">
+                {onPreviewPreset && (
+                  <button
+                    type="button"
+                    onClick={() => onPreviewPreset(preset)}
+                    className="px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] shrink-0 transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    Preview
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => applyAnimatedPreset(preset)}
+                  className={`flex-1 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors ${
+                    isActive
+                      ? 'bg-fuchsia-600 text-white'
+                      : 'bg-slate-900 hover:bg-slate-800 text-white'
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  {isActive ? 'Active World Applied' : 'Apply'}
+                </button>
+              </div>
             </div>
           );
         })}

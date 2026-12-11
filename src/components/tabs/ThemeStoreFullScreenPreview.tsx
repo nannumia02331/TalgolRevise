@@ -343,30 +343,49 @@ export const ThemeStoreFullScreenPreview: React.FC<ThemeStoreFullScreenPreviewPr
                       ) : variant?.isNeonSpacebar ? (
                         <span className="w-10 h-[2px] rounded-full bg-white/40 block" />
                       ) : (
-                        <span className="flex items-center justify-center gap-1 truncate">
-                          {(key.iconName || key.iconData || key.iconStyleId) && (
-                            <KeyIconRenderer
-                              iconFormat={key.iconFormat}
-                              iconStyleId={key.iconStyleId}
-                              iconName={key.iconName}
-                              iconData={key.iconData}
-                              iconScale={key.iconScale}
-                              iconOffsetX={key.iconOffsetX}
-                              iconOffsetY={key.iconOffsetY}
-                              iconAlpha={key.iconAlpha}
-                              className="w-4 h-4 shrink-0"
-                            />
-                          )}
-                          {key.role === 'lang' && !key.iconName && !key.iconData ? (
-                            <Globe className="w-4 h-4" />
-                          ) : (
-                            <span className="truncate">
-                              {shiftActive && (key.shiftLabel || key.shiftOutput)
-                                ? key.shiftLabel || key.shiftOutput
-                                : key.label}
-                            </span>
-                          )}
-                        </span>
+                        <>
+                          {(key.iconName || key.iconData || key.iconStyleId) &&
+                            key.iconScale === 'full_cover' && (
+                              <span className="absolute inset-0 z-[5] w-full h-full flex items-center justify-center pointer-events-none overflow-hidden">
+                                <KeyIconRenderer
+                                  iconFormat={key.iconFormat}
+                                  iconStyleId={key.iconStyleId}
+                                  iconName={key.iconName}
+                                  iconData={key.iconData}
+                                  iconScale={key.iconScale}
+                                  iconOffsetX={key.iconOffsetX}
+                                  iconOffsetY={key.iconOffsetY}
+                                  iconAlpha={key.iconAlpha}
+                                  className="w-full h-full"
+                                />
+                              </span>
+                            )}
+                          <span className="relative z-10 flex items-center justify-center gap-1 truncate">
+                            {(key.iconName || key.iconData || key.iconStyleId) &&
+                              key.iconScale !== 'full_cover' && (
+                                <KeyIconRenderer
+                                  iconFormat={key.iconFormat}
+                                  iconStyleId={key.iconStyleId}
+                                  iconName={key.iconName}
+                                  iconData={key.iconData}
+                                  iconScale={key.iconScale}
+                                  iconOffsetX={key.iconOffsetX}
+                                  iconOffsetY={key.iconOffsetY}
+                                  iconAlpha={key.iconAlpha}
+                                  className="w-4 h-4 shrink-0"
+                                />
+                              )}
+                            {key.role === 'lang' && !key.iconName && !key.iconData ? (
+                              <Globe className="w-4 h-4" />
+                            ) : (
+                              <span className="truncate">
+                                {shiftActive && (key.shiftLabel || key.shiftOutput)
+                                  ? key.shiftLabel || key.shiftOutput
+                                  : key.label}
+                              </span>
+                            )}
+                          </span>
+                        </>
                       )}
                     </button>
                   );

@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  Combine,
-  Compass,
   HardDrive,
   Home,
   Keyboard,
@@ -13,9 +11,6 @@ import {
   Settings,
   Smile,
   Sparkles,
-  Store,
-  Volume2,
-  Wand2,
 } from 'lucide-react';
 import { HomeCardGrid } from './components/HomeCardGrid';
 import { IntroSetupView } from './components/IntroSetupView';
@@ -23,16 +18,11 @@ import { LiveKeyboardEmulator } from './components/LiveKeyboardEmulator';
 import { BackupTab } from './components/tabs/BackupTab';
 import { DeskBuddyTab } from './components/tabs/DeskBuddyTab';
 import { EffectTab } from './components/tabs/EffectTab';
-import { KeyRulesTab } from './components/tabs/KeyRulesTab';
 import { LayoutEditorStudioTab } from './components/tabs/LayoutEditorStudioTab';
-import { PandoraAnimatedTab } from './components/tabs/PandoraAnimatedTab';
-import { PandoraTab } from './components/tabs/PandoraTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
 import { SizeTab } from './components/tabs/SizeTab';
-import { SoundTab } from './components/tabs/SoundTab';
-import { TalGolThemeStoreTab } from './components/tabs/TalGolThemeStoreTab';
+import { TalGolThemesTab } from './components/tabs/TalGolThemesTab';
 import { ThemeEditorStudioTab } from './components/tabs/ThemeEditorStudioTab';
-import { ThemeTab } from './components/tabs/ThemeTab';
 import { INITIAL_TALGOL_STATE } from './data/defaultData';
 import { HomeTab, TalGolState } from './types/keyboard';
 import { getNativeImeConnection, syncConfigToNativeAndroid } from './utils/androidBridge';
@@ -46,6 +36,28 @@ import {
   resetTalGolState,
   saveTalGolState,
 } from './utils/storage';
+
+const VALID_TABS: HomeTab[] = [
+  'home',
+  'settings',
+  'layout_studio',
+  'talgol_themes',
+  'theme_studio',
+  'size',
+  'effect',
+  'backup',
+  'desk_buddy',
+];
+
+function normalizeIncomingTab(rawTab: string | null | undefined): HomeTab | null {
+  if (!rawTab) return null;
+  if (rawTab === 'theme' || rawTab === 'pandora' || rawTab === 'pandora_animated' || rawTab === 'theme_store') {
+    return 'talgol_themes';
+  }
+  if (rawTab === 'sound') return 'size';
+  if (rawTab === 'keyrules') return 'settings';
+  return VALID_TABS.includes(rawTab as HomeTab) ? (rawTab as HomeTab) : null;
+}
 
 export default function App() {
   const isImeMode =
@@ -63,23 +75,6 @@ export default function App() {
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
 
   useEffect(() => {
-    const validTabs: HomeTab[] = [
-      'home',
-      'settings',
-      'layout_studio',
-      'keyrules',
-      'theme',
-      'theme_studio',
-      'size',
-      'effect',
-      'sound',
-      'backup',
-      'pandora',
-      'desk_buddy',
-      'pandora_animated',
-      'theme_store',
-    ];
-
     const hydrateState = async () => {
       let loaded = await loadTalGolState();
       if (isImeMode) {
@@ -103,11 +98,10 @@ export default function App() {
           ? new URLSearchParams(window.location.search).get('tab')
           : null;
       const nativeTab = !isImeMode ? window.TalGolNativeIME?.consumePendingOpenTab?.() : '';
-      const requestedTab = (nativeTab || urlTab || '') as HomeTab;
-      const hasRequestedTab = validTabs.includes(requestedTab);
+      const resolvedTab = normalizeIncomingTab(nativeTab || urlTab);
 
-      if (hasRequestedTab) {
-        setActiveTab(requestedTab);
+      if (resolvedTab) {
+        setActiveTab(resolvedTab);
         setShowIntro(false);
         setMobileShowPreview(false);
       } else {
@@ -123,17 +117,19 @@ export default function App() {
 
     if (!isImeMode) {
       window.__talgolOpenTab = (tab: string) => {
-        if (validTabs.includes(tab as HomeTab)) {
+        const resolved = normalizeIncomingTab(tab);
+        if (resolved) {
           setShowIntro(false);
-          setActiveTab(tab as HomeTab);
+          setActiveTab(resolved);
           setMobileShowPreview(false);
         }
       };
       const onHostResume = () => {
         const nativeTab = window.TalGolNativeIME?.consumePendingOpenTab?.();
-        if (nativeTab && validTabs.includes(nativeTab as HomeTab)) {
+        const resolved = normalizeIncomingTab(nativeTab);
+        if (resolved) {
           setShowIntro(false);
-          setActiveTab(nativeTab as HomeTab);
+          setActiveTab(resolved);
           setMobileShowPreview(false);
         }
       };
@@ -235,17 +231,12 @@ export default function App() {
     { id: 'home', label: 'Home', icon: Home },
     { id: 'settings', label: 'Settings', icon: Settings },
     { id: 'layout_studio', label: 'Layout Editor Studio', icon: LayoutGrid },
-    { id: 'keyrules', label: 'Key Rules', icon: Combine },
-    { id: 'theme', label: 'Theme', icon: Palette },
+    { id: 'talgol_themes', label: 'TalGol Themes', icon: Palette },
     { id: 'theme_studio', label: 'Theme Editor Studio', icon: Paintbrush },
-    { id: 'theme_store', label: 'TalGol themeStore', icon: Store },
-    { id: 'size', label: 'Size', icon: Maximize2 },
+    { id: 'size', label: 'Size & Sound', icon: Maximize2 },
     { id: 'effect', label: 'Effect', icon: Sparkles },
-    { id: 'sound', label: 'Sound', icon: Volume2 },
     { id: 'backup', label: 'Backup', icon: HardDrive },
-    { id: 'pandora', label: 'Pandora', icon: Compass },
     { id: 'desk_buddy', label: 'Desk Buddy', icon: Smile },
-    { id: 'pandora_animated', label: 'Pandora Animated', icon: Wand2 },
   ];
 
   const isEdgeToEdgeStudio = activeTab === 'layout_studio' || activeTab === 'theme_studio';
@@ -370,6 +361,7 @@ export default function App() {
             {activeTab === 'settings' && (
               <SettingsTab
                 state={state}
+                activePreviewLayoutId={activePreviewLayoutId}
                 onUpdateState={setState}
                 onOpenIntroWizard={() => setShowIntro(true)}
                 onResetAll={handleResetAll}
@@ -384,19 +376,12 @@ export default function App() {
                 onUpdateState={setState}
               />
             )}
-            {activeTab === 'keyrules' && (
-              <KeyRulesTab
+            {activeTab === 'talgol_themes' && (
+              <TalGolThemesTab
                 state={state}
                 activePreviewLayoutId={activePreviewLayoutId}
                 onUpdateState={setState}
-              />
-            )}
-            {activeTab === 'theme' && (
-              <ThemeTab
-                state={state}
-                activePreviewLayoutId={activePreviewLayoutId}
                 onNavigateTab={(tab) => setActiveTab(tab)}
-                onUpdateState={setState}
               />
             )}
             {activeTab === 'theme_studio' && (
@@ -419,36 +404,11 @@ export default function App() {
             {activeTab === 'effect' && (
               <EffectTab state={state} onUpdateState={setState} />
             )}
-            {activeTab === 'sound' && (
-              <SoundTab
-                state={state}
-                activePreviewLayoutId={activePreviewLayoutId}
-                onUpdateState={setState}
-              />
-            )}
             {activeTab === 'backup' && (
               <BackupTab state={state} onUpdateState={setState} />
             )}
-            {activeTab === 'pandora' && (
-              <PandoraTab
-                state={state}
-                onUpdateState={setState}
-                onNavigateTab={(tab) => setActiveTab(tab)}
-              />
-            )}
             {activeTab === 'desk_buddy' && (
               <DeskBuddyTab state={state} onUpdateState={setState} />
-            )}
-            {activeTab === 'pandora_animated' && (
-              <PandoraAnimatedTab state={state} onUpdateState={setState} />
-            )}
-            {activeTab === 'theme_store' && (
-              <TalGolThemeStoreTab
-                state={state}
-                activePreviewLayoutId={activePreviewLayoutId}
-                onUpdateState={setState}
-                onNavigateTab={(tab) => setActiveTab(tab)}
-              />
             )}
           </div>
 
@@ -478,8 +438,8 @@ export default function App() {
           [
             { id: 'home', label: 'Home', icon: Home },
             { id: 'layout_studio', label: 'Editor Studio', icon: LayoutGrid },
-            { id: 'keyrules', label: 'Rules', icon: Combine },
-            { id: 'theme', label: 'Theme', icon: Palette },
+            { id: 'talgol_themes', label: 'Themes', icon: Palette },
+            { id: 'size', label: 'Size & Sound', icon: Maximize2 },
             { id: 'settings', label: 'Settings', icon: Settings },
           ] as Array<{ id: HomeTab; label: string; icon: React.ComponentType<{ className?: string }> }>
         ).map((item) => {
@@ -498,7 +458,9 @@ export default function App() {
               }`}
             >
               <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium mt-1">{item.label}</span>
+              <span className="text-[10px] font-medium mt-1 truncate max-w-full px-0.5">
+                {item.label}
+              </span>
             </button>
           );
         })}

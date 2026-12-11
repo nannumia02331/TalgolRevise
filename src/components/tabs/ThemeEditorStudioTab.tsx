@@ -49,6 +49,7 @@ import {
 import { getKeyImageObjectStyle, KEY_IMAGE_SCALE_OPTIONS } from '../../utils/keyImageScale';
 import { getKeyShapeStylePatch } from '../../utils/keyShapes';
 import { parseExternalPlayStoreTheme } from '../../utils/playStoreThemeBridge';
+import { BUILTIN_SOUND_PROFILES } from '../../utils/soundEngine';
 import { downloadJsonFile, fileToDataUrl } from '../../utils/storage';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
 import { getThemeVariantKeyOverride } from '../ThemeVariantRenderers';
@@ -2083,11 +2084,11 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                 className={STUDIO_COMPACT_INPUT_CLS}
               >
                 <option value="">Use Global Sound</option>
-                <option value="mechanical">Mechanical</option>
-                <option value="membrane">Membrane</option>
-                <option value="typewriter">Typewriter</option>
-                <option value="water">Water Drop</option>
-                <option value="pop">Soft Pop</option>
+                {BUILTIN_SOUND_PROFILES.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label}
+                  </option>
+                ))}
                 {state.customSounds.map((cs) => (
                   <option key={cs.id} value={cs.id}>
                     Custom: {cs.name}

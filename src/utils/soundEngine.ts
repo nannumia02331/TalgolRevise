@@ -22,6 +22,23 @@ function getAudioContext(): AudioContext | null {
   return audioCtx;
 }
 
+export const BUILTIN_SOUND_PROFILES: Array<{ id: BuiltInSoundProfile; label: string }> = [
+  { id: 'mechanical', label: 'Mechanical Click' },
+  { id: 'membrane', label: 'Soft Membrane' },
+  { id: 'typewriter', label: 'Classic Typewriter' },
+  { id: 'water', label: 'Water Drop' },
+  { id: 'pop', label: 'Soft Pop' },
+  { id: 'thock', label: 'Deep Thock' },
+  { id: 'blue_switch', label: 'Blue Switch Crisp' },
+  { id: 'bubble', label: 'Bubble Bloop' },
+  { id: 'crystal', label: 'Crystal Chime' },
+  { id: 'wood', label: 'Bamboo Woodblock' },
+  { id: 'marimba', label: 'Warm Marimba' },
+  { id: 'retro_8bit', label: 'Retro Arcade' },
+  { id: 'cyber_blip', label: 'Cyber Synth Blip' },
+  { id: 'silent', label: 'Silent' },
+];
+
 export function playBuiltInSound(profile: BuiltInSoundProfile, volume01: number): void {
   if (profile === 'silent' || volume01 <= 0) return;
   const ctx = getAudioContext();
@@ -81,6 +98,102 @@ export function playBuiltInSound(profile: BuiltInSoundProfile, volume01: number)
     osc.connect(gain);
     osc.start(now);
     osc.stop(now + 0.035);
+  } else if (profile === 'thock') {
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(195, now);
+    osc.frequency.exponentialRampToValueAtTime(72, now + 0.055);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(520, now);
+    gain.gain.setValueAtTime(0.42 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+    osc.connect(filter);
+    filter.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.065);
+  } else if (profile === 'blue_switch') {
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'square';
+    osc1.frequency.setValueAtTime(1450, now);
+    osc1.frequency.exponentialRampToValueAtTime(620, now + 0.022);
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(420, now);
+    osc2.frequency.exponentialRampToValueAtTime(140, now + 0.035);
+    gain.gain.setValueAtTime(0.24 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+    osc1.connect(gain);
+    osc2.connect(gain);
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + 0.04);
+    osc2.stop(now + 0.04);
+  } else if (profile === 'bubble') {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(290, now);
+    osc.frequency.exponentialRampToValueAtTime(860, now + 0.048);
+    gain.gain.setValueAtTime(0.28 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.054);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.058);
+  } else if (profile === 'crystal') {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1320, now);
+    osc.frequency.exponentialRampToValueAtTime(1760, now + 0.075);
+    gain.gain.setValueAtTime(0.18 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } else if (profile === 'wood') {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(440, now + 0.03);
+    gain.gain.setValueAtTime(0.32 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.04);
+  } else if (profile === 'marimba') {
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(784, now);
+    osc.frequency.exponentialRampToValueAtTime(740, now + 0.07);
+    gain.gain.setValueAtTime(0.26 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.085);
+  } else if (profile === 'retro_8bit') {
+    const osc = ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(720, now);
+    osc.frequency.setValueAtTime(480, now + 0.015);
+    gain.gain.setValueAtTime(0.16 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.042);
+  } else if (profile === 'cyber_blip') {
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2200, now);
+    filter.frequency.exponentialRampToValueAtTime(500, now + 0.045);
+    osc.frequency.setValueAtTime(980, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.042);
+    gain.gain.setValueAtTime(0.16 * volume01, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+    osc.connect(filter);
+    filter.connect(gain);
+    osc.start(now);
+    osc.stop(now + 0.052);
   }
 }
 
@@ -117,7 +230,7 @@ export function playKeySound(
       playCustomAudioAsset(custom, vol);
       return;
     }
-    if (['mechanical', 'membrane', 'typewriter', 'water', 'pop', 'silent'].includes(assignedId)) {
+    if (BUILTIN_SOUND_PROFILES.some((p) => p.id === assignedId)) {
       playBuiltInSound(assignedId as BuiltInSoundProfile, vol);
       return;
     }

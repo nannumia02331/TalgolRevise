@@ -598,7 +598,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const [buddyTrigger, setBuddyTrigger] = useState<BuddyActionTrigger>({ type: 'none', id: 0 });
   const [tappedSuggestionWord, setTappedSuggestionWord] = useState<string | null>(null);
   const [typingBoostNonce, setTypingBoostNonce] = useState(0);
-  const [dynamicPosIndex, setDynamicPosIndex] = useState(1);
+  const [buddyTargetXPct, setBuddyTargetXPct] = useState(50);
+  const buddyTriggerSeqRef = useRef<number>(1);
   const keyTimestampsRef = useRef<number[]>([]);
   const backspaceTimesRef = useRef<number[]>([]);
   const idleTimerRef = useRef<number | null>(null);
@@ -616,17 +617,6 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     ...DEFAULT_PANDORA_ANIMATED_CONFIG,
     ...(state.effect.pandoraAnimated ?? {}),
   };
-  const sugPositionSetting =
-    state.effect.suggestionBarConfig?.buddyPosition ?? DEFAULT_SUGGESTION_BAR_CONFIG.buddyPosition;
-  const sugBatterySaverSetting = Boolean(state.effect.suggestionBarConfig?.buddyBatterySaver);
-
-  useEffect(() => {
-    if (sugPositionSetting !== 'dynamic_random' || sugBatterySaverSetting) return;
-    const t = window.setInterval(() => {
-      setDynamicPosIndex((prev) => (prev + 1) % 3);
-    }, 3400);
-    return () => window.clearInterval(t);
-  }, [sugPositionSetting, sugBatterySaverSetting]);
 
   useEffect(() => {
     if (!pandoraCfg.enabled || !pandoraCfg.autoCycleEnabled) return;
@@ -715,8 +705,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       pos?: { xPct?: number; yPct?: number }
     ) => {
       const now = Date.now();
+      const seqId = ++buddyTriggerSeqRef.current;
       const xPct = pos?.xPct ?? lastPressedPosRef.current.xPct;
       const yPct = pos?.yPct ?? lastPressedPosRef.current.yPct;
+
+      if (pos?.xPct !== undefined) {
+        setBuddyTargetXPct(Math.max(10, Math.min(90, pos.xPct)));
+      }
 
       if (pandoraCfg.enabled && pandoraCfg.reactiveBoost && kind !== 'goodbye') {
         setTypingBoostNonce((n) => n + 1);
@@ -729,7 +724,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       if (kind === 'goodbye') {
         isIdleRef.current = true;
         sessionTypedCountRef.current = 0;
-        setBuddyTrigger({ type: 'goodbye', id: now, xPct, yPct });
+        setBuddyTrigger({ type: 'goodbye', id: seqId, xPct, yPct });
         setBuddyMood('goodbye');
         return;
       }
@@ -752,35 +747,21 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         backspaceTimesRef.current = backspaceTimesRef.current
           .filter((t) => now - t <= 1800)
           .concat(now);
-        setBuddyTrigger({ type: 'backspace', id: now, xPct, yPct });
+        setBuddyTrigger({
+          type: backspaceTimesRef.current.length >= 3 ? 'curtain_pull' : 'backspace',
+          id: seqId,
+          xPct,
+          yPct,
+        });
         setBuddyMood('surprised');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'surprised' || m === 'worried' ? 'calm' : m));
-        }, 1500);
+        }, 1200);
         return;
       }
 
       if (kind === 'enter') {
-        setBuddyTrigger({ type: 'enter', id: now, xPct, yPct });
-        setBuddyMood('happy');
-        window.setTimeout(() => {
-          setBuddyMood((m) => (m === 'happy' ? 'calm' : m));
-        }, 1050);
-        return;
-      }
-
-      if (kind === 'emoji') {
-        setBuddyTrigger({ type: 'emoji', id: now, xPct, yPct });
-        setBuddyMood('laughing');
-        window.setTimeout(() => {
-          setBuddyMood((m) => (m === 'laughing' ? 'calm' : m));
-        }, 1250);
-        return;
-      }
-
-      if (kind === 'space') {
-        sessionTypedCountRef.current += 1;
-        setBuddyTrigger({ type: 'space', id: now, xPct, yPct });
+        setBuddyTrigger({ type: 'enter', id: seqId, xPct, yPct });
         setBuddyMood('happy');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'happy' ? 'calm' : m));
@@ -788,12 +769,31 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         return;
       }
 
-      if (kind === 'word_select') {
-        setBuddyTrigger({ type: 'word_select', id: now, xPct, yPct });
+      if (kind === 'emoji') {
+        setBuddyTrigger({ type: 'emoji', id: seqId, xPct, yPct });
+        setBuddyMood('laughing');
+        window.setTimeout(() => {
+          setBuddyMood((m) => (m === 'laughing' ? 'calm' : m));
+        }, 1100);
+        return;
+      }
+
+      if (kind === 'space') {
+        sessionTypedCountRef.current += 1;
+        setBuddyTrigger({ type: 'space', id: seqId, xPct: 50, yPct: 88 });
         setBuddyMood('happy');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'happy' ? 'calm' : m));
-        }, 1100);
+        }, 650);
+        return;
+      }
+
+      if (kind === 'word_select') {
+        setBuddyTrigger({ type: 'word_select', id: seqId, xPct, yPct });
+        setBuddyMood('happy');
+        window.setTimeout(() => {
+          setBuddyMood((m) => (m === 'happy' ? 'calm' : m));
+        }, 950);
         return;
       }
 
@@ -803,33 +803,36 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         .concat(now);
 
       if (wasSleepingOrLongPaused) {
-        setBuddyTrigger({ type: 'wake_up', id: now, xPct, yPct });
+        setBuddyTrigger({ type: 'wake_up', id: seqId, xPct, yPct });
         setBuddyMood('wake_up');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'wake_up' ? 'calm' : m));
-        }, 650);
+        }, 600);
         return;
       }
 
-      if (sessionTypedCountRef.current >= 36 && sessionTypedCountRef.current % 18 === 0) {
-        setBuddyTrigger({ type: 'tired_sit', id: now, xPct, yPct });
+      if (sessionTypedCountRef.current >= 42 && sessionTypedCountRef.current % 22 === 0) {
+        setBuddyTrigger({ type: 'tired_sit', id: seqId, xPct, yPct });
         setBuddyMood('tired');
         window.setTimeout(() => {
           setBuddyMood((m) => (m === 'tired' ? 'calm' : m));
-        }, 1700);
+        }, 1400);
         return;
       }
 
-      if (keyTimestampsRef.current.length >= 5) {
+      if (keyTimestampsRef.current.length >= 6 && sessionTypedCountRef.current % 8 === 0) {
         setBuddyTrigger({
-          type: keyTimestampsRef.current.length % 2 === 0 ? 'fast_dance' : 'typing',
-          id: now,
+          type: 'fly',
+          id: seqId,
           xPct,
           yPct,
         });
-        setBuddyMood('excited');
+        setBuddyMood('happy');
+        window.setTimeout(() => {
+          setBuddyMood((m) => (m === 'happy' ? 'calm' : m));
+        }, 700);
       } else {
-        setBuddyTrigger({ type: 'typing', id: now, xPct, yPct });
+        setBuddyTrigger({ type: 'typing', id: seqId, xPct, yPct });
         setBuddyMood((m) => (m === 'tired' ? 'tired' : 'calm'));
       }
     },
@@ -3347,6 +3350,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     idx === 0
                       ? sugCfg.buddy
                       : rawSlots[idx]?.id ?? (idx === 1 ? 'white_kitten' : 'mini_astronaut'),
+                  enabled: rawSlots[idx]?.enabled ?? true,
                   outfit:
                     idx === 0
                       ? sugCfg.buddyOutfit ?? rawSlots[0]?.outfit ?? 'none'
@@ -3368,13 +3372,17 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       ? sugCfg.buddyAnimationPreset ?? rawSlots[0]?.animationPreset ?? 'auto_smart'
                       : rawSlots[idx]?.animationPreset ?? 'auto_smart',
                 }))
-                .filter((s) => s.id !== 'none');
+                .filter((s) => s.id !== 'none' && s.enabled !== false);
 
               const buddyEnabled = activeBuddySlots.length > 0;
-              const effectiveBuddyPos =
-                sugCfg.buddyPosition === 'dynamic_random'
-                  ? (['left', 'center', 'right'] as const)[dynamicPosIndex % 3]
-                  : sugCfg.buddyPosition;
+              const isDynamicKeyTracking = sugCfg.buddyPosition === 'dynamic_random';
+              const effectiveBuddyPos = isDynamicKeyTracking
+                ? buddyTargetXPct < 36
+                  ? 'left'
+                  : buddyTargetXPct > 64
+                  ? 'right'
+                  : 'center'
+                : sugCfg.buddyPosition;
               const buddyAlignClass =
                 effectiveBuddyPos === 'left'
                   ? 'justify-start'
@@ -3586,9 +3594,24 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       height: `${buddyStageH}px`,
                       paddingBottom: `${buddyLiftBottom}px`,
                     }}
-                    className={`relative z-20 flex items-end gap-2 px-3 pointer-events-none overflow-visible transition-all duration-500 ${buddyAlignClass}`}
+                    className={`relative z-20 flex items-end gap-2 px-3 pointer-events-none overflow-visible transition-all duration-300 ${
+                      isDynamicKeyTracking ? '' : buddyAlignClass
+                    }`}
                   >
-                    <div className="pointer-events-auto flex items-end gap-1.5">
+                    <div
+                      style={
+                        isDynamicKeyTracking
+                          ? {
+                              position: 'absolute',
+                              left: `${buddyTargetXPct}%`,
+                              bottom: `${buddyLiftBottom}px`,
+                              transform: 'translateX(-50%)',
+                              transition: 'left 300ms cubic-bezier(0.22, 1, 0.36, 1)',
+                            }
+                          : undefined
+                      }
+                      className="pointer-events-auto flex items-end gap-1.5"
+                    >
                       {activeBuddySlots.map((slot, sIdx) => (
                         <DeskBuddyWidget
                           key={`above-buddy-${sIdx}-${slot.id}`}
@@ -4315,7 +4338,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     {!imeOnlyMode && (
                       <button
                         type="button"
-                        onClick={() => onNavigateTab('theme')}
+                        onClick={() => onNavigateTab('talgol_themes')}
                         className="text-[11px] text-teal-300 hover:text-teal-200 px-2 py-1 rounded-lg bg-white/10 font-medium"
                       >
                         Customize
@@ -5744,28 +5767,47 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               aria-hidden="true"
                             />
                           ) : (
-                            <span className="relative z-10 flex items-center justify-center gap-1 truncate px-0.5 leading-none">
-                              {(key.iconName || key.iconData || key.iconStyleId) && (
-                                <KeyIconRenderer
-                                  iconFormat={key.iconFormat}
-                                  iconStyleId={key.iconStyleId}
-                                  iconName={key.iconName}
-                                  iconData={key.iconData}
-                                  iconScale={key.iconScale}
-                                  iconOffsetX={key.iconOffsetX}
-                                  iconOffsetY={key.iconOffsetY}
-                                  iconAlpha={key.iconAlpha}
-                                  className="w-4 h-4 shrink-0"
-                                />
-                              )}
-                              {key.role === 'lang' && !key.iconName && !key.iconData ? (
-                                <Globe className="w-4 h-4 mx-auto" />
-                              ) : (shiftOnce || capsLock) && (key.shiftLabel || key.shiftOutput) && key.role === 'char' ? (
-                                <span>{key.shiftLabel || key.shiftOutput}</span>
-                              ) : key.label ? (
-                                <span className="truncate">{key.label}</span>
-                              ) : null}
-                            </span>
+                            <>
+                              {(key.iconName || key.iconData || key.iconStyleId) &&
+                                key.iconScale === 'full_cover' && (
+                                  <span className="absolute inset-0 z-[5] w-full h-full flex items-center justify-center pointer-events-none overflow-hidden">
+                                    <KeyIconRenderer
+                                      iconFormat={key.iconFormat}
+                                      iconStyleId={key.iconStyleId}
+                                      iconName={key.iconName}
+                                      iconData={key.iconData}
+                                      iconScale={key.iconScale}
+                                      iconOffsetX={key.iconOffsetX}
+                                      iconOffsetY={key.iconOffsetY}
+                                      iconAlpha={key.iconAlpha}
+                                      className="w-full h-full"
+                                    />
+                                  </span>
+                                )}
+                              <span className="relative z-10 flex items-center justify-center gap-1 truncate px-0.5 leading-none">
+                                {(key.iconName || key.iconData || key.iconStyleId) &&
+                                  key.iconScale !== 'full_cover' && (
+                                    <KeyIconRenderer
+                                      iconFormat={key.iconFormat}
+                                      iconStyleId={key.iconStyleId}
+                                      iconName={key.iconName}
+                                      iconData={key.iconData}
+                                      iconScale={key.iconScale}
+                                      iconOffsetX={key.iconOffsetX}
+                                      iconOffsetY={key.iconOffsetY}
+                                      iconAlpha={key.iconAlpha}
+                                      className="w-4 h-4 shrink-0"
+                                    />
+                                  )}
+                                {key.role === 'lang' && !key.iconName && !key.iconData ? (
+                                  <Globe className="w-4 h-4 mx-auto" />
+                                ) : (shiftOnce || capsLock) && (key.shiftLabel || key.shiftOutput) && key.role === 'char' ? (
+                                  <span>{key.shiftLabel || key.shiftOutput}</span>
+                                ) : key.label ? (
+                                  <span className="truncate">{key.label}</span>
+                                ) : null}
+                              </span>
+                            </>
                           )}
                         </button>
                       </div>

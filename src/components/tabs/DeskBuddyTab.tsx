@@ -118,6 +118,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
       idx === 0
         ? sugCfg.buddy
         : defaultSlots[idx]?.id ?? (idx === 1 ? 'white_kitten' : 'mini_astronaut'),
+    enabled: defaultSlots[idx]?.enabled ?? true,
     outfit:
       idx === 0
         ? sugCfg.buddyOutfit ?? defaultSlots[0]?.outfit ?? 'none'
@@ -221,7 +222,12 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
     soundKind?: 'tap' | 'jump' | 'surprised' | 'magic' | 'bye'
   ) => {
     setPreviewMood(mood);
-    setPreviewTrigger({ type, id: Date.now(), xPct: 48, yPct: 45 });
+    setPreviewTrigger({
+      type,
+      id: Date.now() + Math.random(),
+      xPct: Math.round(18 + Math.random() * 64),
+      yPct: 45,
+    });
     if (soundKind) {
       playBuddyReactionSound(soundKind, state.sound, sugCfg.buddySilentMode);
     }
@@ -300,55 +306,60 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
               paddingBottom: `${Math.min(26, sugCfg.buddyOffsetAboveOutlinePx ?? 4)}px`,
             }}
           >
-            {sugCfg.buddy === 'none' ? (
+            {sugCfg.buddy === 'none' ||
+            slots.slice(0, buddyCount).every((s) => s.id === 'none' || s.enabled === false) ? (
               <div className="w-full text-center py-4 text-xs text-slate-400">
-                Buddy বর্তমানে বন্ধ আছে। নিচ থেকে যেকোনো বাডি সিলেক্ট করুন।
+                সব বাডি বর্তমানে অফ আছে। নিচ থেকে অন (ON) বা সিলেক্ট করুন।
               </div>
             ) : (
-              slots.slice(0, buddyCount).map((slot, sIdx) => (
-                <div
-                  key={`stage-slot-${sIdx}`}
-                  onClick={() => setEditingSlotIdx(sIdx as 0 | 1 | 2)}
-                  className={`relative rounded-xl p-0.5 transition-all ${
-                    editingSlotIdx === sIdx ? 'ring-1 ring-teal-400/70' : ''
-                  }`}
-                >
-                  <DeskBuddyWidget
-                    buddy={slot.id}
-                    accessory={slot.hat}
-                    outfit={slot.outfit}
-                    primaryColor={slot.primaryColor}
-                    extraAccessory={slot.extraAccessory}
-                    animationPreset={slot.animationPreset}
-                    mood={previewMood}
-                    moodReactive={sugCfg.buddyMoodReactive}
-                    tapReactions={sugCfg.buddyTapReactions}
-                    dynamicMotion={sugCfg.buddyDynamicMotion !== false}
-                    interactionLevel={sugCfg.buddyInteractionLevel ?? 70}
-                    batterySaver={Boolean(sugCfg.buddyBatterySaver)}
-                    outsideAlpha={sugCfg.buddyOutsideAlpha ?? 28}
-                    scale={sugCfg.buddySizeScale}
-                    trigger={previewTrigger}
-                    onBuddySound={(kind) =>
-                      playBuddyReactionSound(kind, state.sound, sugCfg.buddySilentMode)
-                    }
-                  />
-                </div>
-              ))
+              slots.slice(0, buddyCount).map((slot, sIdx) => {
+                if (slot.id === 'none' || slot.enabled === false) return null;
+                return (
+                  <div
+                    key={`stage-slot-${sIdx}`}
+                    onClick={() => setEditingSlotIdx(sIdx as 0 | 1 | 2)}
+                    className={`relative rounded-xl p-0.5 transition-all ${
+                      editingSlotIdx === sIdx ? 'ring-1 ring-teal-400/70' : ''
+                    }`}
+                  >
+                    <DeskBuddyWidget
+                      buddy={slot.id}
+                      accessory={slot.hat}
+                      outfit={slot.outfit}
+                      primaryColor={slot.primaryColor}
+                      extraAccessory={slot.extraAccessory}
+                      animationPreset={slot.animationPreset}
+                      mood={previewMood}
+                      moodReactive={sugCfg.buddyMoodReactive}
+                      tapReactions={sugCfg.buddyTapReactions}
+                      dynamicMotion={sugCfg.buddyDynamicMotion !== false}
+                      interactionLevel={sugCfg.buddyInteractionLevel ?? 70}
+                      batterySaver={Boolean(sugCfg.buddyBatterySaver)}
+                      outsideAlpha={sugCfg.buddyOutsideAlpha ?? 28}
+                      scale={sugCfg.buddySizeScale}
+                      trigger={previewTrigger}
+                      onBuddySound={(kind) =>
+                        playBuddyReactionSound(kind, state.sound, sugCfg.buddySilentMode)
+                      }
+                    />
+                  </div>
+                );
+              })
             )}
           </div>
 
           {/* Typing Action -> Buddy Reaction Tester */}
           <div className="mt-3 flex flex-wrap gap-1.5">
             {[
+              { label: 'Fly (উড়াউড়ি)', type: 'fly' as const, mood: 'happy' as const, sound: 'tap' as const },
+              { label: 'Somersault (ডিগবাজি)', type: 'somersault' as const, mood: 'happy' as const, sound: 'jump' as const },
+              { label: 'Pull Curtain (পর্দা টানা)', type: 'curtain_pull' as const, mood: 'excited' as const },
+              { label: 'Ink Paint (কালি দিয়ে রং)', type: 'ink_paint' as const, mood: 'happy' as const, sound: 'magic' as const },
               { label: 'Start Typing (Wake Up)', type: 'wake_up' as const, mood: 'wake_up' as const, sound: 'tap' as const },
-              { label: 'Fast Typing (Dance)', type: 'fast_dance' as const, mood: 'excited' as const },
-              { label: 'Long Typing (Tired Sit)', type: 'tired_sit' as const, mood: 'tired' as const },
               { label: 'Backspace (Surprised)', type: 'backspace' as const, mood: 'surprised' as const, sound: 'surprised' as const },
-              { label: 'Enter (Happy Jump)', type: 'enter' as const, mood: 'happy' as const, sound: 'jump' as const },
-              { label: 'Space (Clap)', type: 'space' as const, mood: 'happy' as const },
+              { label: 'Enter (Somersault)', type: 'enter' as const, mood: 'happy' as const, sound: 'jump' as const },
+              { label: 'Space (Single Clap)', type: 'space' as const, mood: 'happy' as const },
               { label: 'Emoji (Laugh)', type: 'emoji' as const, mood: 'laughing' as const },
-              { label: 'Idle Pause (Sleepy)', type: 'none' as const, mood: 'sleepy' as const },
               { label: 'Close KB (Goodbye)', type: 'goodbye' as const, mood: 'goodbye' as const, sound: 'bye' as const },
             ].map((btn) => (
               <button
@@ -395,52 +406,86 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
           </div>
         </div>
 
-        {/* Choose which slot to customize */}
+        {/* Choose which slot to customize + individual ON/OFF toggles */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {([0, 1, 2] as const).map((sIdx) => {
-            const enabled = sIdx < buddyCount;
+            const slotInCount = sIdx < buddyCount;
             const slot = slots[sIdx];
+            const isSlotOn = slot.enabled !== false;
             const info = slot.id !== 'none' ? BUDDY_META[slot.id] : null;
             const isEditing = editingSlotIdx === sIdx;
             return (
-              <button
+              <div
                 key={sIdx}
-                type="button"
-                disabled={!enabled}
-                onClick={() => setEditingSlotIdx(sIdx)}
-                className={`p-3 rounded-xl border text-left flex items-center gap-2.5 transition-all ${
-                  !enabled
+                role="button"
+                tabIndex={slotInCount ? 0 : -1}
+                onClick={() => {
+                  if (slotInCount) setEditingSlotIdx(sIdx);
+                }}
+                onKeyDown={(e) => {
+                  if (slotInCount && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    setEditingSlotIdx(sIdx);
+                  }
+                }}
+                className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition-all ${
+                  !slotInCount
                     ? 'opacity-45 bg-slate-50 border-slate-200 cursor-not-allowed'
                     : isEditing
-                    ? 'border-teal-600 ring-2 ring-teal-500/20 bg-teal-50/50'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
+                    ? 'border-teal-600 ring-2 ring-teal-500/20 bg-teal-50/50 cursor-pointer'
+                    : 'border-slate-200 hover:border-slate-300 bg-white cursor-pointer'
                 }`}
               >
-                <div className="w-10 h-9 rounded-lg bg-slate-900 flex items-center justify-center shrink-0">
-                  {info && (
-                    <DeskBuddyWidget
-                      buddy={slot.id}
-                      accessory={slot.hat}
-                      outfit={slot.outfit}
-                      primaryColor={slot.primaryColor}
-                      extraAccessory={slot.extraAccessory}
-                      mood="calm"
-                      moodReactive={false}
-                      tapReactions={false}
-                      scale={0.82}
-                      compact
-                    />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[11px] font-bold text-teal-700">
-                    Slot {sIdx + 1} {isEditing ? '· Editing' : ''}
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-10 h-9 rounded-lg bg-slate-900 flex items-center justify-center shrink-0 transition-opacity ${
+                      isSlotOn ? 'opacity-100' : 'opacity-35'
+                    }`}
+                  >
+                    {info && (
+                      <DeskBuddyWidget
+                        buddy={slot.id}
+                        accessory={slot.hat}
+                        outfit={slot.outfit}
+                        primaryColor={slot.primaryColor}
+                        extraAccessory={slot.extraAccessory}
+                        mood="calm"
+                        moodReactive={false}
+                        tapReactions={false}
+                        scale={0.82}
+                        compact
+                      />
+                    )}
                   </div>
-                  <div className="text-xs font-semibold text-slate-900 truncate">
-                    {info ? info.bnName : 'Empty'}
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold text-teal-700">
+                      Slot {sIdx + 1} {isEditing ? '· Editing' : ''}
+                    </div>
+                    <div className="text-xs font-semibold text-slate-900 truncate">
+                      {info ? info.bnName : 'Empty'}
+                    </div>
                   </div>
                 </div>
-              </button>
+
+                {slotInCount && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      updateSlot(sIdx, { enabled: !isSlotOn });
+                      flash(`Slot ${sIdx + 1}: ${!isSlotOn ? 'ON' : 'OFF'}`);
+                    }}
+                    aria-label={`Toggle Buddy Slot ${sIdx + 1}`}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 border transition-colors ${
+                      isSlotOn
+                        ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-slate-200 border-slate-300 text-slate-700 hover:bg-slate-300'
+                    }`}
+                  >
+                    {isSlotOn ? 'ON' : 'OFF'}
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>

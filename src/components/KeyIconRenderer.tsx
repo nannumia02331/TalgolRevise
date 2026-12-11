@@ -611,6 +611,8 @@ interface KeyIconRendererProps {
 
 function getScaleWrapperStyle(iconScale?: KeyImageScaleType): React.CSSProperties {
   switch (iconScale) {
+    case 'full_cover':
+      return {};
     case 'fit_xy':
       return { transform: 'scale(1.24, 0.92)' };
     case 'center_crop':
@@ -642,6 +644,8 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
 }) => {
   if (!iconName && !iconData && !iconStyleId) return null;
 
+  const isFullCover = iconScale === 'full_cover';
+  const effectiveClassName = isFullCover ? 'w-full h-full' : className;
   const clampedAlpha = Math.max(0.05, Math.min(1, iconAlpha ?? 1));
   const scaleWrap = getScaleWrapperStyle(iconScale);
   const offsetTransform =
@@ -653,11 +657,15 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
     .join(' ') || undefined;
 
   const wrapWithPositionAndAlpha = (node: React.ReactNode, skipScale = false) => {
-    const transform = skipScale ? offsetTransform : combinedTransform;
-    if (!transform && clampedAlpha === 1) return node;
+    const transform = skipScale || isFullCover ? offsetTransform : combinedTransform;
+    if (!transform && clampedAlpha === 1 && !isFullCover) return node;
     return (
       <span
-        className="inline-flex items-center justify-center shrink-0 pointer-events-none select-none transition-transform"
+        className={
+          isFullCover
+            ? 'w-full h-full flex items-center justify-center pointer-events-none select-none transition-transform'
+            : 'inline-flex items-center justify-center shrink-0 pointer-events-none select-none transition-transform'
+        }
         style={{
           opacity: clampedAlpha,
           transform,
@@ -673,7 +681,7 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
       <img
         src={iconData}
         alt={iconName || 'key icon'}
-        className={`${className} pointer-events-none select-none`}
+        className={`${effectiveClassName} pointer-events-none select-none`}
         style={getKeyImageObjectStyle(iconScale)}
       />,
       true
@@ -681,7 +689,7 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
   }
 
   if (iconFormat === 'lottie_json' && iconData) {
-    return wrapWithPositionAndAlpha(renderLottieJsonPreview(iconData, className));
+    return wrapWithPositionAndAlpha(renderLottieJsonPreview(iconData, effectiveClassName));
   }
 
   if ((iconFormat === 'svg' || iconFormat === 'animated_svg') && iconData && iconData.trim().startsWith('<svg')) {
@@ -689,7 +697,7 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
       <span
         className={`inline-flex items-center justify-center ${
           iconFormat === 'animated_svg' ? 'animate-pulse' : ''
-        } ${className}`}
+        } ${isFullCover ? 'w-full h-full [&>svg]:w-full [&>svg]:h-full' : effectiveClassName}`}
         dangerouslySetInnerHTML={{
           __html: iconData.replace(/on\w+\s*=\s*["'][^"']*["']/gi, ''),
         }}
@@ -702,7 +710,7 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
       <img
         src={iconData}
         alt={iconName || 'key icon'}
-        className={`${className} pointer-events-none select-none ${
+        className={`${effectiveClassName} pointer-events-none select-none ${
           iconFormat === 'animated_svg' ? 'animate-bounce' : ''
         }`}
         style={getKeyImageObjectStyle(iconScale)}
@@ -718,16 +726,16 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
 
   const innerIcon = renderCuratedLucideIcon(
     iconName || 'sparkle',
-    className,
+    isFullCover ? 'w-full h-full p-1' : effectiveClassName,
     iconFormat === 'animated_svg'
   );
 
   if (styledSvgPreset && styledSvgPreset.id !== 'svg_minimal') {
     return wrapWithPositionAndAlpha(
       <span
-        className={`inline-flex items-center justify-center rounded-lg p-1 shadow-sm ${
-          styledSvgPreset.effect || ''
-        }`}
+        className={`inline-flex items-center justify-center ${
+          isFullCover ? 'w-full h-full p-1' : 'rounded-lg p-1 shadow-sm'
+        } ${styledSvgPreset.effect || ''}`}
         style={{
           background: `linear-gradient(145deg, ${styledSvgPreset.from}, ${styledSvgPreset.to})`,
           color: styledSvgPreset.textColor || '#ffffff',

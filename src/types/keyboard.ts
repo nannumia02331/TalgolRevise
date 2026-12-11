@@ -2,17 +2,12 @@ export type HomeTab =
   | 'home'
   | 'settings'
   | 'layout_studio'
-  | 'keyrules'
-  | 'theme'
+  | 'talgol_themes'
   | 'theme_studio'
   | 'size'
   | 'effect'
-  | 'sound'
   | 'backup'
-  | 'pandora'
-  | 'desk_buddy'
-  | 'pandora_animated'
-  | 'theme_store';
+  | 'desk_buddy';
 
 export type LayoutCategory =
   | 'custom'
@@ -302,6 +297,7 @@ export interface SuggestionBarStyle {
 }
 
 export type KeyImageScaleType =
+  | 'full_cover'
   | 'fit_xy'
   | 'fit_center'
   | 'fit_start'
@@ -697,6 +693,7 @@ export type DeskBuddyAnimationPreset =
 
 export interface DeskBuddySlotConfig {
   id: DeskBuddyId;
+  enabled?: boolean;
   outfit: DeskBuddyOutfit;
   primaryColor: string;
   hat: DeskBuddyAccessory;
@@ -827,7 +824,21 @@ export interface EffectSettings {
   pandoraAnimated?: PandoraAnimatedConfig;
 }
 
-export type BuiltInSoundProfile = 'mechanical' | 'membrane' | 'typewriter' | 'water' | 'pop' | 'silent';
+export type BuiltInSoundProfile =
+  | 'mechanical'
+  | 'membrane'
+  | 'typewriter'
+  | 'water'
+  | 'pop'
+  | 'thock'
+  | 'blue_switch'
+  | 'bubble'
+  | 'crystal'
+  | 'wood'
+  | 'marimba'
+  | 'retro_8bit'
+  | 'cyber_blip'
+  | 'silent';
 
 export interface CustomSoundAsset {
   id: string;

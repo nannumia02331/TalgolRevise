@@ -2262,6 +2262,7 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
   buddySlots: [
     {
       id: 'fluffy_chick',
+      enabled: true,
       outfit: 'none',
       primaryColor: '#38BDF8',
       hat: 'none',
@@ -2270,6 +2271,7 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
     },
     {
       id: 'white_kitten',
+      enabled: true,
       outfit: 'scarf',
       primaryColor: '#EC4899',
       hat: 'none',
@@ -2278,6 +2280,7 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
     },
     {
       id: 'mini_astronaut',
+      enabled: true,
       outfit: 'none',
       primaryColor: '#38BDF8',
       hat: 'none',

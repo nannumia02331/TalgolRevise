@@ -94,6 +94,7 @@ const DEFAULT_BN_VOWELS = 'অআইঈউঊঋএঐওঔ';
 const DEFAULT_BN_KARCINHO = 'ািীুূৃেৈোৌ';
 
 const SCALE_OPTIONS: Array<{ id: KeyImageScaleType; label: string }> = [
+  { id: 'full_cover', label: 'Full Cover (পুরো কী জুড়ে)' },
   { id: 'center_crop', label: 'Center Crop' },
   { id: 'fit_center', label: 'Fit Center' },
   { id: 'fit_xy', label: 'Stretch (Fit XY)' },
@@ -1636,20 +1637,37 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             style={getKeyImageObjectStyle(key.keyImageScale)}
                           />
                         )}
-                        <span className="relative z-10 flex items-center justify-center gap-1 truncate max-w-full">
-                          {(key.iconName || key.iconData || key.iconStyleId) && (
-                            <KeyIconRenderer
-                              iconFormat={key.iconFormat}
-                              iconStyleId={key.iconStyleId}
-                              iconName={key.iconName}
-                              iconData={key.iconData}
-                              iconScale={key.iconScale}
-                              iconOffsetX={key.iconOffsetX}
-                              iconOffsetY={key.iconOffsetY}
-                              iconAlpha={key.iconAlpha}
-                              className="w-4 h-4 shrink-0"
-                            />
+                        {(key.iconName || key.iconData || key.iconStyleId) &&
+                          key.iconScale === 'full_cover' && (
+                            <span className="absolute inset-0 z-[5] w-full h-full flex items-center justify-center pointer-events-none overflow-hidden">
+                              <KeyIconRenderer
+                                iconFormat={key.iconFormat}
+                                iconStyleId={key.iconStyleId}
+                                iconName={key.iconName}
+                                iconData={key.iconData}
+                                iconScale={key.iconScale}
+                                iconOffsetX={key.iconOffsetX}
+                                iconOffsetY={key.iconOffsetY}
+                                iconAlpha={key.iconAlpha}
+                                className="w-full h-full"
+                              />
+                            </span>
                           )}
+                        <span className="relative z-10 flex items-center justify-center gap-1 truncate max-w-full">
+                          {(key.iconName || key.iconData || key.iconStyleId) &&
+                            key.iconScale !== 'full_cover' && (
+                              <KeyIconRenderer
+                                iconFormat={key.iconFormat}
+                                iconStyleId={key.iconStyleId}
+                                iconName={key.iconName}
+                                iconData={key.iconData}
+                                iconScale={key.iconScale}
+                                iconOffsetX={key.iconOffsetX}
+                                iconOffsetY={key.iconOffsetY}
+                                iconAlpha={key.iconAlpha}
+                                className="w-4 h-4 shrink-0"
+                              />
+                            )}
                           {(key.label || (!key.iconName && !key.iconData)) && (
                             <span className="truncate">
                               {key.label || (key.role === 'char' ? '?' : 'Select')}
@@ -2930,7 +2948,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                       onClick={() =>
                                         mutateSelectedKey((k) => ({
                                           ...k,
-                                          iconOffsetX: Math.max(-24, (k.iconOffsetX ?? 0) - 2),
+                                          iconOffsetX: Math.max(-50, (k.iconOffsetX ?? 0) - 2),
                                         }))
                                       }
                                       className="min-h-[34px] px-2.5 py-1 rounded-xl border border-sky-300 bg-sky-50 text-sky-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-sky-100"
@@ -2944,7 +2962,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                       onClick={() =>
                                         mutateSelectedKey((k) => ({
                                           ...k,
-                                          iconOffsetX: Math.min(24, (k.iconOffsetX ?? 0) + 2),
+                                          iconOffsetX: Math.min(50, (k.iconOffsetX ?? 0) + 2),
                                         }))
                                       }
                                       className="min-h-[34px] px-2.5 py-1 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-emerald-100"
@@ -2958,7 +2976,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                       onClick={() =>
                                         mutateSelectedKey((k) => ({
                                           ...k,
-                                          iconOffsetY: Math.max(-24, (k.iconOffsetY ?? 0) - 2),
+                                          iconOffsetY: Math.max(-50, (k.iconOffsetY ?? 0) - 2),
                                         }))
                                       }
                                       className="min-h-[34px] px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-amber-100"
@@ -2972,7 +2990,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                       onClick={() =>
                                         mutateSelectedKey((k) => ({
                                           ...k,
-                                          iconOffsetY: Math.min(24, (k.iconOffsetY ?? 0) + 2),
+                                          iconOffsetY: Math.min(50, (k.iconOffsetY ?? 0) + 2),
                                         }))
                                       }
                                       className="min-h-[34px] px-2.5 py-1 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-rose-100"
@@ -2985,12 +3003,12 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   <div className="grid grid-cols-2 gap-2 pt-0.5">
                                     <label className="block">
                                       <span className="text-[10px] font-semibold text-slate-600 block">
-                                        Horizontal X ({selectedKey.iconOffsetX ?? 0}px)
+                                        Horizontal X ({selectedKey.iconOffsetX ?? 0}px) [-50..50]
                                       </span>
                                       <input
                                         type="range"
-                                        min={-24}
-                                        max={24}
+                                        min={-50}
+                                        max={50}
                                         step={1}
                                         value={selectedKey.iconOffsetX ?? 0}
                                         onChange={(e) =>
@@ -3004,12 +3022,12 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     </label>
                                     <label className="block">
                                       <span className="text-[10px] font-semibold text-slate-600 block">
-                                        Vertical Y ({selectedKey.iconOffsetY ?? 0}px)
+                                        Vertical Y ({selectedKey.iconOffsetY ?? 0}px) [-50..50]
                                       </span>
                                       <input
                                         type="range"
-                                        min={-24}
-                                        max={24}
+                                        min={-50}
+                                        max={50}
                                         step={1}
                                         value={selectedKey.iconOffsetY ?? 0}
                                         onChange={(e) =>

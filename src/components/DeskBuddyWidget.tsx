@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   DeskBuddyAccessory,
   DeskBuddyAnimationPreset,
@@ -20,6 +20,10 @@ export type BuddyActionTriggerType =
   | 'emoji'
   | 'word_select'
   | 'backspace'
+  | 'fly'
+  | 'somersault'
+  | 'curtain_pull'
+  | 'ink_paint'
   | 'goodbye';
 
 export type BuddyActionTrigger = {
@@ -435,31 +439,33 @@ const KeyboardTypingBuddySvg: React.FC<{
 
   const clampedX = Math.max(6, Math.min(94, tapState.x));
   const clampedY = Math.max(8, Math.min(92, tapState.y));
-  const keyBedX = 13 + (clampedX / 100) * 42;
-  const keyBedY = 33.5 + (clampedY / 100) * 8.2;
+  // Wide, horizontally flat desk keyboard coordinates
+  const keyBedX = 11 + (clampedX / 100) * 66;
+  const keyBedY = 35.2 + (clampedY / 100) * 4.4;
 
   const pressingLeft = tapState.isDown && (tapState.side === 'left' || tapState.side === 'both');
   const pressingRight = tapState.isDown && (tapState.side === 'right' || tapState.side === 'both');
 
-  const leftHandX = pressingLeft ? Math.min(35, keyBedX) : 22;
-  const leftHandY = pressingLeft ? keyBedY : 27.2;
-  const rightHandX = pressingRight ? Math.max(33, keyBedX) : 46;
-  const rightHandY = pressingRight ? keyBedY : 27.2;
+  const leftHandX = pressingLeft ? Math.min(44, keyBedX) : 30;
+  const leftHandY = pressingLeft ? keyBedY : 29.2;
+  const rightHandX = pressingRight ? Math.max(44, keyBedX) : 58;
+  const rightHandY = pressingRight ? keyBedY : 29.2;
 
   const glanceDx = tapState.isDown ? ((clampedX - 50) / 50) * 2.1 : 0;
-  const headBobDy = tapState.isDown ? 0.9 : 0;
+  const headBobDy = tapState.isDown ? 0.8 : 0;
 
   const boyColor = primaryColor || '#0EA5E9';
   const girlColor = primaryColor || '#8B5CF6';
 
   return (
     <svg
-      viewBox="0 0 68 48"
-      className={compact ? 'w-12 h-8 overflow-visible' : 'w-14 h-10 overflow-visible'}
+      viewBox="0 0 88 44"
+      className={compact ? 'w-14 h-7 overflow-visible' : 'w-[76px] h-9 overflow-visible'}
     >
-      <ellipse cx="34" cy="45.5" rx="28" ry="2.2" fill="rgba(2, 6, 23, 0.35)" />
+      <ellipse cx="44" cy="42.5" rx="39" ry="1.8" fill="rgba(2, 6, 23, 0.35)" />
 
-      <g transform={`translate(${glanceDx * 0.45}, ${headBobDy})`}>
+      {/* Centered character above wide flat keyboard */}
+      <g transform={`translate(${10 + glanceDx * 0.45}, ${headBobDy})`}>
         {buddy === 'gamer_boy' && (
           <g>
             <path d="M18 33 C18 24 23 22 34 22 C45 22 50 24 50 33 Z" fill={boyColor} stroke="#0284C7" strokeWidth="1" />
@@ -558,48 +564,48 @@ const KeyboardTypingBuddySvg: React.FC<{
         <HatOverlay hat={accessory} color={primaryColor} y={-5} />
       </g>
 
-      {/* Mini Desk Keyboard */}
+      {/* Wider & Flatter Mini Desk Keyboard */}
       <g>
-        <polygon points="7,31.5 61,31.5 65,44.5 3,44.5" fill="#0F172A" stroke="#475569" strokeWidth="1.2" />
-        <polygon points="8.5,32.5 59.5,32.5 62.5,42.5 5.5,42.5" fill="#1E293B" />
-        {Array.from({ length: 8 }).map((_, idx) => (
-          <rect key={`mk1-${idx}`} x={11.5 + idx * 5.8} y={33.6} width={4.5} height={2.2} rx={0.7} fill="#64748B" />
+        <polygon points="6,33.5 82,33.5 87,42 1,42" fill="#0F172A" stroke="#475569" strokeWidth="1.1" />
+        <polygon points="7.5,34.2 80.5,34.2 84.5,40.8 3.5,40.8" fill="#1E293B" />
+        {Array.from({ length: 10 }).map((_, idx) => (
+          <rect key={`mk1-${idx}`} x={9.5 + idx * 6.9} y={35} width={5.4} height={1.45} rx={0.5} fill="#64748B" />
         ))}
-        {Array.from({ length: 7 }).map((_, idx) => (
-          <rect key={`mk2-${idx}`} x={14.2 + idx * 5.8} y={36.6} width={4.6} height={2.2} rx={0.7} fill="#94A3B8" />
+        {Array.from({ length: 9 }).map((_, idx) => (
+          <rect key={`mk2-${idx}`} x={12.8 + idx * 6.9} y={37} width={5.5} height={1.45} rx={0.5} fill="#94A3B8" />
         ))}
-        <rect x={21} y={39.6} width={26} height={2.1} rx={1} fill="#CBD5E1" />
+        <rect x={25} y={39} width={38} height={1.35} rx={0.65} fill="#CBD5E1" />
         {tapState.isDown && (
           <g>
-            <circle cx={keyBedX} cy={keyBedY} r={3.6} fill="#38BDF8" opacity="0.45" />
-            <circle cx={keyBedX} cy={keyBedY} r={1.8} fill="#FDE047" />
+            <circle cx={keyBedX} cy={keyBedY} r={3.2} fill="#38BDF8" opacity="0.45" />
+            <circle cx={keyBedX} cy={keyBedY} r={1.6} fill="#FDE047" />
           </g>
         )}
       </g>
 
-      {/* Animated Left & Right Arms */}
+      {/* Animated Left & Right Arms (finite non-looping snap) */}
       <line
-        x1={23}
-        y1={25.5}
+        x1={33}
+        y1={25.8}
         x2={leftHandX}
         y2={leftHandY}
         stroke={buddy === 'gamer_boy' ? boyColor : buddy === 'coder_girl' ? girlColor : '#FFFBEB'}
-        strokeWidth="3.6"
+        strokeWidth="3.5"
         strokeLinecap="round"
-        style={{ transition: 'all 85ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+        style={{ transition: 'all 80ms cubic-bezier(0.22, 1, 0.36, 1)' }}
       />
-      <circle cx={leftHandX} cy={leftHandY} r={pressingLeft ? 2.8 : 2.5} fill="#FED7AA" />
+      <circle cx={leftHandX} cy={leftHandY} r={pressingLeft ? 2.7 : 2.35} fill="#FED7AA" />
       <line
-        x1={45}
-        y1={25.5}
+        x1={55}
+        y1={25.8}
         x2={rightHandX}
         y2={rightHandY}
         stroke={buddy === 'gamer_boy' ? boyColor : buddy === 'coder_girl' ? girlColor : '#FFFBEB'}
-        strokeWidth="3.6"
+        strokeWidth="3.5"
         strokeLinecap="round"
-        style={{ transition: 'all 85ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+        style={{ transition: 'all 80ms cubic-bezier(0.22, 1, 0.36, 1)' }}
       />
-      <circle cx={rightHandX} cy={rightHandY} r={pressingRight ? 2.8 : 2.5} fill="#FED7AA" />
+      <circle cx={rightHandX} cy={rightHandY} r={pressingRight ? 2.7 : 2.35} fill="#FED7AA" />
     </svg>
   );
 };
@@ -633,6 +639,11 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   const [waking, setWaking] = useState(false);
   const [surprised, setSurprised] = useState(false);
   const [rolling, setRolling] = useState(false);
+  const [flying, setFlying] = useState(false);
+  const [somersaulting, setSomersaulting] = useState(false);
+  const [pullingCurtain, setPullingCurtain] = useState(false);
+  const [paintingInk, setPaintingInk] = useState(false);
+  const [inkPaintColor, setInkPaintColor] = useState('#38BDF8');
   const [wingFlap, setWingFlap] = useState(false);
   const [waving, setWaving] = useState(false);
   const [magicSpark, setMagicSpark] = useState(false);
@@ -640,8 +651,8 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   const [readingGlassesAuto, setReadingGlassesAuto] = useState(false);
   const [weatherPhase, setWeatherPhase] = useState<'sun' | 'rainbow' | 'rain'>('sun');
   const [goofyPhase, setGoofyPhase] = useState(false);
-  const [typingBeat, setTypingBeat] = useState(0);
   const [roamX, setRoamX] = useState(0);
+  const [dynamicLookBias, setDynamicLookBias] = useState(0);
   const [isTypingPulse, setIsTypingPulse] = useState(false);
 
   const [handTapState, setHandTapState] = useState<ActiveTapState>({
@@ -651,73 +662,95 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     isDown: false,
   });
 
+  const typingBeatRef = useRef(0);
+  const lastHandledTriggerIdRef = useRef<number>(0);
+  const handReleaseTimerRef = useRef<number | null>(null);
+  const roamResetTimerRef = useRef<number | null>(null);
+  const actionTimerRef = useRef<number | null>(null);
+
   const effectiveMood: DeskBuddyMood = moodReactive ? mood : 'calm';
   const isKeyboardTyperBuddy =
     buddy === 'gamer_boy' || buddy === 'coder_girl' || buddy === 'bongo_cat';
 
   const pushPop = (symbol: string, xOffset?: number) => {
     const popId = Date.now() + Math.random();
-    const x = xOffset ?? (Math.random() > 0.5 ? 12 : -12);
-    setTypingPops((prev) => [...prev.slice(-3), { id: popId, x, symbol }]);
+    const x = xOffset ?? (Math.random() > 0.5 ? 10 : -10);
+    setTypingPops((prev) => [...prev.slice(-2), { id: popId, x, symbol }]);
     window.setTimeout(() => {
       setTypingPops((prev) => prev.filter((p) => p.id !== popId));
     }, 760);
   };
 
-  // Natural blinking & random autonomous idle quirks controlled by Interaction Level & Battery Saver
+  useEffect(() => {
+    return () => {
+      if (handReleaseTimerRef.current) window.clearTimeout(handReleaseTimerRef.current);
+      if (roamResetTimerRef.current) window.clearTimeout(roamResetTimerRef.current);
+      if (actionTimerRef.current) window.clearTimeout(actionTimerRef.current);
+    };
+  }, []);
+
+  // Calm natural blinking ONLY when resting (no unwanted random dancing/jumping)
   useEffect(() => {
     if (buddy === 'none' || compact || batterySaver) return;
 
-    const freqFactor = Math.max(0.25, Math.min(1.6, interactionLevel / 65));
     const blinkInterval = window.setInterval(() => {
       setBlinkClosed(true);
-      window.setTimeout(() => setBlinkClosed(false), 160);
-    }, Math.round(3600 / freqFactor));
+      window.setTimeout(() => setBlinkClosed(false), 150);
+    }, 4200);
 
-    const quirkInterval = window.setInterval(() => {
+    const gentleCheckInterval = window.setInterval(() => {
       if (effectiveMood === 'sleepy' || effectiveMood === 'tired') return;
-      const roll = Math.random();
       if (buddy === 'happy_cloud') {
         const phases: Array<'sun' | 'rainbow' | 'rain'> = ['sun', 'rainbow', 'rain'];
         setWeatherPhase(phases[Math.floor(Math.random() * phases.length)]);
-      } else if (buddy === 'wizard_slime' && roll < 0.55) {
-        setMagicSpark(true);
-        pushPop('✨');
-        window.setTimeout(() => setMagicSpark(false), 750);
       } else if (
-        (buddy === 'fluffy_owl' || buddy === 'scholar_owl' || buddy === 'peeking_panda' || buddy === 'caramel_bear') &&
-        roll < 0.45
+        buddy === 'fluffy_owl' ||
+        buddy === 'scholar_owl' ||
+        buddy === 'peeking_panda' ||
+        buddy === 'caramel_bear'
       ) {
         setReadingGlassesAuto((v) => !v);
-      } else if (
-        buddy === 'fluffy_chick' ||
-        buddy === 'golden_duckling' ||
-        buddy === 'baby_penguin' ||
-        buddy === 'mint_dragon' ||
-        buddy === 'honey_bee'
-      ) {
-        setWingFlap(true);
-        window.setTimeout(() => setWingFlap(false), 550);
-      } else if (roll < 0.4) {
-        setGoofyPhase(true);
-        window.setTimeout(() => setGoofyPhase(false), 750);
-      } else {
-        setWaving(true);
-        window.setTimeout(() => setWaving(false), 450);
       }
-    }, Math.max(2200, Math.round(5200 / freqFactor)));
+    }, 9500);
 
     return () => {
       window.clearInterval(blinkInterval);
-      window.clearInterval(quirkInterval);
+      window.clearInterval(gentleCheckInterval);
     };
-  }, [buddy, compact, batterySaver, interactionLevel, effectiveMood]);
+  }, [buddy, compact, batterySaver, effectiveMood]);
 
-  // Handle user typing action triggers
+  // Handle user typing action triggers (STRICTLY once per trigger.id — no infinite loops!)
   useEffect(() => {
     if (!trigger || trigger.type === 'none') return;
+    if (trigger.id === lastHandledTriggerIdRef.current) return;
+    lastHandledTriggerIdRef.current = trigger.id;
+
+    const scheduleActionClear = (fn: () => void, ms: number) => {
+      if (actionTimerRef.current) window.clearTimeout(actionTimerRef.current);
+      actionTimerRef.current = window.setTimeout(fn, ms);
+    };
+
+    const clearAllSpecialActions = () => {
+      setFlying(false);
+      setSomersaulting(false);
+      setPullingCurtain(false);
+      setPaintingInk(false);
+      setRolling(false);
+      setJumping(false);
+      setClapping(false);
+      setLaughing(false);
+      setSurprised(false);
+      setWaking(false);
+      setWaving(false);
+    };
+
+    // Update gaze toward pressed key X coordinate
+    if (trigger.xPct !== undefined) {
+      setDynamicLookBias(Math.max(-1, Math.min(1, (trigger.xPct - 50) / 45)));
+    }
 
     if (isKeyboardTyperBuddy) {
+      const nextBeat = ++typingBeatRef.current;
       const nextX =
         trigger.xPct !== undefined
           ? trigger.xPct
@@ -725,7 +758,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
           ? 50
           : trigger.type === 'backspace'
           ? 90
-          : typingBeat % 2 === 0
+          : nextBeat % 2 === 0
           ? 28
           : 72;
       const nextY =
@@ -739,128 +772,224 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
 
       const side: ActiveTapState['side'] =
         trigger.type === 'space'
-          ? typingBeat % 2 === 0
+          ? nextBeat % 2 === 0
             ? 'left'
             : 'right'
           : nextX < 50
           ? 'left'
           : 'right';
 
-      setTypingBeat((b) => b + 1);
       setHandTapState({ side, x: nextX, y: nextY, isDown: true });
-      const releaseT = window.setTimeout(() => {
+      if (handReleaseTimerRef.current) {
+        window.clearTimeout(handReleaseTimerRef.current);
+      }
+      handReleaseTimerRef.current = window.setTimeout(() => {
         setHandTapState((curr) => ({ ...curr, isDown: false }));
-      }, 170);
-      return () => window.clearTimeout(releaseT);
+      }, 140);
+
+      // Show short expressive feedback pop without moving hands endlessly
+      if (trigger.type === 'space') {
+        pushPop('👍', 0);
+      } else if (trigger.type === 'enter') {
+        pushPop('✨', 0);
+      } else if (trigger.type === 'backspace') {
+        pushPop('😮', 8);
+      } else if (trigger.type === 'curtain_pull') {
+        clearAllSpecialActions();
+        setPullingCurtain(true);
+        pushPop('🎭', 0);
+        scheduleActionClear(() => setPullingCurtain(false), 860);
+      } else if (trigger.type === 'ink_paint') {
+        clearAllSpecialActions();
+        setInkPaintColor(['#EC4899', '#38BDF8', '#10B981', '#F59E0B', '#A855F7'][nextBeat % 5]);
+        setPaintingInk(true);
+        pushPop('🎨', 0);
+        scheduleActionClear(() => setPaintingInk(false), 850);
+      } else if (trigger.type === 'somersault') {
+        clearAllSpecialActions();
+        setSomersaulting(true);
+        pushPop('🌀', 0);
+        scheduleActionClear(() => setSomersaulting(false), 620);
+      } else if (trigger.type === 'fly') {
+        clearAllSpecialActions();
+        setFlying(true);
+        pushPop('🪽', 0);
+        scheduleActionClear(() => setFlying(false), 720);
+      }
+      return;
+    }
+
+    // Track gentle key-position nudge along desk bar when dynamicMotion is active
+    if (!compact && dynamicMotion && trigger.xPct !== undefined) {
+      const targetOffset = ((trigger.xPct - 50) / 50) * 16;
+      setRoamX(Math.max(-18, Math.min(18, targetOffset)));
+      if (roamResetTimerRef.current) window.clearTimeout(roamResetTimerRef.current);
+      roamResetTimerRef.current = window.setTimeout(() => {
+        setRoamX(0);
+      }, 2400);
+    }
+
+    if (trigger.type === 'fly') {
+      clearAllSpecialActions();
+      setFlying(true);
+      setWingFlap(true);
+      pushPop('🪽', 0);
+      scheduleActionClear(() => {
+        setFlying(false);
+        setWingFlap(false);
+      }, 720);
+      return;
+    }
+
+    if (trigger.type === 'somersault') {
+      clearAllSpecialActions();
+      setSomersaulting(true);
+      pushPop('🌀', 0);
+      onBuddySound?.('jump');
+      scheduleActionClear(() => setSomersaulting(false), 640);
+      return;
+    }
+
+    if (trigger.type === 'curtain_pull') {
+      clearAllSpecialActions();
+      setPullingCurtain(true);
+      pushPop('🎭', 0);
+      scheduleActionClear(() => setPullingCurtain(false), 860);
+      return;
+    }
+
+    if (trigger.type === 'ink_paint') {
+      clearAllSpecialActions();
+      const palette = ['#EC4899', '#38BDF8', '#10B981', '#F59E0B', '#8B5CF6'];
+      setInkPaintColor(palette[++typingBeatRef.current % palette.length]);
+      setPaintingInk(true);
+      pushPop('🎨', 0);
+      onBuddySound?.('magic');
+      scheduleActionClear(() => setPaintingInk(false), 880);
+      return;
     }
 
     if (trigger.type === 'wake_up') {
       setWaking(true);
       pushPop('✨');
-      const t = window.setTimeout(() => setWaking(false), 420);
-      return () => window.clearTimeout(t);
+      scheduleActionClear(() => setWaking(false), 420);
+      return;
     }
 
     if (trigger.type === 'fast_dance') {
       setWingFlap(true);
       pushPop('⚡');
-      const t = window.setTimeout(() => setWingFlap(false), 620);
-      return () => window.clearTimeout(t);
+      scheduleActionClear(() => setWingFlap(false), 620);
+      return;
     }
 
     if (trigger.type === 'tired_sit') {
       pushPop('💧');
-      return undefined;
+      return;
     }
 
     if (trigger.type === 'typing' && dynamicMotion) {
-      setTypingBeat((b) => {
-        const nextBeat = b + 1;
-        if (!compact && (!batterySaver || nextBeat % 2 === 0)) {
-          const swing = ((nextBeat % 9) - 4) * 3.4;
-          setRoamX(Math.max(-18, Math.min(18, swing)));
+      const nextBeat = ++typingBeatRef.current;
+      const activityStep = interactionLevel >= 65 ? 10 : interactionLevel >= 35 ? 15 : 22;
+
+      if (nextBeat % (activityStep * 3) === 0 && !compact) {
+        clearAllSpecialActions();
+        setPullingCurtain(true);
+        pushPop('🎭', 0);
+        scheduleActionClear(() => setPullingCurtain(false), 850);
+      } else if (nextBeat % (activityStep * 2) === 0 && !compact) {
+        clearAllSpecialActions();
+        const palette = ['#EC4899', '#38BDF8', '#10B981', '#F59E0B', '#A855F7'];
+        setInkPaintColor(palette[nextBeat % palette.length]);
+        setPaintingInk(true);
+        pushPop('🎨', 0);
+        scheduleActionClear(() => setPaintingInk(false), 850);
+      } else if (nextBeat % activityStep === 0 && !compact) {
+        clearAllSpecialActions();
+        if (nextBeat % (activityStep * 2) === activityStep) {
+          setFlying(true);
+          setWingFlap(true);
+          pushPop('🪽', 0);
+          scheduleActionClear(() => {
+            setFlying(false);
+            setWingFlap(false);
+          }, 700);
+        } else {
+          setSomersaulting(true);
+          pushPop('🌀', 0);
+          scheduleActionClear(() => setSomersaulting(false), 620);
         }
-        if (nextBeat % 5 === 0) {
-          const symbols =
-            buddy === 'wizard_slime'
-              ? ['✨', '⭐', '🪄']
-              : buddy === 'dj_dino' || buddy === 'gamer_girl'
-              ? ['🎵', '🎶', '🎧']
-              : ['✨', '💫', '🌟'];
-          pushPop(symbols[Math.floor(nextBeat / 5) % symbols.length]);
-        }
-        if (buddy === 'wizard_slime' && nextBeat % 3 === 0) {
-          setMagicSpark(true);
-          window.setTimeout(() => setMagicSpark(false), 500);
-        }
-        return nextBeat;
-      });
+      } else if (buddy === 'wizard_slime' && nextBeat % 6 === 0) {
+        setMagicSpark(true);
+        pushPop('🪄', 0);
+        scheduleActionClear(() => setMagicSpark(false), 500);
+      }
+
       setIsTypingPulse(true);
-      const t = window.setTimeout(() => setIsTypingPulse(false), 260);
+      const t = window.setTimeout(() => setIsTypingPulse(false), 210);
       return () => window.clearTimeout(t);
     }
 
     if (trigger.type === 'space') {
       setClapping(true);
-      pushPop('👏', 0);
-      if (buddy === 'red_panda') {
-        setRolling(true);
-        window.setTimeout(() => setRolling(false), 550);
-      }
-      const t = window.setTimeout(() => setClapping(false), 420);
-      return () => window.clearTimeout(t);
+      pushPop('👍', 0);
+      scheduleActionClear(() => setClapping(false), 360);
+      return;
     }
 
     if (trigger.type === 'enter') {
-      setJumping(true);
+      clearAllSpecialActions();
+      setSomersaulting(true);
       pushPop('🎉', 0);
       onBuddySound?.('jump');
-      const t = window.setTimeout(() => setJumping(false), 480);
-      return () => window.clearTimeout(t);
+      scheduleActionClear(() => setSomersaulting(false), 620);
+      return;
     }
 
     if (trigger.type === 'emoji') {
+      clearAllSpecialActions();
       setLaughing(true);
+      setInkPaintColor('#F472B6');
+      setPaintingInk(true);
       pushPop('😂', 0);
-      const t = window.setTimeout(() => setLaughing(false), 520);
-      return () => window.clearTimeout(t);
+      scheduleActionClear(() => {
+        setLaughing(false);
+        setPaintingInk(false);
+      }, 650);
+      return;
     }
 
     if (trigger.type === 'word_select') {
-      if (buddy === 'wizard_slime') {
-        setMagicSpark(true);
-        onBuddySound?.('magic');
-        window.setTimeout(() => setMagicSpark(false), 620);
-      } else {
-        setWingFlap(true);
-        window.setTimeout(() => setWingFlap(false), 520);
-      }
-      setJumping(true);
-      const t = window.setTimeout(() => setJumping(false), 460);
-      return () => window.clearTimeout(t);
+      clearAllSpecialActions();
+      setFlying(true);
+      setWingFlap(true);
+      pushPop('✨', 0);
+      onBuddySound?.('magic');
+      scheduleActionClear(() => {
+        setFlying(false);
+        setWingFlap(false);
+      }, 700);
+      return;
     }
 
     if (trigger.type === 'backspace') {
       setSurprised(true);
       pushPop('😮', 8);
       onBuddySound?.('surprised');
-      const t = window.setTimeout(() => setSurprised(false), 420);
-      return () => window.clearTimeout(t);
+      scheduleActionClear(() => setSurprised(false), 380);
+      return;
     }
 
     if (trigger.type === 'goodbye') {
       setWaving(true);
       setBubbleText('Bye! 👋');
       onBuddySound?.('bye');
-      const t = window.setTimeout(() => {
+      scheduleActionClear(() => {
         setWaving(false);
         setBubbleText(null);
       }, 750);
-      return () => window.clearTimeout(t);
     }
-
-    return undefined;
-  }, [trigger, buddy, dynamicMotion, compact, isKeyboardTyperBuddy, batterySaver, onBuddySound, typingBeat]);
+  }, [trigger, buddy, dynamicMotion, compact, isKeyboardTyperBuddy, interactionLevel, onBuddySound]);
 
   if (buddy === 'none') return null;
 
@@ -878,7 +1007,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       setWaving(false);
       setJumping(false);
       setMagicSpark(false);
-    }, 520);
+    }, 500);
 
     setBubbleText(meta.tapQuote);
     window.setTimeout(() => {
@@ -906,10 +1035,18 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     }, 950);
   };
 
-  // Resolve active animation class
+  // Resolve active animation class (calm when resting, expressive during events)
   let motionClass = '';
   if (waving && effectiveMood === 'goodbye') {
     motionClass = 'animate-talgol-buddy-goodbye';
+  } else if (pullingCurtain) {
+    motionClass = 'animate-talgol-buddy-curtain-drag';
+  } else if (paintingInk) {
+    motionClass = 'animate-talgol-buddy-ink-paint';
+  } else if (somersaulting) {
+    motionClass = 'animate-talgol-buddy-somersault';
+  } else if (flying) {
+    motionClass = 'animate-talgol-buddy-fly';
   } else if (rolling) {
     motionClass = 'animate-talgol-buddy-roll';
   } else if (clapping) {
@@ -924,29 +1061,19 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     motionClass = 'animate-talgol-buddy-jump';
   } else if (effectiveMood === 'tired') {
     motionClass = 'animate-talgol-buddy-tired';
-  } else if (effectiveMood === 'excited') {
-    motionClass = 'animate-talgol-buddy-fast-dance';
-  } else if (isTypingPulse && dynamicMotion) {
+  } else if (isTypingPulse && dynamicMotion && !isKeyboardTyperBuddy) {
     motionClass =
       animationPreset === 'happy_dance'
         ? 'animate-talgol-buddy-dance-step'
         : 'animate-talgol-buddy-type-bob';
-  } else if (batterySaver && !compact) {
+  } else if (batterySaver || compact || animationPreset === 'calm_sit' || animationPreset === 'auto_smart' || animationPreset === 'reading_glasses') {
     motionClass = '';
-  } else if (!compact) {
-    if (animationPreset === 'zero_g' || buddy === 'mini_astronaut') {
-      motionClass = 'animate-talgol-buddy-astro';
-    } else if (animationPreset === 'music_bob' || buddy === 'dj_dino' || buddy === 'gamer_girl') {
-      motionClass = 'animate-talgol-buddy-music';
-    } else if (animationPreset === 'walk_patrol' || buddy === 'baby_penguin' || buddy === 'golden_duckling') {
-      motionClass = 'animate-talgol-buddy-walk';
-    } else if (animationPreset === 'happy_dance') {
-      motionClass = 'animate-talgol-buddy-fast-dance';
-    } else if (animationPreset === 'calm_sit') {
-      motionClass = '';
-    } else {
-      motionClass = 'animate-talgol-buddy-float';
-    }
+  } else if (animationPreset === 'zero_g') {
+    motionClass = 'animate-talgol-buddy-astro';
+  } else if (animationPreset === 'music_bob') {
+    motionClass = 'animate-talgol-buddy-music';
+  } else if (animationPreset === 'idle_float') {
+    motionClass = 'animate-talgol-buddy-float';
   }
 
   const isSleepy = effectiveMood === 'sleepy' || effectiveMood === 'tired';
@@ -962,7 +1089,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       title={`${meta.bnName} (${meta.name})`}
       style={{
         transform: `translateX(${compact || isKeyboardTyperBuddy ? 0 : roamX}px) scale(${scale})`,
-        transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+        transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
         backgroundColor:
           outsideAlpha01 > 0.02 ? `rgba(15, 23, 42, ${(outsideAlpha01 * 0.58).toFixed(2)})` : 'transparent',
         boxShadow:
@@ -972,6 +1099,32 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       }}
       className="relative inline-flex items-center justify-center rounded-2xl px-1.5 py-0.5 select-none cursor-pointer focus:outline-none group"
     >
+      {/* Curtain Pull Mini Stage Drape Overlay */}
+      {pullingCurtain && (
+        <span
+          aria-hidden="true"
+          className="absolute -left-5 -right-5 top-0 bottom-0 rounded-xl pointer-events-none z-20 animate-talgol-curtain-sweep"
+          style={{
+            background:
+              'repeating-linear-gradient(90deg, rgba(190,18,60,0.88) 0px, rgba(190,18,60,0.88) 5px, rgba(136,19,55,0.92) 5px, rgba(136,19,55,0.92) 10px)',
+            borderTop: '2px solid #FDE047',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+          }}
+        />
+      )}
+
+      {/* Ink Paint Brush Stroke Floor Trail */}
+      {paintingInk && (
+        <span
+          aria-hidden="true"
+          className="absolute -left-6 -right-6 -bottom-0.5 h-1.5 rounded-full pointer-events-none z-10 animate-talgol-ink-stroke"
+          style={{
+            background: `linear-gradient(90deg, transparent, ${inkPaintColor}, #FDE047, ${inkPaintColor}, transparent)`,
+            boxShadow: `0 0 8px ${inkPaintColor}`,
+          }}
+        />
+      )}
+
       {/* Floating Typing Micro Sparkles / Emoji */}
       {typingPops.map((p) => (
         <span
@@ -1041,7 +1194,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
               readingGlassesOn: forceGlasses,
               weatherPhase,
               goofyPhase,
-              headLookBias,
+              headLookBias: Math.max(-1, Math.min(1, dynamicLookBias || headLookBias)),
             }}
             sizeClass={compact ? 'w-9 h-8' : 'w-11 h-10'}
           />

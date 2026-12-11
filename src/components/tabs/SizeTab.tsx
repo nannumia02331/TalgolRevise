@@ -1,5 +1,18 @@
-import React, { useState } from 'react';
-import { KeyboardKey, KeyboardLayout, TalGolState } from '../../types/keyboard';
+import React, { useRef, useState } from 'react';
+import { Maximize2, Play, Trash2, Upload, Volume2, VolumeX } from 'lucide-react';
+import {
+  BuiltInSoundProfile,
+  CustomSoundAsset,
+  KeyboardKey,
+  KeyboardLayout,
+  TalGolState,
+} from '../../types/keyboard';
+import {
+  BUILTIN_SOUND_PROFILES,
+  playBuiltInSound,
+  playCustomAudioAsset,
+} from '../../utils/soundEngine';
+import { fileToDataUrl } from '../../utils/storage';
 import { PaddingSettingsSection } from './PaddingSettingsSection';
 
 interface SizeTabProps {
@@ -72,6 +85,10 @@ export const SizeTab: React.FC<SizeTabProps> = ({
   const [localKeyId, setLocalKeyId] = useState<string | null>(
     selectedKeyId || layout.rows[0]?.keys[0]?.id || null
   );
+  const [soundSelectedKeyId, setSoundSelectedKeyId] = useState<string>(
+    layout.rows[0]?.keys[0]?.id || ''
+  );
+  const audioInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeKeyId = selectedKeyId || localKeyId;
 
@@ -209,8 +226,93 @@ export const SizeTab: React.FC<SizeTabProps> = ({
     }));
   };
 
+  // Sound state handlers (merged from SoundTab)
+  const { sound } = state;
+
+  const updateSound = (patch: Partial<typeof sound>) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      sound: { ...prev.sound, ...patch },
+    }));
+  };
+
+  const handleUploadSoundFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    const added: CustomSoundAsset[] = [];
+    for (const file of Array.from(files)) {
+      const dataUrl = await fileToDataUrl(file);
+      const lowerName = file.name.toLowerCase();
+      const inferredMime =
+        file.type ||
+        (lowerName.endsWith('.wav')
+          ? 'audio/wav'
+          : lowerName.endsWith('.ogg')
+          ? 'audio/ogg'
+          : 'audio/mpeg');
+      added.push({
+        id: `snd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: file.name,
+        mimeType: inferredMime,
+        dataUrl,
+      });
+    }
+
+    onUpdateState((prev) => ({
+      ...prev,
+      customSounds: [...prev.customSounds, ...added],
+    }));
+    e.target.value = '';
+  };
+
+  const assignSoundToKey = (keyId: string, soundId: string) => {
+    const nextMap = { ...sound.perKeySoundIds };
+    if (!soundId) {
+      delete nextMap[keyId];
+    } else {
+      nextMap[keyId] = soundId;
+    }
+    updateSound({ perKeySoundIds: nextMap });
+  };
+
+  const testSoundById = (soundId: string) => {
+    const vol = sound.volume / 100;
+    const custom = state.customSounds.find((s) => s.id === soundId);
+    if (custom) {
+      playCustomAudioAsset(custom, vol);
+      return;
+    }
+    if (BUILTIN_SOUND_PROFILES.some((p) => p.id === soundId)) {
+      playBuiltInSound(soundId as BuiltInSoundProfile, vol);
+      return;
+    }
+    playBuiltInSound(sound.defaultProfile, vol);
+  };
+
+  const allKeys = layout.rows.flatMap((r) => r.keys);
+  const selectedSoundKey = allKeys.find((k) => k.id === soundSelectedKeyId) || allKeys[0];
+
   return (
     <div className="space-y-6">
+      {/* Unified Size & Sound Workspace Header */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+            <Maximize2 className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-slate-900">Size &amp; Sound Controls</h1>
+            <p className="text-xs text-slate-500">
+              কিবোর্ডের মাপ, প্যাডিং, কী গ্যাপ এবং কী-প্রেস সাউন্ড ও কাস্টম MP3 / OGG / WAV অডিও সেটআপ
+            </p>
+          </div>
+        </div>
+        <div className="text-xs font-medium text-slate-600">
+          {state.size.rowHeightPx}px Row · {sound.enabled ? `${sound.volume}% Vol` : 'Muted'}
+        </div>
+      </div>
+
       {/* Core Dimension Sliders with Direct Numeric Input */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
         <div>
@@ -477,8 +579,270 @@ export const SizeTab: React.FC<SizeTabProps> = ({
         )}
       </div>
 
-      {/* Moved from Settings Tab: Keyboard Border & Key Gap + Keyboard Padding Controls */}
+      {/* Keyboard Border & Key Gap + Keyboard Padding Controls */}
       <PaddingSettingsSection state={state} onUpdateState={onUpdateState} />
+
+      {/* ===================================================================== */}
+      {/* SOUND SETTINGS SECTION (Merged from Sound Tab)                        */}
+      {/* ===================================================================== */}
+
+      {/* Master Volume & Default Sound Profile */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
+              {sound.enabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">Key Sound &amp; Volume Control</h2>
+              <p className="text-xs text-slate-500">
+                Adjust typing volume, built-in sound profiles, and upload MP3 / OGG / WAV audio per key
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => updateSound({ enabled: !sound.enabled })}
+            className={`w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 ${
+              sound.enabled ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
+            }`}
+          >
+            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+          </button>
+        </div>
+
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700">Master Sound Volume</span>
+            <span className="font-mono-tabular font-bold text-teal-700">{sound.volume}%</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={sound.volume}
+            onChange={(e) => updateSound({ volume: Number(e.target.value) })}
+            className="w-full accent-teal-600"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 block">
+            <span className="text-xs font-semibold text-slate-700 block mb-1.5">
+              Suggestion Bar Sound
+            </span>
+            <select
+              value={sound.suggestionSoundId}
+              onChange={(e) => {
+                updateSound({ suggestionSoundId: e.target.value });
+                testSoundById(e.target.value);
+              }}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900"
+            >
+              {BUILTIN_SOUND_PROFILES.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+              {state.customSounds.map((cs) => (
+                <option key={cs.id} value={cs.id}>
+                  Audio: {cs.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-semibold text-slate-900">Voice Input Cue Sound</div>
+              <div className="text-[11px] text-slate-500">Play start &amp; erase tone on mic tap</div>
+            </div>
+            <button
+              type="button"
+              onClick={() => updateSound({ voiceSoundEnabled: !sound.voiceSoundEnabled })}
+              className={`w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 ${
+                sound.voiceSoundEnabled ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
+              }`}
+            >
+              <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <span className="text-xs font-semibold text-slate-700 block mb-2">
+            Default Key Sound Profile ({BUILTIN_SOUND_PROFILES.length} Profiles)
+          </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {BUILTIN_SOUND_PROFILES.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  updateSound({ defaultProfile: p.id });
+                  playBuiltInSound(p.id, sound.volume / 100);
+                }}
+                className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold text-left flex items-center justify-between min-h-[42px] transition-colors ${
+                  sound.defaultProfile === p.id
+                    ? 'border-teal-600 bg-teal-50 text-teal-800'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span className="truncate pr-2">{p.label}</span>
+                <Play className="w-3 h-3 opacity-60 shrink-0" />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Custom MP3 / OGG / WAV Audio Library */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Custom Audio Files (MP3, OGG, WAV)</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Upload MP3, OGG, or WAV audio clips and assign unique sounds to individual keys
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => audioInputRef.current?.click()}
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Upload MP3 / OGG / WAV
+          </button>
+          <input
+            ref={audioInputRef}
+            type="file"
+            accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/*"
+            multiple
+            onChange={handleUploadSoundFile}
+            className="hidden"
+          />
+        </div>
+
+        {state.customSounds.length === 0 ? (
+          <div className="py-6 text-center border border-dashed border-slate-200 rounded-xl text-xs text-slate-500">
+            No custom MP3, OGG, or WAV files uploaded yet.
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+            {state.customSounds.map((asset) => (
+              <div key={asset.id} className="px-4 py-2.5 flex items-center justify-between gap-3 bg-white">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900 truncate">{asset.name}</div>
+                  <div className="text-[11px] text-slate-400">{asset.mimeType}</div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => playCustomAudioAsset(asset, sound.volume / 100)}
+                    className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    title="Preview sound"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateState((prev) => ({
+                        ...prev,
+                        customSounds: prev.customSounds.filter((s) => s.id !== asset.id),
+                      }))
+                    }
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600"
+                    title="Remove file"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Per-Key Sound Assignment */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900">
+            Assign Sound Per Key ({layout.name})
+          </h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Tap any key to give it a distinct MP3, OGG, WAV, or synthesized sound effect
+          </p>
+        </div>
+
+        <div className="bg-slate-900 rounded-2xl p-3 space-y-1.5">
+          {layout.rows.map((row) => (
+            <div key={row.id} className="flex gap-1">
+              {row.keys.map((k) => {
+                const active = selectedSoundKey?.id === k.id;
+                const hasCustom = Boolean(sound.perKeySoundIds[k.id]);
+                return (
+                  <button
+                    key={k.id}
+                    type="button"
+                    onClick={() => {
+                      setSoundSelectedKeyId(k.id);
+                      testSoundById(sound.perKeySoundIds[k.id] || '');
+                    }}
+                    style={{ flex: `${k.width ?? 1} 1 0%` }}
+                    className={`h-9 rounded-lg text-xs font-semibold transition-all truncate px-1 ${
+                      active
+                        ? 'bg-teal-600 text-white ring-2 ring-teal-300'
+                        : hasCustom
+                        ? 'bg-amber-600/80 text-white'
+                        : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+                    }`}
+                  >
+                    {k.label || k.singlePress}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
+        {selectedSoundKey && (
+          <div className="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <div className="text-xs font-bold text-slate-900">
+              Key &ldquo;{selectedSoundKey.label}&rdquo;:
+            </div>
+            <select
+              value={sound.perKeySoundIds[selectedSoundKey.id] ?? ''}
+              onChange={(e) => {
+                assignSoundToKey(selectedSoundKey.id, e.target.value);
+                testSoundById(e.target.value);
+              }}
+              className="flex-1 min-w-[200px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold"
+            >
+              <option value="">Default ({sound.defaultProfile})</option>
+              {BUILTIN_SOUND_PROFILES.map((p) => (
+                <option key={p.id} value={p.id}>
+                  Preset: {p.label}
+                </option>
+              ))}
+              {state.customSounds.map((cs) => (
+                <option key={cs.id} value={cs.id}>
+                  Audio File: {cs.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => testSoundById(sound.perKeySoundIds[selectedSoundKey.id] || '')}
+              className="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"
+            >
+              <Play className="w-3.5 h-3.5" />
+              Test Key
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -241,14 +241,12 @@
 
 @keyframes talgol-buddy-float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  50% { transform: translateY(-2px); }
 }
 
 @keyframes talgol-buddy-walk {
-  0%, 100% { transform: translateX(-10px) translateY(0px); }
-  25% { transform: translateX(0px) translateY(-2.5px); }
-  50% { transform: translateX(10px) translateY(0px); }
-  75% { transform: translateX(0px) translateY(-2.5px); }
+  0%, 100% { transform: translateX(-4px) translateY(0px); }
+  50% { transform: translateX(4px) translateY(-1.5px); }
 }
 
 @keyframes talgol-buddy-jump {
@@ -256,6 +254,50 @@
   30% { transform: translateY(-10px) scale(1.12, 0.92); }
   65% { transform: translateY(-2px) scale(0.95, 1.06); }
   100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes talgol-buddy-fly {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate3d(10px, -11px, 0) rotate(9deg) scale(1.06); }
+  60% { transform: translate3d(-10px, -13px, 0) rotate(-8deg) scale(1.05); }
+  85% { transform: translate3d(3px, -5px, 0) rotate(3deg) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+}
+
+@keyframes talgol-buddy-somersault {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  28% { transform: translateY(-15px) rotate(130deg) scale(1.05); }
+  65% { transform: translateY(-10px) rotate(285deg) scale(1.02); }
+  86% { transform: translateY(2px) rotate(360deg) scale(1.1, 0.88); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+
+@keyframes talgol-buddy-curtain-drag {
+  0% { transform: translateX(0) rotate(0deg); }
+  28% { transform: translateX(-11px) rotate(-7deg); }
+  68% { transform: translateX(11px) rotate(6deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes talgol-curtain-sweep {
+  0% { transform: scaleX(0.15); opacity: 0; }
+  25% { transform: scaleX(1); opacity: 0.95; }
+  75% { transform: scaleX(0.85); opacity: 0.9; }
+  100% { transform: scaleX(0.05); opacity: 0; }
+}
+
+@keyframes talgol-buddy-ink-paint {
+  0% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-10px) translateY(-2px) rotate(-11deg); }
+  60% { transform: translateX(10px) translateY(-2px) rotate(11deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+@keyframes talgol-ink-stroke {
+  0% { transform: scaleX(0.1); opacity: 0; }
+  20% { transform: scaleX(1); opacity: 0.95; }
+  80% { transform: scaleX(1); opacity: 0.85; }
+  100% { transform: scaleX(1.06); opacity: 0; }
 }
 
 @keyframes talgol-buddy-roll {
@@ -344,15 +386,41 @@
 }
 
 .animate-talgol-buddy-float {
-  animation: talgol-buddy-float 2.2s ease-in-out infinite;
+  animation: talgol-buddy-float 3.4s ease-in-out infinite;
 }
 
 .animate-talgol-buddy-walk {
-  animation: talgol-buddy-walk 3.6s ease-in-out infinite;
+  animation: talgol-buddy-walk 3.8s ease-in-out infinite;
 }
 
 .animate-talgol-buddy-jump {
   animation: talgol-buddy-jump 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-talgol-buddy-fly {
+  animation: talgol-buddy-fly 720ms ease-in-out;
+}
+
+.animate-talgol-buddy-somersault {
+  animation: talgol-buddy-somersault 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-talgol-buddy-curtain-drag {
+  animation: talgol-buddy-curtain-drag 820ms ease-in-out;
+}
+
+.animate-talgol-curtain-sweep {
+  transform-origin: right center;
+  animation: talgol-curtain-sweep 860ms ease-in-out forwards;
+}
+
+.animate-talgol-buddy-ink-paint {
+  animation: talgol-buddy-ink-paint 760ms ease-in-out;
+}
+
+.animate-talgol-ink-stroke {
+  transform-origin: left center;
+  animation: talgol-ink-stroke 920ms ease-out forwards;
 }
 
 .animate-talgol-buddy-roll {
@@ -360,7 +428,7 @@
 }
 
 .animate-talgol-buddy-astro {
-  animation: talgol-buddy-astro-drift 4.2s ease-in-out infinite;
+  animation: talgol-buddy-astro-drift 4.6s ease-in-out infinite;
 }
 
 .animate-talgol-heart-rise {
@@ -1163,11 +1231,11 @@
 }
 
 .animate-talgol-buddy-fast-dance {
-  animation: talgol-buddy-fast-dance 420ms ease-in-out infinite;
+  animation: talgol-buddy-fast-dance 460ms ease-in-out 2;
 }
 
 .animate-talgol-buddy-tired {
-  animation: talgol-buddy-tired-sit 1.9s ease-in-out infinite;
+  animation: talgol-buddy-tired-sit 2.4s ease-in-out 2;
 }
 
 .animate-talgol-buddy-surprised {
