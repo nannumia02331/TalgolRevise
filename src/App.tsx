@@ -13,6 +13,7 @@ import {
   Settings,
   Smile,
   Sparkles,
+  Store,
   Volume2,
   Wand2,
 } from 'lucide-react';
@@ -29,6 +30,7 @@ import { PandoraTab } from './components/tabs/PandoraTab';
 import { SettingsTab } from './components/tabs/SettingsTab';
 import { SizeTab } from './components/tabs/SizeTab';
 import { SoundTab } from './components/tabs/SoundTab';
+import { TalGolThemeStoreTab } from './components/tabs/TalGolThemeStoreTab';
 import { ThemeEditorStudioTab } from './components/tabs/ThemeEditorStudioTab';
 import { ThemeTab } from './components/tabs/ThemeTab';
 import { INITIAL_TALGOL_STATE } from './data/defaultData';
@@ -75,6 +77,7 @@ export default function App() {
       'pandora',
       'desk_buddy',
       'pandora_animated',
+      'theme_store',
     ];
 
     const hydrateState = async () => {
@@ -235,6 +238,7 @@ export default function App() {
     { id: 'keyrules', label: 'Key Rules', icon: Combine },
     { id: 'theme', label: 'Theme', icon: Palette },
     { id: 'theme_studio', label: 'Theme Editor Studio', icon: Paintbrush },
+    { id: 'theme_store', label: 'TalGol themeStore', icon: Store },
     { id: 'size', label: 'Size', icon: Maximize2 },
     { id: 'effect', label: 'Effect', icon: Sparkles },
     { id: 'sound', label: 'Sound', icon: Volume2 },
@@ -437,6 +441,14 @@ export default function App() {
             )}
             {activeTab === 'pandora_animated' && (
               <PandoraAnimatedTab state={state} onUpdateState={setState} />
+            )}
+            {activeTab === 'theme_store' && (
+              <TalGolThemeStoreTab
+                state={state}
+                activePreviewLayoutId={activePreviewLayoutId}
+                onUpdateState={setState}
+                onNavigateTab={(tab) => setActiveTab(tab)}
+              />
             )}
           </div>
 

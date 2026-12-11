@@ -11,7 +11,8 @@ export type HomeTab =
   | 'backup'
   | 'pandora'
   | 'desk_buddy'
-  | 'pandora_animated';
+  | 'pandora_animated'
+  | 'theme_store';
 
 export type LayoutCategory =
   | 'custom'
@@ -186,6 +187,10 @@ export interface KeyboardKey {
   iconStyleId?: string;
   iconName?: string;
   iconData?: string;
+  iconScale?: KeyImageScaleType;
+  iconOffsetX?: number;
+  iconOffsetY?: number;
+  iconAlpha?: number;
   keyImageUrl?: string;
   keyImageScale?: KeyImageScaleType;
   designMode?: KeyDesignMode;

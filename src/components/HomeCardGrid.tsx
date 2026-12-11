@@ -11,6 +11,7 @@ import {
   Settings,
   Smile,
   Sparkles,
+  Store,
   Volume2,
   Wand2,
 } from 'lucide-react';
@@ -78,6 +79,15 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       icon: Paintbrush,
       accentBg: 'bg-teal-50',
       accentText: 'text-teal-700',
+    },
+    {
+      id: 'theme_store',
+      title: 'TalGol themeStore',
+      subtitle: '7 categories (Popular, Pandora Classic/Animated, Nature, 100 Animated, 3D, Colorful) with Full-Screen Preview & Test',
+      metric: '200+ Themes',
+      icon: Store,
+      accentBg: 'bg-violet-50',
+      accentText: 'text-violet-700',
     },
     {
       id: 'size',

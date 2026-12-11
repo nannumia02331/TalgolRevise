@@ -109,11 +109,33 @@ const GLASS_CARD =
 const GLASS_SUBCARD =
   'rounded-xl bg-white/65 backdrop-blur-md border border-sky-200/75 shadow-[0_3px_12px_rgba(15,23,42,0.04),inset_0_1px_1px_rgba(255,255,255,0.9)]';
 
-const STUDIO_INPUT_CLS =
-  'w-full min-h-[40px] rounded-2xl border-2 border-sky-300/80 bg-white/95 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-900 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-400/25 transition-colors';
+const STUDIO_INPUT_BASE =
+  'w-full min-h-[40px] rounded-2xl border-2 bg-white/95 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition-colors';
 
-const STUDIO_COMPACT_INPUT_CLS =
-  'w-full min-h-[36px] rounded-xl border-2 border-sky-300/80 bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-900 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-400/25 transition-colors';
+const STUDIO_COMPACT_BASE =
+  'w-full min-h-[36px] rounded-xl border-2 bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition-colors';
+
+const INPUT_BORDER_THEMES = {
+  sky: 'border-sky-400/85 focus:border-sky-600 focus:ring-sky-400/25',
+  emerald: 'border-emerald-400/85 focus:border-emerald-600 focus:ring-emerald-400/25',
+  violet: 'border-violet-400/85 focus:border-violet-600 focus:ring-violet-400/25',
+  amber: 'border-amber-400/85 focus:border-amber-600 focus:ring-amber-400/25',
+  rose: 'border-rose-400/85 focus:border-rose-600 focus:ring-rose-400/25',
+  indigo: 'border-indigo-400/85 focus:border-indigo-600 focus:ring-indigo-400/25',
+  cyan: 'border-cyan-400/85 focus:border-cyan-600 focus:ring-cyan-400/25',
+  fuchsia: 'border-fuchsia-400/85 focus:border-fuchsia-600 focus:ring-fuchsia-400/25',
+  teal: 'border-teal-400/85 focus:border-teal-600 focus:ring-teal-400/25',
+  orange: 'border-orange-400/85 focus:border-orange-600 focus:ring-orange-400/25',
+} as const;
+
+type InputBorderTone = keyof typeof INPUT_BORDER_THEMES;
+const studioInput = (tone: InputBorderTone = 'sky') =>
+  `${STUDIO_INPUT_BASE} ${INPUT_BORDER_THEMES[tone]}`;
+const studioCompact = (tone: InputBorderTone = 'sky') =>
+  `${STUDIO_COMPACT_BASE} ${INPUT_BORDER_THEMES[tone]}`;
+
+const STUDIO_INPUT_CLS = studioInput('sky');
+const STUDIO_COMPACT_INPUT_CLS = studioCompact('teal');
 
 const GLOSS_BTN_BLUE =
   'min-h-[40px] px-3.5 py-1.5 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_5px_14px_rgba(37,99,235,0.3),inset_0_1.5px_2px_rgba(255,255,255,0.65)] border border-blue-300/70 bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 hover:brightness-105 active:scale-[0.98] transition-all';
@@ -1118,7 +1140,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
             <select
               value={backupFolder}
               onChange={(e) => setBackupFolder(e.target.value)}
-              className={STUDIO_INPUT_CLS}
+              className={studioInput('sky')}
             >
               <option value="layout">TalGol/layout</option>
               <option value="layout/main">TalGol/layout/main</option>
@@ -1142,7 +1164,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               value={customFolderName}
               onChange={(e) => setCustomFolderName(e.target.value)}
               placeholder="e.g. my_themes"
-              className={STUDIO_INPUT_CLS}
+              className={studioInput('emerald')}
             />
           </label>
 
@@ -1155,7 +1177,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               value={backupFileName}
               onChange={(e) => setBackupFileName(e.target.value)}
               placeholder="talgol_layout_backup"
-              className={`${STUDIO_INPUT_CLS} font-mono-tabular`}
+              className={`${studioInput('violet')} font-mono-tabular`}
             />
           </label>
         </div>
@@ -1175,7 +1197,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                 const found = state.layouts.find((l) => l.id === e.target.value);
                 if (found) selectLayout(found);
               }}
-              className={`${STUDIO_INPUT_CLS} font-semibold`}
+              className={`${studioInput('indigo')} font-semibold`}
             >
               {state.layouts.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -1205,12 +1227,12 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Layout Name (যেমন: আমার বাংলা)"
-                className={STUDIO_INPUT_CLS}
+                className={studioInput('amber')}
               />
               <select
                 value={newLang}
                 onChange={(e) => setNewLang(e.target.value as 'bn' | 'en')}
-                className={STUDIO_INPUT_CLS}
+                className={studioInput('cyan')}
               >
                 <option value="bn">Language: Bangla (বাংলা)</option>
                 <option value="en">Language: English</option>
@@ -1218,7 +1240,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               <select
                 value={newCategoryId}
                 onChange={(e) => setNewCategoryId(e.target.value as StudioCategoryDef['id'])}
-                className={STUDIO_INPUT_CLS}
+                className={studioInput('fuchsia')}
               >
                 {STUDIO_LAYOUT_CATEGORIES.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -1246,7 +1268,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               type="text"
               value={editingLayout.name}
               onChange={(e) => mutateLayout((l) => ({ ...l, name: e.target.value }))}
-              className={`${STUDIO_INPUT_CLS} font-semibold`}
+              className={`${studioInput('rose')} font-semibold`}
             />
           </label>
 
@@ -1341,7 +1363,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                     }));
                   }
                 }}
-                className={`flex-1 ${STUDIO_INPUT_CLS}`}
+                className={`flex-1 ${studioInput('teal')}`}
               >
                 <optgroup label="Built-in Fonts">
                   {BUILT_IN_KEY_FONT_OPTIONS.map((f) => (
@@ -1450,7 +1472,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   }))
                 }
                 placeholder="যেমন: কখগঘ..."
-                className={STUDIO_COMPACT_INPUT_CLS}
+                className={studioCompact('orange')}
               />
             </label>
             <label className="block">
@@ -1471,7 +1493,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   }))
                 }
                 placeholder="যেমন: অআইঈ..."
-                className={STUDIO_COMPACT_INPUT_CLS}
+                className={studioCompact('violet')}
               />
             </label>
             <label className="block">
@@ -1492,7 +1514,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   }))
                 }
                 placeholder="যেমন: ািীুূৃেৈোৌ"
-                className={STUDIO_COMPACT_INPUT_CLS}
+                className={studioCompact('emerald')}
               />
             </label>
           </div>
@@ -1621,6 +1643,10 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               iconStyleId={key.iconStyleId}
                               iconName={key.iconName}
                               iconData={key.iconData}
+                              iconScale={key.iconScale}
+                              iconOffsetX={key.iconOffsetX}
+                              iconOffsetY={key.iconOffsetY}
+                              iconAlpha={key.iconAlpha}
                               className="w-4 h-4 shrink-0"
                             />
                           )}
@@ -2016,7 +2042,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             onChange={(e) =>
                               mutateSelectedKey((k) => ({ ...k, label: e.target.value }))
                             }
-                            className={`${STUDIO_INPUT_CLS} font-bold`}
+                            className={`${studioInput('cyan')} font-bold`}
                           />
                         </label>
                         <label className="block">
@@ -2030,7 +2056,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               mutateSelectedKey((k) => ({ ...k, shiftLabel: e.target.value }))
                             }
                             placeholder={selectedKey.shiftOutput || 'Shift label'}
-                            className={`${STUDIO_INPUT_CLS} font-bold`}
+                            className={`${studioInput('fuchsia')} font-bold`}
                           />
                         </label>
                       </div>
@@ -2088,7 +2114,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     : { ...k, singlePress: e.target.value }
                                 )
                               }
-                              className={STUDIO_INPUT_CLS}
+                              className={studioInput('emerald')}
                             />
                           </label>
                           <label className="block">
@@ -2109,7 +2135,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     : { ...k, doublePress: e.target.value }
                                 )
                               }
-                              className={STUDIO_INPUT_CLS}
+                              className={studioInput('violet')}
                             />
                           </label>
                           <label className="block">
@@ -2130,7 +2156,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     : { ...k, triplePress: e.target.value }
                                 )
                               }
-                              className={STUDIO_INPUT_CLS}
+                              className={studioInput('rose')}
                             />
                           </label>
                         </div>
@@ -2160,7 +2186,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 })
                               }
                               placeholder="যেমন: অ"
-                              className={STUDIO_COMPACT_INPUT_CLS}
+                              className={studioCompact('sky')}
                             />
                           </label>
                           <label className="block">
@@ -2174,7 +2200,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 updateActiveBehavior({ wordStartDouble: e.target.value })
                               }
                               placeholder="যেমন: আ"
-                              className={STUDIO_COMPACT_INPUT_CLS}
+                              className={studioCompact('indigo')}
                             />
                           </label>
                           <label className="block">
@@ -2188,7 +2214,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 updateActiveBehavior({ wordStartTriple: e.target.value })
                               }
                               placeholder="যেমন: অ্যা"
-                              className={STUDIO_COMPACT_INPUT_CLS}
+                              className={studioCompact('amber')}
                             />
                           </label>
                         </div>
@@ -2217,7 +2243,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   afterKarcinho: e.target.value,
                                 })
                               }
-                              className={STUDIO_COMPACT_INPUT_CLS}
+                              className={studioCompact('teal')}
                             />
                           </label>
                           <label className="block">
@@ -2230,7 +2256,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               onChange={(e) =>
                                 updateActiveBehavior({ afterKarcinhoDouble: e.target.value })
                               }
-                              className={STUDIO_COMPACT_INPUT_CLS}
+                              className={studioCompact('fuchsia')}
                             />
                           </label>
                           <label className="block">
@@ -2243,7 +2269,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               onChange={(e) =>
                                 updateActiveBehavior({ afterKarcinhoTriple: e.target.value })
                               }
-                              className={STUDIO_COMPACT_INPUT_CLS}
+                              className={studioCompact('orange')}
                             />
                           </label>
                         </div>
@@ -2631,7 +2657,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           <select
                             value={resolvedFuncId}
                             onChange={(e) => handleSelectFunctionPreset(e.target.value)}
-                            className={`${STUDIO_INPUT_CLS} font-bold`}
+                            className={`${studioInput('indigo')} font-bold`}
                           >
                             <option value="">— Select Function Key Option (1–41) —</option>
                             {(['Core', 'Editing', 'Navigation', 'Tools', 'Window'] as const).map(
@@ -2670,7 +2696,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   mutateSelectedKey((k) => ({ ...k, label: e.target.value }))
                                 }
                                 placeholder="আইকন শুধু রাখতে চাইলে খালি রাখুন"
-                                className={`${STUDIO_INPUT_CLS} font-bold`}
+                                className={`${studioInput('emerald')} font-bold`}
                               />
                             </label>
                           </div>
@@ -2832,6 +2858,202 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     );
                                   })}
                             </div>
+
+                            {/* Key Icon Scale, Position (Left/Right/Up/Down) & Alpha Controls */}
+                            <div className="rounded-xl bg-white/80 border border-violet-200/80 p-2.5 space-y-2.5">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs font-extrabold text-slate-900">
+                                  Key Icon Scale, Position &amp; Alpha (আইকন স্কেল, অবস্থান ও স্বচ্ছতা)
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    mutateSelectedKey((k) => ({
+                                      ...k,
+                                      iconScale: 'fit_center',
+                                      iconOffsetX: 0,
+                                      iconOffsetY: 0,
+                                      iconAlpha: 1,
+                                    }))
+                                  }
+                                  className="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold inline-flex items-center gap-1"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  Reset Icon Transform
+                                </button>
+                              </div>
+
+                              {/* 7 Scale Type Options */}
+                              <div className="space-y-1">
+                                <span className="text-[11px] font-bold text-slate-700 block">
+                                  Key Icon Scale Option:
+                                </span>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                                  {SCALE_OPTIONS.map((opt) => {
+                                    const active =
+                                      (selectedKey.iconScale || 'fit_center') === opt.id;
+                                    return (
+                                      <button
+                                        key={opt.id}
+                                        type="button"
+                                        onClick={() =>
+                                          mutateSelectedKey((k) => ({
+                                            ...k,
+                                            iconScale: opt.id,
+                                          }))
+                                        }
+                                        className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-all ${
+                                          active
+                                            ? 'border-violet-600 bg-violet-600 text-white shadow-sm'
+                                            : 'border-violet-200/80 bg-white text-slate-800 hover:bg-violet-50'
+                                        }`}
+                                      >
+                                        {opt.label}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+
+                              {/* Icon Position (Left / Right / Up / Down) + Sliders */}
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                                <div className="space-y-1.5">
+                                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                                    <span>Icon Position (ডানে-বামে / উপরে-নিচে)</span>
+                                    <span className="font-mono-tabular text-violet-700">
+                                      X:{selectedKey.iconOffsetX ?? 0}px · Y:{selectedKey.iconOffsetY ?? 0}px
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        mutateSelectedKey((k) => ({
+                                          ...k,
+                                          iconOffsetX: Math.max(-24, (k.iconOffsetX ?? 0) - 2),
+                                        }))
+                                      }
+                                      className="min-h-[34px] px-2.5 py-1 rounded-xl border border-sky-300 bg-sky-50 text-sky-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-sky-100"
+                                      title="Move Icon Left"
+                                    >
+                                      <ArrowLeft className="w-3.5 h-3.5" />
+                                      বামে
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        mutateSelectedKey((k) => ({
+                                          ...k,
+                                          iconOffsetX: Math.min(24, (k.iconOffsetX ?? 0) + 2),
+                                        }))
+                                      }
+                                      className="min-h-[34px] px-2.5 py-1 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-emerald-100"
+                                      title="Move Icon Right"
+                                    >
+                                      ডানে
+                                      <ArrowRight className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        mutateSelectedKey((k) => ({
+                                          ...k,
+                                          iconOffsetY: Math.max(-24, (k.iconOffsetY ?? 0) - 2),
+                                        }))
+                                      }
+                                      className="min-h-[34px] px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-amber-100"
+                                      title="Move Icon Up"
+                                    >
+                                      <ArrowUp className="w-3.5 h-3.5" />
+                                      উপরে
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        mutateSelectedKey((k) => ({
+                                          ...k,
+                                          iconOffsetY: Math.min(24, (k.iconOffsetY ?? 0) + 2),
+                                        }))
+                                      }
+                                      className="min-h-[34px] px-2.5 py-1 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-rose-100"
+                                      title="Move Icon Down"
+                                    >
+                                      <ArrowDown className="w-3.5 h-3.5" />
+                                      নিচে
+                                    </button>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-2 pt-0.5">
+                                    <label className="block">
+                                      <span className="text-[10px] font-semibold text-slate-600 block">
+                                        Horizontal X ({selectedKey.iconOffsetX ?? 0}px)
+                                      </span>
+                                      <input
+                                        type="range"
+                                        min={-24}
+                                        max={24}
+                                        step={1}
+                                        value={selectedKey.iconOffsetX ?? 0}
+                                        onChange={(e) =>
+                                          mutateSelectedKey((k) => ({
+                                            ...k,
+                                            iconOffsetX: Number(e.target.value),
+                                          }))
+                                        }
+                                        className="w-full accent-sky-600"
+                                      />
+                                    </label>
+                                    <label className="block">
+                                      <span className="text-[10px] font-semibold text-slate-600 block">
+                                        Vertical Y ({selectedKey.iconOffsetY ?? 0}px)
+                                      </span>
+                                      <input
+                                        type="range"
+                                        min={-24}
+                                        max={24}
+                                        step={1}
+                                        value={selectedKey.iconOffsetY ?? 0}
+                                        onChange={(e) =>
+                                          mutateSelectedKey((k) => ({
+                                            ...k,
+                                            iconOffsetY: Number(e.target.value),
+                                          }))
+                                        }
+                                        className="w-full accent-amber-600"
+                                      />
+                                    </label>
+                                  </div>
+                                </div>
+
+                                {/* Key Icon Alpha Control Slider */}
+                                <div className="rounded-xl bg-fuchsia-50/60 border border-fuchsia-200/80 p-2 space-y-1.5">
+                                  <div className="flex items-center justify-between text-[11px] font-bold text-slate-800">
+                                    <span>Key Icon Alpha (স্বচ্ছতা)</span>
+                                    <span className="font-mono-tabular text-fuchsia-700">
+                                      {Math.round((selectedKey.iconAlpha ?? 1) * 100)}%
+                                    </span>
+                                  </div>
+                                  <input
+                                    type="range"
+                                    min={0.1}
+                                    max={1}
+                                    step={0.05}
+                                    value={selectedKey.iconAlpha ?? 1}
+                                    onChange={(e) =>
+                                      mutateSelectedKey((k) => ({
+                                        ...k,
+                                        iconAlpha: Number(e.target.value),
+                                      }))
+                                    }
+                                    className="w-full accent-fuchsia-600"
+                                  />
+                                  <div className="flex items-center justify-between text-[10px] text-slate-500">
+                                    <span>10% (হালকা)</span>
+                                    <span>50%</span>
+                                    <span>100% (সম্পূর্ণ)</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
                           </div>
 
                           {/* Sub-option 3: Key Image */}
@@ -2872,7 +3094,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     keyImageScale: e.target.value as KeyImageScaleType,
                                   }))
                                 }
-                                className={`${STUDIO_COMPACT_INPUT_CLS} font-semibold`}
+                                className={`${studioCompact('emerald')} font-semibold`}
                               >
                                 {SCALE_OPTIONS.map((opt) => (
                                   <option key={opt.id} value={opt.id}>
@@ -2984,7 +3206,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   ? DEFAULT_KEY_XML_TEMPLATE
                                   : DEFAULT_KEY_CSS_TEMPLATE
                               }
-                              className="w-full rounded-2xl border-2 border-sky-400/70 bg-slate-950 text-sky-100 p-2.5 text-xs font-mono leading-relaxed focus:outline-none focus:border-cyan-400"
+                              className="w-full rounded-2xl border-2 border-indigo-400/80 bg-slate-950 text-sky-100 p-2.5 text-xs font-mono leading-relaxed focus:outline-none focus:border-fuchsia-400"
                             />
                           </div>
 
@@ -3002,7 +3224,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     longPressAction: e.target.value as LongPressAction,
                                   }))
                                 }
-                                className={`${STUDIO_INPUT_CLS} font-bold`}
+                                className={`${studioInput('amber')} font-bold`}
                               >
                                 {LONG_PRESS_ACTIONS.map((a) => (
                                   <option key={a} value={a}>

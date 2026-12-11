@@ -82,11 +82,33 @@ const GLASS_CARD =
 const GLASS_SUBCARD =
   'rounded-xl bg-white/70 backdrop-blur-md border border-teal-200/75 shadow-[0_3px_12px_rgba(15,23,42,0.04),inset_0_1px_1px_rgba(255,255,255,0.9)]';
 
-const STUDIO_INPUT_CLS =
-  'w-full min-h-[40px] rounded-2xl border-2 border-teal-300/80 bg-white/95 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-900 shadow-sm focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-400/25 transition-colors';
+const STUDIO_INPUT_BASE =
+  'w-full min-h-[40px] rounded-2xl border-2 bg-white/95 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition-colors';
 
-const STUDIO_COMPACT_INPUT_CLS =
-  'w-full min-h-[36px] rounded-xl border-2 border-teal-300/80 bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-900 shadow-sm focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-400/25 transition-colors';
+const STUDIO_COMPACT_BASE =
+  'w-full min-h-[36px] rounded-xl border-2 bg-white/95 px-2.5 py-1 text-xs font-medium text-slate-900 shadow-sm focus:outline-none focus:ring-2 transition-colors';
+
+const THEME_BORDER_TONES = {
+  teal: 'border-teal-400/85 focus:border-teal-600 focus:ring-teal-400/25',
+  sky: 'border-sky-400/85 focus:border-sky-600 focus:ring-sky-400/25',
+  violet: 'border-violet-400/85 focus:border-violet-600 focus:ring-violet-400/25',
+  amber: 'border-amber-400/85 focus:border-amber-600 focus:ring-amber-400/25',
+  rose: 'border-rose-400/85 focus:border-rose-600 focus:ring-rose-400/25',
+  emerald: 'border-emerald-400/85 focus:border-emerald-600 focus:ring-emerald-400/25',
+  indigo: 'border-indigo-400/85 focus:border-indigo-600 focus:ring-indigo-400/25',
+  fuchsia: 'border-fuchsia-400/85 focus:border-fuchsia-600 focus:ring-fuchsia-400/25',
+  cyan: 'border-cyan-400/85 focus:border-cyan-600 focus:ring-cyan-400/25',
+  orange: 'border-orange-400/85 focus:border-orange-600 focus:ring-orange-400/25',
+} as const;
+
+type ThemeBorderTone = keyof typeof THEME_BORDER_TONES;
+const themeInput = (tone: ThemeBorderTone = 'teal') =>
+  `${STUDIO_INPUT_BASE} ${THEME_BORDER_TONES[tone]}`;
+const themeCompact = (tone: ThemeBorderTone = 'teal') =>
+  `${STUDIO_COMPACT_BASE} ${THEME_BORDER_TONES[tone]}`;
+
+const STUDIO_INPUT_CLS = themeInput('teal');
+const STUDIO_COMPACT_INPUT_CLS = themeCompact('indigo');
 
 const GLOSS_BTN_BLUE =
   'min-h-[40px] px-3.5 py-1.5 rounded-2xl text-white font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-[0_5px_14px_rgba(37,99,235,0.28),inset_0_1.5px_2px_rgba(255,255,255,0.65)] border border-blue-300/70 bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 hover:brightness-105 active:scale-[0.98] transition-all';
@@ -846,7 +868,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
             <select
               value={backupFolder}
               onChange={(e) => setBackupFolder(e.target.value)}
-              className={STUDIO_INPUT_CLS}
+              className={themeInput('sky')}
             >
               <option value="theme">TalGol/theme</option>
               <option value="theme/custom">TalGol/theme/custom</option>
@@ -863,7 +885,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
               value={customFolderName}
               onChange={(e) => setCustomFolderName(e.target.value)}
               placeholder="e.g. aurora_pack"
-              className={STUDIO_INPUT_CLS}
+              className={themeInput('violet')}
             />
           </label>
 
@@ -876,7 +898,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
               value={backupFileName}
               onChange={(e) => setBackupFileName(e.target.value)}
               placeholder="talgol_theme"
-              className={`${STUDIO_INPUT_CLS} font-mono-tabular`}
+              className={`${themeInput('amber')} font-mono-tabular`}
             />
           </label>
         </div>
@@ -897,7 +919,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     setSelectedLayoutKey(id);
                   }
                 }}
-                className={`${STUDIO_INPUT_CLS} font-semibold`}
+                className={`${themeInput('emerald')} font-semibold`}
               >
                 {state.layouts.map((lay) => (
                   <option key={lay.id} value={lay.id}>
@@ -967,7 +989,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     }
                   }}
                   placeholder="Theme Name"
-                  className={`${STUDIO_INPUT_CLS} flex-1 min-w-[180px] font-bold`}
+                  className={`${themeInput('fuchsia')} flex-1 min-w-[180px] font-bold`}
                 />
               </div>
             </div>
@@ -1081,7 +1103,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                 type="color"
                 value={toHexForColorInput(activeBgConfig.solidColor, '#0F172A')}
                 onChange={(e) => updateActiveBgConfig({ solidColor: e.target.value })}
-                className="w-full h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer bg-white"
+                className="w-full h-9 rounded-xl border-2 border-rose-400/80 cursor-pointer bg-white"
               />
             </label>
             <label>
@@ -1092,7 +1114,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                 type="color"
                 value={toHexForColorInput(activeBgConfig.gradientFrom, '#0F172A')}
                 onChange={(e) => updateActiveBgConfig({ gradientFrom: e.target.value })}
-                className="w-full h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer bg-white"
+                className="w-full h-9 rounded-xl border-2 border-indigo-400/80 cursor-pointer bg-white"
               />
             </label>
             <label>
@@ -1103,7 +1125,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                 type="color"
                 value={toHexForColorInput(activeBgConfig.gradientTo, '#1E293B')}
                 onChange={(e) => updateActiveBgConfig({ gradientTo: e.target.value })}
-                className="w-full h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer bg-white"
+                className="w-full h-9 rounded-xl border-2 border-amber-400/80 cursor-pointer bg-white"
               />
             </label>
 
@@ -1116,7 +1138,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                 onChange={(e) =>
                   updateActiveBgConfig({ backdropPattern: e.target.value as BackdropPatternType })
                 }
-                className={STUDIO_COMPACT_INPUT_CLS}
+                className={themeCompact('cyan')}
               >
                 <option value="none">None (Clean Color / Gradient)</option>
                 <option value="snowflakes">Falling Snowflakes</option>
@@ -1144,7 +1166,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                   onChange={(e) =>
                     updateActiveBgConfig({ livePreset: e.target.value as LiveWallpaperPreset })
                   }
-                  className={STUDIO_COMPACT_INPUT_CLS}
+                  className={themeCompact('violet')}
                 >
                   <option value="aurora_waves">Aurora Waves</option>
                   <option value="floating_bokeh">Floating Bokeh</option>
@@ -1450,13 +1472,13 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     type="color"
                     value={toHexForColorInput(resolvedTargetKeyStyle.backgroundColor, '#1E293B')}
                     onChange={(e) => updateTargetKeyStyle({ backgroundColor: e.target.value })}
-                    className="w-10 h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer shrink-0 bg-white"
+                    className="w-10 h-9 rounded-xl border-2 border-sky-400/85 cursor-pointer shrink-0 bg-white"
                   />
                   <input
                     type="text"
                     value={resolvedTargetKeyStyle.backgroundColor}
                     onChange={(e) => updateTargetKeyStyle({ backgroundColor: e.target.value })}
-                    className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                    className={`${themeCompact('sky')} font-mono-tabular`}
                   />
                 </div>
               </div>
@@ -1469,13 +1491,13 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     type="color"
                     value={toHexForColorInput(resolvedTargetKeyStyle.textColor, '#FFFFFF')}
                     onChange={(e) => updateTargetKeyStyle({ textColor: e.target.value })}
-                    className="w-10 h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer shrink-0 bg-white"
+                    className="w-10 h-9 rounded-xl border-2 border-emerald-400/85 cursor-pointer shrink-0 bg-white"
                   />
                   <input
                     type="text"
                     value={resolvedTargetKeyStyle.textColor}
                     onChange={(e) => updateTargetKeyStyle({ textColor: e.target.value })}
-                    className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                    className={`${themeCompact('emerald')} font-mono-tabular`}
                   />
                 </div>
               </div>
@@ -1488,13 +1510,13 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     type="color"
                     value={toHexForColorInput(resolvedTargetKeyStyle.shadowColor, '#020617')}
                     onChange={(e) => updateTargetKeyStyle({ shadowColor: e.target.value })}
-                    className="w-10 h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer shrink-0 bg-white"
+                    className="w-10 h-9 rounded-xl border-2 border-violet-400/85 cursor-pointer shrink-0 bg-white"
                   />
                   <input
                     type="text"
                     value={resolvedTargetKeyStyle.shadowColor}
                     onChange={(e) => updateTargetKeyStyle({ shadowColor: e.target.value })}
-                    className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                    className={`${themeCompact('violet')} font-mono-tabular`}
                   />
                 </div>
               </div>
@@ -1507,13 +1529,13 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     type="color"
                     value={toHexForColorInput(resolvedTargetKeyStyle.textShadowColor, '#000000')}
                     onChange={(e) => updateTargetKeyStyle({ textShadowColor: e.target.value })}
-                    className="w-10 h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer shrink-0 bg-white"
+                    className="w-10 h-9 rounded-xl border-2 border-rose-400/85 cursor-pointer shrink-0 bg-white"
                   />
                   <input
                     type="text"
                     value={resolvedTargetKeyStyle.textShadowColor}
                     onChange={(e) => updateTargetKeyStyle({ textShadowColor: e.target.value })}
-                    className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                    className={`${themeCompact('rose')} font-mono-tabular`}
                   />
                 </div>
               </div>
@@ -1799,7 +1821,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     heightOverride: e.target.value ? Number(e.target.value) : undefined,
                   })
                 }
-                className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                className={`${themeCompact('amber')} font-mono-tabular`}
               />
             </label>
             <label>
@@ -1817,7 +1839,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     widthOverride: e.target.value ? Number(e.target.value) : undefined,
                   })
                 }
-                className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                className={`${themeCompact('cyan')} font-mono-tabular`}
               />
             </label>
             <label>
@@ -1835,7 +1857,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     verticalGapOverride: e.target.value !== '' ? Number(e.target.value) : undefined,
                   })
                 }
-                className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                className={`${themeCompact('fuchsia')} font-mono-tabular`}
               />
             </label>
             <label>
@@ -1853,7 +1875,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     horizontalGapOverride: e.target.value !== '' ? Number(e.target.value) : undefined,
                   })
                 }
-                className={`${STUDIO_COMPACT_INPUT_CLS} font-mono-tabular`}
+                className={`${themeCompact('orange')} font-mono-tabular`}
               />
             </label>
           </div>
@@ -2120,7 +2142,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
               value={resolvedTargetKeyStyle.customCss}
               onChange={(e) => updateTargetKeyStyle({ customCss: e.target.value })}
               placeholder="border: 1px solid rgba(255,255,255,0.25); letter-spacing: 0.04em;"
-              className="w-full rounded-2xl border-2 border-teal-300/80 bg-white/95 px-3 py-1.5 text-xs font-mono-tabular text-slate-900 focus:outline-none focus:border-teal-600"
+              className="w-full rounded-2xl border-2 border-violet-400/85 bg-white/95 px-3 py-1.5 text-xs font-mono-tabular text-slate-900 focus:outline-none focus:border-violet-600 focus:ring-2 focus:ring-violet-400/25"
             />
           </label>
         </div>
@@ -2142,7 +2164,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     suggestionBar: { ...t.suggestionBar, backgroundColor: e.target.value },
                   }))
                 }
-                className="w-full h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer bg-white"
+                className="w-full h-9 rounded-xl border-2 border-cyan-400/85 cursor-pointer bg-white"
               />
             </label>
             <label>
@@ -2158,7 +2180,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     suggestionBar: { ...t.suggestionBar, textColor: e.target.value },
                   }))
                 }
-                className="w-full h-9 rounded-xl border-2 border-teal-300/70 cursor-pointer bg-white"
+                className="w-full h-9 rounded-xl border-2 border-rose-400/85 cursor-pointer bg-white"
               />
             </label>
             <label>
@@ -2176,7 +2198,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     },
                   }))
                 }
-                className={STUDIO_COMPACT_INPUT_CLS}
+                className={themeCompact('amber')}
               >
                 <option value="none">None</option>
                 <option value="shimmer">Shimmer</option>
@@ -2200,7 +2222,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                     },
                   }))
                 }
-                className={STUDIO_COMPACT_INPUT_CLS}
+                className={themeCompact('emerald')}
               >
                 <option value="minimal">Minimal Line</option>
                 <option value="duotone">Duotone</option>
@@ -2279,7 +2301,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
               value={playStorePackageInput}
               onChange={(e) => setPlayStorePackageInput(e.target.value)}
               placeholder="Enter Play Store theme package ID (e.g. com.emoji.keyboard.theme.neon)"
-              className={`${STUDIO_INPUT_CLS} flex-1 min-w-[200px] font-mono-tabular`}
+              className={`${themeInput('indigo')} flex-1 min-w-[200px] font-mono-tabular`}
             />
             <button
               type="button"

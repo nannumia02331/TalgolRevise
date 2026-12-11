@@ -35,7 +35,8 @@ import {
   Undo2,
   Zap,
 } from 'lucide-react';
-import { KeyIconFormat } from '../types/keyboard';
+import { KeyIconFormat, KeyImageScaleType } from '../types/keyboard';
+import { getKeyImageObjectStyle } from '../utils/keyImageScale';
 
 export interface CuratedKeyIconOption {
   id: string;
@@ -601,7 +602,31 @@ interface KeyIconRendererProps {
   iconStyleId?: string;
   iconName?: string;
   iconData?: string;
+  iconScale?: KeyImageScaleType;
+  iconOffsetX?: number;
+  iconOffsetY?: number;
+  iconAlpha?: number;
   className?: string;
+}
+
+function getScaleWrapperStyle(iconScale?: KeyImageScaleType): React.CSSProperties {
+  switch (iconScale) {
+    case 'fit_xy':
+      return { transform: 'scale(1.24, 0.92)' };
+    case 'center_crop':
+      return { transform: 'scale(1.22)' };
+    case 'center_inside':
+      return { transform: 'scale(0.8)' };
+    case 'fit_start':
+      return { transform: 'translate(-2px, -2px) scale(0.92)' };
+    case 'fit_end':
+      return { transform: 'translate(2px, 2px) scale(0.92)' };
+    case 'center':
+      return { transform: 'scale(1)' };
+    case 'fit_center':
+    default:
+      return {};
+  }
 }
 
 export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
@@ -609,26 +634,58 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
   iconStyleId,
   iconName,
   iconData,
+  iconScale = 'fit_center',
+  iconOffsetX = 0,
+  iconOffsetY = 0,
+  iconAlpha = 1,
   className = 'w-4 h-4',
 }) => {
   if (!iconName && !iconData && !iconStyleId) return null;
 
-  if ((iconFormat === 'png' || iconFormat === 'webp') && iconData) {
+  const clampedAlpha = Math.max(0.05, Math.min(1, iconAlpha ?? 1));
+  const scaleWrap = getScaleWrapperStyle(iconScale);
+  const offsetTransform =
+    iconOffsetX || iconOffsetY
+      ? `translate(${iconOffsetX}px, ${iconOffsetY}px)`
+      : undefined;
+  const combinedTransform = [offsetTransform, scaleWrap.transform]
+    .filter(Boolean)
+    .join(' ') || undefined;
+
+  const wrapWithPositionAndAlpha = (node: React.ReactNode, skipScale = false) => {
+    const transform = skipScale ? offsetTransform : combinedTransform;
+    if (!transform && clampedAlpha === 1) return node;
     return (
+      <span
+        className="inline-flex items-center justify-center shrink-0 pointer-events-none select-none transition-transform"
+        style={{
+          opacity: clampedAlpha,
+          transform,
+        }}
+      >
+        {node}
+      </span>
+    );
+  };
+
+  if ((iconFormat === 'png' || iconFormat === 'webp') && iconData) {
+    return wrapWithPositionAndAlpha(
       <img
         src={iconData}
         alt={iconName || 'key icon'}
-        className={`${className} object-contain pointer-events-none select-none`}
-      />
+        className={`${className} pointer-events-none select-none`}
+        style={getKeyImageObjectStyle(iconScale)}
+      />,
+      true
     );
   }
 
   if (iconFormat === 'lottie_json' && iconData) {
-    return renderLottieJsonPreview(iconData, className);
+    return wrapWithPositionAndAlpha(renderLottieJsonPreview(iconData, className));
   }
 
   if ((iconFormat === 'svg' || iconFormat === 'animated_svg') && iconData && iconData.trim().startsWith('<svg')) {
-    return (
+    return wrapWithPositionAndAlpha(
       <span
         className={`inline-flex items-center justify-center ${
           iconFormat === 'animated_svg' ? 'animate-pulse' : ''
@@ -641,14 +698,16 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
   }
 
   if ((iconFormat === 'svg' || iconFormat === 'animated_svg') && iconData && iconData.startsWith('data:image')) {
-    return (
+    return wrapWithPositionAndAlpha(
       <img
         src={iconData}
         alt={iconName || 'key icon'}
-        className={`${className} object-contain pointer-events-none select-none ${
+        className={`${className} pointer-events-none select-none ${
           iconFormat === 'animated_svg' ? 'animate-bounce' : ''
         }`}
-      />
+        style={getKeyImageObjectStyle(iconScale)}
+      />,
+      true
     );
   }
 
@@ -664,7 +723,7 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
   );
 
   if (styledSvgPreset && styledSvgPreset.id !== 'svg_minimal') {
-    return (
+    return wrapWithPositionAndAlpha(
       <span
         className={`inline-flex items-center justify-center rounded-lg p-1 shadow-sm ${
           styledSvgPreset.effect || ''
@@ -680,5 +739,5 @@ export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
     );
   }
 
-  return innerIcon;
+  return wrapWithPositionAndAlpha(innerIcon);
 };

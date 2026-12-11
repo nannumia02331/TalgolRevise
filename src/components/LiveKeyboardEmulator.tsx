@@ -5751,6 +5751,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                   iconStyleId={key.iconStyleId}
                                   iconName={key.iconName}
                                   iconData={key.iconData}
+                                  iconScale={key.iconScale}
+                                  iconOffsetX={key.iconOffsetX}
+                                  iconOffsetY={key.iconOffsetY}
+                                  iconAlpha={key.iconAlpha}
                                   className="w-4 h-4 shrink-0"
                                 />
                               )}
