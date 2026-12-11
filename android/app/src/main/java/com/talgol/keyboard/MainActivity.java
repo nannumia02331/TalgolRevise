@@ -223,7 +223,20 @@ public class MainActivity extends Activity {
     private void ensureTalGolFolders() {
         try {
             File base = new File(Environment.getExternalStorageDirectory(), "TalGol");
-            String[] subs = new String[]{"theme", "layout", "sitting"};
+            String[] subs = new String[]{
+                    "theme",
+                    "layout",
+                    "layout/main",
+                    "layout/custom",
+                    "layout/edit",
+                    "layout/numpad",
+                    "layout/numpad_bengali",
+                    "layout/symbol_1",
+                    "layout/symbol_2",
+                    "layout/calculator",
+                    "layout/layout_switcher",
+                    "sitting"
+            };
             for (String sub : subs) {
                 File dir = new File(base, sub);
                 if (!dir.exists()) {
@@ -235,15 +248,34 @@ public class MainActivity extends Activity {
     }
 
     private String sanitizeFolder(String folderType) {
-        if ("theme".equalsIgnoreCase(folderType)) return "theme";
-        if ("layout".equalsIgnoreCase(folderType)) return "layout";
-        if ("sitting".equalsIgnoreCase(folderType) || "settings".equalsIgnoreCase(folderType)) return "sitting";
-        return "sitting";
+        if (folderType == null || folderType.trim().isEmpty()) {
+            return "sitting";
+        }
+        String raw = folderType.trim().replace('\\', '/');
+        if (raw.toLowerCase().startsWith("talgol/")) {
+            raw = raw.substring("talgol/".length());
+        } else if (raw.equalsIgnoreCase("talgol")) {
+            return "layout";
+        }
+        String[] parts = raw.split("/");
+        StringBuilder sb = new StringBuilder();
+        for (String part : parts) {
+            String clean = part.replaceAll("[^a-zA-Z0-9_\\- ]+", "").trim().replaceAll("\\s+", "_");
+            if (clean.isEmpty() || ".".equals(clean) || "..".equals(clean)) {
+                continue;
+            }
+            if (sb.length() > 0) sb.append("/");
+            sb.append(clean);
+        }
+        String result = sb.toString();
+        if (result.isEmpty()) return "sitting";
+        if ("settings".equalsIgnoreCase(result)) return "sitting";
+        return result;
     }
 
     private String sanitizeFileName(String fileName, String folder) {
         String base = fileName == null ? "" : fileName.replaceAll("[\\\\/:*?\"<>|\\s]+", "_").replaceAll("^_+|_+$", "");
-        if (base.isEmpty()) base = "talgol_" + folder;
+        if (base.isEmpty()) base = "talgol_" + folder.replace('/', '_');
         if (!base.toLowerCase().endsWith(".json")) base = base + ".json";
         return base;
     }

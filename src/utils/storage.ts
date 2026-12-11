@@ -178,6 +178,8 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         partial.size?.borderKeyGapTopPx ?? INITIAL_TALGOL_STATE.size.borderKeyGapTopPx,
       borderKeyGapBottomPx:
         partial.size?.borderKeyGapBottomPx ?? INITIAL_TALGOL_STATE.size.borderKeyGapBottomPx,
+      topRowSuggestionGapPx:
+        partial.size?.topRowSuggestionGapPx ?? INITIAL_TALGOL_STATE.size.topRowSuggestionGapPx,
     },
     effect: {
       ...INITIAL_TALGOL_STATE.effect,

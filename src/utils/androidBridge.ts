@@ -1,6 +1,6 @@
 import { TalGolState } from '../types/keyboard';
 
-export type BackupFolderType = 'theme' | 'layout' | 'sitting' | 'settings';
+export type BackupFolderType = string;
 
 export interface TalGolNativeBridge {
   openInputMethodSettings?: () => void;

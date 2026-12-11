@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { KeyboardKey, KeyboardLayout, TalGolState } from '../../types/keyboard';
+import { PaddingSettingsSection } from './PaddingSettingsSection';
 
 interface SizeTabProps {
   state: TalGolState;
@@ -229,14 +230,6 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             onChange={updateAllLayoutRowsHeight}
           />
           <SliderWithInput
-            label="Key Width Scale"
-            unit="%"
-            value={state.size.keyWidthScale}
-            min={70}
-            max={140}
-            onChange={(v) => updateSize({ keyWidthScale: v })}
-          />
-          <SliderWithInput
             label="Font Size"
             unit="px"
             value={state.size.fontSizePx}
@@ -281,13 +274,42 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             step={10}
             onChange={(v) => updateSize({ doubleTripleTapWindowMs: v })}
           />
+          <SliderWithInput
+            label="Long Press Timeframe"
+            unit="ms"
+            value={state.ruleSettings.longPressDelayMs}
+            min={180}
+            max={1200}
+            step={10}
+            onChange={(v) =>
+              onUpdateState((prev) => ({
+                ...prev,
+                ruleSettings: {
+                  ...prev.ruleSettings,
+                  longPressDelayMs: Math.max(180, Math.min(1200, Number.isFinite(v) ? v : 460)),
+                },
+              }))
+            }
+          />
         </div>
       </div>
 
-      {/* Keyboard Bottom, Left, Right Margin */}
+      {/* Keyboard Bottom, Left, Right Margin & Top Row / Suggestion Bar Gap */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-slate-900">Keyboard Margins</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <SliderWithInput
+            label="Top Row & Suggestion Bar Gap"
+            unit="px"
+            value={state.size.topRowSuggestionGapPx ?? 0}
+            min={0}
+            max={36}
+            onChange={(v) =>
+              updateSize({
+                topRowSuggestionGapPx: Math.max(0, Math.min(36, Number.isFinite(v) ? v : 0)),
+              })
+            }
+          />
           <SliderWithInput
             label="Bottom Margin"
             unit="px"
@@ -402,9 +424,61 @@ export const SizeTab: React.FC<SizeTabProps> = ({
                 updateKeyDimensions(selectedKey.id, { widthPx: v > 0 ? v : undefined })
               }
             />
+            <SliderWithInput
+              label={`"${selectedKey.label}" Key Left Gap`}
+              unit="px"
+              value={selectedKey.marginLeft ?? 0}
+              min={0}
+              max={32}
+              onChange={(v) =>
+                updateKeyDimensions(selectedKey.id, {
+                  marginLeft: Math.max(0, Math.min(32, Number.isFinite(v) ? v : 0)),
+                })
+              }
+            />
+            <SliderWithInput
+              label={`"${selectedKey.label}" Key Right Gap`}
+              unit="px"
+              value={selectedKey.marginRight ?? 0}
+              min={0}
+              max={32}
+              onChange={(v) =>
+                updateKeyDimensions(selectedKey.id, {
+                  marginRight: Math.max(0, Math.min(32, Number.isFinite(v) ? v : 0)),
+                })
+              }
+            />
+            <SliderWithInput
+              label={`"${selectedKey.label}" Font Size`}
+              unit="px"
+              value={selectedKey.fontSizePx ?? state.size.fontSizePx}
+              min={9}
+              max={36}
+              onChange={(v) =>
+                updateKeyDimensions(selectedKey.id, {
+                  fontSizePx: Math.max(9, Math.min(36, Number.isFinite(v) ? v : state.size.fontSizePx)),
+                })
+              }
+            />
+            <SliderWithInput
+              label={`"${selectedKey.label}" Font Weight`}
+              unit=""
+              value={selectedKey.fontWeight ?? 500}
+              min={300}
+              max={900}
+              step={100}
+              onChange={(v) =>
+                updateKeyDimensions(selectedKey.id, {
+                  fontWeight: Math.max(300, Math.min(900, Number.isFinite(v) ? v : 500)),
+                })
+              }
+            />
           </div>
         )}
       </div>
+
+      {/* Moved from Settings Tab: Keyboard Border & Key Gap + Keyboard Padding Controls */}
+      <PaddingSettingsSection state={state} onUpdateState={onUpdateState} />
     </div>
   );
 };

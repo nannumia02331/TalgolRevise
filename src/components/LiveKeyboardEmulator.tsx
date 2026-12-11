@@ -51,6 +51,7 @@ import {
   KeyboardKey,
   KeyboardLayout,
   LayoutBackgroundConfig,
+  LayoutCharClasses,
   LongPressAction,
   PandoraAnimatedConfig,
   SuggestionBarConfig,
@@ -63,7 +64,6 @@ import {
   stopNativeAndroidVoice,
 } from '../utils/androidBridge';
 import { resolveSuggestionBarVisuals } from '../data/suggestionThemes';
-import { parseCustomCss } from '../utils/cssParser';
 import {
   getEmojiSpriteUrl,
   resolveEmojiFontFamily,
@@ -76,6 +76,7 @@ import {
   getPopupPresentationConfig,
   resolveEffectivePopupShape,
 } from '../utils/keyShapes';
+import { resolveKeyCustomDesignStyle } from '../utils/keyXmlParser';
 import {
   playBuddyReactionSound,
   playBuiltInSound,
@@ -89,6 +90,7 @@ import {
   queryWordSuggestionsSync,
 } from '../utils/wordSuggestionEngine';
 import { BuddyActionTrigger, DeskBuddyWidget } from './DeskBuddyWidget';
+import { KeyIconRenderer } from './KeyIconRenderer';
 import { KeyboardTopOutlineEffect } from './KeyboardTopOutlineEffect';
 import { PandoraAnimatedOverlay } from './PandoraAnimatedOverlay';
 import { PANDORA_ANIMATED_PRESETS } from './tabs/PandoraAnimatedTab';
@@ -199,7 +201,17 @@ function resolveSuggestionFont(
   return spec;
 }
 
-function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): string | null {
+interface ContextualOutputResolution {
+  output: string;
+  replacePrevChars: number;
+}
+
+function resolveContextualKeyOutput(
+  key: KeyboardKey,
+  beforeCursor: string,
+  charClasses?: LayoutCharClasses,
+  isDoublePress = false
+): ContextualOutputResolution | null {
   const b = key.behavior;
   if (!b) return null;
 
@@ -208,8 +220,12 @@ function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): str
     for (const rule of b.afterCharRules) {
       if (!rule.chars || rule.output === undefined || rule.output === '') continue;
       const triggers = parseTriggerTokens(rule.chars);
-      if (triggers.some((t) => t.length > 0 && beforeCursor.endsWith(t))) {
-        return rule.output;
+      const matchedTrigger = triggers.find((t) => t.length > 0 && beforeCursor.endsWith(t));
+      if (matchedTrigger) {
+        return {
+          output: rule.output,
+          replacePrevChars: rule.replacePrev ? matchedTrigger.length : 0,
+        };
       }
     }
   }
@@ -218,7 +234,12 @@ function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): str
     !b.afterPunctuation &&
     !b.atSentenceStart &&
     !b.afterVowelOrKar &&
+    !b.afterVowel &&
+    !b.afterVowelDouble &&
+    !b.afterKarcinho &&
+    !b.afterKarcinhoDouble &&
     !b.afterConsonant &&
+    !b.afterConsonantDouble &&
     !b.afterSpace
   ) {
     return null;
@@ -226,50 +247,78 @@ function resolveContextualKeyOutput(key: KeyboardKey, beforeCursor: string): str
 
   const endsWithSpace = /[ \t]$/.test(beforeCursor);
 
-  // 1. Sentence Start: start of input, whitespace-only, after newline, or after sentence-ending punctuation + spaces
+  // 1. Sentence Start
   const isStartOrNewline =
     beforeCursor.length === 0 || /^\s*$/.test(beforeCursor) || /\n[ \t]*$/.test(beforeCursor);
   const isAfterSentenceEndSpace = /[.!?।][ \t]+$/.test(beforeCursor);
   if (isStartOrNewline || isAfterSentenceEndSpace) {
-    if (b.atSentenceStart) return b.atSentenceStart;
-    if (isAfterSentenceEndSpace && b.afterPunctuation) return b.afterPunctuation;
-    if (endsWithSpace && b.afterSpace) return b.afterSpace;
+    if (b.atSentenceStart) return { output: b.atSentenceStart, replacePrevChars: 0 };
+    if (isAfterSentenceEndSpace && b.afterPunctuation) {
+      return { output: b.afterPunctuation, replacePrevChars: 0 };
+    }
+    if (endsWithSpace && b.afterSpace) return { output: b.afterSpace, replacePrevChars: 0 };
     return null;
   }
 
-  // 2. After Punctuation (directly after punctuation or punctuation followed by space)
+  // 2. After Punctuation
   if (/[.,!?;:।'"()[\]{}\-—…/\\@#%&*+=<>~`][ \t]*$/.test(beforeCursor)) {
-    if (b.afterPunctuation) return b.afterPunctuation;
-    if (endsWithSpace && b.afterSpace) return b.afterSpace;
+    if (b.afterPunctuation) return { output: b.afterPunctuation, replacePrevChars: 0 };
+    if (endsWithSpace && b.afterSpace) return { output: b.afterSpace, replacePrevChars: 0 };
     return null;
   }
 
-  // Check immediate character right before cursor
   const lastChar = beforeCursor.slice(-1);
-  if (!lastChar) {
-    return null;
-  }
+  if (!lastChar) return null;
 
   // 2b. Directly After Spacebar
   if (lastChar === ' ' || lastChar === '\t') {
-    return b.afterSpace || null;
+    return b.afterSpace ? { output: b.afterSpace, replacePrevChars: 0 } : null;
   }
   if (/\s/.test(lastChar)) {
     return null;
   }
 
-  // 3. After Vowel or Bengali Kar Sign (স্বরবর্ণ বা কার চিহ্ন বা English vowel)
-  if (/[\u0985-\u0994\u098C\u09E0\u09E1\u09BE-\u09CC\u09D7aeiouAEIOU]/.test(lastChar)) {
-    return b.afterVowelOrKar || null;
+  const isCustomKar = charClasses?.karcinho ? charClasses.karcinho.includes(lastChar) : false;
+  const isCustomVowel = charClasses?.vowels ? charClasses.vowels.includes(lastChar) : false;
+  const isCustomConsonant = charClasses?.consonants
+    ? charClasses.consonants.includes(lastChar)
+    : false;
+
+  const isKar = isCustomKar || (!charClasses?.karcinho && /[\u09BE-\u09CC\u09D7]/.test(lastChar));
+  const isVowel =
+    isCustomVowel ||
+    (!charClasses?.vowels && /[\u0985-\u0994\u098C\u09E0\u09E1aeiouAEIOU]/.test(lastChar));
+  const isConsonant =
+    isCustomConsonant ||
+    (!charClasses?.consonants &&
+      /[\u0995-\u09B9\u09CE\u09DC-\u09DF\u0981-\u0983\u09CDbcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/.test(
+        lastChar
+      ));
+
+  // 3. After Karcinho
+  if (isKar) {
+    if (isDoublePress && b.afterKarcinhoDouble) {
+      return { output: b.afterKarcinhoDouble, replacePrevChars: 0 };
+    }
+    const out = b.afterKarcinho || b.afterVowelOrKar;
+    return out ? { output: out, replacePrevChars: 0 } : null;
   }
 
-  // 4. After Consonant (ব্যঞ্জনবর্ণ বা English consonant)
-  if (
-    /[\u0995-\u09B9\u09CE\u09DC-\u09DF\u0981-\u0983\u09CDbcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ]/.test(
-      lastChar
-    )
-  ) {
-    return b.afterConsonant || null;
+  // 4. After Vowel
+  if (isVowel) {
+    if (isDoublePress && b.afterVowelDouble) {
+      return { output: b.afterVowelDouble, replacePrevChars: 0 };
+    }
+    const out = b.afterVowel || b.afterVowelOrKar;
+    return out ? { output: out, replacePrevChars: 0 } : null;
+  }
+
+  // 5. After Consonant
+  if (isConsonant) {
+    if (isDoublePress && b.afterConsonantDouble) {
+      return { output: b.afterConsonantDouble, replacePrevChars: 0 };
+    }
+    return b.afterConsonant ? { output: b.afterConsonant, replacePrevChars: 0 } : null;
   }
 
   return null;
@@ -495,6 +544,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const lastPressedPosRef = useRef<{ xPct: number; yPct: number }>({ xPct: 50, yPct: 50 });
   const lastPointerBuddyRef = useRef<{ keyId: string; at: number }>({ keyId: '', at: 0 });
   const lastContextualOriginRef = useRef<{ key: KeyboardKey; insertedText: string } | null>(null);
+  const recentOriginEntriesRef = useRef<
+    Array<{ key: KeyboardKey; insertedText: string; startIdx: number }>
+  >([]);
 
   const pandoraCfg: PandoraAnimatedConfig = {
     ...DEFAULT_PANDORA_ANIMATED_CONFIG,
@@ -1453,13 +1505,38 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   ]);
 
   const switchLayoutByCategory = useCallback(
-    (category: 'main' | 'numpad' | 'symbol' | 'phone' | 'calculator' | 'edit') => {
+    (
+      category:
+        | 'main'
+        | 'numpad'
+        | 'numpadBengali'
+        | 'symbol'
+        | 'symbol2'
+        | 'phone'
+        | 'calculator'
+        | 'edit'
+        | 'layoutSwitcher'
+    ) => {
       setActiveSubPanel('none');
-      if (category === 'calculator' || category === 'edit' || category === 'numpad' || category === 'phone') {
+      if (
+        category === 'calculator' ||
+        category === 'edit' ||
+        category === 'numpad' ||
+        category === 'numpadBengali' ||
+        category === 'phone'
+      ) {
         setToolsVisible(false);
       }
       const targetId = state.settings.defaultLayouts[category];
-      const found = state.layouts.find((l) => l.id === targetId) || state.layouts.find((l) => l.category === category);
+      const found =
+        (targetId && state.layouts.find((l) => l.id === targetId)) ||
+        (category === 'numpadBengali'
+          ? state.layouts.find((l) => l.subCategory === 'numpad_bengali')
+          : category === 'symbol2'
+          ? state.layouts.find((l) => l.subCategory === 'symbol_2')
+          : category === 'layoutSwitcher'
+          ? state.layouts.find((l) => l.subCategory === 'layout_switcher')
+          : state.layouts.find((l) => l.category === category));
       if (found) {
         setCurrentLayoutId(found.id);
         onChangeActivePreviewLayout?.(found.id);
@@ -1469,8 +1546,17 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   );
 
   const executeAction = useCallback(
-    (action: LongPressAction) => {
+    (action: LongPressAction, explicitTargetLayoutId?: string) => {
       if (action === 'None') return;
+      if (explicitTargetLayoutId) {
+        const directLayout = state.layouts.find((l) => l.id === explicitTargetLayoutId);
+        if (directLayout) {
+          setActiveSubPanel('none');
+          setCurrentLayoutId(directLayout.id);
+          onChangeActivePreviewLayout?.(directLayout.id);
+          return;
+        }
+      }
       const nativeConn = imeOnlyMode ? getNativeImeConnection() : null;
 
       switch (action) {
@@ -1478,11 +1564,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           insertStringAtCursor('\t');
           break;
         case 'Symbol switch':
+        case 'Open symbol 1':
           if (activeLayout.category === 'symbol') {
             switchLayoutByCategory('main');
           } else {
             switchLayoutByCategory('symbol');
           }
+          break;
+        case 'Open symbol 2':
+          switchLayoutByCategory('symbol2');
           break;
         case 'numpad toggle':
         case 'Open numpad':
@@ -1491,6 +1581,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           } else {
             switchLayoutByCategory('numpad');
           }
+          break;
+        case 'Open numpad 2':
+          switchLayoutByCategory('numpadBengali');
           break;
         case 'Open text editing':
           if (activeLayout.category === 'edit') {
@@ -1663,6 +1756,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           }
           break;
         }
+        case 'Clear':
         case 'delete all':
           if (nativeConn?.performEditAction) {
             nativeConn.performEditAction('delete all');
@@ -1829,9 +1923,20 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           break;
         }
         case 'Open layout picker':
-        case 'Open layout switcher':
           setActiveSubPanel((p) => (p === 'layout_picker' ? 'none' : 'layout_picker'));
           break;
+        case 'Open layout switcher': {
+          const customSwitcher =
+            (state.settings.defaultLayouts.layoutSwitcher &&
+              state.layouts.find((l) => l.id === state.settings.defaultLayouts.layoutSwitcher)) ||
+            state.layouts.find((l) => l.subCategory === 'layout_switcher');
+          if (customSwitcher && customSwitcher.id !== activeLayout.id) {
+            switchLayoutByCategory('layoutSwitcher');
+          } else {
+            setActiveSubPanel((p) => (p === 'layout_picker' ? 'none' : 'layout_picker'));
+          }
+          break;
+        }
         case 'IME picker':
           if (nativeConn?.switchNextIme) {
             nativeConn.switchNextIme();
@@ -1916,6 +2021,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
       if (key.role === 'backspace') {
         lastContextualOriginRef.current = null;
+        recentOriginEntriesRef.current = [];
         if (
           lastPointerBuddyRef.current.keyId !== key.id ||
           Date.now() - lastPointerBuddyRef.current.at > 260
@@ -1928,6 +2034,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
       if (key.role === 'enter') {
         lastContextualOriginRef.current = null;
+        recentOriginEntriesRef.current = [];
         if (
           lastPointerBuddyRef.current.keyId !== key.id ||
           Date.now() - lastPointerBuddyRef.current.at > 260
@@ -1940,6 +2047,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
       if (key.role === 'space') {
         lastContextualOriginRef.current = null;
+        recentOriginEntriesRef.current = [];
         if (
           lastPointerBuddyRef.current.keyId !== key.id ||
           Date.now() - lastPointerBuddyRef.current.at > 260
@@ -1974,7 +2082,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           }
         }
         if (spaceOutput === null && key.behavior) {
-          spaceOutput = resolveContextualKeyOutput(key, beforeText);
+          const ctxSpace = resolveContextualKeyOutput(key, beforeText, activeLayout.charClasses, false);
+          spaceOutput = ctxSpace ? ctxSpace.output : null;
         }
         insertStringAtCursor(spaceOutput ?? (key.singlePress || ' '));
         if (state.settings.showSuggestionBar && !isListening && activeSubPanel === 'none') {
@@ -2076,14 +2185,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           ? nativeBeforeForRules
           : text.slice(0, cursor);
 
-      if (nextTapCount === 1 && !isShiftActive && key.behavior) {
-        const contextual = resolveContextualKeyOutput(key, beforeTextForRules);
+      if ((nextTapCount === 1 || nextTapCount === 2) && !isShiftActive && key.behavior) {
+        const contextual = resolveContextualKeyOutput(
+          key,
+          beforeTextForRules,
+          activeLayout.charClasses,
+          nextTapCount === 2
+        );
         if (contextual) {
-          output = contextual;
+          output = contextual.output;
+          if (contextual.replacePrevChars > 0) {
+            replaceCount += contextual.replacePrevChars;
+          }
         }
       }
 
-      // Check rule 8: After previous key press, typing this specific next char/key combines/replaces output
+      // Check beforeNextCharRules across offset 0 (immediate), offset 1 (1 char later), offset 2 (2 chars later)
       let fusedFromPrevRule = false;
       if (nextTapCount === 1 && output) {
         const candidates = [
@@ -2093,24 +2210,43 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           key.label,
         ].filter((c): c is string => Boolean(c));
 
-        const origin = lastContextualOriginRef.current;
-        if (
-          origin &&
-          origin.insertedText &&
-          beforeTextForRules.endsWith(origin.insertedText) &&
-          origin.key.behavior?.beforeNextCharRules?.length
-        ) {
-          const matchedRule = origin.key.behavior.beforeNextCharRules.find((r) => {
+        const recentOrigins = recentOriginEntriesRef.current;
+        for (let idx = recentOrigins.length - 1; idx >= 0; idx -= 1) {
+          const entry = recentOrigins[idx];
+          const rules = entry.key.behavior?.beforeNextCharRules;
+          if (!rules || !rules.length) continue;
+
+          const startIdx = entry.startIdx;
+          const endOfOrigin = startIdx + entry.insertedText.length;
+          if (endOfOrigin > beforeTextForRules.length) continue;
+          const actualOriginSlice = beforeTextForRules.slice(startIdx, endOfOrigin);
+          if (actualOriginSlice !== entry.insertedText) continue;
+
+          const gapSlice = beforeTextForRules.slice(endOfOrigin);
+          const gapCharCount = Array.from(gapSlice).length;
+          if (gapCharCount > 2) continue;
+
+          const matchedRule = rules.find((r) => {
             if (!r.nextChars || r.output === undefined || r.output === '') return false;
+            const ruleOffset = r.offset ?? 0;
+            if (ruleOffset !== gapCharCount) return false;
             const tokens = parseTriggerTokens(r.nextChars);
             return tokens.some((t) => candidates.includes(t));
           });
+
           if (matchedRule) {
-            output = matchedRule.output;
-            replaceCount = origin.insertedText.length;
+            if (matchedRule.matchMode === 'replace_origin_only' && gapCharCount > 0) {
+              output = `${matchedRule.output}${gapSlice}${output}`;
+            } else {
+              output = matchedRule.output;
+            }
+            replaceCount = entry.insertedText.length + gapSlice.length;
             fusedFromPrevRule = true;
+            break;
           }
-        } else if (beforeTextForRules.length > 0) {
+        }
+
+        if (!fusedFromPrevRule && beforeTextForRules.length > 0) {
           const prevChar = beforeTextForRules.slice(-1);
           for (const row of activeLayout.rows) {
             for (const rowKey of row.keys) {
@@ -2122,6 +2258,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               ) {
                 const matchedRule = rowKey.behavior.beforeNextCharRules.find((r) => {
                   if (!r.nextChars || r.output === undefined || r.output === '') return false;
+                  if ((r.offset ?? 0) !== 0) return false;
                   const tokens = parseTriggerTokens(r.nextChars);
                   return tokens.some((t) => candidates.includes(t));
                 });
@@ -2145,6 +2282,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         ) {
           recordBuddyActivity('typing', lastPressedPosRef.current);
         }
+        const insertedStartIdx = Math.max(0, beforeTextForRules.length - replaceCount);
         insertStringAtCursor(output, replaceCount, false);
         lastContextualOriginRef.current =
           !fusedFromPrevRule &&
@@ -2152,6 +2290,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           key.behavior?.beforeNextCharRules?.some((r) => r.nextChars && r.output)
             ? { key, insertedText: output }
             : null;
+        if (!fusedFromPrevRule && nextTapCount === 1) {
+          const nextRecent = [
+            ...recentOriginEntriesRef.current.filter((e) => e.startIdx < insertedStartIdx),
+            { key, insertedText: output, startIdx: insertedStartIdx },
+          ].slice(-6);
+          recentOriginEntriesRef.current = nextRecent;
+        } else {
+          recentOriginEntriesRef.current = [];
+        }
         lastTapRef.current = fusedFromPrevRule
           ? null
           : {
@@ -2183,6 +2330,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       activeTheme.keyStyle.tapSoundId,
       activeTheme.perKeyStyles,
       activeLayout.rows,
+      activeLayout.charClasses,
       imeOnlyMode,
       capsLock,
       deleteOneChar,
@@ -2340,7 +2488,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
     longPressTriggeredRef.current = false;
 
-    if (key.role === 'backspace' && state.ruleSettings.repeatBackspaceHold) {
+    if (key.role === 'backspace' && (state.ruleSettings.repeatBackspaceHold || key.longPressRepeat)) {
       longPressTimerRef.current = window.setTimeout(() => {
         longPressTriggeredRef.current = true;
         backspaceRepeatRef.current = window.setInterval(() => {
@@ -2354,10 +2502,18 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     if ((key.longPressAction && key.longPressAction !== 'None') || key.longPressOutput) {
       longPressTimerRef.current = window.setTimeout(() => {
         longPressTriggeredRef.current = true;
-        if (key.longPressOutput && (!key.longPressAction || key.longPressAction === 'None')) {
-          insertStringAtCursor(key.longPressOutput);
-        } else if (key.longPressAction && key.longPressAction !== 'None') {
-          executeAction(key.longPressAction);
+        const triggerOnce = () => {
+          if (key.longPressOutput && (!key.longPressAction || key.longPressAction === 'None')) {
+            insertStringAtCursor(key.longPressOutput);
+          } else if (key.longPressAction && key.longPressAction !== 'None') {
+            executeAction(key.longPressAction, key.longPressTargetLayoutId);
+          }
+        };
+        triggerOnce();
+        if (key.longPressRepeat) {
+          backspaceRepeatRef.current = window.setInterval(() => {
+            triggerOnce();
+          }, 90);
         }
         setPopupKey(null);
       }, state.ruleSettings.longPressDelayMs);
@@ -4642,6 +4798,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 : ''
             }`}
             style={{
+              marginTop: state.settings.showSuggestionBar
+                ? `${state.size.topRowSuggestionGapPx ?? 0}px`
+                : undefined,
               paddingLeft: `${state.size.borderKeyGapLeftPx ?? 6}px`,
               paddingRight: `${state.size.borderKeyGapRightPx ?? 6}px`,
               paddingTop: `${state.size.borderKeyGapTopPx ?? 6}px`,
@@ -4782,10 +4941,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   key={row.id}
                   className={`talgol-matrix-row ${
                     isScrollableEditRow
-                      ? 'flex items-center justify-start w-full overflow-x-auto no-scrollbar'
-                      : 'flex items-center justify-center w-full'
+                      ? 'flex items-center justify-start overflow-x-auto no-scrollbar'
+                      : 'flex items-center justify-center'
                   }`}
                   style={{
+                    width: row.widthPercent && row.widthPercent < 100 ? `${row.widthPercent}%` : '100%',
+                    marginInline: 'auto',
                     gap: `${hGap}px`,
                     marginBottom: rIdx < renderedRows.length - 1 ? `${vGap}px` : 0,
                     animationDelay:
@@ -4798,8 +4959,20 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     const mergedKeyStyle = {
                       ...activeTheme.keyStyle,
                       ...(activeTheme.perKeyStyles?.[key.id] ?? {}),
+                      ...(key.keyImageUrl ? { keyImageUrl: key.keyImageUrl, keyImageScale: key.keyImageScale || activeTheme.keyStyle.keyImageScale } : {}),
                     };
-                    const customCssForKey = parseCustomCss(mergedKeyStyle.customCss);
+                    const customCssForKey = resolveKeyCustomDesignStyle(
+                      key.designMode,
+                      key.customCss || mergedKeyStyle.customCss,
+                      key.customXml
+                    );
+                    const effectiveFontFamily = resolveKeyFontFamily(
+                      {
+                        fontFamily: mergedKeyStyle.fontFamily || activeLayout.fontFamily,
+                        customFontId: mergedKeyStyle.customFontId || activeLayout.customFontId,
+                      },
+                      state.customFonts
+                    );
 
                     const isSpecial = key.role && key.role !== 'char';
                     const isShiftOn = key.role === 'shift' && (shiftOnce || capsLock);
@@ -4824,8 +4997,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     const baseHeight = mergedKeyStyle.heightOverride ?? key.heightPx ?? (row.heightPx ?? state.size.rowHeightPx);
                     const finalHeight = Math.max(24, Math.round(baseHeight * activeHeightScale));
                     const finalFont = Math.max(
-                      11,
-                      Math.round((mergedKeyStyle.fontSize || state.size.fontSizePx) * Math.min(1.18, Math.max(0.84, activeHeightScale)))
+                      9,
+                      Math.round((key.fontSizePx || mergedKeyStyle.fontSize || state.size.fontSizePx) * Math.min(1.18, Math.max(0.84, activeHeightScale)))
                     );
                     const widthFlex = key.width ?? 1;
                     const explicitWidthPx =
@@ -4955,8 +5128,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             (key.marginRight ?? 0) + extraH > 0
                               ? `${(key.marginRight ?? 0) + extraH}px`
                               : undefined,
-                          marginTop: extraV > 0 ? `${extraV}px` : undefined,
-                          marginBottom: extraV > 0 ? `${extraV}px` : undefined,
+                          marginTop: (key.marginTop ?? 0) + extraV > 0 ? `${(key.marginTop ?? 0) + extraV}px` : undefined,
+                          marginBottom: (key.marginBottom ?? 0) + extraV > 0 ? `${(key.marginBottom ?? 0) + extraV}px` : undefined,
                         }}
                       >
                         {/* Key Press Floating Popup Preview */}
@@ -4967,9 +5140,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               ...popupCfg.inlineStyle,
                               color:
                                 effectivePopupShape === 'comic_pop' ? '#111827' : '#FFFFFF',
-                              fontFamily: resolveKeyFontFamily(mergedKeyStyle, state.customFonts),
+                              fontFamily: effectiveFontFamily,
                               fontSize: `${finalFont + 4}px`,
-                              fontWeight: mergedKeyStyle.fontWeight ?? 700,
+                              fontWeight: key.fontWeight ?? mergedKeyStyle.fontWeight ?? 700,
                             }}
                           >
                             {state.effect.popupImageUrl && (
@@ -5031,11 +5204,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             color: fg,
                             borderRadius: keyShapePatch.borderRadius,
                             clipPath: keyShapePatch.clipPath,
-                            fontFamily: resolveKeyFontFamily(mergedKeyStyle, state.customFonts),
+                            fontFamily: effectiveFontFamily,
                             fontSize: isExtraEditRow
                               ? `${Math.max(11, Math.min(13, finalFont - 2))}px`
                               : `${finalFont}px`,
-                            fontWeight: mergedKeyStyle.fontWeight ?? 500,
+                            fontWeight: key.fontWeight ?? mergedKeyStyle.fontWeight ?? 500,
                             letterSpacing: mergedKeyStyle.letterSpacing
                               ? `${mergedKeyStyle.letterSpacing}px`
                               : undefined,
@@ -5470,14 +5643,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               aria-hidden="true"
                             />
                           ) : (
-                            <span className="relative z-10 truncate px-0.5 leading-none">
-                              {key.role === 'lang' ? (
-                                <Globe className="w-4 h-4 mx-auto" />
-                              ) : (shiftOnce || capsLock) && key.shiftOutput && key.role === 'char' ? (
-                                key.shiftOutput
-                              ) : (
-                                key.label
+                            <span className="relative z-10 flex items-center justify-center gap-1 truncate px-0.5 leading-none">
+                              {(key.iconName || key.iconData) && (
+                                <KeyIconRenderer
+                                  iconFormat={key.iconFormat}
+                                  iconName={key.iconName}
+                                  iconData={key.iconData}
+                                  className="w-4 h-4 shrink-0"
+                                />
                               )}
+                              {key.role === 'lang' && !key.iconName && !key.iconData ? (
+                                <Globe className="w-4 h-4 mx-auto" />
+                              ) : (shiftOnce || capsLock) && (key.shiftLabel || key.shiftOutput) && key.role === 'char' ? (
+                                <span>{key.shiftLabel || key.shiftOutput}</span>
+                              ) : key.label ? (
+                                <span className="truncate">{key.label}</span>
+                              ) : null}
                             </span>
                           )}
                         </button>

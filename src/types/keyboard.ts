@@ -20,6 +20,17 @@ export type LayoutCategory =
   | 'calculator'
   | 'edit';
 
+export type LayoutSubCategory =
+  | 'main'
+  | 'custom'
+  | 'edit'
+  | 'numpad'
+  | 'numpad_bengali'
+  | 'symbol_1'
+  | 'symbol_2'
+  | 'calculator'
+  | 'layout_switcher';
+
 export const LONG_PRESS_ACTIONS = [
   'None',
   'Tab',
@@ -37,6 +48,7 @@ export const LONG_PRESS_ACTIONS = [
   'Delete prev word',
   'delete all',
   'Toggle selection',
+  'Clear',
   'Left',
   'Right',
   'Word left',
@@ -50,6 +62,9 @@ export const LONG_PRESS_ACTIONS = [
   'Voice input',
   'Open emoji',
   'Open numpad',
+  'Open numpad 2',
+  'Open symbol 1',
+  'Open symbol 2',
   'Open calculator',
   'Open phone',
   'Open text editing',
@@ -80,27 +95,39 @@ export type KeyRole =
 export interface KeyAfterCharRule {
   chars: string;
   output: string;
+  replacePrev?: boolean;
 }
 
 export interface KeyBeforeNextCharRule {
   nextChars: string;
   output: string;
+  offset?: 0 | 1 | 2;
+  matchMode?: 'replace_all' | 'replace_origin_only';
 }
 
 export interface KeyBehaviorConfig {
   afterPunctuation?: string;
   atSentenceStart?: string;
   afterVowelOrKar?: string;
+  afterVowel?: string;
+  afterVowelDouble?: string;
+  afterKarcinho?: string;
+  afterKarcinhoDouble?: string;
   afterConsonant?: string;
+  afterConsonantDouble?: string;
   afterSpace?: string;
   onSpaceAfter?: string;
   afterCharRules?: KeyAfterCharRule[];
   beforeNextCharRules?: KeyBeforeNextCharRule[];
 }
 
+export type KeyIconFormat = 'svg' | 'png' | 'animated_svg' | 'lottie_json' | 'webp';
+export type KeyDesignMode = 'css' | 'xml';
+
 export interface KeyboardKey {
   id: string;
   label: string;
+  shiftLabel?: string;
   role?: KeyRole;
   singlePress: string;
   doublePress: string;
@@ -109,29 +136,55 @@ export interface KeyboardKey {
   tapAction?: LongPressAction;
   longPressAction: LongPressAction;
   longPressOutput?: string;
+  longPressRepeat?: boolean;
+  longPressTargetLayoutId?: string;
   behavior?: KeyBehaviorConfig;
-  // Per-key geometry overrides (optional; falls back to row/global defaults)
+  // Per-key geometry & visual overrides (optional; falls back to row/global defaults)
   width?: number; // flex weight or px width if widthUnit === 'px'; default weight 1 (e.g. 1 = standard, 1.5 = wide, 4 = spacebar)
   widthPx?: number; // explicit px width when customized in Size/Layout tab
   heightPx?: number; // explicit px height override
   marginLeft?: number;
   marginRight?: number;
+  marginTop?: number;
+  marginBottom?: number;
+  fontSizePx?: number;
+  fontWeight?: number;
+  iconFormat?: KeyIconFormat;
+  iconName?: string;
+  iconData?: string;
+  keyImageUrl?: string;
+  keyImageScale?: KeyImageScaleType;
+  designMode?: KeyDesignMode;
+  customCss?: string;
+  customXml?: string;
 }
 
 export interface KeyboardRow {
   id: string;
   heightPx?: number; // per-row height override
+  widthPercent?: number; // per-row width percentage (50 to 100)
   verticalGap?: number; // gap below/around row (ventricle/vertical gap)
   horizontalGap?: number; // gap between keys in this row
   keys: KeyboardKey[];
+}
+
+export interface LayoutCharClasses {
+  consonants: string;
+  vowels: string;
+  karcinho: string;
 }
 
 export interface KeyboardLayout {
   id: string;
   name: string;
   category: LayoutCategory;
+  subCategory?: LayoutSubCategory;
   languageTag?: 'bn' | 'en' | 'universal';
   isBuiltIn?: boolean;
+  fontFamily?: string;
+  customFontId?: string;
+  customFontName?: string;
+  charClasses?: LayoutCharClasses;
   rows: KeyboardRow[];
 }
 
@@ -340,6 +393,7 @@ export interface SizeSettings {
   borderKeyGapRightPx?: number;
   borderKeyGapTopPx?: number;
   borderKeyGapBottomPx?: number;
+  topRowSuggestionGapPx?: number;
   doubleTripleTapWindowMs: number;
 }
 
@@ -753,11 +807,15 @@ export interface SoundSettings {
 
 export interface DefaultLayoutAssignments {
   main: string;
+  custom?: string;
   numpad: string;
+  numpadBengali?: string;
   symbol: string;
+  symbol2?: string;
   phone: string;
   calculator: string;
   edit: string;
+  layoutSwitcher?: string;
 }
 
 export type GestureDirection = 'up' | 'down' | 'left' | 'right';

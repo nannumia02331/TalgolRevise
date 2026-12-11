@@ -2425,6 +2425,7 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     borderKeyGapRightPx: 6,
     borderKeyGapTopPx: 6,
     borderKeyGapBottomPx: 6,
+    topRowSuggestionGapPx: 0,
     doubleTripleTapWindowMs: 320,
   },
   effect: {

@@ -1,0 +1,455 @@
+import React from 'react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Calculator,
+  CheckSquare,
+  Clipboard,
+  Copy,
+  CornerDownLeft,
+  Delete,
+  Eraser,
+  Globe,
+  Highlighter,
+  Home,
+  Keyboard,
+  Languages,
+  Layers,
+  LayoutGrid,
+  Maximize2,
+  Mic,
+  Minimize2,
+  MoveHorizontal,
+  Palette,
+  PenLine,
+  Redo2,
+  Scissors,
+  Settings,
+  Smile,
+  Space,
+  Sparkles,
+  Trash2,
+  Type,
+  Undo2,
+  Zap,
+} from 'lucide-react';
+import { KeyIconFormat } from '../types/keyboard';
+
+export interface CuratedKeyIconOption {
+  id: string;
+  label: string;
+  category: string;
+}
+
+export const CURATED_KEY_ICON_PRESETS: CuratedKeyIconOption[] = [
+  { id: 'enter', label: 'Enter', category: 'Core' },
+  { id: 'backspace', label: 'Backspace', category: 'Core' },
+  { id: 'forward_delete', label: 'Forward Del', category: 'Core' },
+  { id: 'shift', label: 'Shift', category: 'Core' },
+  { id: 'space', label: 'Space', category: 'Core' },
+  { id: 'tab', label: 'Tab', category: 'Core' },
+  { id: 'globe', label: 'Lang / Back', category: 'Switch' },
+  { id: 'next_lang', label: 'Next Lang', category: 'Switch' },
+  { id: 'hide_kb', label: 'Hide Keyboard', category: 'Switch' },
+  { id: 'ime_picker', label: 'IME Picker', category: 'Switch' },
+  { id: 'undo', label: 'Undo', category: 'Edit' },
+  { id: 'redo', label: 'Redo', category: 'Edit' },
+  { id: 'cut', label: 'Cut', category: 'Edit' },
+  { id: 'copy', label: 'Copy', category: 'Edit' },
+  { id: 'copy_all', label: 'Copy All', category: 'Edit' },
+  { id: 'paste', label: 'Paste', category: 'Edit' },
+  { id: 'select_all', label: 'Select All', category: 'Edit' },
+  { id: 'toggle_sel', label: 'Toggle Sel', category: 'Edit' },
+  { id: 'clear', label: 'Clear', category: 'Edit' },
+  { id: 'delete_all', label: 'Delete All', category: 'Edit' },
+  { id: 'left', label: 'Cursor Left', category: 'Nav' },
+  { id: 'right', label: 'Cursor Right', category: 'Nav' },
+  { id: 'up', label: 'Cursor Up', category: 'Nav' },
+  { id: 'down', label: 'Cursor Down', category: 'Nav' },
+  { id: 'home', label: 'Home', category: 'Nav' },
+  { id: 'end', label: 'End', category: 'Nav' },
+  { id: 'emoji', label: 'Emoji', category: 'Tools' },
+  { id: 'voice', label: 'Voice', category: 'Tools' },
+  { id: 'clipboard', label: 'Clipboard', category: 'Tools' },
+  { id: 'edit_pad', label: 'Edit Pad', category: 'Tools' },
+  { id: 'calculator', label: 'Calculator', category: 'Tools' },
+  { id: 'theme', label: 'Theme', category: 'Tools' },
+  { id: 'layout_picker', label: 'Layout Picker', category: 'Tools' },
+  { id: 'layout_switcher', label: 'Switcher', category: 'Tools' },
+  { id: 'shortcuts', label: 'Shortcuts', category: 'Tools' },
+  { id: 'floating', label: 'Floating', category: 'Window' },
+  { id: 'one_handed', label: 'One-Handed', category: 'Window' },
+  { id: 'resize', label: 'Resize', category: 'Window' },
+  { id: 'settings', label: 'Settings', category: 'Tools' },
+  { id: 'sparkle', label: 'Neon Spark', category: 'FX' },
+];
+
+export const BUILTIN_LOTTIE_ICON_PRESETS: Array<{
+  id: string;
+  label: string;
+  json: string;
+}> = [
+  {
+    id: 'lottie_pulse_orb',
+    label: 'Pulse Cyan Orb (Lottie)',
+    json: JSON.stringify({
+      v: '5.7.4',
+      nm: 'PulseOrb',
+      fr: 30,
+      op: 60,
+      talgolEffect: 'pulse_orb',
+      layers: [{ ty: 4, nm: 'Ring', c: '#22d3ee', c2: '#38bdf8' }],
+    }),
+  },
+  {
+    id: 'lottie_spark_star',
+    label: 'Neon Starburst (Lottie)',
+    json: JSON.stringify({
+      v: '5.7.4',
+      nm: 'NeonStar',
+      fr: 30,
+      op: 60,
+      talgolEffect: 'star_spin',
+      layers: [{ ty: 4, nm: 'Star', c: '#fbbf24', c2: '#f43f5e' }],
+    }),
+  },
+  {
+    id: 'lottie_voice_bars',
+    label: 'Wave EQ Bars (Lottie)',
+    json: JSON.stringify({
+      v: '5.7.4',
+      nm: 'WaveEQ',
+      fr: 30,
+      op: 60,
+      talgolEffect: 'wave_bars',
+      layers: [{ ty: 4, nm: 'Bars', c: '#34d399', c2: '#14b8a6' }],
+    }),
+  },
+  {
+    id: 'lottie_orbit_ring',
+    label: 'Orbit Ring (Lottie)',
+    json: JSON.stringify({
+      v: '5.7.4',
+      nm: 'OrbitRing',
+      fr: 30,
+      op: 60,
+      talgolEffect: 'orbit_ring',
+      layers: [{ ty: 4, nm: 'Orbit', c: '#a78bfa', c2: '#ec4899' }],
+    }),
+  },
+];
+
+export function generateStylizedPngOrWebpDataUrl(
+  iconName: string,
+  format: 'png' | 'webp',
+  accent = '#22d3ee'
+): string {
+  if (typeof document === 'undefined') return '';
+  const canvas = document.createElement('canvas');
+  canvas.width = 64;
+  canvas.height = 64;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  const grad = ctx.createLinearGradient(0, 0, 64, 64);
+  grad.addColorStop(0, accent);
+  grad.addColorStop(1, '#6366f1');
+
+  ctx.clearRect(0, 0, 64, 64);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(6, 6, 52, 52, 16);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 26px sans-serif';
+  const glyphMap: Record<string, string> = {
+    enter: '↵',
+    backspace: '⌫',
+    forward_delete: '⌦',
+    shift: '⇧',
+    space: '␣',
+    tab: '⇥',
+    globe: '🌐',
+    next_lang: 'অA',
+    hide_kb: '⌄',
+    undo: '↶',
+    redo: '↷',
+    cut: '✂',
+    copy: '❐',
+    copy_all: '⧉',
+    paste: '📋',
+    select_all: '▣',
+    toggle_sel: '◈',
+    clear: '⌫',
+    delete_all: '🗑',
+    left: '◀',
+    right: '▶',
+    up: '▲',
+    down: '▼',
+    home: '⇤',
+    end: '⇥',
+    emoji: '☺',
+    voice: '🎙',
+    clipboard: '📋',
+    edit_pad: '✎',
+    calculator: '🧮',
+    theme: '🎨',
+    layout_picker: '⊞',
+    layout_switcher: '⇄',
+    shortcuts: '⚡',
+    floating: '❐',
+    one_handed: '◧',
+    resize: '⤢',
+    ime_picker: '⌨',
+    settings: '⚙',
+    sparkle: '✦',
+  };
+  ctx.fillText(glyphMap[iconName] || '✦', 32, 34);
+  return canvas.toDataURL(format === 'webp' ? 'image/webp' : 'image/png');
+}
+
+function renderCuratedLucideIcon(iconName: string, className: string, animated: boolean): React.ReactNode {
+  const animCls = animated ? 'animate-pulse drop-shadow-[0_0_6px_rgba(56,189,248,0.65)]' : '';
+  const merged = `${className} ${animCls}`.trim();
+  switch (iconName) {
+    case 'enter':
+      return <CornerDownLeft className={merged} />;
+    case 'backspace':
+      return <Delete className={merged} />;
+    case 'forward_delete':
+      return <Eraser className={merged} />;
+    case 'shift':
+      return <ArrowUp className={merged} />;
+    case 'space':
+      return <Space className={merged} />;
+    case 'tab':
+      return <MoveHorizontal className={merged} />;
+    case 'globe':
+      return <Globe className={merged} />;
+    case 'next_lang':
+      return <Languages className={merged} />;
+    case 'hide_kb':
+      return <Minimize2 className={merged} />;
+    case 'ime_picker':
+      return <Keyboard className={merged} />;
+    case 'undo':
+      return <Undo2 className={merged} />;
+    case 'redo':
+      return <Redo2 className={merged} />;
+    case 'cut':
+      return <Scissors className={merged} />;
+    case 'copy':
+    case 'copy_all':
+      return <Copy className={merged} />;
+    case 'paste':
+    case 'clipboard':
+      return <Clipboard className={merged} />;
+    case 'select_all':
+      return <CheckSquare className={merged} />;
+    case 'toggle_sel':
+      return <Highlighter className={merged} />;
+    case 'clear':
+    case 'delete_all':
+      return <Trash2 className={merged} />;
+    case 'left':
+      return <ArrowLeft className={merged} />;
+    case 'right':
+      return <ArrowRight className={merged} />;
+    case 'up':
+      return <ArrowUp className={merged} />;
+    case 'down':
+      return <ArrowDown className={merged} />;
+    case 'home':
+      return <Home className={merged} />;
+    case 'end':
+      return <ArrowRight className={merged} />;
+    case 'emoji':
+      return <Smile className={merged} />;
+    case 'voice':
+      return <Mic className={merged} />;
+    case 'edit_pad':
+      return <PenLine className={merged} />;
+    case 'calculator':
+      return <Calculator className={merged} />;
+    case 'theme':
+      return <Palette className={merged} />;
+    case 'layout_picker':
+      return <LayoutGrid className={merged} />;
+    case 'layout_switcher':
+      return <Layers className={merged} />;
+    case 'shortcuts':
+      return <Type className={merged} />;
+    case 'floating':
+      return <Zap className={merged} />;
+    case 'one_handed':
+      return <MoveHorizontal className={merged} />;
+    case 'resize':
+      return <Maximize2 className={merged} />;
+    case 'settings':
+      return (
+        <Settings
+          className={
+            animated ? `${className} animate-[spin_5s_linear_infinite]` : className
+          }
+        />
+      );
+    case 'sparkle':
+    default:
+      return <Sparkles className={merged} />;
+  }
+}
+
+function renderLottieJsonPreview(iconData: string, className: string): React.ReactNode {
+  let effect = 'pulse_orb';
+  let color1 = '#22d3ee';
+  let color2 = '#6366f1';
+  let title = '';
+  try {
+    const parsed = JSON.parse(iconData);
+    if (parsed?.talgolEffect) effect = String(parsed.talgolEffect);
+    if (parsed?.nm) title = String(parsed.nm);
+    if (Array.isArray(parsed?.layers) && parsed.layers[0]) {
+      if (parsed.layers[0].c) color1 = String(parsed.layers[0].c);
+      if (parsed.layers[0].c2) color2 = String(parsed.layers[0].c2);
+    }
+  } catch {
+    // fallback animated badge
+  }
+
+  if (effect === 'wave_bars') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} aria-label={title || 'Lottie EQ'}>
+        <rect x="3" y="8" width="3" height="8" rx="1.5" fill={color1}>
+          <animate attributeName="height" values="6;16;6" dur="0.9s" repeatCount="indefinite" />
+          <animate attributeName="y" values="9;4;9" dur="0.9s" repeatCount="indefinite" />
+        </rect>
+        <rect x="10.5" y="5" width="3" height="14" rx="1.5" fill={color2}>
+          <animate attributeName="height" values="14;6;14" dur="0.9s" repeatCount="indefinite" />
+          <animate attributeName="y" values="5;9;5" dur="0.9s" repeatCount="indefinite" />
+        </rect>
+        <rect x="18" y="8" width="3" height="8" rx="1.5" fill={color1}>
+          <animate attributeName="height" values="6;16;6" dur="0.9s" begin="0.3s" repeatCount="indefinite" />
+          <animate attributeName="y" values="9;4;9" dur="0.9s" begin="0.3s" repeatCount="indefinite" />
+        </rect>
+      </svg>
+    );
+  }
+
+  if (effect === 'star_spin') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} aria-label={title || 'Lottie Star'}>
+        <polygon
+          points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6"
+          fill={color1}
+          stroke={color2}
+          strokeWidth="1.2"
+        >
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            from="0 12 12"
+            to="360 12 12"
+            dur="4s"
+            repeatCount="indefinite"
+          />
+        </polygon>
+      </svg>
+    );
+  }
+
+  if (effect === 'orbit_ring') {
+    return (
+      <svg viewBox="0 0 24 24" className={className} aria-label={title || 'Lottie Orbit'}>
+        <circle cx="12" cy="12" r="8" fill="none" stroke={color1} strokeWidth="2" strokeDasharray="16 8">
+          <animateTransform
+            attributeName="transform"
+            type="rotate"
+            from="0 12 12"
+            to="360 12 12"
+            dur="2.4s"
+            repeatCount="indefinite"
+          />
+        </circle>
+        <circle cx="12" cy="12" r="3" fill={color2}>
+          <animate attributeName="r" values="2.2;3.6;2.2" dur="1.2s" repeatCount="indefinite" />
+        </circle>
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-label={title || 'Lottie Icon'}>
+      <circle cx="12" cy="12" r="7" fill={color1} opacity="0.28">
+        <animate attributeName="r" values="5;10;5" dur="1.6s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.4;0.05;0.4" dur="1.6s" repeatCount="indefinite" />
+      </circle>
+      <circle cx="12" cy="12" r="4.5" fill={color2} />
+    </svg>
+  );
+}
+
+interface KeyIconRendererProps {
+  iconFormat?: KeyIconFormat;
+  iconName?: string;
+  iconData?: string;
+  className?: string;
+}
+
+export const KeyIconRenderer: React.FC<KeyIconRendererProps> = ({
+  iconFormat = 'svg',
+  iconName,
+  iconData,
+  className = 'w-4 h-4',
+}) => {
+  if (!iconName && !iconData) return null;
+
+  if ((iconFormat === 'png' || iconFormat === 'webp') && iconData) {
+    return (
+      <img
+        src={iconData}
+        alt={iconName || 'key icon'}
+        className={`${className} object-contain pointer-events-none select-none`}
+      />
+    );
+  }
+
+  if (iconFormat === 'lottie_json' && iconData) {
+    return renderLottieJsonPreview(iconData, className);
+  }
+
+  if ((iconFormat === 'svg' || iconFormat === 'animated_svg') && iconData && iconData.trim().startsWith('<svg')) {
+    return (
+      <span
+        className={`inline-flex items-center justify-center ${
+          iconFormat === 'animated_svg' ? 'animate-pulse' : ''
+        } ${className}`}
+        dangerouslySetInnerHTML={{
+          __html: iconData.replace(/on\w+\s*=\s*["'][^"']*["']/gi, ''),
+        }}
+      />
+    );
+  }
+
+  if ((iconFormat === 'svg' || iconFormat === 'animated_svg') && iconData && iconData.startsWith('data:image')) {
+    return (
+      <img
+        src={iconData}
+        alt={iconName || 'key icon'}
+        className={`${className} object-contain pointer-events-none select-none ${
+          iconFormat === 'animated_svg' ? 'animate-bounce' : ''
+        }`}
+      />
+    );
+  }
+
+  return renderCuratedLucideIcon(iconName || 'sparkle', className, iconFormat === 'animated_svg');
+};
