@@ -1315,3 +1315,203 @@
 .animate-talgol-pandora-firefly {
   animation: talgol-pandora-firefly var(--pdur, 3.6s) ease-in-out infinite;
 }
+
+/* =====================================================================
+ * PowerPoint Keyboard Show & Layout Change Transitions
+ * ===================================================================== */
+@keyframes talgol-ppt-curtain {
+  0% { clip-path: inset(0 50% 0 50%); opacity: 0.35; transform: scale(0.98); }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; transform: scale(1); }
+}
+
+@keyframes talgol-ppt-morph {
+  0% { opacity: 0.2; transform: scale(0.88) skewX(-6deg); filter: blur(4px); }
+  65% { opacity: 1; transform: scale(1.02) skewX(1deg); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) skewX(0); filter: blur(0); }
+}
+
+@keyframes talgol-ppt-origami {
+  0% { opacity: 0; transform: perspective(700px) rotateX(-55deg) rotateY(14deg) scale(0.86); }
+  65% { opacity: 1; transform: perspective(700px) rotateX(6deg) rotateY(-3deg) scale(1.01); }
+  100% { opacity: 1; transform: perspective(700px) rotateX(0) rotateY(0) scale(1); }
+}
+
+@keyframes talgol-ppt-cube {
+  0% { opacity: 0.15; transform: perspective(800px) rotateY(72deg) translateZ(-40px); }
+  100% { opacity: 1; transform: perspective(800px) rotateY(0) translateZ(0); }
+}
+
+@keyframes talgol-ppt-blinds {
+  0% { opacity: 0.2; transform: scaleY(0.25); filter: brightness(1.3); }
+  60% { opacity: 1; transform: scaleY(1.03); filter: brightness(1.05); }
+  100% { opacity: 1; transform: scaleY(1); filter: brightness(1); }
+}
+
+@keyframes talgol-ppt-crush {
+  0% { opacity: 0.3; transform: scaleX(1.18) scaleY(0.76); }
+  55% { opacity: 1; transform: scaleX(0.96) scaleY(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes talgol-ppt-zoom-portal {
+  0% { opacity: 0; transform: scale(0.62); filter: blur(5px); }
+  70% { opacity: 1; transform: scale(1.03); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes talgol-ppt-ripple {
+  0% { clip-path: circle(8% at 50% 50%); opacity: 0.4; }
+  100% { clip-path: circle(100% at 50% 50%); opacity: 1; }
+}
+
+@keyframes talgol-ppt-peel {
+  0% { opacity: 0.1; transform: perspective(650px) rotateX(34deg) translateY(22px) scale(0.92); transform-origin: bottom right; }
+  100% { opacity: 1; transform: perspective(650px) rotateX(0) translateY(0) scale(1); transform-origin: bottom right; }
+}
+
+.animate-talgol-kb-ppt_curtain, .animate-talgol-layout-ppt_curtain { animation: talgol-ppt-curtain var(--talgol-kb-show-dur, 260ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_morph, .animate-talgol-layout-ppt_morph { animation: talgol-ppt-morph var(--talgol-kb-show-dur, 260ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_origami, .animate-talgol-layout-ppt_origami { animation: talgol-ppt-origami var(--talgol-kb-show-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_cube, .animate-talgol-layout-ppt_cube { animation: talgol-ppt-cube var(--talgol-kb-show-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_blinds, .animate-talgol-layout-ppt_blinds { animation: talgol-ppt-blinds var(--talgol-kb-show-dur, 250ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_crush, .animate-talgol-layout-ppt_crush { animation: talgol-ppt-crush var(--talgol-kb-show-dur, 250ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_zoom_portal, .animate-talgol-layout-ppt_zoom_portal { animation: talgol-ppt-zoom-portal var(--talgol-kb-show-dur, 260ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_ripple, .animate-talgol-layout-ppt_ripple { animation: talgol-ppt-ripple var(--talgol-kb-show-dur, 270ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-kb-ppt_peel, .animate-talgol-layout-ppt_peel { animation: talgol-ppt-peel var(--talgol-kb-show-dur, 260ms) cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Live Suggestion Bar Animations & Entrances */
+.animate-talgol-sug-live-ocean {
+  background-size: 240% 240%;
+  animation: talgol-sug-aurora-flow var(--talgol-sug-speed-dur, 3.8s) ease-in-out infinite;
+}
+.animate-talgol-sug-live-matrix {
+  background-size: 180% 180%;
+  animation: talgol-sug-aurora-flow var(--talgol-sug-speed-dur, 2.8s) linear infinite;
+}
+
+@keyframes talgol-sug-ent-zoom {
+  0% { opacity: 0; transform: scale(0.7); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes talgol-sug-ent-fade-glide {
+  0% { opacity: 0; transform: translateX(10px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes talgol-sug-ent-flip {
+  0% { opacity: 0; transform: perspective(220px) rotateX(-70deg); }
+  100% { opacity: 1; transform: perspective(220px) rotateX(0deg); }
+}
+@keyframes talgol-sug-ent-elastic {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.9); }
+  70% { opacity: 1; transform: translateY(2px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-talgol-sug-zoom { animation: talgol-sug-ent-zoom 180ms ease-out both; }
+.animate-talgol-sug-fade_glide { animation: talgol-sug-ent-fade-glide 200ms ease-out both; }
+.animate-talgol-sug-flip_in { animation: talgol-sug-ent-flip 220ms ease-out both; }
+.animate-talgol-sug-type_reveal { animation: talgol-sug-ent-fade-glide 150ms ease-out both; }
+.animate-talgol-sug-elastic_drop { animation: talgol-sug-ent-elastic 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes talgol-sug-tap-glow {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+  100% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+}
+.animate-talgol-sug-glow_pulse:active { animation: talgol-sug-tap-glow 260ms ease-out; }
+.animate-talgol-sug-spark_pop:active { transform: scale(1.12); transition: transform 110ms ease; }
+.animate-talgol-sug-scale_lift:active { transform: translateY(-2px) scale(1.05); transition: transform 110ms ease; }
+.animate-talgol-sug-flash_border:active { outline: 2px solid rgba(250, 204, 21, 0.85); }
+
+/* 5 Additional Key Press Animations */
+@keyframes talgol-press-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg) scale(0.96); }
+  65% { transform: rotate(5deg) scale(1.03); }
+}
+@keyframes talgol-press-tilt-snap {
+  0% { transform: perspective(300px) rotateX(0deg); }
+  45% { transform: perspective(300px) rotateX(18deg) scale(0.95); }
+  100% { transform: perspective(300px) rotateX(0deg) scale(1); }
+}
+@keyframes talgol-press-float-lift {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-4px) scale(1.04); }
+  100% { transform: translateY(0); }
+}
+@keyframes talgol-press-ripple {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.92, 0.94); }
+  75% { transform: scale(1.04, 0.98); }
+  100% { transform: scale(1); }
+}
+@keyframes talgol-press-elastic-snap {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.12, 0.86); }
+  70% { transform: scale(0.94, 1.06); }
+  100% { transform: scale(1); }
+}
+.animate-talgol-wobble { animation: talgol-press-wobble 200ms ease-out; }
+.animate-talgol-tilt_snap { animation: talgol-press-tilt-snap 180ms ease-out; }
+.animate-talgol-float_lift { animation: talgol-press-float-lift 180ms ease-out; }
+.animate-talgol-ripple_press { animation: talgol-press-ripple 200ms ease-out; }
+.animate-talgol-elastic_snap { animation: talgol-press-elastic-snap 210ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* 5 Pop-up Motion Presets */
+@keyframes talgol-pm-scale-up {
+  0% { opacity: 0.2; transform: scale(0.55); }
+  70% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes talgol-pm-bounce-up {
+  0% { opacity: 0.2; transform: translateY(10px) scale(0.8); }
+  60% { opacity: 1; transform: translateY(-6px) scale(1.08); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes talgol-pm-fly-away {
+  0% { opacity: 0.95; transform: translateY(4px) scale(0.85); }
+  55% { opacity: 1; transform: translateY(-8px) scale(1.1); }
+  100% { opacity: 0.9; transform: translateY(-12px) scale(1); }
+}
+@keyframes talgol-pm-spin-pop {
+  0% { opacity: 0.2; transform: rotate(-160deg) scale(0.5); }
+  70% { opacity: 1; transform: rotate(12deg) scale(1.1); }
+  100% { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+@keyframes talgol-pm-fade-float {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(-3px); }
+}
+.animate-talgol-popup-motion-scale_up { animation: talgol-pm-scale-up 190ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-popup-motion-bounce_up { animation: talgol-pm-bounce-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-popup-motion-fly_away { animation: talgol-pm-fly-away 240ms ease-out both; }
+.animate-talgol-popup-motion-spin_pop { animation: talgol-pm-spin-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-talgol-popup-motion-fade_float { animation: talgol-pm-fade-float 210ms ease-out both; }
+
+/* Extra Desk Buddy Rich Actions */
+@keyframes talgol-buddy-sneeze {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-5px) scale(0.95, 1.08) rotate(-8deg); }
+  55% { transform: translateY(2px) scale(1.12, 0.88) rotate(10deg); }
+}
+@keyframes talgol-buddy-yawn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: translateY(-2px) scale(0.96, 1.08); }
+}
+@keyframes talgol-buddy-angry {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px) rotate(-4deg); }
+  50% { transform: translateX(3px) rotate(4deg); }
+  75% { transform: translateX(-2px) rotate(-2deg); }
+}
+@keyframes talgol-buddy-shy {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(-6deg) translateY(2px) scale(0.95); }
+}
+.animate-talgol-buddy-dance { animation: talgol-buddy-fast-dance 480ms ease-in-out 2; }
+.animate-talgol-buddy-sneeze { animation: talgol-buddy-sneeze 440ms ease-in-out; }
+.animate-talgol-buddy-yawn { animation: talgol-buddy-yawn 900ms ease-in-out; }
+.animate-talgol-buddy-angry { animation: talgol-buddy-angry 360ms ease-in-out 2; }
+.animate-talgol-buddy-shy { animation: talgol-buddy-shy 700ms ease-in-out; }
+.animate-talgol-buddy-rain { animation: talgol-buddy-music-bob 0.55s ease-in-out 2; }
+.animate-talgol-buddy-magic { animation: talgol-buddy-wake 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+

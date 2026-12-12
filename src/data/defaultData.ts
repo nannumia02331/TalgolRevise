@@ -1,4 +1,5 @@
 import {
+  ChangeToRule,
   KeyGestureBinding,
   KeyboardKey,
   KeyboardLayout,
@@ -319,9 +320,141 @@ export const DEFAULT_SYMBOL_LAYOUT: KeyboardLayout = {
   ],
 };
 
+export const DEFAULT_NUMPAD2_LAYOUT: KeyboardLayout = {
+  id: 'layout-numpad2-default',
+  name: 'Bangla Numpad (Numpad2)',
+  category: 'numpad',
+  subCategory: 'numpad_bengali',
+  languageTag: 'bn',
+  isBuiltIn: true,
+  rows: [
+    {
+      id: 'num2-r1',
+      keys: [
+        k('num2-1', '১', '১', { doublePress: '1', shiftOutput: '!' }),
+        k('num2-2', '২', '২', { doublePress: '2', shiftOutput: '@' }),
+        k('num2-3', '৩', '৩', { doublePress: '3', shiftOutput: '#' }),
+        k('num2-minus', '-', '-', { doublePress: '—', shiftOutput: '_' }),
+      ],
+    },
+    {
+      id: 'num2-r2',
+      keys: [
+        k('num2-4', '৪', '৪', { doublePress: '4', shiftOutput: '৳' }),
+        k('num2-5', '৫', '৫', { doublePress: '5', shiftOutput: '%' }),
+        k('num2-6', '৬', '৬', { doublePress: '6', shiftOutput: '^' }),
+        k('num2-space', '␣', ' ', { role: 'space', shiftOutput: ' ' }),
+      ],
+    },
+    {
+      id: 'num2-r3',
+      keys: [
+        k('num2-7', '৭', '৭', { doublePress: '7', shiftOutput: '&' }),
+        k('num2-8', '৮', '৮', { doublePress: '8', shiftOutput: '*' }),
+        k('num2-9', '৯', '৯', { doublePress: '9', shiftOutput: '(' }),
+        k('num2-bs', '⌫', '', { role: 'backspace', longPressAction: 'delete all' }),
+      ],
+    },
+    {
+      id: 'num2-r4',
+      keys: [
+        k('num2-back', 'কখ', '', { role: 'lang', longPressAction: 'Open layout picker' }),
+        k('num2-0', '০', '০', { doublePress: '0', shiftOutput: ')' }),
+        k('num2-dot', '।', '।', { doublePress: '.', shiftOutput: ',' }),
+        k('num2-enter', '↵', '\n', { role: 'enter' }),
+      ],
+    },
+  ],
+};
+
+export const DEFAULT_SYMBOL2_LAYOUT: KeyboardLayout = {
+  id: 'layout-symbol2-default',
+  name: 'Math & Extra Symbols (Symbol2)',
+  category: 'symbol',
+  subCategory: 'symbol_2',
+  languageTag: 'universal',
+  isBuiltIn: true,
+  rows: [
+    {
+      id: 'sym2-r1',
+      keys: [
+        k('sym2-tild', '~', '~'),
+        k('sym2-tick', '`', '`'),
+        k('sym2-pipe', '|', '|'),
+        k('sym2-dot', '•', '•'),
+        k('sym2-sqrt', '√', '√'),
+        k('sym2-pi', 'π', 'π'),
+        k('sym2-div', '÷', '÷'),
+        k('sym2-mul', '×', '×'),
+        k('sym2-para', '¶', '¶'),
+        k('sym2-delta', '∆', '∆'),
+      ],
+    },
+    {
+      id: 'sym2-r2',
+      keys: [
+        k('sym2-pound', '£', '£'),
+        k('sym2-cent', '¢', '¢'),
+        k('sym2-euro', '€', '€'),
+        k('sym2-yen', '¥', '¥'),
+        k('sym2-caret', '^', '^'),
+        k('sym2-deg', '°', '°'),
+        k('sym2-eq', '=', '='),
+        k('sym2-lcb', '{', '{'),
+        k('sym2-rcb', '}', '}'),
+        k('sym2-bsl', '\\', '\\'),
+      ],
+    },
+    {
+      id: 'sym2-r3',
+      keys: [
+        k('sym2-back1', '?123', '', { role: 'symbol', width: 1.4 }),
+        k('sym2-pct', '%', '%'),
+        k('sym2-cp', '©', '©'),
+        k('sym2-reg', '®', '®'),
+        k('sym2-tm', '™', '™'),
+        k('sym2-chk', '✓', '✓'),
+        k('sym2-lb', '[', '['),
+        k('sym2-rb', ']', ']'),
+        k('sym2-bs', '⌫', '', { role: 'backspace', width: 1.4, longPressAction: 'delete all' }),
+      ],
+    },
+    {
+      id: 'sym2-r4',
+      keys: [
+        k('sym2-abc', 'ABC', '', { role: 'lang', width: 1.4 }),
+        k('sym2-lt', '<', '<'),
+        k('sym2-gt', '>', '>'),
+        k('sym2-space', 'Space', ' ', { role: 'space', width: 4 }),
+        k('sym2-pm', '±', '±'),
+        k('sym2-enter', '↵', '\n', { role: 'enter', width: 1.4 }),
+      ],
+    },
+  ],
+};
+
+export const DEFAULT_THEME_SWITCHER_LAYOUT: KeyboardLayout = {
+  id: 'layout-theme-switcher-default',
+  name: 'Theme Switcher Slot',
+  category: 'phone',
+  subCategory: 'layout_switcher',
+  languageTag: 'universal',
+  isBuiltIn: true,
+  rows: [
+    {
+      id: 'tsw-r1',
+      keys: [
+        k('tsw-1', '🎨 Theme 1', '', { role: 'action', tapAction: 'Open layout switcher' }),
+        k('tsw-2', '✨ Theme 2', '', { role: 'action', tapAction: 'Open layout picker' }),
+        k('tsw-3', '⚙ Settings', '', { role: 'action', tapAction: 'OPEN_SETTINGS' }),
+      ],
+    },
+  ],
+};
+
 export const DEFAULT_PHONE_LAYOUT: KeyboardLayout = {
   id: 'layout-phone-default',
-  name: 'Theme Switcher',
+  name: 'Phone Dialpad',
   category: 'phone',
   languageTag: 'universal',
   isBuiltIn: true,
@@ -465,14 +598,108 @@ export const DEFAULT_EDIT_LAYOUT: KeyboardLayout = {
   ],
 };
 
+export const DEFAULT_EDIT2_LAYOUT: KeyboardLayout = {
+  id: 'layout-edit2-default',
+  name: 'Text Edit Pad 2 (Word & Nav)',
+  category: 'edit',
+  subCategory: 'edit',
+  languageTag: 'universal',
+  isBuiltIn: true,
+  rows: [
+    {
+      id: 'ed2-r1',
+      keys: [
+        k('ed2-wleft', '⇤ Word', '', { role: 'action', tapAction: 'Word left', longPressAction: 'Move HOME' }),
+        k('ed2-up', '▲', '', { role: 'action', tapAction: 'Up', longPressAction: 'Up' }),
+        k('ed2-wright', 'Word ⇥', '', { role: 'action', tapAction: 'Word right', longPressAction: 'Move END' }),
+        k('ed2-copyall', 'Copy All', '', { role: 'action', tapAction: 'Copy all', longPressAction: 'Copy all' }),
+      ],
+    },
+    {
+      id: 'ed2-r2',
+      keys: [
+        k('ed2-delprev', '⌫ Word', '', { role: 'action', tapAction: 'Delete prev word', longPressAction: 'delete all' }),
+        k('ed2-sel', 'Select', '', { role: 'action', tapAction: 'Toggle selection', longPressAction: 'Select all' }),
+        k('ed2-delnext', 'Word ⌦', '', { role: 'action', tapAction: 'Delete next word', longPressAction: 'Forward delete' }),
+        k('ed2-clip', 'Clipboard', '', { role: 'action', tapAction: 'Open Clipboard', longPressAction: 'Paste' }),
+      ],
+    },
+    {
+      id: 'ed2-r3',
+      keys: [
+        k('ed2-home', 'HOME', '', { role: 'action', tapAction: 'Move HOME', longPressAction: 'Move HOME' }),
+        k('ed2-down', '▼', '', { role: 'action', tapAction: 'Down', longPressAction: 'Down' }),
+        k('ed2-end', 'END', '', { role: 'action', tapAction: 'Move END', longPressAction: 'Move END' }),
+        k('ed2-tab', 'Tab ⇥', '', { role: 'action', tapAction: 'Tab', longPressAction: 'Tab' }),
+      ],
+    },
+    {
+      id: 'ed2-r4',
+      keys: [
+        k('ed2-abc', 'ABC', '', { role: 'lang', longPressAction: 'Open layout picker' }),
+        k('ed2-undo', 'Undo', '', { role: 'action', tapAction: 'Undo', longPressAction: 'Undo' }),
+        k('ed2-redo', 'Redo', '', { role: 'action', tapAction: 'Redo', longPressAction: 'Redo' }),
+        k('ed2-enter', '↵', '\n', { role: 'enter' }),
+      ],
+    },
+  ],
+};
+
+export const DEFAULT_MACRO_LAYOUT: KeyboardLayout = {
+  id: 'layout-macro-default',
+  name: 'Macro & Snippets Pad',
+  category: 'custom',
+  subCategory: 'custom',
+  languageTag: 'universal',
+  isBuiltIn: true,
+  rows: [
+    {
+      id: 'mac-r1',
+      keys: [
+        k('mac-sal', 'আসসালামু আলাইকুম', 'আসসালামু আলাইকুম ', { width: 1.5 }),
+        k('mac-ty', 'ধন্যবাদ!', 'ধন্যবাদ! ', { width: 1.2 }),
+        k('mac-ok', 'ঠিক আছে 👍', 'ঠিক আছে 👍 ', { width: 1.3 }),
+      ],
+    },
+    {
+      id: 'mac-r2',
+      keys: [
+        k('mac-kmn', 'কেমন আছেন?', 'কেমন আছেন? ', { width: 1.3 }),
+        k('mac-insh', 'ইনশাআল্লাহ', 'ইনশাআল্লাহ ', { width: 1.2 }),
+        k('mac-alh', 'আলহামদুলিল্লাহ', 'আলহামদুলিল্লাহ ', { width: 1.4 }),
+      ],
+    },
+    {
+      id: 'mac-r3',
+      keys: [
+        k('mac-abc', 'ABC', '', { role: 'lang', width: 1.1 }),
+        k('mac-sig', 'TalGol', 'TalGol Keyboard ', { width: 1.4 }),
+        k('mac-bs', '⌫', '', { role: 'backspace', width: 1.1 }),
+        k('mac-enter', '↵', '\n', { role: 'enter', width: 1.1 }),
+      ],
+    },
+  ],
+};
+
 export const DEFAULT_LAYOUTS: KeyboardLayout[] = [
   DEFAULT_BANGLA_LAYOUT,
   DEFAULT_ENGLISH_LAYOUT,
   DEFAULT_NUMPAD_LAYOUT,
+  DEFAULT_NUMPAD2_LAYOUT,
   DEFAULT_SYMBOL_LAYOUT,
+  DEFAULT_SYMBOL2_LAYOUT,
+  DEFAULT_THEME_SWITCHER_LAYOUT,
   DEFAULT_PHONE_LAYOUT,
   DEFAULT_CALCULATOR_LAYOUT,
   DEFAULT_EDIT_LAYOUT,
+  DEFAULT_EDIT2_LAYOUT,
+  DEFAULT_MACRO_LAYOUT,
+];
+
+export const DEFAULT_CHANGE_TO_RULES: ChangeToRule[] = [
+  { id: 'cto-1', from: 'শিক', to: 'শিক্ষক', enabled: true },
+  { id: 'cto-2', from: 'ধন্য', to: 'ধন্যবাদ', enabled: true },
+  { id: 'cto-3', from: 'talgol', to: 'TalGol', enabled: true },
 ];
 
 export const DEFAULT_RULES: KeyCombinationRule[] = [
@@ -2350,6 +2577,10 @@ export const DEFAULT_SUGGESTION_TOOL_ORDER: SuggestionToolId[] = [
   'emoji',
   'clipboard',
   'numpad',
+  'numpad2',
+  'symbol',
+  'symbol2',
+  'phone',
   'themes',
   'calculator',
   'edit',
@@ -2366,10 +2597,16 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     hapticFeedback: true,
     hapticStrength: 35,
     keyPopupPreview: true,
+    keyHintsVisible: true,
     autoCapitalize: true,
     showSuggestionBar: true,
     hideToolsWhileTyping: true,
     spacebarCursorSwipe: true,
+    spacebarSwipeEnabled: true,
+    spacebarSwipeAction: 'cursor',
+    spacebarLongPressSwipeEnabled: true,
+    spacebarLongPressSwipeAction: 'change_language',
+    deskBarCursorGestureEnabled: false,
     keyboardGesturesEnabled: true,
     keyboardGestures: DEFAULT_KEYBOARD_GESTURES,
     suggestionToolOrder: DEFAULT_SUGGESTION_TOOL_ORDER,
@@ -2393,17 +2630,27 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     layoutChangeTransition: 'soft_fade',
     transitionDurationMs: 260,
     transitionSound: 'soft_whoosh',
+    customTransitionSoundId: '',
     defaultLayouts: {
       main: 'layout-bn-talgol',
+      english: 'layout-en-qwerty',
       numpad: 'layout-numpad-default',
+      numpadBengali: 'layout-numpad2-default',
+      numpad2: 'layout-numpad2-default',
       symbol: 'layout-symbol-default',
+      symbol2: 'layout-symbol2-default',
+      themeSwitcher: 'layout-theme-switcher-default',
+      layoutSwitcher: 'layout-theme-switcher-default',
       phone: 'layout-phone-default',
       calculator: 'layout-calc-default',
       edit: 'layout-edit-default',
+      edit2: 'layout-edit2-default',
+      macro: 'layout-macro-default',
     },
   },
   layouts: DEFAULT_LAYOUTS,
   rules: DEFAULT_RULES,
+  changeToRules: DEFAULT_CHANGE_TO_RULES,
   ruleSettings: {
     doublePressDelayMs: 280,
     tripleTapTimeoutMs: 420,
@@ -2434,6 +2681,17 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
   effect: {
     pressEffectEnabled: true,
     pressEffect: 'color_wave',
+    letterPressEffect: 'color_wave',
+    spacePressEffect: 'rainbow_ripple',
+    enterPressEffect: 'neon_glow',
+    backspacePressEffect: 'smoke_puff',
+    effectSpeed: 1,
+    effectSize: 1,
+    effectGlowIntensity: 75,
+    effectParticleAmount: 8,
+    effectUseCustomColor: false,
+    effectCustomColor: '#14B8A6',
+    effectSoundEnabled: false,
     keyboardTopShape: 'rounded',
     topShapeGapPx: 8,
     topShapeSideInsetPx: 8,
@@ -2449,6 +2707,9 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     popupEffect: 'magnetic_bloom',
     popupShapeStyle: 'magnetic_bloom',
     popupAnimation: 'spring_pop',
+    popupStickerStyle: 'heart',
+    popupMotionPreset: 'bounce_up',
+    randomPopupEnabled: false,
     popupColor: '#0D9488',
     popupScale: 1.25,
     popupImageUrl: undefined,

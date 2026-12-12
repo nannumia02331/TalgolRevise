@@ -14,6 +14,7 @@ import {
 import { DEFAULT_SUGGESTION_BAR_CONFIG } from '../../data/defaultData';
 import {
   DeskBuddyAccessory,
+  DeskBuddyAction,
   DeskBuddyAnimationPreset,
   DeskBuddyExtraAccessory,
   DeskBuddyId,
@@ -219,7 +220,8 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
   const triggerReactionPreview = (
     type: BuddyActionTrigger['type'],
     mood: DeskBuddyMood,
-    soundKind?: 'tap' | 'jump' | 'surprised' | 'magic' | 'bye'
+    soundKind?: 'tap' | 'jump' | 'surprised' | 'magic' | 'bye',
+    action?: DeskBuddyAction
   ) => {
     setPreviewMood(mood);
     setPreviewTrigger({
@@ -227,6 +229,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
       id: Date.now() + Math.random(),
       xPct: Math.round(18 + Math.random() * 64),
       yPct: 45,
+      action,
     });
     if (soundKind) {
       playBuddyReactionSound(soundKind, state.sound, sugCfg.buddySilentMode);
@@ -348,29 +351,95 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
             )}
           </div>
 
-          {/* Typing Action -> Buddy Reaction Tester */}
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {[
-              { label: 'Fly (উড়াউড়ি)', type: 'fly' as const, mood: 'happy' as const, sound: 'tap' as const },
-              { label: 'Somersault (ডিগবাজি)', type: 'somersault' as const, mood: 'happy' as const, sound: 'jump' as const },
-              { label: 'Pull Curtain (পর্দা টানা)', type: 'curtain_pull' as const, mood: 'excited' as const },
-              { label: 'Ink Paint (কালি দিয়ে রং)', type: 'ink_paint' as const, mood: 'happy' as const, sound: 'magic' as const },
-              { label: 'Start Typing (Wake Up)', type: 'wake_up' as const, mood: 'wake_up' as const, sound: 'tap' as const },
-              { label: 'Backspace (Surprised)', type: 'backspace' as const, mood: 'surprised' as const, sound: 'surprised' as const },
-              { label: 'Enter (Somersault)', type: 'enter' as const, mood: 'happy' as const, sound: 'jump' as const },
-              { label: 'Space (Single Clap)', type: 'space' as const, mood: 'happy' as const },
-              { label: 'Emoji (Laugh)', type: 'emoji' as const, mood: 'laughing' as const },
-              { label: 'Close KB (Goodbye)', type: 'goodbye' as const, mood: 'goodbye' as const, sound: 'bye' as const },
-            ].map((btn) => (
-              <button
-                key={btn.label}
-                type="button"
-                onClick={() => triggerReactionPreview(btn.type, btn.mood, btn.sound)}
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-teal-500/35 text-slate-100 text-[11px] font-medium transition-colors"
-              >
-                {btn.label}
-              </button>
-            ))}
+          {/* Typing Action & 38 Rich Antics -> Buddy Reaction Tester */}
+          <div className="mt-3 space-y-2">
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: 'Fly (উড়াউড়ি)', type: 'fly' as const, mood: 'happy' as const, sound: 'tap' as const },
+                { label: 'Somersault (ডিগবাজি)', type: 'somersault' as const, mood: 'happy' as const, sound: 'jump' as const },
+                { label: 'Pull Curtain (পর্দা টানা)', type: 'curtain_pull' as const, mood: 'excited' as const },
+                { label: 'Ink Paint (কালি দিয়ে রং)', type: 'ink_paint' as const, mood: 'happy' as const, sound: 'magic' as const },
+                { label: 'Start Typing (Wake Up)', type: 'wake_up' as const, mood: 'wake_up' as const, sound: 'tap' as const },
+                { label: 'Backspace (Surprised)', type: 'backspace' as const, mood: 'surprised' as const, sound: 'surprised' as const },
+                { label: 'Space (Continuous Tap)', type: 'space' as const, mood: 'happy' as const },
+                { label: 'Close KB (Goodbye)', type: 'goodbye' as const, mood: 'goodbye' as const, sound: 'bye' as const },
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  onClick={() => triggerReactionPreview(btn.type, btn.mood, btn.sound)}
+                  className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-teal-500/35 text-slate-100 text-[11px] font-medium transition-colors"
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-white/10">
+              <div className="text-[10px] font-semibold text-teal-200/90 mb-1.5">
+                মজার মজার আচরণ (ম্যাজিক, ফুল, গান, নাচ, অনুভূতি ও আবহাওয়া টেস্ট করুন):
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {(
+                  [
+                    { id: 'magic', label: '🪄 ম্যাজিক' },
+                    { id: 'scatter_flowers', label: '🌸 ফুল ছড়ানো' },
+                    { id: 'water_plants', label: '🌱 গাছে পানি' },
+                    { id: 'sing_mic', label: '🎤 গান গাওয়া' },
+                    { id: 'play_guitar', label: '🎸 গিটার' },
+                    { id: 'play_drums', label: '🥁 ড্রামস' },
+                    { id: 'dance', label: '💃 নাচ' },
+                    { id: 'whistle', label: '🎶 শিস' },
+                    { id: 'dj_wave', label: '🎧 ডিজে' },
+                    { id: 'sleep_snore', label: '💤 ঘুম' },
+                    { id: 'laugh', label: '😂 হাসি' },
+                    { id: 'cry', label: '😢 কান্না' },
+                    { id: 'angry', label: '💢 রাগ' },
+                    { id: 'shy', label: '☺️ লজ্জা' },
+                    { id: 'yawn', label: '🥱 হাই তোলা' },
+                    { id: 'sneeze', label: '🤧 হাঁচি' },
+                    { id: 'eye_roll', label: '🙄 চোখ ঘোরানো' },
+                    { id: 'facepalm', label: '🤦 ফেসপাম' },
+                    { id: 'think', label: '🤔 চিন্তা' },
+                    { id: 'clap', label: '👏 হাততালি' },
+                    { id: 'heart_hands', label: '🫶 হার্ট হ্যান্ডস' },
+                    { id: 'butterflies', label: '🦋 প্রজাপতি' },
+                    { id: 'rainbow', label: '🌈 রংধনু' },
+                    { id: 'confetti', label: '🎉 কনফেত্তি' },
+                    { id: 'blow_bubbles', label: '🫧 বাবলস' },
+                    { id: 'rain_dance', label: '☔ বৃষ্টিতে নাচ' },
+                    { id: 'snowfall', label: '❄️ তুষারপাত' },
+                    { id: 'shed_leaves', label: '🍂 পাতা ঝরা' },
+                    { id: 'offer_rose', label: '🌹 গোলাপ দেওয়া' },
+                    { id: 'welcome_wave', label: '👋 স্বাগতম' },
+                    { id: 'read_book', label: '📖 বই পড়া' },
+                    { id: 'camera_pose', label: '📸 ক্যামেরা পোজ' },
+                    { id: 'gift_box', label: '🎁 উপহার' },
+                    { id: 'cook_pot', label: '🍲 রান্না' },
+                  ] as Array<{ id: DeskBuddyAction; label: string }>
+                ).map((act) => (
+                  <button
+                    key={act.id}
+                    type="button"
+                    onClick={() =>
+                      triggerReactionPreview(
+                        'rich_action',
+                        act.id === 'laugh'
+                          ? 'laughing'
+                          : act.id === 'sleep_snore'
+                          ? 'sleepy'
+                          : 'happy',
+                        act.id === 'magic' ? 'magic' : 'tap',
+                        act.id
+                      )
+                    }
+                    className="px-2 py-0.5 rounded bg-slate-800/80 hover:bg-teal-500/40 border border-white/10 text-slate-100 text-[10px] font-medium transition-colors"
+                  >
+                    {act.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

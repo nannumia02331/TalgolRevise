@@ -1,12 +1,14 @@
-import React from 'react';
-import { Play, Sparkles, Volume2 } from 'lucide-react';
+import React, { useRef } from 'react';
+import { Play, Sparkles, Upload, Volume2 } from 'lucide-react';
 import {
+  CustomSoundAsset,
   KeyboardShowTransitionType,
   LayoutChangeTransitionType,
   TalGolState,
   TransitionSoundType,
 } from '../../types/keyboard';
 import { playTransitionSound } from '../../utils/soundEngine';
+import { fileToDataUrl } from '../../utils/storage';
 
 interface TransitionSettingsSectionProps {
   state: TalGolState;
@@ -24,6 +26,15 @@ const KEYBOARD_SHOW_OPTIONS: Array<{
   { id: 'scale_pop', label: 'Scale Pop', desc: 'হালকা জুম পপ-ইন' },
   { id: 'flip_up', label: '3D Flip Up', desc: 'থ্রিডি কার্ডের মতো ফ্লিপ' },
   { id: 'glide_blur', label: 'Glide Blur', desc: 'ব্লার থেকে স্বচ্ছ গ্লাইড' },
+  { id: 'ppt_curtain', label: 'Curtain (PPT)', desc: 'পর্দা খোলার মতো উন্মোচন' },
+  { id: 'ppt_morph', label: 'Morph (PPT)', desc: 'মসৃণ পাওয়ারপয়েন্ট মর্ফ' },
+  { id: 'ppt_origami', label: 'Origami (PPT)', desc: 'অরিগ্যামি ভাঁজ খুলে আসা' },
+  { id: 'ppt_cube', label: 'Cube Spin (PPT)', desc: '৩ডি কিউব ঘুরে প্রদর্শন' },
+  { id: 'ppt_blinds', label: 'Blinds (PPT)', desc: 'ব্লাইন্ড স্ল্যাট খুলে আসা' },
+  { id: 'ppt_crush', label: 'Crush (PPT)', desc: 'ক্রাশ ইফেক্টে দৃশ্যমান' },
+  { id: 'ppt_zoom_portal', label: 'Zoom Portal (PPT)', desc: 'গভীর থেকে জুম পোর্টাল' },
+  { id: 'ppt_ripple', label: 'Ripple Dissolve (PPT)', desc: 'জলের তরঙ্গ ডিজলভ' },
+  { id: 'ppt_peel', label: 'Page Peel (PPT)', desc: 'পাতা উল্টানোর মতো খোলা' },
   { id: 'none', label: 'None', desc: 'ট্রানজিশন বন্ধ' },
 ];
 
@@ -37,6 +48,15 @@ const LAYOUT_CHANGE_OPTIONS: Array<{
   { id: 'gentle_zoom', label: 'Gentle Zoom', desc: 'হালকা জুম ও স্বচ্ছ রূপান্তর' },
   { id: 'silk_flip', label: 'Silk Flip', desc: 'সিল্কি ৩ডি ফ্লিপ পরিবর্তন' },
   { id: 'cascade_wave', label: 'Cascade Wave', desc: 'সারি-ভিত্তিক নরম ওয়েভ' },
+  { id: 'ppt_curtain', label: 'Curtain (PPT)', desc: 'পর্দা স্লাইড লেআউট বদল' },
+  { id: 'ppt_morph', label: 'Morph (PPT)', desc: 'স্মুথ মর্ফ ট্রানজিশন' },
+  { id: 'ppt_origami', label: 'Origami (PPT)', desc: 'কাগজের ভাঁজ রূপান্তর' },
+  { id: 'ppt_cube', label: 'Cube Spin (PPT)', desc: '৩ডি কিউব রোটেশন' },
+  { id: 'ppt_blinds', label: 'Blinds (PPT)', desc: 'ভেনেশিয়ান ব্লাইন্ডস স্লাইড' },
+  { id: 'ppt_crush', label: 'Crush (PPT)', desc: 'ক্রাশ জুম রূপান্তর' },
+  { id: 'ppt_zoom_portal', label: 'Zoom Portal (PPT)', desc: 'ডায়নামিক পোর্টাল জুম' },
+  { id: 'ppt_ripple', label: 'Ripple Dissolve (PPT)', desc: 'তরঙ্গ ডিজলভ পরিবর্তন' },
+  { id: 'ppt_peel', label: 'Page Peel (PPT)', desc: 'পাতা উল্টে নতুন লেআউট' },
   { id: 'none', label: 'None', desc: 'তাৎক্ষণিক পরিবর্তন' },
 ];
 
@@ -48,6 +68,14 @@ const TRANSITION_SOUND_OPTIONS: Array<{ id: TransitionSoundType; label: string }
   { id: 'silk_swipe', label: 'Silk Swipe (সিল্ক সোয়াইপ)' },
   { id: 'zen_bell', label: 'Zen Bell (শান্ত জেন ধ্বনি)' },
   { id: 'flutter', label: 'Flutter (হালকা পাখা সুর)' },
+  { id: 'digital_spark', label: 'Digital Spark (ডিজিটাল স্পার্ক)' },
+  { id: 'magic_sparkle', label: 'Magic Sparkle (ম্যাজিক সুর)' },
+  { id: 'paper_flip', label: 'Paper Flip (পাতা উল্টানো)' },
+  { id: 'neon_zap', label: 'Neon Zap (নিয়ন জ্যাপ)' },
+  { id: 'water_ripple', label: 'Water Ripple (জলের তরঙ্গ)' },
+  { id: 'cosmic_glide', label: 'Cosmic Glide (মহাকাশ গ্লাইড)' },
+  { id: 'wooden_knock', label: 'Wooden Knock (কাঠের নক)' },
+  { id: 'custom', label: 'Custom Audio File (নিজের অডিও)' },
 ];
 
 export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps> = ({
@@ -59,6 +87,8 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
   const layoutTransition = settings.layoutChangeTransition ?? 'soft_fade';
   const durationMs = settings.transitionDurationMs ?? 260;
   const transitionSound = settings.transitionSound ?? 'soft_whoosh';
+  const customTransitionSoundId = settings.customTransitionSoundId ?? '';
+  const customAudioRef = useRef<HTMLInputElement | null>(null);
 
   const updateSettings = (patch: Partial<typeof settings>) => {
     onUpdateState((prev) => ({
@@ -81,6 +111,34 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
     window.dispatchEvent(new CustomEvent('talgol:preview-layout-transition'));
   };
 
+  const handleUploadCustomTransitionAudio = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      const asset: CustomSoundAsset = {
+        id: `tr-snd-${Date.now()}`,
+        name: file.name,
+        mimeType: file.type || 'audio/mpeg',
+        dataUrl,
+      };
+      onUpdateState((prev) => ({
+        ...prev,
+        customSounds: [asset, ...prev.customSounds],
+        settings: {
+          ...prev.settings,
+          transitionSound: 'custom',
+          customTransitionSoundId: asset.id,
+        },
+      }));
+      playTransitionSound('custom', sound, 'layout', [asset], asset.id);
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -93,7 +151,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
               Keyboard Transitions &amp; Transition Sound
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              কিবোর্ড ওপেন হওয়া ও লেআউট পরিবর্তনের সময় নরম ট্রানজিশন, সময়কাল ও শব্দ বেছে নিন
+              PowerPoint স্টাইল ট্রানজিশন, কিবোর্ড ওপেন/লেআউট বদল এবং কাস্টম ট্রানজিশন সাউন্ড সেট করুন
             </p>
           </div>
         </div>
@@ -148,15 +206,15 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
         </div>
       </div>
 
-      {/* 2. Soft Layout Change Transition */}
+      {/* 2. Soft & PowerPoint Layout Change Transition */}
       <div className="space-y-2.5 pt-4 border-t border-slate-100">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-slate-800">
-            Layout Change Transition (লেআউট পরিবর্তনের নরম ট্রানজিশন)
+            Layout Change Transition (লেআউট পরিবর্তনের ট্রানজিশন)
           </span>
           <span className="text-[11px] font-mono-tabular text-slate-500">{layoutTransition}</span>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
           {LAYOUT_CHANGE_OPTIONS.map((opt) => {
             const active = layoutTransition === opt.id;
             return (
@@ -240,7 +298,15 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
             </span>
             <button
               type="button"
-              onClick={() => playTransitionSound(transitionSound, sound, 'layout')}
+              onClick={() =>
+                playTransitionSound(
+                  transitionSound,
+                  sound,
+                  'layout',
+                  state.customSounds,
+                  customTransitionSoundId
+                )
+              }
               className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-700"
             >
               Test Sound
@@ -251,7 +317,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
             onChange={(e) => {
               const next = e.target.value as TransitionSoundType;
               updateSettings({ transitionSound: next });
-              playTransitionSound(next, sound, 'layout');
+              playTransitionSound(next, sound, 'layout', state.customSounds, customTransitionSoundId);
             }}
             className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-900 focus:outline-none focus:border-teal-600"
           >
@@ -261,6 +327,44 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
               </option>
             ))}
           </select>
+
+          {/* Custom Transition Audio Upload / Selector */}
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {state.customSounds.length > 0 && (
+              <select
+                value={customTransitionSoundId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  updateSettings({ transitionSound: 'custom', customTransitionSoundId: id });
+                  playTransitionSound('custom', sound, 'layout', state.customSounds, id);
+                }}
+                className="flex-1 min-w-[140px] rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-800"
+              >
+                <option value="">Select Custom Sound...</option>
+                {state.customSounds.map((cs) => (
+                  <option key={cs.id} value={cs.id}>
+                    {cs.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            <button
+              type="button"
+              onClick={() => customAudioRef.current?.click()}
+              className="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold flex items-center gap-1"
+            >
+              <Upload className="w-3 h-3" />
+              Add Custom Sound
+            </button>
+            <input
+              ref={customAudioRef}
+              type="file"
+              accept=".mp3,.ogg,.wav,audio/*"
+              onChange={handleUploadCustomTransitionAudio}
+              className="hidden"
+            />
+          </div>
+
           <p className="text-[10px] text-slate-500">
             Sound ট্যাবের ভলিউম ও মিউট সেটিংস অনুযায়ী ট্রানজিশন সাউন্ড বাজবে
           </p>
@@ -269,3 +373,4 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
     </div>
   );
 };
+

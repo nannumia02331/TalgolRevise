@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   DeskBuddyAccessory,
+  DeskBuddyAction,
   DeskBuddyAnimationPreset,
   DeskBuddyExtraAccessory,
   DeskBuddyId,
@@ -24,6 +25,7 @@ export type BuddyActionTriggerType =
   | 'somersault'
   | 'curtain_pull'
   | 'ink_paint'
+  | 'rich_action'
   | 'goodbye';
 
 export type BuddyActionTrigger = {
@@ -31,6 +33,7 @@ export type BuddyActionTrigger = {
   id: number;
   xPct?: number;
   yPct?: number;
+  action?: DeskBuddyAction;
 };
 
 export interface BuddyMetaInfo {
@@ -437,66 +440,66 @@ const KeyboardTypingBuddySvg: React.FC<{
   const isExcited = mood === 'excited' || mood === 'happy' || mood === 'laughing';
   const isWorried = mood === 'worried' || mood === 'surprised';
 
-  const clampedX = Math.max(6, Math.min(94, tapState.x));
+  const clampedX = Math.max(4, Math.min(96, tapState.x));
   const clampedY = Math.max(8, Math.min(92, tapState.y));
-  // Wide, horizontally flat desk keyboard coordinates
-  const keyBedX = 11 + (clampedX / 100) * 66;
-  const keyBedY = 35.2 + (clampedY / 100) * 4.4;
+  // Extra-wide, horizontally flattened desk keyboard coordinates
+  const keyBedX = 7 + (clampedX / 100) * 86;
+  const keyBedY = 34.4 + (clampedY / 100) * 3.8;
 
   const pressingLeft = tapState.isDown && (tapState.side === 'left' || tapState.side === 'both');
   const pressingRight = tapState.isDown && (tapState.side === 'right' || tapState.side === 'both');
 
-  const leftHandX = pressingLeft ? Math.min(44, keyBedX) : 30;
-  const leftHandY = pressingLeft ? keyBedY : 29.2;
-  const rightHandX = pressingRight ? Math.max(44, keyBedX) : 58;
-  const rightHandY = pressingRight ? keyBedY : 29.2;
+  const leftHandX = pressingLeft ? Math.min(50, keyBedX) : 34;
+  const leftHandY = pressingLeft ? keyBedY : 28.4;
+  const rightHandX = pressingRight ? Math.max(50, keyBedX) : 66;
+  const rightHandY = pressingRight ? keyBedY : 28.4;
 
   const glanceDx = tapState.isDown ? ((clampedX - 50) / 50) * 2.1 : 0;
-  const headBobDy = tapState.isDown ? 0.8 : 0;
+  const headBobDy = tapState.isDown ? 0.7 : 0;
 
   const boyColor = primaryColor || '#0EA5E9';
   const girlColor = primaryColor || '#8B5CF6';
 
   return (
     <svg
-      viewBox="0 0 88 44"
-      className={compact ? 'w-14 h-7 overflow-visible' : 'w-[76px] h-9 overflow-visible'}
+      viewBox="0 0 100 42"
+      className={compact ? 'w-16 h-7 overflow-visible' : 'w-[86px] h-9 overflow-visible'}
     >
-      <ellipse cx="44" cy="42.5" rx="39" ry="1.8" fill="rgba(2, 6, 23, 0.35)" />
+      <ellipse cx="50" cy="40.8" rx="46" ry="1.6" fill="rgba(2, 6, 23, 0.35)" />
 
       {/* Centered character above wide flat keyboard */}
-      <g transform={`translate(${10 + glanceDx * 0.45}, ${headBobDy})`}>
+      <g transform={`translate(${16 + glanceDx * 0.45}, ${headBobDy})`}>
         {buddy === 'gamer_boy' && (
           <g>
-            <path d="M18 33 C18 24 23 22 34 22 C45 22 50 24 50 33 Z" fill={boyColor} stroke="#0284C7" strokeWidth="1" />
-            <circle cx="34" cy="14.5" r="9.2" fill="#FED7AA" stroke="#F59E0B" strokeWidth="0.6" />
+            <path d="M18 32 C18 23.5 23 21.5 34 21.5 C45 21.5 50 23.5 50 32 Z" fill={boyColor} stroke="#0284C7" strokeWidth="1" />
+            <circle cx="34" cy="14" r="9" fill="#FED7AA" stroke="#F59E0B" strokeWidth="0.6" />
             <path
-              d="M24 14 C23.5 7.2 28.5 3.6 34.5 3.8 C40.5 4 44.5 7.5 44 14 C42.5 10.5 39.5 9.2 35.5 9.8 L32 7.5 L29.5 10.2 C26.8 10 25 11.4 24 14 Z"
+              d="M24 13.5 C23.5 6.8 28.5 3.4 34.5 3.6 C40.5 3.8 44.5 7.2 44 13.5 C42.5 10 39.5 8.8 35.5 9.4 L32 7.2 L29.5 9.8 C26.8 9.6 25 11 24 13.5 Z"
               fill="#1E293B"
             />
-            <path d="M24 14 C24 6.5 29 3 34 3 C39 3 44 6.5 44 14" fill="none" stroke="#334155" strokeWidth="2.1" />
-            <rect x="22" y="12.2" width="3.2" height="5.5" rx="1.4" fill="#38BDF8" />
-            <rect x="42.8" y="12.2" width="3.2" height="5.5" rx="1.4" fill="#38BDF8" />
+            <path d="M24 13.5 C24 6.2 29 2.8 34 2.8 C39 2.8 44 6.2 44 13.5" fill="none" stroke="#334155" strokeWidth="2.1" />
+            <rect x="22" y="11.8" width="3.2" height="5.2" rx="1.4" fill="#38BDF8" />
+            <rect x="42.8" y="11.8" width="3.2" height="5.2" rx="1.4" fill="#38BDF8" />
             <g transform={`translate(${glanceDx * 0.65}, 0)`}>
               {isSleepy ? (
                 <>
-                  <path d="M29 14.5 H31.8" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
-                  <path d="M36.2 14.5 H39" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
+                  <path d="M29 14 H31.8" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
+                  <path d="M36.2 14 H39" stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round" />
                 </>
               ) : (
                 <>
-                  <circle cx="30.5" cy="14.4" r="1.4" fill="#0F172A" />
-                  <circle cx="37.5" cy="14.4" r="1.4" fill="#0F172A" />
+                  <circle cx="30.5" cy="14" r="1.4" fill="#0F172A" />
+                  <circle cx="37.5" cy="14" r="1.4" fill="#0F172A" />
                 </>
               )}
-              <ellipse cx="28" cy="16.8" rx="1.5" ry="0.8" fill="#FB7185" opacity="0.45" />
-              <ellipse cx="40" cy="16.8" rx="1.5" ry="0.8" fill="#FB7185" opacity="0.45" />
+              <ellipse cx="28" cy="16.4" rx="1.5" ry="0.8" fill="#FB7185" opacity="0.45" />
+              <ellipse cx="40" cy="16.4" rx="1.5" ry="0.8" fill="#FB7185" opacity="0.45" />
               {isWorried ? (
-                <circle cx="34" cy="18.5" r="1.3" fill="#9A3412" />
+                <circle cx="34" cy="18.1" r="1.3" fill="#9A3412" />
               ) : isExcited ? (
-                <path d="M31.6 17.6 Q34 20.4 36.4 17.6 Z" fill="#F43F5E" />
+                <path d="M31.6 17.2 Q34 20 36.4 17.2 Z" fill="#F43F5E" />
               ) : (
-                <path d="M32 18 Q34 19.6 36 18" stroke="#9A3412" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+                <path d="M32 17.6 Q34 19.2 36 17.6" stroke="#9A3412" strokeWidth="1.2" fill="none" strokeLinecap="round" />
               )}
             </g>
           </g>
@@ -504,34 +507,34 @@ const KeyboardTypingBuddySvg: React.FC<{
 
         {buddy === 'coder_girl' && (
           <g>
-            <ellipse cx="22.5" cy="15.5" rx="3.4" ry="5.5" fill="#431407" />
-            <ellipse cx="45.5" cy="15.5" rx="3.4" ry="5.5" fill="#431407" />
-            <path d="M18 33 C18 24 23 22 34 22 C45 22 50 24 50 33 Z" fill={girlColor} stroke="#6D28D9" strokeWidth="1" />
-            <circle cx="34" cy="14.5" r="9" fill="#FFEDD5" stroke="#FDBA74" strokeWidth="0.6" />
+            <ellipse cx="22.5" cy="15" rx="3.4" ry="5.5" fill="#431407" />
+            <ellipse cx="45.5" cy="15" rx="3.4" ry="5.5" fill="#431407" />
+            <path d="M18 32 C18 23.5 23 21.5 34 21.5 C45 21.5 50 23.5 50 32 Z" fill={girlColor} stroke="#6D28D9" strokeWidth="1" />
+            <circle cx="34" cy="14" r="8.8" fill="#FFEDD5" stroke="#FDBA74" strokeWidth="0.6" />
             <path
-              d="M24.2 13.5 C24.5 6.8 29 3.6 34 3.6 C39 3.6 43.5 6.8 43.8 13.5 C42 10 38.5 8.8 35.5 10.6 C34 8.5 32.5 8.5 30.8 10.5 C28 9 25.6 10.2 24.2 13.5 Z"
+              d="M24.2 13 C24.5 6.4 29 3.4 34 3.4 C39 3.4 43.5 6.4 43.8 13 C42 9.6 38.5 8.4 35.5 10.2 C34 8.1 32.5 8.1 30.8 10.1 C28 8.6 25.6 9.8 24.2 13 Z"
               fill="#431407"
             />
-            <path d="M31 4.2 L34 6.2 L31 8 Z" fill="#EC4899" />
-            <path d="M37 4.2 L34 6.2 L37 8 Z" fill="#EC4899" />
+            <path d="M31 3.8 L34 5.8 L31 7.6 Z" fill="#EC4899" />
+            <path d="M37 3.8 L34 5.8 L37 7.6 Z" fill="#EC4899" />
             <g transform={`translate(${glanceDx * 0.65}, 0)`}>
               {isSleepy ? (
                 <>
-                  <path d="M29 14.5 Q30.4 15.6 31.8 14.5" stroke="#1E293B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-                  <path d="M36.2 14.5 Q37.6 15.6 39 14.5" stroke="#1E293B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+                  <path d="M29 14 Q30.4 15.1 31.8 14" stroke="#1E293B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+                  <path d="M36.2 14 Q37.6 15.1 39 14" stroke="#1E293B" strokeWidth="1.4" fill="none" strokeLinecap="round" />
                 </>
               ) : (
                 <>
-                  <circle cx="30.5" cy="14.5" r="1.45" fill="#1E1B4B" />
-                  <circle cx="37.5" cy="14.5" r="1.45" fill="#1E1B4B" />
+                  <circle cx="30.5" cy="14" r="1.45" fill="#1E1B4B" />
+                  <circle cx="37.5" cy="14" r="1.45" fill="#1E1B4B" />
                 </>
               )}
-              <ellipse cx="27.8" cy="16.8" rx="1.8" ry="0.95" fill="#FB7185" opacity="0.58" />
-              <ellipse cx="40.2" cy="16.8" rx="1.8" ry="0.95" fill="#FB7185" opacity="0.58" />
+              <ellipse cx="27.8" cy="16.4" rx="1.8" ry="0.95" fill="#FB7185" opacity="0.58" />
+              <ellipse cx="40.2" cy="16.4" rx="1.8" ry="0.95" fill="#FB7185" opacity="0.58" />
               {isExcited ? (
-                <path d="M31.6 17.5 Q34 20.5 36.4 17.5 Z" fill="#F43F5E" />
+                <path d="M31.6 17.1 Q34 20.1 36.4 17.1 Z" fill="#F43F5E" />
               ) : (
-                <path d="M32 18 Q34 19.8 36 18" stroke="#9F1239" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+                <path d="M32 17.6 Q34 19.4 36 17.6" stroke="#9F1239" strokeWidth="1.2" fill="none" strokeLinecap="round" />
               )}
             </g>
           </g>
@@ -539,24 +542,24 @@ const KeyboardTypingBuddySvg: React.FC<{
 
         {buddy === 'bongo_cat' && (
           <g>
-            <ellipse cx="34" cy="28" rx="14.5" ry="9.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
-            <polygon points="22,12 24.5,3 30,9.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
-            <polygon points="46,12 43.5,3 38,9.5" fill="#FB923C" stroke="#EA580C" strokeWidth="0.9" />
-            <ellipse cx="34" cy="16.5" rx="12" ry="9.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
+            <ellipse cx="34" cy="27.5" rx="14.5" ry="9" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
+            <polygon points="22,11.5 24.5,2.5 30,9" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
+            <polygon points="46,11.5 43.5,2.5 38,9" fill="#FB923C" stroke="#EA580C" strokeWidth="0.9" />
+            <ellipse cx="34" cy="16" rx="12" ry="9" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="0.9" />
             <g transform={`translate(${glanceDx * 0.7}, 0)`}>
               {isSleepy ? (
                 <>
-                  <path d="M27.5 15.5 H30.8" stroke="#431407" strokeWidth="1.5" strokeLinecap="round" />
-                  <path d="M37.2 15.5 H40.5" stroke="#431407" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M27.5 15 H30.8" stroke="#431407" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M37.2 15 H40.5" stroke="#431407" strokeWidth="1.5" strokeLinecap="round" />
                 </>
               ) : (
                 <>
-                  <circle cx="29.2" cy="15.4" r="1.6" fill="#0F172A" />
-                  <circle cx="38.8" cy="15.4" r="1.6" fill="#0F172A" />
+                  <circle cx="29.2" cy="14.9" r="1.6" fill="#0F172A" />
+                  <circle cx="38.8" cy="14.9" r="1.6" fill="#0F172A" />
                 </>
               )}
-              <polygon points="33,17.2 35,17.2 34,18.4" fill="#F43F5E" />
-              <path d="M31.6 19 Q32.8 20.3 34 19 Q35.2 20.3 36.4 19" stroke="#431407" strokeWidth="1.2" fill="none" />
+              <polygon points="33,16.7 35,16.7 34,17.9" fill="#F43F5E" />
+              <path d="M31.6 18.5 Q32.8 19.8 34 18.5 Q35.2 19.8 36.4 18.5" stroke="#431407" strokeWidth="1.2" fill="none" />
             </g>
           </g>
         )}
@@ -564,17 +567,17 @@ const KeyboardTypingBuddySvg: React.FC<{
         <HatOverlay hat={accessory} color={primaryColor} y={-5} />
       </g>
 
-      {/* Wider & Flatter Mini Desk Keyboard */}
+      {/* Extra-Wide & Flattened Horizontal Mini Desk Keyboard */}
       <g>
-        <polygon points="6,33.5 82,33.5 87,42 1,42" fill="#0F172A" stroke="#475569" strokeWidth="1.1" />
-        <polygon points="7.5,34.2 80.5,34.2 84.5,40.8 3.5,40.8" fill="#1E293B" />
-        {Array.from({ length: 10 }).map((_, idx) => (
-          <rect key={`mk1-${idx}`} x={9.5 + idx * 6.9} y={35} width={5.4} height={1.45} rx={0.5} fill="#64748B" />
+        <polygon points="4,32.8 96,32.8 99,40.4 1,40.4" fill="#0F172A" stroke="#475569" strokeWidth="1" />
+        <polygon points="6,33.5 94,33.5 97,39.4 3,39.4" fill="#1E293B" />
+        {Array.from({ length: 12 }).map((_, idx) => (
+          <rect key={`mk1-${idx}`} x={7.5 + idx * 7.2} y={34.2} width={5.8} height={1.25} rx={0.45} fill="#64748B" />
         ))}
-        {Array.from({ length: 9 }).map((_, idx) => (
-          <rect key={`mk2-${idx}`} x={12.8 + idx * 6.9} y={37} width={5.5} height={1.45} rx={0.5} fill="#94A3B8" />
+        {Array.from({ length: 11 }).map((_, idx) => (
+          <rect key={`mk2-${idx}`} x={10.8 + idx * 7.2} y={36} width={5.8} height={1.25} rx={0.45} fill="#94A3B8" />
         ))}
-        <rect x={25} y={39} width={38} height={1.35} rx={0.65} fill="#CBD5E1" />
+        <rect x={24} y={37.7} width={52} height={1.25} rx={0.6} fill="#CBD5E1" />
         {tapState.isDown && (
           <g>
             <circle cx={keyBedX} cy={keyBedY} r={3.2} fill="#38BDF8" opacity="0.45" />
@@ -583,29 +586,29 @@ const KeyboardTypingBuddySvg: React.FC<{
         )}
       </g>
 
-      {/* Animated Left & Right Arms (finite non-looping snap) */}
+      {/* Animated Left & Right Arms */}
       <line
-        x1={33}
-        y1={25.8}
+        x1={38}
+        y1={25.2}
         x2={leftHandX}
         y2={leftHandY}
         stroke={buddy === 'gamer_boy' ? boyColor : buddy === 'coder_girl' ? girlColor : '#FFFBEB'}
-        strokeWidth="3.5"
+        strokeWidth="3.4"
         strokeLinecap="round"
-        style={{ transition: 'all 80ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+        style={{ transition: 'all 70ms cubic-bezier(0.22, 1, 0.36, 1)' }}
       />
-      <circle cx={leftHandX} cy={leftHandY} r={pressingLeft ? 2.7 : 2.35} fill="#FED7AA" />
+      <circle cx={leftHandX} cy={leftHandY} r={pressingLeft ? 2.65 : 2.3} fill="#FED7AA" />
       <line
-        x1={55}
-        y1={25.8}
+        x1={62}
+        y1={25.2}
         x2={rightHandX}
         y2={rightHandY}
         stroke={buddy === 'gamer_boy' ? boyColor : buddy === 'coder_girl' ? girlColor : '#FFFBEB'}
-        strokeWidth="3.5"
+        strokeWidth="3.4"
         strokeLinecap="round"
-        style={{ transition: 'all 80ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+        style={{ transition: 'all 70ms cubic-bezier(0.22, 1, 0.36, 1)' }}
       />
-      <circle cx={rightHandX} cy={rightHandY} r={pressingRight ? 2.7 : 2.35} fill="#FED7AA" />
+      <circle cx={rightHandX} cy={rightHandY} r={pressingRight ? 2.65 : 2.3} fill="#FED7AA" />
     </svg>
   );
 };
@@ -651,9 +654,9 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   const [readingGlassesAuto, setReadingGlassesAuto] = useState(false);
   const [weatherPhase, setWeatherPhase] = useState<'sun' | 'rainbow' | 'rain'>('sun');
   const [goofyPhase, setGoofyPhase] = useState(false);
-  const [roamX, setRoamX] = useState(0);
   const [dynamicLookBias, setDynamicLookBias] = useState(0);
   const [isTypingPulse, setIsTypingPulse] = useState(false);
+  const [activeRichAction, setActiveRichAction] = useState<DeskBuddyAction>('idle');
 
   const [handTapState, setHandTapState] = useState<ActiveTapState>({
     side: 'left',
@@ -665,8 +668,9 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   const typingBeatRef = useRef(0);
   const lastHandledTriggerIdRef = useRef<number>(0);
   const handReleaseTimerRef = useRef<number | null>(null);
-  const roamResetTimerRef = useRef<number | null>(null);
+  const spaceBurstIntervalRef = useRef<number | null>(null);
   const actionTimerRef = useRef<number | null>(null);
+  const richActionTimerRef = useRef<number | null>(null);
 
   const effectiveMood: DeskBuddyMood = moodReactive ? mood : 'calm';
   const isKeyboardTyperBuddy =
@@ -678,18 +682,56 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     setTypingPops((prev) => [...prev.slice(-2), { id: popId, x, symbol }]);
     window.setTimeout(() => {
       setTypingPops((prev) => prev.filter((p) => p.id !== popId));
-    }, 760);
+    }, 820);
   };
 
   useEffect(() => {
     return () => {
       if (handReleaseTimerRef.current) window.clearTimeout(handReleaseTimerRef.current);
-      if (roamResetTimerRef.current) window.clearTimeout(roamResetTimerRef.current);
+      if (spaceBurstIntervalRef.current) window.clearInterval(spaceBurstIntervalRef.current);
       if (actionTimerRef.current) window.clearTimeout(actionTimerRef.current);
+      if (richActionTimerRef.current) window.clearTimeout(richActionTimerRef.current);
     };
   }, []);
 
-  // Calm natural blinking ONLY when resting (no unwanted random dancing/jumping)
+  const triggerRichActionAnim = (action: DeskBuddyAction) => {
+    if (isKeyboardTyperBuddy) return;
+    setActiveRichAction(action);
+    if (richActionTimerRef.current) window.clearTimeout(richActionTimerRef.current);
+
+    if (action === 'magic') pushPop('🪄', 0);
+    else if (action === 'scatter_flowers') pushPop('🌸', -6);
+    else if (action === 'water_plants') pushPop('🌱', 6);
+    else if (action === 'sing_mic' || action === 'play_guitar' || action === 'play_drums' || action === 'whistle' || action === 'dj_wave') pushPop('🎵', 0);
+    else if (action === 'dance') pushPop('💃', 0);
+    else if (action === 'sleep_snore') pushPop('💤', 8);
+    else if (action === 'laugh') pushPop('😂', 0);
+    else if (action === 'cry') pushPop('😢', 0);
+    else if (action === 'angry') pushPop('💢', 8);
+    else if (action === 'shy') pushPop('☺️', -6);
+    else if (action === 'yawn') pushPop('🥱', 4);
+    else if (action === 'sneeze') pushPop('🤧', 4);
+    else if (action === 'heart_hands') pushPop('🫶', 0);
+    else if (action === 'butterflies') pushPop('🦋', -4);
+    else if (action === 'rainbow') pushPop('🌈', 0);
+    else if (action === 'confetti') pushPop('🎉', 0);
+    else if (action === 'blow_bubbles') pushPop('🫧', 4);
+    else if (action === 'rain_dance') pushPop('☔', 0);
+    else if (action === 'snowfall') pushPop('❄️', -4);
+    else if (action === 'shed_leaves') pushPop('🍂', 4);
+    else if (action === 'offer_rose' || action === 'smell_flower') pushPop('🌹', 4);
+    else if (action === 'welcome_wave') pushPop('👋', 0);
+    else if (action === 'read_book') pushPop('📖', 4);
+    else if (action === 'camera_pose') pushPop('📸', 0);
+    else if (action === 'gift_box') pushPop('🎁', 0);
+    else if (action === 'cook_pot') pushPop('🍲', 0);
+
+    richActionTimerRef.current = window.setTimeout(() => {
+      setActiveRichAction('idle');
+    }, 1850);
+  };
+
+  // Calm blinking + gentle periodic antics for non-typer buddies (never moving left/right across desk)
   useEffect(() => {
     if (buddy === 'none' || compact || batterySaver) return;
 
@@ -698,6 +740,40 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       window.setTimeout(() => setBlinkClosed(false), 150);
     }, 4200);
 
+    const periodicActions: DeskBuddyAction[] = [
+      'magic',
+      'scatter_flowers',
+      'water_plants',
+      'sing_mic',
+      'play_guitar',
+      'play_drums',
+      'dance',
+      'whistle',
+      'dj_wave',
+      'laugh',
+      'shy',
+      'yawn',
+      'sneeze',
+      'think',
+      'clap',
+      'heart_hands',
+      'butterflies',
+      'rainbow',
+      'confetti',
+      'blow_bubbles',
+      'rain_dance',
+      'smell_flower',
+      'snowfall',
+      'shed_leaves',
+      'offer_rose',
+      'welcome_wave',
+      'read_book',
+      'camera_pose',
+      'gift_box',
+      'cook_pot',
+    ];
+
+    const periodMs = Math.max(4600, 11500 - interactionLevel * 55);
     const gentleCheckInterval = window.setInterval(() => {
       if (effectiveMood === 'sleepy' || effectiveMood === 'tired') return;
       if (buddy === 'happy_cloud') {
@@ -711,15 +787,19 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       ) {
         setReadingGlassesAuto((v) => !v);
       }
-    }, 9500);
+      if (!isKeyboardTyperBuddy && dynamicMotion) {
+        const picked = periodicActions[Math.floor(Math.random() * periodicActions.length)];
+        triggerRichActionAnim(picked);
+      }
+    }, periodMs);
 
     return () => {
       window.clearInterval(blinkInterval);
       window.clearInterval(gentleCheckInterval);
     };
-  }, [buddy, compact, batterySaver, effectiveMood]);
+  }, [buddy, compact, batterySaver, effectiveMood, isKeyboardTyperBuddy, dynamicMotion, interactionLevel]);
 
-  // Handle user typing action triggers (STRICTLY once per trigger.id — no infinite loops!)
+  // Handle user typing action triggers (STRICTLY once per trigger.id — no horizontal desk roaming!)
   useEffect(() => {
     if (!trigger || trigger.type === 'none') return;
     if (trigger.id === lastHandledTriggerIdRef.current) return;
@@ -750,6 +830,12 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     }
 
     if (isKeyboardTyperBuddy) {
+      // Clear any previous space burst before new tap
+      if (spaceBurstIntervalRef.current) {
+        window.clearInterval(spaceBurstIntervalRef.current);
+        spaceBurstIntervalRef.current = null;
+      }
+
       const nextBeat = ++typingBeatRef.current;
       const nextX =
         trigger.xPct !== undefined
@@ -770,63 +856,53 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
           ? 64
           : 44;
 
-      const side: ActiveTapState['side'] =
-        trigger.type === 'space'
-          ? nextBeat % 2 === 0
-            ? 'left'
-            : 'right'
-          : nextX < 50
-          ? 'left'
-          : 'right';
+      if (trigger.type === 'space') {
+        // Spacebar triggers lively continuous alternating left/right hand tapping burst
+        let pulseStep = nextBeat;
+        const stepTap = () => {
+          pulseStep += 1;
+          setHandTapState({
+            side: pulseStep % 2 === 0 ? 'left' : 'right',
+            x: pulseStep % 2 === 0 ? 43 : 57,
+            y: 88,
+            isDown: true,
+          });
+          if (handReleaseTimerRef.current) window.clearTimeout(handReleaseTimerRef.current);
+          handReleaseTimerRef.current = window.setTimeout(() => {
+            setHandTapState((curr) => ({ ...curr, isDown: false }));
+          }, 95);
+        };
+        stepTap();
+        let beatsRemaining = 4;
+        spaceBurstIntervalRef.current = window.setInterval(() => {
+          beatsRemaining -= 1;
+          if (beatsRemaining <= 0) {
+            if (spaceBurstIntervalRef.current) {
+              window.clearInterval(spaceBurstIntervalRef.current);
+              spaceBurstIntervalRef.current = null;
+            }
+            return;
+          }
+          stepTap();
+        }, 125);
+        return;
+      }
 
+      const side: ActiveTapState['side'] = nextX < 50 ? 'left' : 'right';
       setHandTapState({ side, x: nextX, y: nextY, isDown: true });
       if (handReleaseTimerRef.current) {
         window.clearTimeout(handReleaseTimerRef.current);
       }
       handReleaseTimerRef.current = window.setTimeout(() => {
         setHandTapState((curr) => ({ ...curr, isDown: false }));
-      }, 140);
-
-      // Show short expressive feedback pop without moving hands endlessly
-      if (trigger.type === 'space') {
-        pushPop('👍', 0);
-      } else if (trigger.type === 'enter') {
-        pushPop('✨', 0);
-      } else if (trigger.type === 'backspace') {
-        pushPop('😮', 8);
-      } else if (trigger.type === 'curtain_pull') {
-        clearAllSpecialActions();
-        setPullingCurtain(true);
-        pushPop('🎭', 0);
-        scheduleActionClear(() => setPullingCurtain(false), 860);
-      } else if (trigger.type === 'ink_paint') {
-        clearAllSpecialActions();
-        setInkPaintColor(['#EC4899', '#38BDF8', '#10B981', '#F59E0B', '#A855F7'][nextBeat % 5]);
-        setPaintingInk(true);
-        pushPop('🎨', 0);
-        scheduleActionClear(() => setPaintingInk(false), 850);
-      } else if (trigger.type === 'somersault') {
-        clearAllSpecialActions();
-        setSomersaulting(true);
-        pushPop('🌀', 0);
-        scheduleActionClear(() => setSomersaulting(false), 620);
-      } else if (trigger.type === 'fly') {
-        clearAllSpecialActions();
-        setFlying(true);
-        pushPop('🪽', 0);
-        scheduleActionClear(() => setFlying(false), 720);
-      }
+      }, 135);
       return;
     }
 
-    // Track gentle key-position nudge along desk bar when dynamicMotion is active
-    if (!compact && dynamicMotion && trigger.xPct !== undefined) {
-      const targetOffset = ((trigger.xPct - 50) / 50) * 16;
-      setRoamX(Math.max(-18, Math.min(18, targetOffset)));
-      if (roamResetTimerRef.current) window.clearTimeout(roamResetTimerRef.current);
-      roamResetTimerRef.current = window.setTimeout(() => {
-        setRoamX(0);
-      }, 2400);
+    if (trigger.type === 'rich_action' && trigger.action) {
+      clearAllSpecialActions();
+      triggerRichActionAnim(trigger.action);
+      return;
     }
 
     if (trigger.type === 'fly') {
@@ -871,26 +947,27 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
 
     if (trigger.type === 'wake_up') {
       setWaking(true);
-      pushPop('✨');
-      scheduleActionClear(() => setWaking(false), 420);
+      triggerRichActionAnim('welcome_wave');
+      scheduleActionClear(() => setWaking(false), 460);
       return;
     }
 
     if (trigger.type === 'fast_dance') {
       setWingFlap(true);
-      pushPop('⚡');
+      triggerRichActionAnim('dance');
       scheduleActionClear(() => setWingFlap(false), 620);
       return;
     }
 
     if (trigger.type === 'tired_sit') {
+      triggerRichActionAnim('tired_sit' as DeskBuddyAction);
       pushPop('💧');
       return;
     }
 
     if (trigger.type === 'typing' && dynamicMotion) {
       const nextBeat = ++typingBeatRef.current;
-      const activityStep = interactionLevel >= 65 ? 10 : interactionLevel >= 35 ? 15 : 22;
+      const activityStep = interactionLevel >= 65 ? 9 : interactionLevel >= 35 ? 14 : 20;
 
       if (nextBeat % (activityStep * 3) === 0 && !compact) {
         clearAllSpecialActions();
@@ -906,19 +983,19 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
         scheduleActionClear(() => setPaintingInk(false), 850);
       } else if (nextBeat % activityStep === 0 && !compact) {
         clearAllSpecialActions();
-        if (nextBeat % (activityStep * 2) === activityStep) {
-          setFlying(true);
-          setWingFlap(true);
-          pushPop('🪽', 0);
-          scheduleActionClear(() => {
-            setFlying(false);
-            setWingFlap(false);
-          }, 700);
-        } else {
-          setSomersaulting(true);
-          pushPop('🌀', 0);
-          scheduleActionClear(() => setSomersaulting(false), 620);
-        }
+        const funActions: DeskBuddyAction[] = [
+          'magic',
+          'scatter_flowers',
+          'water_plants',
+          'butterflies',
+          'rainbow',
+          'confetti',
+          'blow_bubbles',
+          'sing_mic',
+          'play_guitar',
+          'dance',
+        ];
+        triggerRichActionAnim(funActions[nextBeat % funActions.length]);
       } else if (buddy === 'wizard_slime' && nextBeat % 6 === 0) {
         setMagicSpark(true);
         pushPop('🪄', 0);
@@ -1039,14 +1116,24 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
   let motionClass = '';
   if (waving && effectiveMood === 'goodbye') {
     motionClass = 'animate-talgol-buddy-goodbye';
-  } else if (pullingCurtain) {
+  } else if (pullingCurtain && !isKeyboardTyperBuddy) {
     motionClass = 'animate-talgol-buddy-curtain-drag';
-  } else if (paintingInk) {
+  } else if (paintingInk && !isKeyboardTyperBuddy) {
     motionClass = 'animate-talgol-buddy-ink-paint';
-  } else if (somersaulting) {
+  } else if (somersaulting && !isKeyboardTyperBuddy) {
     motionClass = 'animate-talgol-buddy-somersault';
-  } else if (flying) {
+  } else if (flying && !isKeyboardTyperBuddy) {
     motionClass = 'animate-talgol-buddy-fly';
+  } else if (activeRichAction !== 'idle' && !isKeyboardTyperBuddy) {
+    if (activeRichAction === 'dance' || activeRichAction === 'dj_wave') motionClass = 'animate-talgol-buddy-dance';
+    else if (activeRichAction === 'sneeze') motionClass = 'animate-talgol-buddy-sneeze';
+    else if (activeRichAction === 'yawn' || activeRichAction === 'sleep_snore') motionClass = 'animate-talgol-buddy-yawn';
+    else if (activeRichAction === 'angry') motionClass = 'animate-talgol-buddy-angry';
+    else if (activeRichAction === 'shy') motionClass = 'animate-talgol-buddy-shy';
+    else if (activeRichAction === 'rain_dance' || activeRichAction === 'sing_mic' || activeRichAction === 'play_guitar' || activeRichAction === 'play_drums') motionClass = 'animate-talgol-buddy-rain';
+    else if (activeRichAction === 'magic' || activeRichAction === 'rainbow' || activeRichAction === 'confetti') motionClass = 'animate-talgol-buddy-magic';
+    else if (activeRichAction === 'clap') motionClass = 'animate-talgol-buddy-clap';
+    else if (activeRichAction === 'laugh') motionClass = 'animate-talgol-buddy-laugh';
   } else if (rolling) {
     motionClass = 'animate-talgol-buddy-roll';
   } else if (clapping) {
@@ -1076,7 +1163,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
     motionClass = 'animate-talgol-buddy-float';
   }
 
-  const isSleepy = effectiveMood === 'sleepy' || effectiveMood === 'tired';
+  const isSleepy = effectiveMood === 'sleepy' || effectiveMood === 'tired' || activeRichAction === 'sleep_snore';
   const forceGlasses =
     animationPreset === 'reading_glasses' || readingGlassesAuto || extraAccessory === 'reading_glasses';
 
@@ -1088,8 +1175,8 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       onClick={handleBuddyTap}
       title={`${meta.bnName} (${meta.name})`}
       style={{
-        transform: `translateX(${compact || isKeyboardTyperBuddy ? 0 : roamX}px) scale(${scale})`,
-        transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
+        transform: `scale(${scale})`,
+        transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         backgroundColor:
           outsideAlpha01 > 0.02 ? `rgba(15, 23, 42, ${(outsideAlpha01 * 0.58).toFixed(2)})` : 'transparent',
         boxShadow:
@@ -1100,7 +1187,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       className="relative inline-flex items-center justify-center rounded-2xl px-1.5 py-0.5 select-none cursor-pointer focus:outline-none group"
     >
       {/* Curtain Pull Mini Stage Drape Overlay */}
-      {pullingCurtain && (
+      {pullingCurtain && !isKeyboardTyperBuddy && (
         <span
           aria-hidden="true"
           className="absolute -left-5 -right-5 top-0 bottom-0 rounded-xl pointer-events-none z-20 animate-talgol-curtain-sweep"
@@ -1114,7 +1201,7 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
       )}
 
       {/* Ink Paint Brush Stroke Floor Trail */}
-      {paintingInk && (
+      {paintingInk && !isKeyboardTyperBuddy && (
         <span
           aria-hidden="true"
           className="absolute -left-6 -right-6 -bottom-0.5 h-1.5 rounded-full pointer-events-none z-10 animate-talgol-ink-stroke"
@@ -1123,6 +1210,30 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
             boxShadow: `0 0 8px ${inkPaintColor}`,
           }}
         />
+      )}
+
+      {/* Ambient Rich Action Overlays (Rainbow, Snowfall, Leaves, Rain, Petals, Bubbles) */}
+      {!isKeyboardTyperBuddy && activeRichAction === 'rainbow' && (
+        <svg viewBox="0 0 48 20" className="absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-5 pointer-events-none z-10 opacity-90">
+          <path d="M4 18 Q24 -2 44 18" stroke="#EF4444" strokeWidth="2.2" fill="none" />
+          <path d="M7 18 Q24 2 41 18" stroke="#FACC15" strokeWidth="2" fill="none" />
+          <path d="M10 18 Q24 6 38 18" stroke="#38BDF8" strokeWidth="2" fill="none" />
+        </svg>
+      )}
+      {!isKeyboardTyperBuddy && (activeRichAction === 'snowfall' || activeRichAction === 'shed_leaves' || activeRichAction === 'scatter_flowers') && (
+        <span className="absolute -inset-x-3 -top-3 bottom-0 pointer-events-none z-20 flex justify-around text-[10px]">
+          <span className="animate-talgol-heart-rise">
+            {activeRichAction === 'snowfall' ? '❄️' : activeRichAction === 'shed_leaves' ? '🍂' : '🌸'}
+          </span>
+          <span className="animate-talgol-buddy-sparkle-pop">
+            {activeRichAction === 'snowfall' ? '❄️' : activeRichAction === 'shed_leaves' ? '🍁' : '🌺'}
+          </span>
+        </span>
+      )}
+      {!isKeyboardTyperBuddy && activeRichAction === 'rain_dance' && (
+        <span className="absolute -top-3 inset-x-0 flex justify-center gap-1 text-[10px] text-sky-300 pointer-events-none z-20">
+          <span>💧</span><span>☂️</span><span>💧</span>
+        </span>
       )}
 
       {/* Floating Typing Micro Sparkles / Emoji */}
@@ -1182,15 +1293,16 @@ export const DeskBuddyWidget: React.FC<DeskBuddyWidgetProps> = ({
             ctx={{
               buddy,
               mood: effectiveMood,
+              activeAction: activeRichAction,
               outfit,
               primaryColor,
               hat: accessory,
               extraAccessory,
               blinkClosed,
               wingFlap,
-              clapping,
-              waving,
-              magicSpark,
+              clapping: clapping || activeRichAction === 'clap',
+              waving: waving || activeRichAction === 'welcome_wave',
+              magicSpark: magicSpark || activeRichAction === 'magic',
               readingGlassesOn: forceGlasses,
               weatherPhase,
               goofyPhase,

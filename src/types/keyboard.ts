@@ -434,6 +434,36 @@ export interface SizeSettings {
 }
 
 export type PressEffectType =
+  | 'glass_press'
+  | 'jelly_bounce'
+  | 'rubber_pop'
+  | 'chrome_flash'
+  | 'rainbow_ripple'
+  | 'neon_glow'
+  | 'magic_sparkle'
+  | 'liquid_splash'
+  | 'cartoon_pop'
+  | 'confetti_burst'
+  | 'fire_touch'
+  | 'ice_touch'
+  | 'heart_pop'
+  | 'bubble_pop_fx'
+  | 'electric_shock'
+  | 'wave_press'
+  | 'pixel_burst'
+  | 'star_explosion'
+  | 'flower_bloom'
+  | 'smoke_puff'
+  | 'flip_3d_fx'
+  | 'spring_bounce'
+  | 'magnetic_pull'
+  | 'laser_flash'
+  | 'golden_shine'
+  | 'crystal_shatter'
+  | 'liquid_gel'
+  | 'shockwave_ring'
+  | 'rainbow_trail'
+  | 'emoji_burst'
   | 'color_wave'
   | 'mech_glow'
   | 'circuit_pulse'
@@ -441,12 +471,10 @@ export type PressEffectType =
   | 'key_blaze'
   | 'frost_crystal'
   | 'aurora_prism'
-  | 'heart_pop'
   | 'matrix_flash'
   | 'petal_bloom'
   | 'neon_orbit'
   | 'pixel_shatter'
-  | 'bubble_pop_fx'
   | 'starburst'
   | 'aqua_splash'
   | 'plasma_arc'
@@ -456,8 +484,6 @@ export type PressEffectType =
   | 'bounce'
   | 'ink'
   | 'spark'
-  | 'confetti_burst'
-  | 'shockwave_ring'
   | 'laser_cross'
   | 'none';
 
@@ -508,6 +534,11 @@ export type PressAnimationType =
   | 'press_sink'
   | 'flip_x'
   | 'pulse_zoom'
+  | 'wobble'
+  | 'tilt_snap'
+  | 'float_lift'
+  | 'ripple_press'
+  | 'elastic_snap'
   | 'none';
 
 export type Effect3DType =
@@ -575,6 +606,35 @@ export type SuggestionBarVisualStyle =
   | 'holographic_bar'
   | 'sunset_pill';
 
+export type PopupStickerStyle =
+  | 'heart'
+  | 'star'
+  | 'flower'
+  | 'bubble'
+  | 'emoji'
+  | 'coin'
+  | 'butterfly'
+  | 'cloud'
+  | 'candy'
+  | 'magic'
+  | 'rocket'
+  | 'firework'
+  | 'duck'
+  | 'mushroom'
+  | 'lightning'
+  | 'rainbow'
+  | 'character'
+  | 'confetti'
+  | 'music'
+  | 'diamond';
+
+export type PopupMotionPreset =
+  | 'scale_up'
+  | 'bounce_up'
+  | 'fly_away'
+  | 'spin_pop'
+  | 'fade_float';
+
 export type SuggestionBarThemeId =
   | 'aurora_glow'
   | 'liquid_rainbow'
@@ -605,10 +665,34 @@ export type SuggestionBarThemeId =
   | 'ivory_cloud'
   | 'emerald_solid'
   | 'amber_sunset_grad'
-  | 'cobalt_cyan_grad';
+  | 'cobalt_cyan_grad'
+  | 'live_aurora_ocean'
+  | 'live_neon_matrix'
+  | 'live_nebula_stars'
+  | 'live_sunset_lava'
+  | 'live_blossom_float'
+  | 'live_prism_wave'
+  | (string & {});
 
-export type SuggestionEntranceAnimation = 'pop' | 'slide' | 'bounce' | 'none';
-export type SuggestionTapEffect = 'squish_bounce' | 'ripple' | 'none';
+export type SuggestionEntranceAnimation =
+  | 'pop'
+  | 'slide'
+  | 'bounce'
+  | 'zoom'
+  | 'fade_glide'
+  | 'flip_in'
+  | 'type_reveal'
+  | 'elastic_drop'
+  | 'none';
+
+export type SuggestionTapEffect =
+  | 'squish_bounce'
+  | 'ripple'
+  | 'glow_pulse'
+  | 'spark_pop'
+  | 'scale_lift'
+  | 'flash_border'
+  | 'none';
 
 export type DeskBuddyId =
   | 'none'
@@ -715,6 +799,46 @@ export type DeskBuddyMood =
   | 'laughing'
   | 'goodbye';
 
+export type DeskBuddyAction =
+  | 'idle'
+  | 'magic'
+  | 'scatter_flowers'
+  | 'water_plants'
+  | 'sing_mic'
+  | 'play_guitar'
+  | 'play_drums'
+  | 'dance'
+  | 'whistle'
+  | 'dj_wave'
+  | 'sleep_snore'
+  | 'tired_lie'
+  | 'laugh'
+  | 'cry'
+  | 'surprised'
+  | 'angry'
+  | 'shy'
+  | 'yawn'
+  | 'sneeze'
+  | 'eye_roll'
+  | 'facepalm'
+  | 'think'
+  | 'clap'
+  | 'heart_hands'
+  | 'butterflies'
+  | 'rainbow'
+  | 'confetti'
+  | 'blow_bubbles'
+  | 'rain_dance'
+  | 'smell_flower'
+  | 'snowfall'
+  | 'shed_leaves'
+  | 'offer_rose'
+  | 'welcome_wave'
+  | 'read_book'
+  | 'camera_pose'
+  | 'gift_box'
+  | 'cook_pot';
+
 export type SuggestionBarColorMode = 'auto' | 'light' | 'dark';
 export type SuggestionBarBgMode = 'theme' | 'solid' | 'gradient';
 
@@ -765,6 +889,26 @@ export interface SuggestionBarConfig {
   buddyDynamicMotion?: boolean;
   buddyUnlockedIds?: Array<Exclude<DeskBuddyId, 'none'>>;
   buddyStoreCoins?: number;
+  customThemes?: Array<{
+    id: string;
+    name: string;
+    bnTitle: string;
+    bnDesc: string;
+    barBg: string;
+    textColor: string;
+    borderColor: string;
+    chipBg: string;
+    chipBorder: string;
+    chipText: string;
+    primaryChipBg: string;
+    primaryChipText: string;
+    accentColor: string;
+    dynamicChips: string[];
+    isAnimated?: boolean;
+    animationClass?: string;
+    particleKind?: string;
+    category?: string;
+  }>;
 }
 
 export type PandoraParticleEffect =
@@ -796,6 +940,17 @@ export interface PandoraAnimatedConfig {
 export interface EffectSettings {
   pressEffectEnabled?: boolean;
   pressEffect: PressEffectType;
+  letterPressEffect?: PressEffectType;
+  spacePressEffect?: PressEffectType;
+  enterPressEffect?: PressEffectType;
+  backspacePressEffect?: PressEffectType;
+  effectSpeed?: number; // 0.4 to 2.5
+  effectSize?: number; // 0.6 to 1.8
+  effectGlowIntensity?: number; // 0 to 100
+  effectParticleAmount?: number; // 1 to 16
+  effectUseCustomColor?: boolean;
+  effectCustomColor?: string;
+  effectSoundEnabled?: boolean;
   keyboardTopShape?: KeyboardTopShape;
   topShapeGapPx?: number;
   topShapeSideInsetPx?: number;
@@ -811,6 +966,9 @@ export interface EffectSettings {
   popupEffect: PopupEffectType;
   popupShapeStyle?: PopupShapeStyle;
   popupAnimation?: PopupAnimationType;
+  popupStickerStyle?: PopupStickerStyle;
+  popupMotionPreset?: PopupMotionPreset;
+  randomPopupEnabled?: boolean;
   popupColor: string;
   popupScale: number;
   popupImageUrl?: string;
@@ -858,14 +1016,19 @@ export interface SoundSettings {
 
 export interface DefaultLayoutAssignments {
   main: string;
+  english?: string;
   custom?: string;
   numpad: string;
   numpadBengali?: string;
+  numpad2?: string;
   symbol: string;
   symbol2?: string;
+  themeSwitcher?: string;
   phone: string;
   calculator: string;
   edit: string;
+  edit2?: string;
+  macro?: string;
   layoutSwitcher?: string;
 }
 
@@ -895,6 +1058,10 @@ export type SuggestionToolId =
   | 'emoji'
   | 'clipboard'
   | 'numpad'
+  | 'numpad2'
+  | 'symbol'
+  | 'symbol2'
+  | 'phone'
   | 'themes'
   | 'calculator'
   | 'edit'
@@ -926,6 +1093,15 @@ export type KeyboardShowTransitionType =
   | 'spring_rise'
   | 'flip_up'
   | 'glide_blur'
+  | 'ppt_curtain'
+  | 'ppt_morph'
+  | 'ppt_origami'
+  | 'ppt_cube'
+  | 'ppt_blinds'
+  | 'ppt_crush'
+  | 'ppt_zoom_portal'
+  | 'ppt_ripple'
+  | 'ppt_peel'
   | 'none';
 
 export type LayoutChangeTransitionType =
@@ -934,6 +1110,15 @@ export type LayoutChangeTransitionType =
   | 'gentle_zoom'
   | 'silk_flip'
   | 'cascade_wave'
+  | 'ppt_curtain'
+  | 'ppt_morph'
+  | 'ppt_origami'
+  | 'ppt_cube'
+  | 'ppt_blinds'
+  | 'ppt_crush'
+  | 'ppt_zoom_portal'
+  | 'ppt_ripple'
+  | 'ppt_peel'
   | 'none';
 
 export type TransitionSoundType =
@@ -943,7 +1128,23 @@ export type TransitionSoundType =
   | 'bubble_pop'
   | 'silk_swipe'
   | 'zen_bell'
-  | 'flutter';
+  | 'flutter'
+  | 'digital_spark'
+  | 'magic_sparkle'
+  | 'paper_flip'
+  | 'neon_zap'
+  | 'water_ripple'
+  | 'cosmic_glide'
+  | 'wooden_knock'
+  | 'custom';
+
+export interface ChangeToRule {
+  id: string;
+  from: string;
+  to: string;
+  enabled: boolean;
+  layoutId?: string;
+}
 
 export interface AppSettings {
   imeEnabledInAndroid: boolean;
@@ -952,11 +1153,17 @@ export interface AppSettings {
   hapticFeedback: boolean;
   hapticStrength: number;
   keyPopupPreview: boolean;
+  keyHintsVisible?: boolean;
   autoCapitalize: boolean;
   showSuggestionBar: boolean;
   hideToolsWhileTyping: boolean;
   guessMissingLetters?: boolean;
   spacebarCursorSwipe?: boolean;
+  spacebarSwipeEnabled?: boolean;
+  spacebarSwipeAction?: 'cursor' | 'change_language';
+  spacebarLongPressSwipeEnabled?: boolean;
+  spacebarLongPressSwipeAction?: 'cursor' | 'change_language';
+  deskBarCursorGestureEnabled?: boolean;
   keyboardGesturesEnabled?: boolean;
   keyboardGestures?: KeyGestureBinding[];
   suggestionToolOrder?: SuggestionToolId[];
@@ -966,6 +1173,7 @@ export interface AppSettings {
   layoutChangeTransition?: LayoutChangeTransitionType;
   transitionDurationMs?: number;
   transitionSound?: TransitionSoundType;
+  customTransitionSoundId?: string;
   floatingMode: boolean;
   floatingX?: number;
   floatingY?: number;
@@ -992,6 +1200,7 @@ export interface TalGolState {
   settings: AppSettings;
   layouts: KeyboardLayout[];
   rules: KeyCombinationRule[];
+  changeToRules?: ChangeToRule[];
   ruleSettings: KeyRuleSettings;
   themes: KeyboardTheme[];
   activeThemeId: string;

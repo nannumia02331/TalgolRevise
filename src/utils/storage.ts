@@ -1,4 +1,5 @@
 import {
+  DEFAULT_LAYOUTS,
   DEFAULT_PANDORA_ANIMATED_CONFIG,
   DEFAULT_SUGGESTION_TOOL_ORDER,
   INITIAL_TALGOL_STATE,
@@ -117,14 +118,37 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
   const existingThemeIds = new Set(existingThemes.map((t) => t.id));
   const missingReadyThemes = READY_THEMES.filter((rt) => !existingThemeIds.has(rt.id));
 
+  const existingLayouts = partial.layouts?.length ? partial.layouts : INITIAL_TALGOL_STATE.layouts;
+  const existingLayoutIds = new Set(existingLayouts.map((l) => l.id));
+  const missingBuiltInLayouts = DEFAULT_LAYOUTS.filter((dl) => !existingLayoutIds.has(dl.id));
+  const mergedLayouts = [...existingLayouts, ...missingBuiltInLayouts];
+
+  const legacySpaceSwipe = partial.settings?.spacebarCursorSwipe;
+  const spacebarSwipeEnabled =
+    partial.settings?.spacebarSwipeEnabled ??
+    (legacySpaceSwipe !== undefined ? legacySpaceSwipe : INITIAL_TALGOL_STATE.settings.spacebarSwipeEnabled);
+
   return {
     ...INITIAL_TALGOL_STATE,
     ...partial,
     settings: {
       ...INITIAL_TALGOL_STATE.settings,
       ...(partial.settings ?? {}),
-      spacebarCursorSwipe:
-        partial.settings?.spacebarCursorSwipe ?? INITIAL_TALGOL_STATE.settings.spacebarCursorSwipe,
+      keyHintsVisible:
+        partial.settings?.keyHintsVisible ?? INITIAL_TALGOL_STATE.settings.keyHintsVisible,
+      spacebarCursorSwipe: spacebarSwipeEnabled,
+      spacebarSwipeEnabled,
+      spacebarSwipeAction:
+        partial.settings?.spacebarSwipeAction ?? INITIAL_TALGOL_STATE.settings.spacebarSwipeAction,
+      spacebarLongPressSwipeEnabled:
+        partial.settings?.spacebarLongPressSwipeEnabled ??
+        INITIAL_TALGOL_STATE.settings.spacebarLongPressSwipeEnabled,
+      spacebarLongPressSwipeAction:
+        partial.settings?.spacebarLongPressSwipeAction ??
+        INITIAL_TALGOL_STATE.settings.spacebarLongPressSwipeAction,
+      deskBarCursorGestureEnabled:
+        partial.settings?.deskBarCursorGestureEnabled ??
+        INITIAL_TALGOL_STATE.settings.deskBarCursorGestureEnabled,
       keyboardGesturesEnabled:
         partial.settings?.keyboardGesturesEnabled ??
         INITIAL_TALGOL_STATE.settings.keyboardGesturesEnabled,
@@ -157,6 +181,9 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         INITIAL_TALGOL_STATE.settings.transitionDurationMs,
       transitionSound:
         partial.settings?.transitionSound ?? INITIAL_TALGOL_STATE.settings.transitionSound,
+      customTransitionSoundId:
+        partial.settings?.customTransitionSoundId ??
+        INITIAL_TALGOL_STATE.settings.customTransitionSoundId,
       defaultLayouts: {
         ...INITIAL_TALGOL_STATE.settings.defaultLayouts,
         ...(partial.settings?.defaultLayouts ?? {}),
@@ -186,6 +213,28 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
       ...(partial.effect ?? {}),
       pressEffectEnabled:
         partial.effect?.pressEffectEnabled ?? INITIAL_TALGOL_STATE.effect.pressEffectEnabled,
+      letterPressEffect:
+        partial.effect?.letterPressEffect ??
+        partial.effect?.pressEffect ??
+        INITIAL_TALGOL_STATE.effect.letterPressEffect,
+      spacePressEffect:
+        partial.effect?.spacePressEffect ?? INITIAL_TALGOL_STATE.effect.spacePressEffect,
+      enterPressEffect:
+        partial.effect?.enterPressEffect ?? INITIAL_TALGOL_STATE.effect.enterPressEffect,
+      backspacePressEffect:
+        partial.effect?.backspacePressEffect ?? INITIAL_TALGOL_STATE.effect.backspacePressEffect,
+      effectSpeed: partial.effect?.effectSpeed ?? INITIAL_TALGOL_STATE.effect.effectSpeed,
+      effectSize: partial.effect?.effectSize ?? INITIAL_TALGOL_STATE.effect.effectSize,
+      effectGlowIntensity:
+        partial.effect?.effectGlowIntensity ?? INITIAL_TALGOL_STATE.effect.effectGlowIntensity,
+      effectParticleAmount:
+        partial.effect?.effectParticleAmount ?? INITIAL_TALGOL_STATE.effect.effectParticleAmount,
+      effectUseCustomColor:
+        partial.effect?.effectUseCustomColor ?? INITIAL_TALGOL_STATE.effect.effectUseCustomColor,
+      effectCustomColor:
+        partial.effect?.effectCustomColor ?? INITIAL_TALGOL_STATE.effect.effectCustomColor,
+      effectSoundEnabled:
+        partial.effect?.effectSoundEnabled ?? INITIAL_TALGOL_STATE.effect.effectSoundEnabled,
       keyboardTopShape:
         partial.effect?.keyboardTopShape ?? INITIAL_TALGOL_STATE.effect.keyboardTopShape,
       topShapeGapPx:
@@ -205,6 +254,12 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         partial.effect?.popupShapeStyle ?? INITIAL_TALGOL_STATE.effect.popupShapeStyle,
       popupAnimation:
         partial.effect?.popupAnimation ?? INITIAL_TALGOL_STATE.effect.popupAnimation,
+      popupStickerStyle:
+        partial.effect?.popupStickerStyle ?? INITIAL_TALGOL_STATE.effect.popupStickerStyle,
+      popupMotionPreset:
+        partial.effect?.popupMotionPreset ?? INITIAL_TALGOL_STATE.effect.popupMotionPreset,
+      randomPopupEnabled:
+        partial.effect?.randomPopupEnabled ?? INITIAL_TALGOL_STATE.effect.randomPopupEnabled,
       toolbarOutline: {
         ...INITIAL_TALGOL_STATE.effect.toolbarOutline!,
         ...(partial.effect?.toolbarOutline ?? {}),
@@ -218,6 +273,7 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         buddyUnlockedIds:
           partial.effect?.suggestionBarConfig?.buddyUnlockedIds ??
           INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddyUnlockedIds,
+        customThemes: partial.effect?.suggestionBarConfig?.customThemes ?? [],
       },
       pandoraAnimated: {
         ...DEFAULT_PANDORA_ANIMATED_CONFIG,
@@ -228,8 +284,9 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
       ...INITIAL_TALGOL_STATE.sound,
       ...(partial.sound ?? {}),
     },
-    layouts: partial.layouts?.length ? partial.layouts : INITIAL_TALGOL_STATE.layouts,
+    layouts: mergedLayouts,
     rules: partial.rules ?? INITIAL_TALGOL_STATE.rules,
+    changeToRules: partial.changeToRules ?? INITIAL_TALGOL_STATE.changeToRules,
     themes: [...missingReadyThemes, ...existingThemes],
     customSounds: partial.customSounds ?? INITIAL_TALGOL_STATE.customSounds,
     customFonts: partial.customFonts ?? INITIAL_TALGOL_STATE.customFonts,

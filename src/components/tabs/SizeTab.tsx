@@ -23,6 +23,44 @@ interface SizeTabProps {
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
 }
 
+type SliderAccent = 'teal' | 'amber' | 'violet' | 'sky' | 'emerald' | 'fuchsia';
+
+const SLIDER_ACCENT_CLASSES: Record<
+  SliderAccent,
+  { accent: string; valueText: string; box: string }
+> = {
+  teal: {
+    accent: 'accent-teal-600',
+    valueText: 'text-teal-700',
+    box: 'bg-teal-50/45 border-teal-200/80',
+  },
+  amber: {
+    accent: 'accent-amber-600',
+    valueText: 'text-amber-700',
+    box: 'bg-amber-50/45 border-amber-200/80',
+  },
+  violet: {
+    accent: 'accent-violet-600',
+    valueText: 'text-violet-700',
+    box: 'bg-violet-50/45 border-violet-200/80',
+  },
+  sky: {
+    accent: 'accent-sky-600',
+    valueText: 'text-sky-700',
+    box: 'bg-sky-50/45 border-sky-200/80',
+  },
+  emerald: {
+    accent: 'accent-emerald-600',
+    valueText: 'text-emerald-700',
+    box: 'bg-emerald-50/45 border-emerald-200/80',
+  },
+  fuchsia: {
+    accent: 'accent-fuchsia-600',
+    valueText: 'text-fuchsia-700',
+    box: 'bg-fuchsia-50/45 border-fuchsia-200/80',
+  },
+};
+
 interface SliderWithInputProps {
   label: string;
   unit: string;
@@ -30,6 +68,7 @@ interface SliderWithInputProps {
   min: number;
   max: number;
   step?: number;
+  accent?: SliderAccent;
   onChange: (val: number) => void;
 }
 
@@ -40,37 +79,41 @@ const SliderWithInput: React.FC<SliderWithInputProps> = ({
   min,
   max,
   step = 1,
+  accent = 'teal',
   onChange,
-}) => (
-  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
-    <div className="flex items-center justify-between text-xs">
-      <span className="font-semibold text-slate-700">{label}</span>
-      <span className="font-mono-tabular font-bold text-teal-700">
-        {value} {unit}
-      </span>
+}) => {
+  const palette = SLIDER_ACCENT_CLASSES[accent];
+  return (
+    <div className={`border rounded-xl p-3.5 space-y-2 ${palette.box}`}>
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-semibold text-slate-800">{label}</span>
+        <span className={`font-mono-tabular font-bold ${palette.valueText}`}>
+          {value} {unit}
+        </span>
+      </div>
+      <div className="flex items-center gap-3">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className={`flex-1 cursor-pointer ${palette.accent}`}
+        />
+        <input
+          type="number"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular text-right"
+        />
+      </div>
     </div>
-    <div className="flex items-center gap-3">
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 accent-teal-600"
-      />
-      <input
-        type="number"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="w-20 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-mono-tabular text-right"
-      />
-    </div>
-  </div>
-);
+  );
+};
 
 export const SizeTab: React.FC<SizeTabProps> = ({
   state,
@@ -329,6 +372,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.rowHeightPx}
             min={32}
             max={84}
+            accent="teal"
             onChange={updateAllLayoutRowsHeight}
           />
           <SliderWithInput
@@ -336,8 +380,11 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             unit="px"
             value={state.size.fontSizePx}
             min={11}
-            max={26}
-            onChange={updateFontOnActiveTheme}
+            max={50}
+            accent="teal"
+            onChange={(v) =>
+              updateFontOnActiveTheme(Math.max(11, Math.min(50, Number.isFinite(v) ? v : 16)))
+            }
           />
           <SliderWithInput
             label={`Horizontal Gap (${layout.name})`}
@@ -345,6 +392,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.horizontalGapPx}
             min={0}
             max={16}
+            accent="teal"
             onChange={updateAllLayoutRowsHorizontalGap}
           />
           <SliderWithInput
@@ -353,6 +401,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.verticalGapPx}
             min={0}
             max={20}
+            accent="teal"
             onChange={updateAllLayoutRowsVerticalGap}
           />
           <SliderWithInput
@@ -361,6 +410,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.suggestionBarHeightPx}
             min={26}
             max={76}
+            accent="teal"
             onChange={(v) =>
               updateSize({
                 suggestionBarHeightPx: Math.max(26, Math.min(76, Number.isFinite(v) ? v : 44)),
@@ -371,24 +421,30 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             label="Double / Triple Tap Timeframe"
             unit="ms"
             value={state.size.doubleTripleTapWindowMs}
-            min={150}
+            min={100}
             max={800}
             step={10}
-            onChange={(v) => updateSize({ doubleTripleTapWindowMs: v })}
+            accent="emerald"
+            onChange={(v) =>
+              updateSize({
+                doubleTripleTapWindowMs: Math.max(100, Math.min(800, Number.isFinite(v) ? v : 320)),
+              })
+            }
           />
           <SliderWithInput
             label="Long Press Timeframe"
             unit="ms"
             value={state.ruleSettings.longPressDelayMs}
-            min={180}
+            min={100}
             max={1200}
             step={10}
+            accent="emerald"
             onChange={(v) =>
               onUpdateState((prev) => ({
                 ...prev,
                 ruleSettings: {
                   ...prev.ruleSettings,
-                  longPressDelayMs: Math.max(180, Math.min(1200, Number.isFinite(v) ? v : 460)),
+                  longPressDelayMs: Math.max(100, Math.min(1200, Number.isFinite(v) ? v : 460)),
                 },
               }))
             }
@@ -406,6 +462,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.topRowSuggestionGapPx ?? 0}
             min={0}
             max={36}
+            accent="amber"
             onChange={(v) =>
               updateSize({
                 topRowSuggestionGapPx: Math.max(0, Math.min(36, Number.isFinite(v) ? v : 0)),
@@ -418,6 +475,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.marginBottomPx}
             min={0}
             max={48}
+            accent="amber"
             onChange={(v) => updateSize({ marginBottomPx: v })}
           />
           <SliderWithInput
@@ -426,6 +484,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.marginLeftPx}
             min={0}
             max={36}
+            accent="amber"
             onChange={(v) => updateSize({ marginLeftPx: v })}
           />
           <SliderWithInput
@@ -434,6 +493,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             value={state.size.marginRightPx}
             min={0}
             max={36}
+            accent="amber"
             onChange={(v) => updateSize({ marginRightPx: v })}
           />
         </div>
@@ -458,6 +518,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               value={row.heightPx ?? state.size.rowHeightPx}
               min={28}
               max={92}
+              accent="violet"
               onChange={(v) => updateRowHeight(row.id, v)}
             />
           ))}
@@ -514,6 +575,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               min={0.4}
               max={5}
               step={0.1}
+              accent="sky"
               onChange={(v) => updateKeyDimensions(selectedKey.id, { width: v, widthPx: undefined })}
             />
             <SliderWithInput
@@ -522,6 +584,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               value={selectedKey.widthPx ?? 0}
               min={0}
               max={240}
+              accent="sky"
               onChange={(v) =>
                 updateKeyDimensions(selectedKey.id, { widthPx: v > 0 ? v : undefined })
               }
@@ -532,6 +595,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               value={selectedKey.marginLeft ?? 0}
               min={0}
               max={32}
+              accent="sky"
               onChange={(v) =>
                 updateKeyDimensions(selectedKey.id, {
                   marginLeft: Math.max(0, Math.min(32, Number.isFinite(v) ? v : 0)),
@@ -544,6 +608,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               value={selectedKey.marginRight ?? 0}
               min={0}
               max={32}
+              accent="sky"
               onChange={(v) =>
                 updateKeyDimensions(selectedKey.id, {
                   marginRight: Math.max(0, Math.min(32, Number.isFinite(v) ? v : 0)),
@@ -555,10 +620,11 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               unit="px"
               value={selectedKey.fontSizePx ?? state.size.fontSizePx}
               min={9}
-              max={36}
+              max={50}
+              accent="sky"
               onChange={(v) =>
                 updateKeyDimensions(selectedKey.id, {
-                  fontSizePx: Math.max(9, Math.min(36, Number.isFinite(v) ? v : state.size.fontSizePx)),
+                  fontSizePx: Math.max(9, Math.min(50, Number.isFinite(v) ? v : state.size.fontSizePx)),
                 })
               }
             />
@@ -569,6 +635,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               min={300}
               max={900}
               step={100}
+              accent="sky"
               onChange={(v) =>
                 updateKeyDimensions(selectedKey.id, {
                   fontWeight: Math.max(300, Math.min(900, Number.isFinite(v) ? v : 500)),
@@ -605,17 +672,17 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             type="button"
             onClick={() => updateSound({ enabled: !sound.enabled })}
             className={`w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 ${
-              sound.enabled ? 'bg-teal-600 justify-end' : 'bg-slate-300 justify-start'
+              sound.enabled ? 'bg-fuchsia-600 justify-end' : 'bg-slate-300 justify-start'
             }`}
           >
             <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
           </button>
         </div>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+        <div className="bg-fuchsia-50/50 border border-fuchsia-200/80 rounded-xl p-4 space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700">Master Sound Volume</span>
-            <span className="font-mono-tabular font-bold text-teal-700">{sound.volume}%</span>
+            <span className="font-semibold text-slate-800">Master Sound Volume</span>
+            <span className="font-mono-tabular font-bold text-fuchsia-700">{sound.volume}%</span>
           </div>
           <input
             type="range"
@@ -623,7 +690,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             max={100}
             value={sound.volume}
             onChange={(e) => updateSound({ volume: Number(e.target.value) })}
-            className="w-full accent-teal-600"
+            className="w-full accent-fuchsia-600 cursor-pointer"
           />
         </div>
 

@@ -6,6 +6,7 @@ import {
   Folder,
   FolderOpen,
   HardDrive,
+  Layers,
   RefreshCw,
   ShieldCheck,
   Upload,
@@ -25,14 +26,18 @@ import {
   requestNativeMainStoragePermission,
   saveNativeBackupFile,
 } from '../../utils/androidBridge';
-import { downloadJsonFile } from '../../utils/storage';
+import { downloadJsonFile, mergeWithDefaults } from '../../utils/storage';
 
 interface BackupTabProps {
   state: TalGolState;
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
 }
 
-type BackupFolder = 'theme' | 'layout' | 'sitting';
+type BackupFolder =
+  | 'backup/theme'
+  | 'backup/layout'
+  | 'backup/settings'
+  | 'backup/full';
 
 export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) => {
   const [selectedThemeId, setSelectedThemeId] = useState<string>(
@@ -51,15 +56,17 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
     hasNativeMainStoragePermission()
   );
   const [nativeFiles, setNativeFiles] = useState<Record<BackupFolder, NativeBackupFileEntry[]>>({
-    theme: [],
-    layout: [],
-    sitting: [],
+    'backup/theme': [],
+    'backup/layout': [],
+    'backup/settings': [],
+    'backup/full': [],
   });
   const [pickerFolder, setPickerFolder] = useState<BackupFolder | null>(null);
 
   const themeFileInputRef = useRef<HTMLInputElement | null>(null);
   const layoutFileInputRef = useRef<HTMLInputElement | null>(null);
   const settingsFileInputRef = useRef<HTMLInputElement | null>(null);
+  const fullFileInputRef = useRef<HTMLInputElement | null>(null);
   const pendingBackupRef = useRef<{
     folder: BackupFolder;
     fileName: string;
@@ -91,9 +98,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
       }
     }
     setNativeFiles({
-      theme: listNativeBackupFiles('theme'),
-      layout: listNativeBackupFiles('layout'),
-      sitting: listNativeBackupFiles('sitting'),
+      'backup/theme': listNativeBackupFiles('backup/theme'),
+      'backup/layout': listNativeBackupFiles('backup/layout'),
+      'backup/settings': listNativeBackupFiles('backup/settings'),
+      'backup/full': listNativeBackupFiles('backup/full'),
     });
   }, [showStatus]);
 
@@ -114,7 +122,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
     baseName: string,
     payload: unknown
   ) => {
-    const fileName = `${sanitizeFileBase(baseName, `talgol_${folder}`)}.json`;
+    const fileName = `${sanitizeFileBase(baseName, 'talgol_backup')}.json`;
     const nativeResult = saveNativeBackupFile(folder, fileName, payload);
     if (nativeResult) {
       if (nativeResult.ok) {
@@ -139,13 +147,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
     downloadJsonFile(payload, fileName);
     showStatus(
       'success',
-      `ডাউনলোড হয়েছে (${fileName}) — মোবাইলে TalGol/${folder}/ ফোল্ডারে সেভ হবে`
+      `ডাউনলোড হয়েছে (${fileName}) — ফোনে TalGol/${folder}/ ফোল্ডারে সংরক্ষিত হবে`
     );
   };
 
   const handleBackupTheme = () => {
     if (selectedThemeId === '__all__') {
-      performSave('theme', 'talgol_all_themes', {
+      performSave('backup/theme', 'talgol_all_themes', {
         type: 'talgol-themes-bundle',
         themes: state.themes,
         activeThemeId: state.activeThemeId,
@@ -157,12 +165,12 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
       showStatus('error', 'ব্যাকআপ করার জন্য কোনো থিম পাওয়া যায়নি');
       return;
     }
-    performSave('theme', `theme_${theme.name}`, theme);
+    performSave('backup/theme', `theme_${theme.name}`, theme);
   };
 
   const handleBackupLayout = () => {
     if (selectedLayoutId === '__all__') {
-      performSave('layout', 'talgol_all_layouts', {
+      performSave('backup/layout', 'talgol_all_layouts', {
         type: 'talgol-layouts-bundle',
         layouts: state.layouts,
       });
@@ -173,7 +181,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
       showStatus('error', 'ব্যাকআপ করার জন্য কোনো লেআউট পাওয়া যায়নি');
       return;
     }
-    performSave('layout', `layout_${layout.name}`, layout);
+    performSave('backup/layout', `layout_${layout.name}`, layout);
   };
 
   const handleBackupSettings = () => {
@@ -183,19 +191,46 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
       settings: state.settings,
       ruleSettings: state.ruleSettings,
       rules: state.rules,
+      changeToRules: state.changeToRules ?? [],
       size: state.size,
       effect: state.effect,
       sound: state.sound,
       textShortcuts: state.textShortcuts,
     };
-    performSave('sitting', 'talgol_sitting_backup', settingsBundle);
+    performSave('backup/settings', 'talgol_settings_backup', settingsBundle);
+  };
+
+  const handleBackupFull = () => {
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const fullBundle = {
+      type: 'talgol-full-backup',
+      exportedAt: new Date().toISOString(),
+      state,
+    };
+    performSave('backup/full', `TalGol_Full_Backup_${dateStamp}`, fullBundle);
   };
 
   const applyImportedJson = (folder: BackupFolder, rawText: string, fileLabel: string) => {
     try {
       const parsed = JSON.parse(rawText) as Record<string, unknown>;
 
-      if (folder === 'theme') {
+      if (folder === 'backup/full') {
+        const candidate = (parsed.state && typeof parsed.state === 'object'
+          ? parsed.state
+          : parsed) as Partial<TalGolState>;
+        if (!candidate || (!candidate.layouts && !candidate.themes && !candidate.settings)) {
+          throw new Error('Invalid full backup JSON');
+        }
+        const restored = mergeWithDefaults(candidate);
+        onUpdateState(() => restored);
+        showStatus(
+          'success',
+          `সম্পূর্ণ ব্যাকআপ (Theme, Layout, Settings, Sound ও Rules) রিস্টোর হয়েছে (${fileLabel})`
+        );
+        return;
+      }
+
+      if (folder === 'backup/theme') {
         if (Array.isArray(parsed.themes)) {
           const incoming = parsed.themes as KeyboardTheme[];
           if (incoming.length === 0) throw new Error('Empty theme list');
@@ -249,7 +284,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
         return;
       }
 
-      if (folder === 'layout') {
+      if (folder === 'backup/layout') {
         if (Array.isArray(parsed.layouts)) {
           const incoming = parsed.layouts as KeyboardLayout[];
           if (incoming.length === 0) throw new Error('Empty layout list');
@@ -316,6 +351,9 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
         rules: Array.isArray(parsed.rules)
           ? (parsed.rules as TalGolState['rules'])
           : prev.rules,
+        changeToRules: Array.isArray(parsed.changeToRules)
+          ? (parsed.changeToRules as TalGolState['changeToRules'])
+          : prev.changeToRules,
         size: parsed.size
           ? { ...prev.size, ...(parsed.size as TalGolState['size']) }
           : prev.size,
@@ -356,9 +394,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
       setPickerFolder((prev) => (prev === folder ? null : folder));
       return;
     }
-    if (folder === 'theme') themeFileInputRef.current?.click();
-    else if (folder === 'layout') layoutFileInputRef.current?.click();
-    else settingsFileInputRef.current?.click();
+    if (folder === 'backup/theme') themeFileInputRef.current?.click();
+    else if (folder === 'backup/layout') layoutFileInputRef.current?.click();
+    else if (folder === 'backup/settings') settingsFileInputRef.current?.click();
+    else fullFileInputRef.current?.click();
   };
 
   const handleImportFromNativeFolder = (folder: BackupFolder, fileName: string) => {
@@ -383,10 +422,11 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             <div>
               <h2 className="text-base font-bold text-slate-900">Backup &amp; Import</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                মোবাইলের main storage-এর <span className="font-semibold text-slate-700">TalGol</span> ফোল্ডারের{' '}
-                <span className="font-mono-tabular text-slate-700">theme</span>,{' '}
-                <span className="font-mono-tabular text-slate-700">layout</span> ও{' '}
-                <span className="font-mono-tabular text-slate-700">sitting</span> ফোল্ডারে সেভ ও রিস্টোর করুন
+                ফোন স্টোরেজের{' '}
+                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/theme/</span>,{' '}
+                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/layout/</span>,{' '}
+                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/settings/</span> ও{' '}
+                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/full/</span> এ সংরক্ষণ ও রিস্টোর করুন
               </p>
             </div>
           </div>
@@ -439,25 +479,32 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
         ref={themeFileInputRef}
         type="file"
         accept=".json,application/json"
-        onChange={(e) => handleFileInput('theme', e)}
+        onChange={(e) => handleFileInput('backup/theme', e)}
         className="hidden"
       />
       <input
         ref={layoutFileInputRef}
         type="file"
         accept=".json,application/json"
-        onChange={(e) => handleFileInput('layout', e)}
+        onChange={(e) => handleFileInput('backup/layout', e)}
         className="hidden"
       />
       <input
         ref={settingsFileInputRef}
         type="file"
         accept=".json,application/json"
-        onChange={(e) => handleFileInput('sitting', e)}
+        onChange={(e) => handleFileInput('backup/settings', e)}
+        className="hidden"
+      />
+      <input
+        ref={fullFileInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={(e) => handleFileInput('backup/full', e)}
         className="hidden"
       />
 
-      {/* 3-Row Structured Backup & Import Matrix */}
+      {/* 4-Row Structured Backup & Import Matrix */}
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-200">
         {/* Row 1: Theme */}
         <div className="p-4 sm:p-5 space-y-3">
@@ -480,11 +527,11 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </select>
                 <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
                   <Folder className="w-3 h-3 text-slate-400" />
-                  <span>TalGol/theme/</span>
+                  <span>TalGol/backup/theme/</span>
                   {inApk && (
                     <>
                       <span>·</span>
-                      <span className="font-mono-tabular">{nativeFiles.theme.length} files</span>
+                      <span className="font-mono-tabular">{nativeFiles['backup/theme'].length} files</span>
                     </>
                   )}
                 </div>
@@ -505,7 +552,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             <div className="sm:col-span-3">
               <button
                 type="button"
-                onClick={() => triggerImport('theme')}
+                onClick={() => triggerImport('backup/theme')}
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -514,10 +561,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             </div>
           </div>
 
-          {pickerFolder === 'theme' && (
+          {pickerFolder === 'backup/theme' && (
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/theme/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-slate-800">TalGol/backup/theme/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => themeFileInputRef.current?.click()}
@@ -528,11 +575,11 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </button>
               </div>
               <div className="space-y-1 max-h-40 overflow-y-auto">
-                {nativeFiles.theme.map((f) => (
+                {nativeFiles['backup/theme'].map((f) => (
                   <button
                     key={f.name}
                     type="button"
-                    onClick={() => handleImportFromNativeFolder('theme', f.name)}
+                    onClick={() => handleImportFromNativeFolder('backup/theme', f.name)}
                     className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>
@@ -565,11 +612,11 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </select>
                 <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
                   <Folder className="w-3 h-3 text-slate-400" />
-                  <span>TalGol/layout/</span>
+                  <span>TalGol/backup/layout/</span>
                   {inApk && (
                     <>
                       <span>·</span>
-                      <span className="font-mono-tabular">{nativeFiles.layout.length} files</span>
+                      <span className="font-mono-tabular">{nativeFiles['backup/layout'].length} files</span>
                     </>
                   )}
                 </div>
@@ -590,7 +637,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             <div className="sm:col-span-3">
               <button
                 type="button"
-                onClick={() => triggerImport('layout')}
+                onClick={() => triggerImport('backup/layout')}
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -599,10 +646,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             </div>
           </div>
 
-          {pickerFolder === 'layout' && (
+          {pickerFolder === 'backup/layout' && (
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/layout/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-slate-800">TalGol/backup/layout/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => layoutFileInputRef.current?.click()}
@@ -613,11 +660,11 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </button>
               </div>
               <div className="space-y-1 max-h-40 overflow-y-auto">
-                {nativeFiles.layout.map((f) => (
+                {nativeFiles['backup/layout'].map((f) => (
                   <button
                     key={f.name}
                     type="button"
-                    onClick={() => handleImportFromNativeFolder('layout', f.name)}
+                    onClick={() => handleImportFromNativeFolder('backup/layout', f.name)}
                     className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>
@@ -640,13 +687,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </div>
                 <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
                   <Folder className="w-3 h-3 text-slate-400" />
-                  <span>TalGol/sitting/</span>
+                  <span>TalGol/backup/settings/</span>
                   <span>·</span>
                   <span>Rules, Size, Effect &amp; Sound</span>
                   {inApk && (
                     <>
                       <span>·</span>
-                      <span className="font-mono-tabular">{nativeFiles.sitting.length} files</span>
+                      <span className="font-mono-tabular">{nativeFiles['backup/settings'].length} files</span>
                     </>
                   )}
                 </div>
@@ -667,7 +714,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             <div className="sm:col-span-3">
               <button
                 type="button"
-                onClick={() => triggerImport('sitting')}
+                onClick={() => triggerImport('backup/settings')}
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -676,10 +723,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             </div>
           </div>
 
-          {pickerFolder === 'sitting' && (
+          {pickerFolder === 'backup/settings' && (
             <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/sitting/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-slate-800">TalGol/backup/settings/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => settingsFileInputRef.current?.click()}
@@ -690,15 +737,93 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                 </button>
               </div>
               <div className="space-y-1 max-h-40 overflow-y-auto">
-                {nativeFiles.sitting.map((f) => (
+                {nativeFiles['backup/settings'].map((f) => (
                   <button
                     key={f.name}
                     type="button"
-                    onClick={() => handleImportFromNativeFolder('sitting', f.name)}
+                    onClick={() => handleImportFromNativeFolder('backup/settings', f.name)}
                     className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>
                     <span className="text-[11px] text-teal-700 font-semibold shrink-0 ml-2">Restore</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Row 4: Full Backup & Import */}
+        <div className="p-4 sm:p-5 space-y-3 bg-gradient-to-r from-indigo-50/40 via-white to-teal-50/40">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div className="sm:col-span-6 flex items-center gap-3">
+              <span className="text-xs font-semibold text-indigo-500 font-mono-tabular w-5">4.</span>
+              <div className="flex-1 min-w-0">
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2.5 text-sm font-bold text-indigo-950 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <span>Full Backup (সব একসাথে)</span>
+                </div>
+                <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
+                  <Folder className="w-3 h-3 text-indigo-500" />
+                  <span>TalGol/backup/full/</span>
+                  <span>·</span>
+                  <span>Themes + Layouts + Settings + Sounds</span>
+                  {inApk && (
+                    <>
+                      <span>·</span>
+                      <span className="font-mono-tabular">{nativeFiles['backup/full'].length} files</span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="sm:col-span-3">
+              <button
+                type="button"
+                onClick={handleBackupFull}
+                className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Full Backup
+              </button>
+            </div>
+
+            <div className="sm:col-span-3">
+              <button
+                type="button"
+                onClick={() => triggerImport('backup/full')}
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Import Full
+              </button>
+            </div>
+          </div>
+
+          {pickerFolder === 'backup/full' && (
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-semibold text-slate-800">TalGol/backup/full/ ফোল্ডারের ফাইল</span>
+                <button
+                  type="button"
+                  onClick={() => fullFileInputRef.current?.click()}
+                  className="text-indigo-700 hover:underline font-semibold flex items-center gap-1"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  Browse Other File
+                </button>
+              </div>
+              <div className="space-y-1 max-h-40 overflow-y-auto">
+                {nativeFiles['backup/full'].map((f) => (
+                  <button
+                    key={f.name}
+                    type="button"
+                    onClick={() => handleImportFromNativeFolder('backup/full', f.name)}
+                    className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-xs flex items-center justify-between"
+                  >
+                    <span className="font-medium text-slate-900 truncate">{f.name}</span>
+                    <span className="text-[11px] text-indigo-700 font-semibold shrink-0 ml-2">Restore</span>
                   </button>
                 ))}
               </div>

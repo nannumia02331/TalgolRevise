@@ -326,7 +326,12 @@ public class MainActivity extends Activity {
                     "layout/symbol_2",
                     "layout/calculator",
                     "layout/layout_switcher",
-                    "sitting"
+                    "sitting",
+                    "backup",
+                    "backup/theme",
+                    "backup/layout",
+                    "backup/settings",
+                    "backup/full"
             };
             for (String sub : subs) {
                 File dir = new File(base, sub);
@@ -582,15 +587,34 @@ public class MainActivity extends Activity {
                     }
                 }
 
-                if ("sitting".equals(safeFolder)) {
-                    File legacyDir = new File(Environment.getExternalStorageDirectory(), "TalGol/settings");
+                if ("sitting".equals(safeFolder) || "backup/settings".equals(safeFolder)) {
+                    String[] legacySubs = new String[]{"TalGol/settings", "TalGol/sitting"};
+                    for (String subPath : legacySubs) {
+                        File legacyDir = new File(Environment.getExternalStorageDirectory(), subPath);
+                        if (legacyDir.exists() && legacyDir.isDirectory() && legacyDir.canRead()) {
+                            File[] files = legacyDir.listFiles((dir, name) -> name.toLowerCase().endsWith(".json"));
+                            if (files != null) {
+                                for (File f : files) {
+                                    JSONObject obj = new JSONObject();
+                                    obj.put("name", f.getName());
+                                    obj.put("path", subPath + "/" + f.getName());
+                                    obj.put("modifiedAt", f.lastModified());
+                                    obj.put("size", f.length());
+                                    arr.put(obj);
+                                }
+                            }
+                        }
+                    }
+                } else if ("backup/theme".equals(safeFolder) || "backup/layout".equals(safeFolder)) {
+                    String legacySub = "backup/theme".equals(safeFolder) ? "TalGol/theme" : "TalGol/layout";
+                    File legacyDir = new File(Environment.getExternalStorageDirectory(), legacySub);
                     if (legacyDir.exists() && legacyDir.isDirectory() && legacyDir.canRead()) {
                         File[] files = legacyDir.listFiles((dir, name) -> name.toLowerCase().endsWith(".json"));
                         if (files != null) {
                             for (File f : files) {
                                 JSONObject obj = new JSONObject();
                                 obj.put("name", f.getName());
-                                obj.put("path", "TalGol/settings/" + f.getName());
+                                obj.put("path", legacySub + "/" + f.getName());
                                 obj.put("modifiedAt", f.lastModified());
                                 obj.put("size", f.length());
                                 arr.put(obj);
@@ -648,8 +672,19 @@ public class MainActivity extends Activity {
                     }
                 }
 
-                if ("sitting".equals(safeFolder)) {
-                    File legacyFile = new File(new File(Environment.getExternalStorageDirectory(), "TalGol/settings"), safeName);
+                if ("sitting".equals(safeFolder) || "backup/settings".equals(safeFolder)) {
+                    String[] legacySubs = new String[]{"TalGol/settings", "TalGol/sitting"};
+                    for (String subPath : legacySubs) {
+                        File legacyFile = new File(new File(Environment.getExternalStorageDirectory(), subPath), safeName);
+                        if (legacyFile.exists() && legacyFile.canRead()) {
+                            try (FileInputStream fis = new FileInputStream(legacyFile)) {
+                                return readAllBytes(fis);
+                            }
+                        }
+                    }
+                } else if ("backup/theme".equals(safeFolder) || "backup/layout".equals(safeFolder)) {
+                    String legacySub = "backup/theme".equals(safeFolder) ? "TalGol/theme" : "TalGol/layout";
+                    File legacyFile = new File(new File(Environment.getExternalStorageDirectory(), legacySub), safeName);
                     if (legacyFile.exists() && legacyFile.canRead()) {
                         try (FileInputStream fis = new FileInputStream(legacyFile)) {
                             return readAllBytes(fis);

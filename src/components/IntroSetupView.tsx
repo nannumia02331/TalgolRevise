@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, ChevronRight, Settings2, Smartphone } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   checkNativeImeStatus,
   openNativeImePicker,
@@ -23,6 +23,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
 }) => {
   const [showAndroidSettingsSheet, setShowAndroidSettingsSheet] = useState(false);
   const [showInputPickerSheet, setShowInputPickerSheet] = useState(false);
+  const [unlockHint, setUnlockHint] = useState<string | null>(null);
 
   useEffect(() => {
     const syncNativeStatus = () => {
@@ -36,6 +37,12 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
     return () => window.removeEventListener('focus', syncNativeStatus);
   }, [imeEnabled, imeSelected, onEnableIme, onSelectIme]);
 
+  useEffect(() => {
+    if (!unlockHint) return;
+    const t = window.setTimeout(() => setUnlockHint(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [unlockHint]);
+
   const handleStep1Click = () => {
     if (openNativeInputSettings()) {
       return;
@@ -44,7 +51,10 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
   };
 
   const handleStep2Click = () => {
-    if (!imeEnabled) return;
+    if (!imeEnabled) {
+      setUnlockHint('প্রথমে ধাপ ১ থেকে TalGol Keyboard Enable করুন।');
+      return;
+    }
     if (openNativeImePicker()) {
       window.setTimeout(() => {
         const status = checkNativeImeStatus();
@@ -57,149 +67,105 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
 
   const bothReady = imeEnabled && imeSelected;
 
+  const handleOpenHomeClick = () => {
+    if (!bothReady) {
+      setUnlockHint('Step 1 ও Step 2 সম্পন্ন করুন অথবা "Skip to Studio" চাপুন।');
+      return;
+    }
+    onContinue();
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-8">
-      <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-        {/* Left Identity Column */}
-        <div className="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-8 flex flex-col justify-between relative overflow-hidden">
-          <div className="relative z-10">
-            <img
-              src="/talgol-icon.png"
-              alt="TalGol Keyboard App Icon"
-              className="w-16 h-16 rounded-2xl object-cover mb-6 shadow-lg border border-white/15"
-            />
-            <h1 className="text-3xl font-bold tracking-tight text-balance">
-              TalGol Keyboard
-            </h1>
-            <p className="mt-3 text-slate-300 text-sm leading-relaxed">
-              Complete Bengali &amp; English IME studio. Build custom multi-tap layouts, sequence combination rules, live themes, per-key audio, and voice input in one place.
-            </p>
-          </div>
+    <div
+      className="min-h-screen w-full flex flex-col items-center justify-center p-0 sm:p-4 relative overflow-hidden"
+      style={{
+        background:
+          'linear-gradient(160deg, #0284C7 0%, #3B82F6 35%, #7C3AED 70%, #EC4899 100%)',
+      }}
+    >
+      {/* Visual Setup Canvas locked cleanly to opening_page_bg_7df12eb9.png */}
+      <div className="relative w-full max-w-[440px] min-h-screen sm:min-h-0 sm:rounded-3xl overflow-hidden shadow-2xl border-0 sm:border sm:border-white/25 flex items-center justify-center bg-[#1D4ED8]">
+        <div className="relative w-full">
+          <img
+            src="/assets/aistudio/opening_page_bg_7df12eb9.png"
+            alt="TalGol Keyboard IME Setup & Keyboard Select"
+            className="w-full h-auto block select-none"
+            draggable={false}
+          />
 
-          <div className="relative z-10 mt-8 pt-6 border-t border-slate-800 space-y-3 text-xs text-slate-300">
-            <div className="flex items-center justify-between">
-              <span>Step 1 · System IME</span>
-              <span className={imeEnabled ? 'text-teal-400 font-semibold' : 'text-slate-400'}>
-                {imeEnabled ? 'Enabled' : 'Pending'}
+          {/* Step 1 Tap Hotspot: Enable TalGol in Android Settings */}
+          <button
+            type="button"
+            onClick={handleStep1Click}
+            aria-label="1. Enable TalGol in Android Settings"
+            className={`absolute left-[4%] right-[4%] top-[32.5%] h-[22%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
+              imeEnabled
+                ? 'ring-3 ring-emerald-400 bg-emerald-400/10'
+                : 'hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white'
+            }`}
+          >
+            <span className="sr-only">1. Enable TalGol in Android Settings</span>
+            {imeEnabled && (
+              <span className="absolute top-2.5 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow">
+                <Check className="w-3 h-3" />
+                Enabled
               </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>Step 2 · Active Input</span>
-              <span className={imeSelected ? 'text-teal-400 font-semibold' : 'text-slate-400'}>
-                {imeSelected ? 'TalGol Active' : 'Not Selected'}
+            )}
+          </button>
+
+          {/* Step 2 Tap Hotspot: Select TalGol as Active Keyboard */}
+          <button
+            type="button"
+            onClick={handleStep2Click}
+            aria-label="2. Select TalGol as Active Keyboard"
+            className={`absolute left-[4%] right-[4%] top-[55.8%] h-[22.5%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
+              imeSelected
+                ? 'ring-3 ring-emerald-400 bg-emerald-400/10'
+                : imeEnabled
+                ? 'ring-2 ring-cyan-300/70 hover:bg-white/10'
+                : 'hover:bg-slate-900/10'
+            }`}
+          >
+            <span className="sr-only">2. Select TalGol as Active Keyboard</span>
+            {imeSelected && (
+              <span className="absolute top-2.5 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow">
+                <Check className="w-3 h-3" />
+                Active
               </span>
+            )}
+          </button>
+
+          {/* Skip to Studio Tap Hotspot */}
+          <button
+            type="button"
+            onClick={onContinue}
+            aria-label="Skip to Studio"
+            className="absolute left-[3.5%] w-[39.5%] top-[79.2%] h-[5.8%] rounded-full hover:bg-white/15 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            <span className="sr-only">Skip to Studio</span>
+          </button>
+
+          {/* Open TalGol Home Tap Hotspot */}
+          <button
+            type="button"
+            onClick={handleOpenHomeClick}
+            aria-label="Open TalGol Home"
+            className={`absolute left-[3.5%] right-[3.5%] top-[86%] h-[11.2%] rounded-full transition-all active:scale-[0.98] focus:outline-none ${
+              bothReady
+                ? 'ring-3 ring-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.55)] hover:bg-white/10'
+                : 'hover:bg-white/10'
+            }`}
+          >
+            <span className="sr-only">Open TalGol Home</span>
+          </button>
+
+          {unlockHint && (
+            <div className="pointer-events-none absolute bottom-[14%] left-4 right-4 z-20 flex justify-center">
+              <div className="rounded-xl bg-slate-950/90 text-white text-xs font-medium px-3.5 py-2 shadow-xl border border-white/15 text-center">
+                {unlockHint}
+              </div>
             </div>
-          </div>
-        </div>
-
-        {/* Right IME Setup Wizard */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
-          <div>
-            <p className="text-xs font-medium text-teal-700 tracking-wide">
-              IME Setup &amp; Keyboard Select
-            </p>
-            <h2 className="text-2xl font-bold text-slate-900 mt-1 text-balance">
-              Activate TalGol Keyboard in two quick steps
-            </h2>
-            <p className="text-sm text-slate-500 mt-2">
-              Enable TalGol in your system input settings, then select it as your active keyboard to open the configuration studio.
-            </p>
-
-            <div className="mt-7 space-y-4">
-              {/* Step 1 */}
-              <button
-                type="button"
-                onClick={handleStep1Click}
-                className={`w-full text-left p-5 rounded-2xl border transition-all flex items-center gap-4 min-h-[76px] ${
-                  imeEnabled
-                    ? 'border-teal-600 bg-teal-50/60'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                }`}
-              >
-                <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm ${
-                    imeEnabled ? 'bg-teal-600 text-white' : 'bg-slate-900 text-white'
-                  }`}
-                >
-                  {imeEnabled ? <Check className="w-5 h-5" /> : '1'}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-slate-900 text-base">
-                    1. Enable TalGol in Android Settings
-                  </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    {imeEnabled
-                      ? 'TalGol IME service is enabled in Language & Input'
-                      : 'Open On-screen keyboard settings and toggle TalGol on'}
-                  </div>
-                </div>
-                <Settings2 className="w-5 h-5 text-slate-400 shrink-0" />
-              </button>
-
-              {/* Step 2 */}
-              <button
-                type="button"
-                onClick={handleStep2Click}
-                disabled={!imeEnabled}
-                className={`w-full text-left p-5 rounded-2xl border transition-all flex items-center gap-4 min-h-[76px] ${
-                  !imeEnabled
-                    ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'
-                    : imeSelected
-                    ? 'border-teal-600 bg-teal-50/60'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
-                }`}
-              >
-                <div
-                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm ${
-                    imeSelected
-                      ? 'bg-teal-600 text-white'
-                      : imeEnabled
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-300 text-slate-600'
-                  }`}
-                >
-                  {imeSelected ? <Check className="w-5 h-5" /> : '2'}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-slate-900 text-base">
-                    2. Select TalGol as Active Keyboard
-                  </div>
-                  <div className="text-xs text-slate-500 mt-0.5">
-                    {imeSelected
-                      ? 'TalGol Keyboard is currently selected as your default IME'
-                      : imeEnabled
-                      ? 'Open input method picker and choose TalGol Keyboard'
-                      : 'Complete Step 1 first to unlock keyboard selection'}
-                  </div>
-                </div>
-                <Smartphone className="w-5 h-5 text-slate-400 shrink-0" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={onContinue}
-              className="text-xs font-medium text-slate-500 hover:text-slate-900 py-2 px-3 rounded-lg transition-colors"
-            >
-              Skip to Studio
-            </button>
-
-            <button
-              type="button"
-              onClick={onContinue}
-              disabled={!bothReady}
-              className={`px-6 py-3 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all min-h-[44px] ${
-                bothReady
-                  ? 'bg-teal-600 text-white hover:bg-teal-700'
-                  : 'bg-slate-200 text-slate-500 cursor-not-allowed'
-              }`}
-            >
-              <span>Open TalGol Home</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
+          )}
         </div>
       </div>
 

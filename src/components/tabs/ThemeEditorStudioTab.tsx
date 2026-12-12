@@ -1206,11 +1206,12 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
           </div>
         </div>
 
-        {/* 1B. Key Shape Gallery, Corner Radius & Popup / Sub-key Shapes + Popup Image */}
+        {/* 1B. Key Shape Gallery & Corner Radius */}
         <div className="pt-2.5 border-t border-teal-200/60">
           <KeyShapeAndPopupSection
             state={state}
             activeTheme={focusedTheme}
+            mode="key_only"
             onSelectKeyShape={(shape: KeyShapeType, recommendedRadius: number) =>
               mutateLiveTheme((t) => ({
                 ...t,

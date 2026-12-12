@@ -8,6 +8,7 @@ import {
 
 export type SuggestionThemeCategory =
   | 'animated'
+  | 'live_wallpaper'
   | 'colorful'
   | 'premium'
   | 'creative'
@@ -1132,6 +1133,222 @@ export const SUGGESTION_BAR_THEMES: SuggestionBarThemeDef[] = [
       dynamicChips: ['#0284C7', '#0891B2', '#2563EB', '#059669'],
     },
   },
+  // 6. Live Wallpaper Suggestion Bar Themes
+  {
+    id: 'live_aurora_ocean',
+    name: 'Live Aurora Ocean',
+    bnTitle: 'লাইভ অরোরা ওশান',
+    bnDesc: 'চলমান গভীর সমুদ্রের ঢেউ ও মেরুপ্রভার আলোর লাইভ ওয়ালপেপার',
+    category: 'live_wallpaper',
+    isAnimated: true,
+    particleKind: 'waves',
+    animationClass: 'animate-talgol-sug-live-ocean',
+    badge: 'Live Wallpaper',
+    dark: {
+      barBg: 'linear-gradient(125deg, #021B2E 0%, #0B4F6C 35%, #0D9488 68%, #1E1B4B 100%)',
+      textColor: '#ECFEFF',
+      borderColor: 'rgba(34, 211, 238, 0.5)',
+      chipBg: 'rgba(8, 47, 73, 0.56)',
+      chipBorder: 'rgba(103, 232, 249, 0.42)',
+      chipText: '#E0F2FE',
+      primaryChipBg: 'linear-gradient(135deg, #06B6D4, #2DD4BF)',
+      primaryChipText: '#042F2E',
+      accentColor: '#22D3EE',
+      dynamicChips: ['#22D3EE', '#2DD4BF', '#38BDF8', '#A5B4FC'],
+      boxShadow: '0 6px 20px rgba(6, 182, 212, 0.25)',
+    },
+    light: {
+      barBg: 'linear-gradient(125deg, #E0F2FE 0%, #CCFBF1 45%, #CFFAFE 78%, #E0E7FF 100%)',
+      textColor: '#0F172A',
+      borderColor: 'rgba(6, 182, 212, 0.42)',
+      chipBg: 'rgba(255, 255, 255, 0.8)',
+      chipBorder: 'rgba(8, 145, 178, 0.35)',
+      chipText: '#0F172A',
+      primaryChipBg: 'linear-gradient(135deg, #0284C7, #0D9488)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#0891B2',
+      dynamicChips: ['#0284C7', '#0D9488', '#0891B2', '#4F46E5'],
+    },
+  },
+  {
+    id: 'live_neon_matrix',
+    name: 'Live Neon Matrix',
+    bnTitle: 'লাইভ নিয়ন ম্যাট্রিক্স',
+    bnDesc: 'সাইবার ম্যাট্রিক্স স্ক্যানলাইন ও গ্লোয়িং গ্রিড ওয়ালপেপার',
+    category: 'live_wallpaper',
+    isAnimated: true,
+    particleKind: 'scanline',
+    animationClass: 'animate-talgol-sug-live-matrix',
+    badge: 'Live Wallpaper',
+    dark: {
+      barBg: 'linear-gradient(110deg, #02120B 0%, #052E16 40%, #064E3B 75%, #020617 100%)',
+      textColor: '#86EFAC',
+      borderColor: 'rgba(34, 197, 94, 0.65)',
+      chipBg: 'rgba(5, 46, 22, 0.68)',
+      chipBorder: 'rgba(74, 222, 128, 0.5)',
+      chipText: '#DCFCE7',
+      primaryChipBg: 'linear-gradient(135deg, #16A34A, #22D3EE)',
+      primaryChipText: '#022C22',
+      accentColor: '#4ADE80',
+      dynamicChips: ['#4ADE80', '#2DD4BF', '#A3E635', '#22D3EE'],
+      boxShadow: '0 0 18px rgba(34, 197, 94, 0.3)',
+    },
+    light: {
+      barBg: 'linear-gradient(110deg, #DCFCE7 0%, #D1FAE5 50%, #ECFCCB 100%)',
+      textColor: '#064E3B',
+      borderColor: 'rgba(22, 163, 74, 0.45)',
+      chipBg: 'rgba(255, 255, 255, 0.85)',
+      chipBorder: 'rgba(22, 163, 74, 0.38)',
+      chipText: '#065F46',
+      primaryChipBg: '#16A34A',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#16A34A',
+      dynamicChips: ['#16A34A', '#0D9488', '#65A30D', '#059669'],
+    },
+  },
+  {
+    id: 'live_nebula_stars',
+    name: 'Live Nebula Starlight',
+    bnTitle: 'লাইভ নেবুলা স্টারলাইট',
+    bnDesc: 'মহাকাশের তারকা ও নীহারিকার চলমান লাইভ ওয়ালপেপার',
+    category: 'live_wallpaper',
+    isAnimated: true,
+    particleKind: 'stars',
+    animationClass: 'animate-talgol-sug-aurora',
+    badge: 'Live Wallpaper',
+    dark: {
+      barBg: 'linear-gradient(125deg, #09061D 0%, #2E1065 38%, #701A75 72%, #1E1B4B 100%)',
+      textColor: '#F5F3FF',
+      borderColor: 'rgba(192, 132, 252, 0.55)',
+      chipBg: 'rgba(255, 255, 255, 0.12)',
+      chipBorder: 'rgba(216, 180, 254, 0.4)',
+      chipText: '#FAF5FF',
+      primaryChipBg: 'linear-gradient(135deg, #A855F7, #EC4899)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#E879F9',
+      dynamicChips: ['#E879F9', '#C084FC', '#38BDF8', '#F472B6'],
+      boxShadow: '0 6px 20px rgba(168, 85, 247, 0.3)',
+    },
+    light: {
+      barBg: 'linear-gradient(125deg, #F3E8FF 0%, #FCE7F3 50%, #E0E7FF 100%)',
+      textColor: '#3B0764',
+      borderColor: 'rgba(168, 85, 247, 0.42)',
+      chipBg: 'rgba(255, 255, 255, 0.84)',
+      chipBorder: 'rgba(168, 85, 247, 0.35)',
+      chipText: '#4C1D95',
+      primaryChipBg: 'linear-gradient(135deg, #9333EA, #DB2777)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#9333EA',
+      dynamicChips: ['#9333EA', '#DB2777', '#6366F1', '#7C3AED'],
+    },
+  },
+  {
+    id: 'live_sunset_lava',
+    name: 'Live Sunset Lava Flow',
+    bnTitle: 'লাইভ সানসেট লাভা ফ্লো',
+    bnDesc: 'উষ্ণ কমলা ও ম্যাজেন্টা রঙের চলমান লাভা প্রবাহ',
+    category: 'live_wallpaper',
+    isAnimated: true,
+    particleKind: 'embers',
+    animationClass: 'animate-talgol-sug-rainbow',
+    badge: 'Live Wallpaper',
+    dark: {
+      barBg: 'linear-gradient(120deg, #3B0712 0%, #991B1B 35%, #EA580C 70%, #7C2D12 100%)',
+      textColor: '#FFF7ED',
+      borderColor: 'rgba(251, 146, 60, 0.55)',
+      chipBg: 'rgba(255, 255, 255, 0.14)',
+      chipBorder: 'rgba(253, 186, 116, 0.4)',
+      chipText: '#FFEDD5',
+      primaryChipBg: 'linear-gradient(135deg, #F97316, #F43F5E)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#FB923C',
+      dynamicChips: ['#FB923C', '#FB7185', '#FBBF24', '#F87171'],
+      boxShadow: '0 6px 18px rgba(249, 115, 22, 0.28)',
+    },
+    light: {
+      barBg: 'linear-gradient(120deg, #FFEDD5 0%, #FFE4E6 52%, #FEF3C7 100%)',
+      textColor: '#7C2D12',
+      borderColor: 'rgba(249, 115, 22, 0.42)',
+      chipBg: 'rgba(255, 255, 255, 0.84)',
+      chipBorder: 'rgba(249, 115, 22, 0.35)',
+      chipText: '#9A3412',
+      primaryChipBg: 'linear-gradient(135deg, #EA580C, #E11D48)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#EA580C',
+      dynamicChips: ['#EA580C', '#E11D48', '#D97706', '#F43F5E'],
+    },
+  },
+  {
+    id: 'live_blossom_float',
+    name: 'Live Blossom Float',
+    bnTitle: 'লাইভ ব্লসম ফ্লোট',
+    bnDesc: 'সাকুরা পাপড়ি ভাসমান প্যাস্টেল লাইভ ওয়ালপেপার',
+    category: 'live_wallpaper',
+    isAnimated: true,
+    particleKind: 'sakura',
+    animationClass: 'animate-talgol-sug-aurora',
+    badge: 'Live Wallpaper',
+    dark: {
+      barBg: 'linear-gradient(120deg, #3B0726 0%, #831843 45%, #4C1D95 100%)',
+      textColor: '#FDF2F8',
+      borderColor: 'rgba(244, 114, 182, 0.5)',
+      chipBg: 'rgba(255, 255, 255, 0.14)',
+      chipBorder: 'rgba(249, 168, 212, 0.4)',
+      chipText: '#FCE7F3',
+      primaryChipBg: 'linear-gradient(135deg, #EC4899, #F472B6)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#F472B6',
+      dynamicChips: ['#F472B6', '#FB7185', '#C084FC', '#FBBF24'],
+    },
+    light: {
+      barBg: 'linear-gradient(120deg, #FCE7F3 0%, #FFE4E6 48%, #F3E8FF 100%)',
+      textColor: '#831843',
+      borderColor: 'rgba(236, 72, 153, 0.4)',
+      chipBg: 'rgba(255, 255, 255, 0.86)',
+      chipBorder: 'rgba(244, 114, 182, 0.35)',
+      chipText: '#9D174D',
+      primaryChipBg: 'linear-gradient(135deg, #DB2777, #EC4899)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#DB2777',
+      dynamicChips: ['#DB2777', '#E11D48', '#9333EA', '#F59E0B'],
+    },
+  },
+  {
+    id: 'live_prism_wave',
+    name: 'Live Prism Spectrum',
+    bnTitle: 'লাইভ প্রিজম স্পেকট্রাম',
+    bnDesc: 'হোলোগ্রাফিক প্রিজম ও ভাসমান বাবলের ডায়নামিক লাইভ বার',
+    category: 'live_wallpaper',
+    isAnimated: true,
+    particleKind: 'bubbles',
+    animationClass: 'animate-talgol-sug-rainbow',
+    badge: 'Live Wallpaper',
+    dark: {
+      barBg: 'linear-gradient(115deg, #0F172A 0%, #1D4ED8 30%, #7C3AED 62%, #0D9488 100%)',
+      textColor: '#F8FAFC',
+      borderColor: 'rgba(56, 189, 248, 0.5)',
+      chipBg: 'rgba(15, 23, 42, 0.42)',
+      chipBorder: 'rgba(147, 197, 253, 0.42)',
+      chipText: '#F8FAFC',
+      primaryChipBg: 'linear-gradient(135deg, #38BDF8, #A855F7)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#38BDF8',
+      dynamicChips: ['#38BDF8', '#A855F7', '#34D399', '#F472B6'],
+      boxShadow: '0 6px 20px rgba(59, 130, 246, 0.28)',
+    },
+    light: {
+      barBg: 'linear-gradient(115deg, #DBEAFE 0%, #EDE9FE 48%, #CCFBF1 100%)',
+      textColor: '#1E293B',
+      borderColor: 'rgba(59, 130, 246, 0.38)',
+      chipBg: 'rgba(255, 255, 255, 0.85)',
+      chipBorder: 'rgba(99, 102, 241, 0.32)',
+      chipText: '#1E293B',
+      primaryChipBg: 'linear-gradient(135deg, #2563EB, #7C3AED)',
+      primaryChipText: '#FFFFFF',
+      accentColor: '#2563EB',
+      dynamicChips: ['#2563EB', '#7C3AED', '#0D9488', '#DB2777'],
+    },
+  },
 ];
 
 function isColorDark(color?: string): boolean {
@@ -1214,9 +1431,55 @@ export function resolveSuggestionBarVisuals(
       ? sugCfg.themeId
       : mapVisualStyleToDefaultThemeId(sugCfg.visualStyle);
 
-  const themeDef = effectiveThemeId
+  const customTheme = effectiveThemeId
+    ? sugCfg.customThemes?.find((ct) => ct.id === effectiveThemeId)
+    : undefined;
+
+  const builtInDef = effectiveThemeId
     ? SUGGESTION_BAR_THEMES.find((t) => t.id === effectiveThemeId) ?? null
     : null;
+
+  const themeDef: SuggestionBarThemeDef | null = customTheme
+    ? {
+        id: customTheme.id,
+        name: customTheme.name,
+        bnTitle: customTheme.bnTitle,
+        bnDesc: customTheme.bnDesc,
+        category: (customTheme.category as SuggestionThemeCategory) || 'creative',
+        isAnimated: Boolean(customTheme.isAnimated),
+        particleKind: (customTheme.particleKind as SuggestionParticleKind) || 'none',
+        animationClass: customTheme.animationClass || '',
+        badge: 'Custom',
+        light: {
+          barBg: customTheme.barBg,
+          textColor: customTheme.textColor,
+          borderColor: customTheme.borderColor,
+          chipBg: customTheme.chipBg,
+          chipBorder: customTheme.chipBorder,
+          chipText: customTheme.chipText,
+          primaryChipBg: customTheme.primaryChipBg,
+          primaryChipText: customTheme.primaryChipText,
+          accentColor: customTheme.accentColor,
+          dynamicChips: customTheme.dynamicChips?.length
+            ? customTheme.dynamicChips
+            : [customTheme.accentColor, '#38BDF8', '#A855F7', '#F59E0B'],
+        },
+        dark: {
+          barBg: customTheme.barBg,
+          textColor: customTheme.textColor,
+          borderColor: customTheme.borderColor,
+          chipBg: customTheme.chipBg,
+          chipBorder: customTheme.chipBorder,
+          chipText: customTheme.chipText,
+          primaryChipBg: customTheme.primaryChipBg,
+          primaryChipText: customTheme.primaryChipText,
+          accentColor: customTheme.accentColor,
+          dynamicChips: customTheme.dynamicChips?.length
+            ? customTheme.dynamicChips
+            : [customTheme.accentColor, '#38BDF8', '#A855F7', '#F59E0B'],
+        },
+      }
+    : builtInDef;
 
   const modePref = sugCfg.colorMode ?? 'auto';
   const themeDefaultIsDark = isColorDark(activeTheme.defaultBackground.solidColor);

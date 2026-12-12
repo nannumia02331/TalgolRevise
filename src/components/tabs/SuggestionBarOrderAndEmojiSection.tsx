@@ -12,6 +12,7 @@ import {
   Mic,
   Palette,
   PenTool,
+  Phone,
   RotateCcw,
   Smile,
   Trash2,
@@ -72,6 +73,30 @@ const TOOL_META: Record<
     desc: 'Switch to number pad layout',
     icon: <Hash className="w-3.5 h-3.5" />,
     badge: 'bg-slate-100 text-slate-700',
+  },
+  numpad2: {
+    label: 'Numpad2 Layout',
+    desc: 'Switch to Bangla Numpad (Numpad2)',
+    icon: <span className="text-[10px] font-bold">১২</span>,
+    badge: 'bg-emerald-50 text-emerald-700',
+  },
+  symbol: {
+    label: 'Symbol Layout',
+    desc: 'Switch to primary Symbol layout',
+    icon: <span className="text-[10px] font-bold">!?</span>,
+    badge: 'bg-amber-50 text-amber-800',
+  },
+  symbol2: {
+    label: 'Symbol2 Layout',
+    desc: 'Switch to extended Math & Symbol2',
+    icon: <span className="text-[10px] font-bold">∑π</span>,
+    badge: 'bg-fuchsia-50 text-fuchsia-700',
+  },
+  phone: {
+    label: 'Phone Layout',
+    desc: 'Switch to Phone Dialpad layout',
+    icon: <Phone className="w-3.5 h-3.5" />,
+    badge: 'bg-sky-50 text-sky-700',
   },
   themes: {
     label: 'Quick Themes',

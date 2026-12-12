@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Check, Eye, Layers, Palette, Sparkles, Type } from 'lucide-react';
+import { Check, Copy, Eye, Layers, Palette, Plus, Sparkles, Trash2, Type } from 'lucide-react';
 import {
   SUGGESTION_BAR_THEMES,
+  SuggestionBarThemeDef,
   SuggestionThemeCategory,
   mapVisualStyleToDefaultThemeId,
   resolveSuggestionBarVisuals,
@@ -29,13 +30,15 @@ interface SuggestionBarThemeSectionProps {
 
 const SAMPLE_PREVIEW_CHIPS = ['বাংলা', 'TalGol', 'কিবোর্ড', 'Style'];
 
-const CATEGORY_TABS: Array<{ id: 'all' | SuggestionThemeCategory; label: string }> = [
-  { id: 'all', label: 'সবগুলো (30)' },
+const CATEGORY_TABS: Array<{ id: 'all' | 'custom' | SuggestionThemeCategory; label: string }> = [
+  { id: 'all', label: 'সবগুলো (36+)' },
+  { id: 'live_wallpaper', label: 'Live Wallpaper (6)' },
   { id: 'animated', label: 'Animated (10)' },
   { id: 'colorful', label: 'Colorful (6)' },
   { id: 'premium', label: 'Premium (5)' },
   { id: 'creative', label: 'Creative & 3D (4)' },
   { id: 'solid_gradient', label: 'Solid & Gradient (5)' },
+  { id: 'custom', label: 'আমার কাস্টম থিম' },
 ];
 
 const QUICK_VISUAL_STYLES: Array<{
@@ -152,10 +155,27 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
   sugCfg,
   onUpdateSuggestionCfg,
 }) => {
-  const [categoryFilter, setCategoryFilter] = useState<'all' | SuggestionThemeCategory>('all');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'custom' | SuggestionThemeCategory>('all');
   const [previewThemeId, setPreviewThemeId] = useState<SuggestionBarThemeId | null>(null);
   const [previewModeOverride, setPreviewModeOverride] = useState<SuggestionBarColorMode | null>(null);
   const [tappedChipIdx, setTappedChipIdx] = useState<number | null>(null);
+  const [editingCustom, setEditingCustom] = useState<{
+    id: string;
+    name: string;
+    bnTitle: string;
+    bnDesc: string;
+    barBg: string;
+    textColor: string;
+    borderColor: string;
+    chipBg: string;
+    chipBorder: string;
+    chipText: string;
+    primaryChipBg: string;
+    primaryChipText: string;
+    accentColor: string;
+    animationClass: string;
+    particleKind: string;
+  } | null>(null);
 
   const activeAppliedThemeId =
     sugCfg.themeId !== undefined
@@ -181,10 +201,119 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
     );
   }, [sugCfg, activeTheme, effectivePreviewMode, hasPendingPreview, effectivePreviewThemeId]);
 
+  const customThemeDefs: SuggestionBarThemeDef[] = useMemo(
+    () =>
+      (sugCfg.customThemes ?? []).map((ct) => ({
+        id: ct.id,
+        name: ct.name,
+        bnTitle: ct.bnTitle,
+        bnDesc: ct.bnDesc,
+        category: (ct.category as SuggestionThemeCategory) || 'creative',
+        isAnimated: Boolean(ct.isAnimated),
+        particleKind: (ct.particleKind as SuggestionBarThemeDef['particleKind']) || 'none',
+        animationClass: ct.animationClass || '',
+        badge: 'Custom',
+        light: {
+          barBg: ct.barBg,
+          textColor: ct.textColor,
+          borderColor: ct.borderColor,
+          chipBg: ct.chipBg,
+          chipBorder: ct.chipBorder,
+          chipText: ct.chipText,
+          primaryChipBg: ct.primaryChipBg,
+          primaryChipText: ct.primaryChipText,
+          accentColor: ct.accentColor,
+          dynamicChips: ct.dynamicChips?.length
+            ? ct.dynamicChips
+            : [ct.accentColor, '#38BDF8', '#A855F7', '#F59E0B'],
+        },
+        dark: {
+          barBg: ct.barBg,
+          textColor: ct.textColor,
+          borderColor: ct.borderColor,
+          chipBg: ct.chipBg,
+          chipBorder: ct.chipBorder,
+          chipText: ct.chipText,
+          primaryChipBg: ct.primaryChipBg,
+          primaryChipText: ct.primaryChipText,
+          accentColor: ct.accentColor,
+          dynamicChips: ct.dynamicChips?.length
+            ? ct.dynamicChips
+            : [ct.accentColor, '#38BDF8', '#A855F7', '#F59E0B'],
+        },
+      })),
+    [sugCfg.customThemes]
+  );
+
   const filteredThemes = useMemo(() => {
-    if (categoryFilter === 'all') return SUGGESTION_BAR_THEMES;
-    return SUGGESTION_BAR_THEMES.filter((t) => t.category === categoryFilter);
-  }, [categoryFilter]);
+    const combined = [...customThemeDefs, ...SUGGESTION_BAR_THEMES];
+    if (categoryFilter === 'custom') return customThemeDefs;
+    if (categoryFilter === 'all') return combined;
+    return combined.filter((t) => t.category === categoryFilter);
+  }, [categoryFilter, customThemeDefs]);
+
+  const startCopyAndEditTheme = (theme: SuggestionBarThemeDef, isExistingCustom = false) => {
+    const pal = theme[effectivePreviewMode === 'light' ? 'light' : 'dark'];
+    setEditingCustom({
+      id: isExistingCustom ? String(theme.id) : `sug-custom-${Date.now()}`,
+      name: isExistingCustom ? theme.name : `${theme.name} Copy`,
+      bnTitle: isExistingCustom ? theme.bnTitle : `${theme.bnTitle} (কপি)`,
+      bnDesc: theme.bnDesc,
+      barBg: pal.barBg,
+      textColor: pal.textColor.startsWith('#') ? pal.textColor : '#FFFFFF',
+      borderColor: pal.borderColor.startsWith('#') ? pal.borderColor : pal.accentColor,
+      chipBg: pal.chipBg,
+      chipBorder: pal.chipBorder,
+      chipText: pal.chipText.startsWith('#') ? pal.chipText : '#FFFFFF',
+      primaryChipBg: pal.primaryChipBg,
+      primaryChipText: pal.primaryChipText.startsWith('#') ? pal.primaryChipText : '#FFFFFF',
+      accentColor: pal.accentColor.startsWith('#') ? pal.accentColor : '#2DD4BF',
+      animationClass: theme.animationClass || '',
+      particleKind: theme.particleKind || 'none',
+    });
+  };
+
+  const saveCustomSuggestionTheme = () => {
+    if (!editingCustom) return;
+    const prev = sugCfg.customThemes ?? [];
+    const record = {
+      id: editingCustom.id,
+      name: editingCustom.name.trim() || 'Custom Bar Theme',
+      bnTitle: editingCustom.bnTitle.trim() || 'কাস্টম থিম',
+      bnDesc: editingCustom.bnDesc.trim() || 'নিজের তৈরি সাজেশন বার থিম',
+      barBg: editingCustom.barBg,
+      textColor: editingCustom.textColor,
+      borderColor: editingCustom.borderColor,
+      chipBg: editingCustom.chipBg,
+      chipBorder: editingCustom.chipBorder,
+      chipText: editingCustom.chipText,
+      primaryChipBg: editingCustom.primaryChipBg,
+      primaryChipText: editingCustom.primaryChipText,
+      accentColor: editingCustom.accentColor,
+      dynamicChips: [editingCustom.accentColor, '#38BDF8', '#A855F7', '#F59E0B'],
+      isAnimated: Boolean(editingCustom.animationClass),
+      animationClass: editingCustom.animationClass,
+      particleKind: editingCustom.particleKind,
+      category: 'creative',
+    };
+    const exists = prev.some((x) => x.id === record.id);
+    const nextList = exists ? prev.map((x) => (x.id === record.id ? record : x)) : [record, ...prev];
+    onUpdateSuggestionCfg({
+      customThemes: nextList,
+      themeId: record.id,
+      bgMode: 'theme',
+    });
+    setPreviewThemeId(null);
+    setEditingCustom(null);
+  };
+
+  const deleteCustomTheme = (id: string) => {
+    const next = (sugCfg.customThemes ?? []).filter((x) => x.id !== id);
+    onUpdateSuggestionCfg({
+      customThemes: next,
+      ...(sugCfg.themeId === id ? { themeId: 'aurora_glow' } : {}),
+    });
+  };
 
   const bnResolvedFont = resolvePreviewFont(sugCfg.bnFontFamily, state.customFonts ?? []);
   const enResolvedFont = resolvePreviewFont(sugCfg.enFontFamily, state.customFonts ?? []);
@@ -762,6 +891,11 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
                 <option value="pop">Pop-Up Scale</option>
                 <option value="slide">Smooth Slide</option>
                 <option value="bounce">Spring Bounce</option>
+                <option value="zoom">Zoom Burst</option>
+                <option value="fade_glide">Fade Glide</option>
+                <option value="flip_in">3D Flip In</option>
+                <option value="type_reveal">Type Reveal</option>
+                <option value="elastic_drop">Elastic Drop</option>
                 <option value="none">None</option>
               </select>
             </label>
@@ -779,6 +913,10 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
               >
                 <option value="squish_bounce">Squish &amp; Bounce</option>
                 <option value="ripple">Water Ripple</option>
+                <option value="glow_pulse">Neon Glow Pulse</option>
+                <option value="spark_pop">Spark Pop</option>
+                <option value="scale_lift">Scale Lift</option>
+                <option value="flash_border">Flash Border</option>
                 <option value="none">None</option>
               </select>
             </label>
@@ -922,7 +1060,7 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
         </div>
       </div>
 
-      {/* Dedicated Section: Suggestion Bar Theme (30 Curated Themes) */}
+      {/* Dedicated Section: Suggestion Bar Theme (36 Curated + Live Wallpaper + Custom Copy/Edit/Save) */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -931,27 +1069,169 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">
-                Suggestion Bar Theme (৩০টি প্রিমিয়াম থিম)
+                Suggestion Bar Theme (লাইভ ওয়ালপেপার, থিম ও কপি-এডিট)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                থিম কার্ডে ক্লিক করলে লাইভ প্রিভিউ দেখতে পারবেন এবং সরাসরি Apply করতে পারবেন
+                যেকোনো থিম সরাসরি Apply করুন অথবা কপি করে নিজের মতো রঙ ও অ্যানিমেশন দিয়ে Save করুন
               </p>
             </div>
           </div>
 
-          {activeAppliedThemeId && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => {
-                setPreviewThemeId(null);
-                onUpdateSuggestionCfg({ themeId: null, visualStyle: 'theme_default', bgMode: 'theme' });
-              }}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700"
+              onClick={() => startCopyAndEditTheme(SUGGESTION_BAR_THEMES[0], false)}
+              className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold flex items-center gap-1"
             >
-              Reset to Keyboard Theme
+              <Plus className="w-3.5 h-3.5" />
+              Create Custom Theme
             </button>
-          )}
+            {activeAppliedThemeId && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPreviewThemeId(null);
+                  onUpdateSuggestionCfg({ themeId: null, visualStyle: 'theme_default', bgMode: 'theme' });
+                }}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-700"
+              >
+                Reset to Keyboard Theme
+              </button>
+            )}
+          </div>
         </div>
+
+        {/* Copy & Edit Custom Suggestion Bar Theme Studio */}
+        {editingCustom && (
+          <div className="rounded-2xl border-2 border-indigo-400 bg-indigo-50/40 p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-indigo-950">
+                  Suggestion Bar Theme Editor (Copy / Edit / Save)
+                </h3>
+                <p className="text-[11px] text-indigo-700">
+                  নাম, ব্যাকগ্রাউন্ড, টেক্সট কালার, চিপ কালার ও অ্যানিমেশন পরিবর্তন করে Save করুন
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingCustom(null)}
+                className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label className="text-xs font-medium text-slate-700">
+                Theme Name
+                <input
+                  type="text"
+                  value={editingCustom.bnTitle}
+                  onChange={(e) =>
+                    setEditingCustom({
+                      ...editingCustom,
+                      bnTitle: e.target.value,
+                      name: e.target.value,
+                    })
+                  }
+                  className="mt-1 w-full rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs"
+                />
+              </label>
+
+              <label className="text-xs font-medium text-slate-700">
+                Background CSS / Color
+                <input
+                  type="text"
+                  value={editingCustom.barBg}
+                  onChange={(e) => setEditingCustom({ ...editingCustom, barBg: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-mono"
+                />
+              </label>
+
+              <label className="text-xs font-medium text-slate-700">
+                Animation Motion
+                <select
+                  value={editingCustom.animationClass}
+                  onChange={(e) =>
+                    setEditingCustom({ ...editingCustom, animationClass: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs"
+                >
+                  <option value="">Static (None)</option>
+                  <option value="animate-talgol-sug-aurora">Aurora Flow</option>
+                  <option value="animate-talgol-sug-rainbow">Rainbow Liquid</option>
+                  <option value="animate-talgol-sug-neon">Neon Pulse</option>
+                  <option value="animate-talgol-sug-live-ocean">Live Ocean Wave</option>
+                  <option value="animate-talgol-sug-live-matrix">Live Neon Matrix</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <label className="flex items-center justify-between gap-2 bg-white rounded-xl border border-indigo-200 px-2.5 py-1.5 text-xs">
+                <span>Text</span>
+                <input
+                  type="color"
+                  value={editingCustom.textColor}
+                  onChange={(e) =>
+                    setEditingCustom({
+                      ...editingCustom,
+                      textColor: e.target.value,
+                      chipText: e.target.value,
+                    })
+                  }
+                  className="w-7 h-6 cursor-pointer rounded"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 bg-white rounded-xl border border-indigo-200 px-2.5 py-1.5 text-xs">
+                <span>Accent</span>
+                <input
+                  type="color"
+                  value={editingCustom.accentColor}
+                  onChange={(e) =>
+                    setEditingCustom({
+                      ...editingCustom,
+                      accentColor: e.target.value,
+                      primaryChipBg: e.target.value,
+                    })
+                  }
+                  className="w-7 h-6 cursor-pointer rounded"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 bg-white rounded-xl border border-indigo-200 px-2.5 py-1.5 text-xs">
+                <span>Border</span>
+                <input
+                  type="color"
+                  value={editingCustom.borderColor}
+                  onChange={(e) =>
+                    setEditingCustom({ ...editingCustom, borderColor: e.target.value })
+                  }
+                  className="w-7 h-6 cursor-pointer rounded"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-2 bg-white rounded-xl border border-indigo-200 px-2.5 py-1.5 text-xs">
+                <span>Solid Bg</span>
+                <input
+                  type="color"
+                  value={editingCustom.barBg.startsWith('#') ? editingCustom.barBg : '#0F172A'}
+                  onChange={(e) =>
+                    setEditingCustom({ ...editingCustom, barBg: e.target.value })
+                  }
+                  className="w-7 h-6 cursor-pointer rounded"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={saveCustomSuggestionTheme}
+                className="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 flex items-center justify-center gap-1"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Save &amp; Apply
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap gap-1.5">
@@ -971,7 +1251,7 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
           ))}
         </div>
 
-        {/* 30 Theme Cards Grid */}
+        {/* Theme Cards Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {filteredThemes.map((theme) => {
             const swatchMode =
@@ -986,6 +1266,7 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
             const isApplied =
               currentBgMode === 'theme' && activeAppliedThemeId === theme.id;
             const isPreviewing = previewThemeId === theme.id;
+            const isCustom = theme.badge === 'Custom';
 
             return (
               <div
@@ -1061,18 +1342,39 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
                   </div>
                 </button>
 
-                <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewThemeId(theme.id)}
-                    className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg ${
-                      isPreviewing
-                        ? 'bg-indigo-100 text-indigo-800'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {isPreviewing ? 'Previewing' : 'Preview'}
-                  </button>
+                <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-100">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewThemeId(theme.id)}
+                      className={`text-[11px] font-semibold px-2 py-1 rounded-lg ${
+                        isPreviewing
+                          ? 'bg-indigo-100 text-indigo-800'
+                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {isPreviewing ? 'Previewing' : 'Preview'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => startCopyAndEditTheme(theme, isCustom)}
+                      className="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 flex items-center gap-1"
+                      title="Copy & Edit"
+                    >
+                      <Copy className="w-3 h-3" />
+                      {isCustom ? 'Edit' : 'Copy'}
+                    </button>
+                    {isCustom && (
+                      <button
+                        type="button"
+                        onClick={() => deleteCustomTheme(String(theme.id))}
+                        className="p-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600"
+                        title="Delete custom theme"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
 
                   <button
                     type="button"

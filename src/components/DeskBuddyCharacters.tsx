@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   DeskBuddyAccessory,
+  DeskBuddyAction,
   DeskBuddyExtraAccessory,
   DeskBuddyId,
   DeskBuddyMood,
@@ -10,6 +11,7 @@ import {
 export interface BuddyRenderContext {
   buddy: Exclude<DeskBuddyId, 'none'>;
   mood: DeskBuddyMood;
+  activeAction?: DeskBuddyAction;
   outfit: DeskBuddyOutfit;
   primaryColor: string;
   hat: DeskBuddyAccessory;
@@ -345,6 +347,7 @@ export const BuddyArtworkSvg: React.FC<{ ctx: BuddyRenderContext; sizeClass: str
   const {
     buddy,
     mood,
+    activeAction = 'idle',
     outfit,
     primaryColor,
     hat,
@@ -361,8 +364,8 @@ export const BuddyArtworkSvg: React.FC<{ ctx: BuddyRenderContext; sizeClass: str
   } = ctx;
 
   const lookX = Math.max(-1.4, Math.min(1.4, headLookBias * 1.2));
-  const isSurprise = mood === 'surprised' || mood === 'wake_up';
-  const isHappyOpen = mood === 'happy' || mood === 'laughing' || mood === 'excited';
+  const isSurprise = mood === 'surprised' || mood === 'wake_up' || activeAction === 'surprised';
+  const isHappyOpen = mood === 'happy' || mood === 'laughing' || mood === 'excited' || activeAction === 'laugh';
 
   // Render tailored SVG for all 24 exact companions + compatible legacy aliases
   return (
@@ -966,10 +969,105 @@ export const BuddyArtworkSvg: React.FC<{ ctx: BuddyRenderContext; sizeClass: str
       <HatOverlay hat={hat} color={primaryColor} y={3} />
       <ExtraAccessoryOverlay
         extra={extraAccessory}
-        glassesForce={readingGlassesOn}
+        glassesForce={readingGlassesOn || activeAction === 'read_book'}
         eyeY={20}
-        wandWave={magicSpark}
+        wandWave={magicSpark || activeAction === 'magic'}
       />
+
+      {/* Active Rich Action Props & Facial Expressions */}
+      {activeAction === 'angry' && (
+        <g>
+          <line x1="16" y1="15" x2="23" y2="18" stroke="#EF4444" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="36" y1="15" x2="29" y2="18" stroke="#EF4444" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M40 9 L42 6 L44 9 L42 12 Z" fill="#EF4444" />
+        </g>
+      )}
+      {activeAction === 'cry' && (
+        <g>
+          <path d="M18 23 Q17 27 18.5 30" stroke="#38BDF8" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          <path d="M34 23 Q35 27 33.5 30" stroke="#38BDF8" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        </g>
+      )}
+      {activeAction === 'eye_roll' && (
+        <g>
+          <circle cx="20" cy="18" r="1.4" fill="#0F172A" />
+          <circle cx="32" cy="18" r="1.4" fill="#0F172A" />
+        </g>
+      )}
+      {activeAction === 'facepalm' && (
+        <g>
+          <ellipse cx="26" cy="21" rx="4.5" ry="3.2" fill="#FDBA74" stroke="#EA580C" strokeWidth="0.7" />
+        </g>
+      )}
+      {activeAction === 'think' && (
+        <g>
+          <circle cx="42" cy="14" r="1.4" fill="#E2E8F0" />
+          <circle cx="45.5" cy="9.5" r="2.2" fill="#E2E8F0" />
+        </g>
+      )}
+      {activeAction === 'sing_mic' && (
+        <g transform="translate(35, 22)">
+          <line x1="2" y1="16" x2="6" y2="5" stroke="#334155" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="6.5" cy="4" r="3.2" fill="#64748B" stroke="#E2E8F0" strokeWidth="0.8" />
+        </g>
+      )}
+      {activeAction === 'play_guitar' && (
+        <g transform="translate(10, 27) rotate(-18)">
+          <ellipse cx="14" cy="9" rx="7" ry="4.5" fill="#F97316" stroke="#9A3412" strokeWidth="0.9" />
+          <circle cx="14" cy="9" r="1.8" fill="#431407" />
+          <rect x="20" y="7.8" width="11" height="2.4" rx="1" fill="#78350F" />
+        </g>
+      )}
+      {activeAction === 'play_drums' && (
+        <g>
+          <rect x="14" y="34" width="24" height="9" rx="2.5" fill="#EF4444" stroke="#FACC15" strokeWidth="1" />
+          <ellipse cx="26" cy="34" rx="12" ry="2.2" fill="#FFFBEB" />
+          <line x1="12" y1="25" x2="22" y2="33.5" stroke="#92400E" strokeWidth="1.5" strokeLinecap="round" />
+          <line x1="40" y1="25" x2="30" y2="33.5" stroke="#92400E" strokeWidth="1.5" strokeLinecap="round" />
+        </g>
+      )}
+      {activeAction === 'water_plants' && (
+        <g transform="translate(34, 24)">
+          <rect x="2" y="6" width="9" height="7" rx="2" fill="#38BDF8" stroke="#0284C7" strokeWidth="0.8" />
+          <path d="M2 8 L-3 5" stroke="#38BDF8" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="-4.5" cy="9" r="1" fill="#7DD3FC" />
+          <circle cx="-5.5" cy="12" r="1" fill="#7DD3FC" />
+          <path d="M-8 17 Q-8 12 -5 12 M-8 17 Q-8 13 -11 13" stroke="#22C55E" strokeWidth="1.6" fill="none" />
+        </g>
+      )}
+      {(activeAction === 'offer_rose' || activeAction === 'smell_flower') && (
+        <g transform="translate(36, 23)">
+          <line x1="0" y1="15" x2="3" y2="5" stroke="#16A34A" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="3.5" cy="3.5" r="3.4" fill="#F43F5E" />
+          <circle cx="3.5" cy="3.5" r="1.4" fill="#FDA4AF" />
+        </g>
+      )}
+      {activeAction === 'read_book' && (
+        <g transform="translate(15, 32)">
+          <path d="M0 2 Q5.5 0 11 2 V11 Q5.5 9 0 11 Z" fill="#F8FAFC" stroke="#0284C7" strokeWidth="1" />
+          <path d="M11 2 Q16.5 0 22 2 V11 Q16.5 9 11 11 Z" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1" />
+        </g>
+      )}
+      {activeAction === 'camera_pose' && (
+        <g transform="translate(18, 31)">
+          <rect x="0" y="2" width="16" height="10" rx="2.5" fill="#1E293B" stroke="#94A3B8" strokeWidth="0.9" />
+          <circle cx="8" cy="7" r="3.2" fill="#38BDF8" stroke="#E2E8F0" strokeWidth="0.8" />
+          <circle cx="13" cy="4" r="1" fill="#FDE047" />
+        </g>
+      )}
+      {activeAction === 'gift_box' && (
+        <g transform="translate(17, 31)">
+          <rect x="0" y="3" width="18" height="10" rx="1.8" fill="#EC4899" stroke="#BE185D" strokeWidth="0.8" />
+          <rect x="-1" y="1" width="20" height="3.2" rx="1.2" fill="#F472B6" />
+          <rect x="7.5" y="1" width="3" height="12" fill="#FACC15" />
+        </g>
+      )}
+      {activeAction === 'cook_pot' && (
+        <g transform="translate(15, 32)">
+          <rect x="2" y="4" width="18" height="8" rx="3" fill="#475569" stroke="#CBD5E1" strokeWidth="0.8" />
+          <path d="M5 1 Q6.5 -2 5 -4 M11 1 Q12.5 -2 11 -4 M16 1 Q17.5 -2 16 -4" stroke="#E2E8F0" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+        </g>
+      )}
     </svg>
   );
 };

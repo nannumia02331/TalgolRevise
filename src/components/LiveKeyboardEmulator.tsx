@@ -17,6 +17,7 @@ import {
   Move,
   Palette,
   PenTool,
+  Phone,
   RotateCcw,
   Search,
   Settings,
@@ -45,6 +46,7 @@ import {
   CustomFontAsset,
   DeskBuddyMood,
   DeskBuddySlotConfig,
+  EffectSettings,
   GestureDirection,
   HomeTab,
   KeyGestureSlot,
@@ -54,6 +56,8 @@ import {
   LayoutCharClasses,
   LongPressAction,
   PandoraAnimatedConfig,
+  PopupStickerStyle,
+  PressEffectType,
   SuggestionBarConfig,
   SuggestionToolId,
   TalGolState,
@@ -80,6 +84,7 @@ import { resolveKeyCustomDesignStyle } from '../utils/keyXmlParser';
 import {
   playBuddyReactionSound,
   playBuiltInSound,
+  playEffectCueSound,
   playKeySound,
   playTransitionSound,
   playVoiceCueSound,
@@ -109,6 +114,42 @@ import {
 } from './SuggestionBarIcons';
 import { ThemeBackgroundLayer } from './ThemeBackgroundLayer';
 import { getThemeVariantKeyOverride, SchemeMotifStickerSvg } from './ThemeVariantRenderers';
+
+const POPUP_STICKER_EMOJI_MAP: Record<PopupStickerStyle, string> = {
+  heart: '💖',
+  star: '⭐',
+  flower: '🌸',
+  bubble: '🫧',
+  emoji: '😄',
+  coin: '🪙',
+  butterfly: '🦋',
+  cloud: '☁️',
+  candy: '🍬',
+  magic: '🪄',
+  rocket: '🚀',
+  firework: '🎆',
+  duck: '🐥',
+  mushroom: '🍄',
+  lightning: '⚡',
+  rainbow: '🌈',
+  character: '🧸',
+  confetti: '🎉',
+  music: '🎵',
+  diamond: '💎',
+};
+
+const POPUP_STICKER_KEYS = Object.keys(POPUP_STICKER_EMOJI_MAP) as PopupStickerStyle[];
+
+function resolveEffectivePressEffect(
+  effect: EffectSettings,
+  role?: KeyboardKey['role']
+): PressEffectType {
+  if (effect.pressEffectEnabled === false) return 'none';
+  if (role === 'space') return effect.spacePressEffect ?? effect.pressEffect;
+  if (role === 'enter') return effect.enterPressEffect ?? effect.pressEffect;
+  if (role === 'backspace') return effect.backspacePressEffect ?? effect.pressEffect;
+  return effect.letterPressEffect ?? effect.pressEffect;
+}
 
 interface LiveKeyboardEmulatorProps {
   state: TalGolState;
@@ -535,20 +576,34 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     startY: number;
     lastStepX: number;
     spaceSwiped: boolean;
+    longPressActivated: boolean;
+    longPressSwipeUsed: boolean;
     captured: boolean;
+  } | null>(null);
+  const deskBarGestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastX: number;
+    lastY: number;
   } | null>(null);
 
   // Key interaction state
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
-  const [burstKeyId, setBurstKeyId] = useState<string | null>(null);
+  const [burstKeyState, setBurstKeyState] = useState<{ id: string; effect: PressEffectType } | null>(null);
   const [pressWaveOrigin, setPressWaveOrigin] = useState<{
     xPct: number;
     yPct: number;
     rowIdx: number;
     keyIdx: number;
+    effect: PressEffectType;
     id: number;
   } | null>(null);
-  const [popupKey, setPopupKey] = useState<{ id: string; label: string } | null>(null);
+  const [popupKey, setPopupKey] = useState<{
+    id: string;
+    label: string;
+    sticker?: string;
+  } | null>(null);
   const [trailPoints, setTrailPoints] = useState<Array<{ x: number; y: number; t: number }>>([]);
   const [isPointerDownMatrix, setIsPointerDownMatrix] = useState(false);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
@@ -590,6 +645,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   } | null>(null);
   const lastShiftTapRef = useRef<number>(0);
   const longPressTimerRef = useRef<number | null>(null);
+  const spaceLongPressSwipeTimerRef = useRef<number | null>(null);
   const backspaceRepeatRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef<boolean>(false);
 
@@ -598,7 +654,6 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const [buddyTrigger, setBuddyTrigger] = useState<BuddyActionTrigger>({ type: 'none', id: 0 });
   const [tappedSuggestionWord, setTappedSuggestionWord] = useState<string | null>(null);
   const [typingBoostNonce, setTypingBoostNonce] = useState(0);
-  const [buddyTargetXPct, setBuddyTargetXPct] = useState(50);
   const buddyTriggerSeqRef = useRef<number>(1);
   const keyTimestampsRef = useRef<number[]>([]);
   const backspaceTimesRef = useRef<number[]>([]);
@@ -708,10 +763,6 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       const seqId = ++buddyTriggerSeqRef.current;
       const xPct = pos?.xPct ?? lastPressedPosRef.current.xPct;
       const yPct = pos?.yPct ?? lastPressedPosRef.current.yPct;
-
-      if (pos?.xPct !== undefined) {
-        setBuddyTargetXPct(Math.max(10, Math.min(90, pos.xPct)));
-      }
 
       if (pandoraCfg.enabled && pandoraCfg.reactiveBoost && kind !== 'goodbye') {
         setTypingBoostNonce((n) => n + 1);
@@ -873,6 +924,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
   const prevLayoutIdRef = useRef<string>(activeLayout.id);
   const transitionSoundRef = useRef(state.settings.transitionSound);
   transitionSoundRef.current = state.settings.transitionSound;
+  const customSoundsRef = useRef(state.customSounds);
+  customSoundsRef.current = state.customSounds;
+  const customTransitionSoundIdRef = useRef(state.settings.customTransitionSoundId);
+  customTransitionSoundIdRef.current = state.settings.customTransitionSoundId;
   const soundSettingsRef = useRef(state.sound);
   soundSettingsRef.current = state.sound;
   const durationRef = useRef(transitionDurationMs);
@@ -899,7 +954,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }, durationRef.current + 60);
     }
     if (playAudio) {
-      playTransitionSound(transitionSoundRef.current, soundSettingsRef.current, 'show');
+      playTransitionSound(
+        transitionSoundRef.current,
+        soundSettingsRef.current,
+        'show',
+        customSoundsRef.current,
+        customTransitionSoundIdRef.current
+      );
     }
   }, []);
 
@@ -921,7 +982,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }, durationRef.current + 60);
     }
     if (playAudio) {
-      playTransitionSound(transitionSoundRef.current, soundSettingsRef.current, 'layout');
+      playTransitionSound(
+        transitionSoundRef.current,
+        soundSettingsRef.current,
+        'layout',
+        customSoundsRef.current,
+        customTransitionSoundIdRef.current
+      );
     }
   }, []);
 
@@ -1192,29 +1259,47 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     [imeOnlyMode, selectionAnchor, selectionMode]
   );
 
-  // Apply multi-character combination rules for the active layout
+  // Apply multi-character combination rules & ChangeTo rules for the active layout
   const applyCombinationRules = useCallback(
     (fullText: string, curPos: number): { text: string; cursor: number } => {
       const layoutRules = state.rules
         .filter((r) => r.enabled && r.layoutId === activeLayout.id && r.inputs.length >= 2)
         .sort((a, b) => b.inputs.join('').length - a.inputs.join('').length);
 
-      const before = fullText.slice(0, curPos);
+      let before = fullText.slice(0, curPos);
       const after = fullText.slice(curPos);
+      let changed = false;
 
       for (const rule of layoutRules) {
         const seq = rule.inputs.join('');
         if (seq && before.endsWith(seq)) {
-          const updatedBefore = before.slice(0, before.length - seq.length) + rule.output;
-          return {
-            text: updatedBefore + after,
-            cursor: updatedBefore.length,
-          };
+          before = before.slice(0, before.length - seq.length) + rule.output;
+          changed = true;
+          break;
         }
+      }
+
+      const changeRules = (state.changeToRules ?? [])
+        .filter((r) => r.enabled && (!r.layoutId || r.layoutId === activeLayout.id) && r.from)
+        .sort((a, b) => b.from.length - a.from.length);
+
+      for (const cr of changeRules) {
+        if (before.endsWith(cr.from)) {
+          before = before.slice(0, before.length - cr.from.length) + cr.to;
+          changed = true;
+          break;
+        }
+      }
+
+      if (changed) {
+        return {
+          text: before + after,
+          cursor: before.length,
+        };
       }
       return { text: fullText, cursor: curPos };
     },
-    [state.rules, activeLayout.id]
+    [state.rules, state.changeToRules, activeLayout.id]
   );
 
   const insertStringAtCursor = useCallback(
@@ -1594,7 +1679,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       ) {
         setToolsVisible(false);
       }
-      const targetId = state.settings.defaultLayouts[category];
+      const targetId =
+        category === 'layoutSwitcher'
+          ? state.settings.defaultLayouts.themeSwitcher ||
+            state.settings.defaultLayouts.layoutSwitcher
+          : category === 'numpadBengali'
+          ? state.settings.defaultLayouts.numpad2 || state.settings.defaultLayouts.numpadBengali
+          : state.settings.defaultLayouts[category];
       const found =
         (targetId && state.layouts.find((l) => l.id === targetId)) ||
         (category === 'numpadBengali'
@@ -1993,9 +2084,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           setActiveSubPanel((p) => (p === 'layout_picker' ? 'none' : 'layout_picker'));
           break;
         case 'Open layout switcher': {
+          const switcherDefaultId =
+            state.settings.defaultLayouts.themeSwitcher ||
+            state.settings.defaultLayouts.layoutSwitcher;
           const customSwitcher =
-            (state.settings.defaultLayouts.layoutSwitcher &&
-              state.layouts.find((l) => l.id === state.settings.defaultLayouts.layoutSwitcher)) ||
+            (switcherDefaultId &&
+              state.layouts.find((l) => l.id === switcherDefaultId)) ||
             state.layouts.find((l) => l.subCategory === 'layout_switcher');
           if (customSwitcher && customSwitcher.id !== activeLayout.id) {
             switchLayoutByCategory('layoutSwitcher');
@@ -2479,6 +2573,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       window.clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
+    if (spaceLongPressSwipeTimerRef.current) {
+      window.clearTimeout(spaceLongPressSwipeTimerRef.current);
+      spaceLongPressSwipeTimerRef.current = null;
+    }
     if (backspaceRepeatRef.current) {
       window.clearInterval(backspaceRepeatRef.current);
       backspaceRepeatRef.current = null;
@@ -2524,12 +2622,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     lastPointerBuddyRef.current = { keyId: key.id, at: Date.now() };
     recordBuddyActivity(pointerKind, computedPos);
 
-    const pressEffectsEnabled = state.effect.pressEffectEnabled !== false;
-    if (pressEffectsEnabled && state.effect.pressEffect !== 'none') {
-      setBurstKeyId(key.id);
+    const effectivePressFx = resolveEffectivePressEffect(state.effect, key.role);
+    const fxSpeed = Math.max(0.4, Math.min(2.5, state.effect.effectSpeed ?? 1));
+    const effectiveDurMs = Math.max(140, Math.round((state.effect.animationDurationMs ?? 190) / fxSpeed));
+    if (effectivePressFx !== 'none') {
+      setBurstKeyState({ id: key.id, effect: effectivePressFx });
+      playEffectCueSound(state.effect.effectSoundEnabled, state.sound);
       window.setTimeout(
-        () => setBurstKeyId((r) => (r === key.id ? null : r)),
-        Math.max(240, state.effect.animationDurationMs + 180)
+        () => setBurstKeyState((r) => (r?.id === key.id ? null : r)),
+        Math.max(240, effectiveDurMs + 180)
       );
 
       if (computedPos) {
@@ -2539,19 +2640,24 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
           yPct: computedPos.yPct,
           rowIdx,
           keyIdx,
+          effect: effectivePressFx,
           id: waveId,
         });
         window.setTimeout(
           () => setPressWaveOrigin((prev) => (prev?.id === waveId ? null : prev)),
-          540
+          Math.max(360, effectiveDurMs + 280)
         );
       }
     }
 
     if (state.settings.keyPopupPreview && state.effect.popupEffect !== 'none' && key.role !== 'space') {
+      const chosenStickerKey: PopupStickerStyle | undefined = state.effect.randomPopupEnabled
+        ? POPUP_STICKER_KEYS[Math.floor(Math.random() * POPUP_STICKER_KEYS.length)]
+        : state.effect.popupStickerStyle;
       setPopupKey({
         id: key.id,
         label: (shiftOnce || capsLock) && key.shiftOutput ? key.shiftOutput : key.label,
+        sticker: chosenStickerKey ? POPUP_STICKER_EMOJI_MAP[chosenStickerKey] : undefined,
       });
     }
 
@@ -2572,10 +2678,21 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       startY: e.clientY,
       lastStepX: e.clientX,
       spaceSwiped: false,
+      longPressActivated: false,
+      longPressSwipeUsed: false,
       captured,
     };
 
     longPressTriggeredRef.current = false;
+
+    if (key.role === 'space' && state.settings.spacebarLongPressSwipeEnabled !== false) {
+      const armDelay = Math.max(160, Math.min(340, Math.round(state.ruleSettings.longPressDelayMs * 0.72)));
+      spaceLongPressSwipeTimerRef.current = window.setTimeout(() => {
+        if (keyGesturePointerRef.current?.keyId === key.id) {
+          keyGesturePointerRef.current.longPressActivated = true;
+        }
+      }, armDelay);
+    }
 
     if (key.role === 'backspace' && (state.ruleSettings.repeatBackspaceHold || key.longPressRepeat)) {
       longPressTimerRef.current = window.setTimeout(() => {
@@ -2639,30 +2756,60 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       clearPointerTimers();
     }
 
-    // 1. Spacebar horizontal cursor swipe
-    if (key.role === 'space' && state.settings.spacebarCursorSwipe !== false) {
-      if (!g.spaceSwiped && Math.abs(dx) >= 12 && Math.abs(dx) >= Math.abs(dy) * 0.85) {
-        g.spaceSwiped = true;
-        g.lastStepX = e.clientX;
-        const stepDir: -1 | 1 = dx > 0 ? 1 : -1;
-        moveCursorByStep(stepDir);
-        setPopupKey({ id: key.id, label: stepDir > 0 ? 'Cursor →' : '← Cursor' });
+    // 1. Spacebar horizontal swipe & long-press swipe (Cursor move or Language change)
+    if (key.role === 'space') {
+      const swipeOn =
+        state.settings.spacebarSwipeEnabled ?? state.settings.spacebarCursorSwipe !== false;
+      const lpSwipeOn = state.settings.spacebarLongPressSwipeEnabled !== false;
+      const useLongPressMode = lpSwipeOn && g.longPressActivated;
+      if (useLongPressMode || swipeOn) {
+        const activeAction = useLongPressMode
+          ? state.settings.spacebarLongPressSwipeAction ?? 'change_language'
+          : state.settings.spacebarSwipeAction ?? 'cursor';
+
+        if (!g.spaceSwiped && Math.abs(dx) >= 12 && Math.abs(dx) >= Math.abs(dy) * 0.85) {
+          g.spaceSwiped = true;
+          g.lastStepX = e.clientX;
+          if (activeAction === 'change_language') {
+            g.longPressSwipeUsed = true;
+            const enId = state.settings.defaultLayouts.english;
+            const bnId = state.settings.defaultLayouts.main;
+            if (enId && bnId && enId !== bnId) {
+              const targetId = activeLayout.id === bnId ? enId : bnId;
+              const targetLayout = state.layouts.find((l) => l.id === targetId);
+              if (targetLayout) {
+                setCurrentLayoutId(targetLayout.id);
+                onChangeActivePreviewLayout?.(targetLayout.id);
+                showToast(`Switched to ${targetLayout.name}`);
+              } else {
+                executeAction('SWITCH_NEXT_LANG');
+              }
+            } else {
+              executeAction('SWITCH_NEXT_LANG');
+            }
+            setPopupKey({ id: key.id, label: '🌐 ভাষা বদল' });
+          } else {
+            const stepDir: -1 | 1 = dx > 0 ? 1 : -1;
+            moveCursorByStep(stepDir);
+            setPopupKey({ id: key.id, label: stepDir > 0 ? 'Cursor →' : '← Cursor' });
+          }
+          return;
+        }
+        if (g.spaceSwiped && activeAction === 'cursor' && !g.longPressSwipeUsed) {
+          const stepPx = 14;
+          while (e.clientX - g.lastStepX >= stepPx) {
+            g.lastStepX += stepPx;
+            moveCursorByStep(1);
+            setPopupKey({ id: key.id, label: 'Cursor →' });
+          }
+          while (e.clientX - g.lastStepX <= -stepPx) {
+            g.lastStepX -= stepPx;
+            moveCursorByStep(-1);
+            setPopupKey({ id: key.id, label: '← Cursor' });
+          }
+        }
         return;
       }
-      if (g.spaceSwiped) {
-        const stepPx = 14;
-        while (e.clientX - g.lastStepX >= stepPx) {
-          g.lastStepX += stepPx;
-          moveCursorByStep(1);
-          setPopupKey({ id: key.id, label: 'Cursor →' });
-        }
-        while (e.clientX - g.lastStepX <= -stepPx) {
-          g.lastStepX -= stepPx;
-          moveCursorByStep(-1);
-          setPopupKey({ id: key.id, label: '← Cursor' });
-        }
-      }
-      return;
     }
 
     // 2. Per-key 4-direction gesture live preview
@@ -3251,6 +3398,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               paddingLeft: `${state.size.marginLeftPx}px`,
               paddingRight: `${state.size.marginRightPx}px`,
               '--talgol-tr-duration': `${transitionDurationMs}ms`,
+              '--talgol-kb-show-dur': `${transitionDurationMs}ms`,
               ...chamferOuterStyle,
             } as React.CSSProperties}
           >
@@ -3375,14 +3523,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 .filter((s) => s.id !== 'none' && s.enabled !== false);
 
               const buddyEnabled = activeBuddySlots.length > 0;
-              const isDynamicKeyTracking = sugCfg.buddyPosition === 'dynamic_random';
-              const effectiveBuddyPos = isDynamicKeyTracking
-                ? buddyTargetXPct < 36
-                  ? 'left'
-                  : buddyTargetXPct > 64
-                  ? 'right'
-                  : 'center'
-                : sugCfg.buddyPosition;
+              const effectiveBuddyPos =
+                sugCfg.buddyPosition === 'dynamic_random' ? 'center' : sugCfg.buddyPosition;
               const buddyAlignClass =
                 effectiveBuddyPos === 'left'
                   ? 'justify-start'
@@ -3410,12 +3552,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               };
 
               const entranceAnimClass =
-                sugCfg.entranceAnimation === 'pop'
-                  ? 'animate-talgol-sug-pop'
-                  : sugCfg.entranceAnimation === 'slide'
-                  ? 'animate-talgol-sug-slide'
-                  : sugCfg.entranceAnimation === 'bounce'
-                  ? 'animate-talgol-sug-bounce'
+                sugCfg.entranceAnimation && sugCfg.entranceAnimation !== 'none'
+                  ? `animate-talgol-sug-${sugCfg.entranceAnimation}`
                   : '';
 
               const isLightBar = sugVisuals.isLightBar;
@@ -3594,24 +3732,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       height: `${buddyStageH}px`,
                       paddingBottom: `${buddyLiftBottom}px`,
                     }}
-                    className={`relative z-20 flex items-end gap-2 px-3 pointer-events-none overflow-visible transition-all duration-300 ${
-                      isDynamicKeyTracking ? '' : buddyAlignClass
-                    }`}
+                    className={`relative z-20 flex items-end gap-2 px-3 pointer-events-none overflow-visible transition-all duration-300 ${buddyAlignClass}`}
                   >
-                    <div
-                      style={
-                        isDynamicKeyTracking
-                          ? {
-                              position: 'absolute',
-                              left: `${buddyTargetXPct}%`,
-                              bottom: `${buddyLiftBottom}px`,
-                              transform: 'translateX(-50%)',
-                              transition: 'left 300ms cubic-bezier(0.22, 1, 0.36, 1)',
-                            }
-                          : undefined
-                      }
-                      className="pointer-events-auto flex items-end gap-1.5"
-                    >
+                    <div className="pointer-events-auto flex items-end gap-1.5">
                       {activeBuddySlots.map((slot, sIdx) => (
                         <DeskBuddyWidget
                           key={`above-buddy-${sIdx}-${slot.id}`}
@@ -3639,6 +3762,44 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 )}
 
               <div
+                onPointerDown={(e) => {
+                  if (!state.settings.deskBarCursorGestureEnabled) return;
+                  deskBarGestureRef.current = {
+                    pointerId: e.pointerId,
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    lastX: e.clientX,
+                    lastY: e.clientY,
+                  };
+                }}
+                onPointerMove={(e) => {
+                  if (!state.settings.deskBarCursorGestureEnabled) return;
+                  const dg = deskBarGestureRef.current;
+                  if (!dg || dg.pointerId !== e.pointerId) return;
+                  const dx = e.clientX - dg.lastX;
+                  const dy = e.clientY - dg.lastY;
+                  if (Math.abs(dx) >= 14) {
+                    const steps = Math.trunc(dx / 14);
+                    if (steps !== 0) {
+                      dg.lastX += steps * 14;
+                      const dir: -1 | 1 = steps > 0 ? 1 : -1;
+                      for (let i = 0; i < Math.abs(steps); i += 1) {
+                        moveCursorByStep(dir);
+                      }
+                    }
+                  }
+                  if (Math.abs(dy) >= 20) {
+                    const dir = dy < 0 ? 'Up' : 'Down';
+                    dg.lastY = e.clientY;
+                    executeAction(dir);
+                  }
+                }}
+                onPointerUp={() => {
+                  deskBarGestureRef.current = null;
+                }}
+                onPointerCancel={() => {
+                  deskBarGestureRef.current = null;
+                }}
                 className={`relative z-10 flex items-center gap-1.5 px-2 ${
                   isDetachedTop
                     ? 'overflow-visible'
@@ -3930,11 +4091,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               type="button"
                               onClick={() =>
                                 switchLayoutByCategory(
-                                  activeLayout.category === 'numpad' ? 'main' : 'numpad'
+                                  activeLayout.category === 'numpad' && activeLayout.subCategory !== 'numpad_bengali'
+                                    ? 'main'
+                                    : 'numpad'
                                 )
                               }
                               className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                                activeLayout.category === 'numpad'
+                                activeLayout.category === 'numpad' && activeLayout.subCategory !== 'numpad_bengali'
                                   ? 'bg-white/25'
                                   : 'hover:bg-white/15'
                               }`}
@@ -3945,6 +4108,88 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               ) : (
                                 <Hash className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
                               )}
+                            </button>
+                          );
+                        case 'numpad2':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.subCategory === 'numpad_bengali' ? 'main' : 'numpadBengali'
+                                )
+                              }
+                              className={`group px-2 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                                activeLayout.subCategory === 'numpad_bengali'
+                                  ? 'bg-white/25'
+                                  : 'bg-white/10 hover:bg-white/20'
+                              }`}
+                              title="Numpad 2 (Bangla)"
+                            >
+                              ১২৩
+                            </button>
+                          );
+                        case 'symbol':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.category === 'symbol' && activeLayout.subCategory !== 'symbol_2'
+                                    ? 'main'
+                                    : 'symbol'
+                                )
+                              }
+                              className={`group px-2 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                                activeLayout.category === 'symbol' && activeLayout.subCategory !== 'symbol_2'
+                                  ? 'bg-white/25'
+                                  : 'bg-white/10 hover:bg-white/20'
+                              }`}
+                              title="Symbol 1"
+                            >
+                              #+=
+                            </button>
+                          );
+                        case 'symbol2':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.subCategory === 'symbol_2' ? 'main' : 'symbol2'
+                                )
+                              }
+                              className={`group px-2 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                                activeLayout.subCategory === 'symbol_2'
+                                  ? 'bg-white/25'
+                                  : 'bg-white/10 hover:bg-white/20'
+                              }`}
+                              title="Symbol 2"
+                            >
+                              ★☆
+                            </button>
+                          );
+                        case 'phone':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() =>
+                                switchLayoutByCategory(
+                                  activeLayout.category === 'phone' ? 'main' : 'phone'
+                                )
+                              }
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                activeLayout.category === 'phone'
+                                  ? 'bg-white/25'
+                                  : 'hover:bg-white/15'
+                              }`}
+                              title="Phone / Quick Panel"
+                            >
+                              <Phone className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
                             </button>
                           );
                         case 'themes':
@@ -4184,6 +4429,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                           className={`relative overflow-hidden px-3 font-medium transition-transform duration-150 hover:scale-[1.04] active:scale-95 whitespace-nowrap shrink-0 flex items-center ${chipBaseClass} ${
                             isPrimary && sugCfg.ambientGlowOnPrimary
                               ? 'animate-talgol-primary-breathe font-semibold'
+                              : ''
+                          } ${
+                            sugCfg.tapEffect &&
+                            sugCfg.tapEffect !== 'none' &&
+                            sugCfg.tapEffect !== 'ripple' &&
+                            sugCfg.tapEffect !== 'squish_bounce'
+                              ? `animate-talgol-sug-${sugCfg.tapEffect}`
                               : ''
                           } ${
                             isTapped && sugCfg.tapEffect === 'squish_bounce'
@@ -4939,86 +5191,109 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   : undefined,
               transformStyle: 'preserve-3d',
               '--talgol-tr-duration': `${transitionDurationMs}ms`,
+              '--talgol-kb-show-dur': `${transitionDurationMs}ms`,
               '--talgol-slide-x': `${layoutSlideDir * 16}px`,
             } as React.CSSProperties}
           >
             {/* Whole-Keyboard Radial Wave, Circuit Trace & Matrix Scan Overlays */}
-            {state.effect.pressEffectEnabled !== false && pressWaveOrigin && (
-              <div
-                key={pressWaveOrigin.id}
-                className="absolute inset-0 pointer-events-none overflow-hidden z-20"
-                aria-hidden="true"
-              >
-                {(state.effect.pressEffect === 'color_wave' ||
-                  state.effect.pressEffect === 'aurora_prism') && (
-                  <>
-                    <span
-                      className="absolute w-44 h-44 rounded-full animate-talgol-color-wave"
-                      style={{
-                        left: `${pressWaveOrigin.xPct}%`,
-                        top: `${pressWaveOrigin.yPct}%`,
-                        background:
-                          state.effect.pressEffect === 'aurora_prism'
-                            ? 'radial-gradient(circle, rgba(34,211,238,0.52) 0%, rgba(168,85,247,0.34) 42%, rgba(236,72,153,0.18) 68%, transparent 80%)'
-                            : 'radial-gradient(circle, rgba(168,85,247,0.54) 0%, rgba(124,58,237,0.34) 45%, rgba(56,189,248,0.16) 72%, transparent 82%)',
-                      }}
-                    />
-                    <span
-                      className="absolute w-28 h-28 rounded-full border-2 animate-talgol-color-wave"
-                      style={{
-                        left: `${pressWaveOrigin.xPct}%`,
-                        top: `${pressWaveOrigin.yPct}%`,
-                        borderColor:
-                          state.effect.pressEffect === 'aurora_prism'
-                            ? 'rgba(45, 212, 191, 0.72)'
-                            : 'rgba(192, 132, 252, 0.72)',
-                      }}
-                    />
-                  </>
-                )}
+            {state.effect.pressEffectEnabled !== false && pressWaveOrigin && (() => {
+              const waveFx = pressWaveOrigin.effect;
+              const fxColor =
+                state.effect.effectUseCustomColor && state.effect.effectCustomColor
+                  ? state.effect.effectCustomColor
+                  : activeTheme.accentColor;
+              const fxSize = Math.max(0.6, Math.min(1.8, state.effect.effectSize ?? 1));
+              const fxGlow01 = Math.max(0.1, Math.min(1, (state.effect.effectGlowIntensity ?? 75) / 100));
+              const isWaveLike =
+                waveFx === 'color_wave' ||
+                waveFx === 'aurora_prism' ||
+                waveFx === 'wave_press' ||
+                waveFx === 'rainbow_ripple' ||
+                waveFx === 'rainbow_trail' ||
+                waveFx === 'liquid_splash';
+              return (
+                <div
+                  key={pressWaveOrigin.id}
+                  className="absolute inset-0 pointer-events-none overflow-hidden z-20"
+                  aria-hidden="true"
+                >
+                  {isWaveLike && (
+                    <>
+                      <span
+                        className="absolute w-44 h-44 rounded-full animate-talgol-color-wave"
+                        style={{
+                          left: `${pressWaveOrigin.xPct}%`,
+                          top: `${pressWaveOrigin.yPct}%`,
+                          transform: `translate(-50%, -50%) scale(${fxSize})`,
+                          opacity: fxGlow01,
+                          background:
+                            waveFx === 'rainbow_ripple' || waveFx === 'rainbow_trail'
+                              ? 'conic-gradient(from 0deg, rgba(244,63,94,0.45), rgba(245,158,11,0.45), rgba(16,185,129,0.45), rgba(56,189,248,0.45), rgba(168,85,247,0.45), rgba(244,63,94,0.45))'
+                              : waveFx === 'aurora_prism'
+                              ? 'radial-gradient(circle, rgba(34,211,238,0.52) 0%, rgba(168,85,247,0.34) 42%, rgba(236,72,153,0.18) 68%, transparent 80%)'
+                              : `radial-gradient(circle, ${fxColor}88 0%, rgba(124,58,237,0.34) 45%, rgba(56,189,248,0.16) 72%, transparent 82%)`,
+                        }}
+                      />
+                      <span
+                        className="absolute w-28 h-28 rounded-full border-2 animate-talgol-color-wave"
+                        style={{
+                          left: `${pressWaveOrigin.xPct}%`,
+                          top: `${pressWaveOrigin.yPct}%`,
+                          borderColor: fxColor,
+                          opacity: fxGlow01,
+                        }}
+                      />
+                    </>
+                  )}
 
-                {state.effect.pressEffect === 'circuit_pulse' && (
-                  <>
-                    <span
-                      className="absolute inset-x-0 h-[2.5px] animate-talgol-circuit-x"
-                      style={{
-                        top: `${pressWaveOrigin.yPct}%`,
-                        background:
-                          'linear-gradient(90deg, transparent, #22C55E, #86EFAC, #22C55E, transparent)',
-                        boxShadow: '0 0 10px #22C55E',
-                      }}
-                    />
-                    <span
-                      className="absolute inset-y-0 w-[2.5px] animate-talgol-circuit-y"
-                      style={{
-                        left: `${pressWaveOrigin.xPct}%`,
-                        background:
-                          'linear-gradient(180deg, transparent, #22C55E, #86EFAC, #22C55E, transparent)',
-                        boxShadow: '0 0 10px #22C55E',
-                      }}
-                    />
-                    <span
-                      className="absolute w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400 animate-talgol-shockwave"
-                      style={{
-                        left: `${pressWaveOrigin.xPct}%`,
-                        top: `${pressWaveOrigin.yPct}%`,
-                        boxShadow: '0 0 12px #22C55E',
-                      }}
-                    />
-                  </>
-                )}
+                  {(waveFx === 'circuit_pulse' || waveFx === 'electric_shock' || waveFx === 'laser_flash') && (
+                    <>
+                      <span
+                        className="absolute inset-x-0 h-[2.5px] animate-talgol-circuit-x"
+                        style={{
+                          top: `${pressWaveOrigin.yPct}%`,
+                          background:
+                            waveFx === 'laser_flash'
+                              ? `linear-gradient(90deg, transparent, ${fxColor}, #FFFFFF, ${fxColor}, transparent)`
+                              : 'linear-gradient(90deg, transparent, #22C55E, #86EFAC, #22C55E, transparent)',
+                          boxShadow: `0 0 ${Math.round(12 * fxGlow01)}px ${fxColor}`,
+                        }}
+                      />
+                      <span
+                        className="absolute inset-y-0 w-[2.5px] animate-talgol-circuit-y"
+                        style={{
+                          left: `${pressWaveOrigin.xPct}%`,
+                          background:
+                            waveFx === 'laser_flash'
+                              ? `linear-gradient(180deg, transparent, ${fxColor}, #FFFFFF, ${fxColor}, transparent)`
+                              : 'linear-gradient(180deg, transparent, #22C55E, #86EFAC, #22C55E, transparent)',
+                          boxShadow: `0 0 ${Math.round(12 * fxGlow01)}px ${fxColor}`,
+                        }}
+                      />
+                      <span
+                        className="absolute w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full animate-talgol-shockwave"
+                        style={{
+                          left: `${pressWaveOrigin.xPct}%`,
+                          top: `${pressWaveOrigin.yPct}%`,
+                          backgroundColor: fxColor,
+                          boxShadow: `0 0 ${Math.round(14 * fxGlow01)}px ${fxColor}`,
+                        }}
+                      />
+                    </>
+                  )}
 
-                {state.effect.pressEffect === 'matrix_flash' && (
-                  <div
-                    className="absolute inset-x-0 h-14 animate-talgol-matrix-sweep"
-                    style={{
-                      background:
-                        'linear-gradient(180deg, transparent, rgba(16,185,129,0.28), transparent)',
-                    }}
-                  />
-                )}
-              </div>
-            )}
+                  {waveFx === 'matrix_flash' && (
+                    <div
+                      className="absolute inset-x-0 h-14 animate-talgol-matrix-sweep"
+                      style={{
+                        background:
+                          'linear-gradient(180deg, transparent, rgba(16,185,129,0.28), transparent)',
+                      }}
+                    />
+                  )}
+                </div>
+              );
+            })()}
 
             {/* Touch / Swipe Trail Overlay */}
             {state.effect.swipeTrailEnabled && trailPoints.length > 1 && (
@@ -5102,7 +5377,23 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     const isShiftOn = key.role === 'shift' && (shiftOnce || capsLock);
                     const isSelectedSizing = selectedKeyForSizing === key.id;
                     const isPressed = pressedKeyId === key.id;
-                    const isBursting = burstKeyId === key.id;
+                    const isBursting = burstKeyState?.id === key.id;
+                    const keyPressFx = isBursting
+                      ? burstKeyState!.effect
+                      : resolveEffectivePressEffect(state.effect, key.role);
+                    const fxAccentColor =
+                      state.effect.effectUseCustomColor && state.effect.effectCustomColor
+                        ? state.effect.effectCustomColor
+                        : activeTheme.accentColor;
+                    const fxGlow01 = Math.max(
+                      0.1,
+                      Math.min(1, (state.effect.effectGlowIntensity ?? 75) / 100)
+                    );
+                    const fxSizeScale = Math.max(0.6, Math.min(1.8, state.effect.effectSize ?? 1));
+                    const fxParticleCount = Math.max(
+                      1,
+                      Math.min(16, state.effect.effectParticleAmount ?? 8)
+                    );
 
                     const hasKeyOverrideBg = Boolean(activeTheme.perKeyStyles?.[key.id]?.backgroundColor);
                     const bg = isShiftOn
@@ -5158,6 +5449,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       else if (pa === 'spring_pop') animClass = 'animate-talgol-spring';
                       else if (pa === 'jelly') animClass = 'animate-talgol-jelly';
                       else if (pa === 'flip_x') animClass = 'animate-talgol-flip-x';
+                      else if (pa === 'wobble') animClass = 'animate-talgol-wobble';
+                      else if (pa === 'tilt_snap') animClass = 'animate-talgol-tilt_snap';
+                      else if (pa === 'float_lift') animClass = 'animate-talgol-float_lift';
+                      else if (pa === 'ripple_press') animClass = 'animate-talgol-ripple_press';
+                      else if (pa === 'elastic_snap') animClass = 'animate-talgol-elastic_snap';
+                    }
+                    if (!animClass && isBursting) {
+                      if (keyPressFx === 'jelly_bounce' || keyPressFx === 'liquid_gel') {
+                        animClass = 'animate-talgol-jelly';
+                      } else if (keyPressFx === 'rubber_pop' || keyPressFx === 'cartoon_pop') {
+                        animClass = 'animate-talgol-elastic_snap';
+                      } else if (keyPressFx === 'spring_bounce' || keyPressFx === 'bounce') {
+                        animClass = 'animate-talgol-spring';
+                      } else if (keyPressFx === 'flip_3d_fx') {
+                        animClass = 'animate-talgol-flip-x';
+                      }
                     }
 
                     let transform3d = '';
@@ -5175,6 +5482,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       transform3d = `translateY(${Math.max(2, depth3d)}px) scale(0.95)`;
                     } else if (state.effect.pressAnimation === 'pulse_zoom' && isPressed) {
                       transform3d = 'scale(1.06)';
+                    } else if (keyPressFx === 'magnetic_pull' && isPressed) {
+                      transform3d = 'scale(0.91)';
                     } else if (isPressed) {
                       transform3d = 'scale(0.95)';
                     }
@@ -5259,7 +5568,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         {/* Key Press Floating Popup Preview */}
                         {popupKey?.id === key.id && (
                           <div
-                            className={`absolute ${popupCfg.positionClass} z-30 font-bold flex items-center justify-center pointer-events-none transition-transform overflow-hidden ${popupCfg.shapeClass} ${getPopupAnimationClass(state.effect.popupAnimation)}`}
+                            className={`absolute ${popupCfg.positionClass} z-30 font-bold flex items-center justify-center pointer-events-none transition-transform overflow-visible ${popupCfg.shapeClass} ${getPopupAnimationClass(state.effect.popupAnimation)} animate-talgol-popup-motion-${state.effect.popupMotionPreset ?? 'scale_up'}`}
                             style={{
                               ...popupCfg.inlineStyle,
                               color:
@@ -5287,6 +5596,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             {popupCfg.badgeIcon === 'hud' && (
                               <span className="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-cyan-300 pointer-events-none z-10" />
                             )}
+                            {popupKey.sticker && (
+                              <span className="absolute -top-2.5 -right-2 text-sm leading-none pointer-events-none z-20 drop-shadow">
+                                {popupKey.sticker}
+                              </span>
+                            )}
                             <span className="relative z-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)]">
                               {popupKey.label}
                             </span>
@@ -5302,17 +5616,32 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                           onPointerLeave={handleKeyPointerLeave}
                           onContextMenu={(e) => e.preventDefault()}
                           className={`relative w-full ${
-                            state.effect.pressEffectEnabled !== false &&
-                            (state.effect.pressEffect === 'key_blaze' ||
-                              state.effect.pressEffect === 'heart_pop' ||
-                              state.effect.pressEffect === 'particle_burst' ||
-                              state.effect.pressEffect === 'frost_crystal' ||
-                              state.effect.pressEffect === 'petal_bloom' ||
-                              state.effect.pressEffect === 'neon_orbit' ||
-                              state.effect.pressEffect === 'pixel_shatter' ||
-                              state.effect.pressEffect === 'bubble_pop_fx' ||
-                              state.effect.pressEffect === 'starburst' ||
-                              state.effect.pressEffect === 'aqua_splash')
+                            keyPressFx !== 'none' &&
+                            [
+                              'key_blaze',
+                              'fire_touch',
+                              'heart_pop',
+                              'particle_burst',
+                              'confetti_burst',
+                              'pixel_burst',
+                              'pixel_shatter',
+                              'star_explosion',
+                              'starburst',
+                              'flower_bloom',
+                              'petal_bloom',
+                              'magic_sparkle',
+                              'emoji_burst',
+                              'smoke_puff',
+                              'frost_crystal',
+                              'ice_touch',
+                              'crystal_shatter',
+                              'neon_orbit',
+                              'bubble_pop_fx',
+                              'aqua_splash',
+                              'liquid_splash',
+                              'golden_shine',
+                              'spark',
+                            ].includes(keyPressFx)
                               ? 'overflow-visible'
                               : 'overflow-hidden'
                           } flex flex-col items-center justify-center font-medium transition-all select-none ${
@@ -5387,10 +5716,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             </svg>
                           )}
 
-                          {/* Touch Burst Effects */}
-                          {state.effect.pressEffectEnabled !== false && (
+                          {/* Touch Burst Effects (All 30 Role-Aware Press Effects) */}
+                          {keyPressFx !== 'none' && (
                             <>
-                              {state.effect.pressEffect === 'mech_glow' &&
+                              {(keyPressFx === 'mech_glow' || keyPressFx === 'neon_glow') &&
                                 pressWaveOrigin &&
                                 Math.abs(rIdx - pressWaveOrigin.rowIdx) <= 1 &&
                                 Math.abs(keyIdx - pressWaveOrigin.keyIdx) <= 1 && (
@@ -5400,93 +5729,107 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                       border:
                                         rIdx === pressWaveOrigin.rowIdx &&
                                         keyIdx === pressWaveOrigin.keyIdx
-                                          ? '2px solid #38BDF8'
-                                          : '1.5px solid rgba(56, 189, 248, 0.55)',
+                                          ? `2px solid ${fxAccentColor}`
+                                          : `1.5px solid ${fxAccentColor}88`,
                                       boxShadow:
                                         rIdx === pressWaveOrigin.rowIdx &&
                                         keyIdx === pressWaveOrigin.keyIdx
-                                          ? '0 0 12px rgba(56, 189, 248, 0.85), inset 0 0 8px rgba(56, 189, 248, 0.4)'
-                                          : '0 0 7px rgba(56, 189, 248, 0.45)',
+                                          ? `0 0 ${Math.round(14 * fxGlow01)}px ${fxAccentColor}, inset 0 0 8px ${fxAccentColor}66`
+                                          : `0 0 ${Math.round(8 * fxGlow01)}px ${fxAccentColor}66`,
                                     }}
                                   />
                                 )}
 
-                              {isBursting && state.effect.pressEffect === 'particle_burst' && (
-                                <>
-                                  {[
-                                    { tx: '-18px', ty: '-18px', c: '#22D3EE' },
-                                    { tx: '18px', ty: '-17px', c: '#38BDF8' },
-                                    { tx: '-20px', ty: '6px', c: '#0EA5E9' },
-                                    { tx: '20px', ty: '6px', c: '#67E8F9' },
-                                    { tx: '0px', ty: '-22px', c: '#2DD4BF' },
-                                    { tx: '10px', ty: '16px', c: '#38BDF8' },
-                                  ].map((sp, sIdx) => (
+                              {isBursting &&
+                                (keyPressFx === 'particle_burst' ||
+                                  keyPressFx === 'confetti_burst' ||
+                                  keyPressFx === 'spark' ||
+                                  keyPressFx === 'magic_sparkle') && (
+                                  <>
+                                    {Array.from({ length: fxParticleCount }).map((_, sIdx) => {
+                                      const angle = (sIdx / fxParticleCount) * Math.PI * 2;
+                                      const radius = 16 * fxSizeScale;
+                                      const tx = `${Math.round(Math.cos(angle) * radius)}px`;
+                                      const ty = `${Math.round(Math.sin(angle) * radius)}px`;
+                                      const palette = ['#22D3EE', '#F59E0B', '#EC4899', '#10B981', '#A855F7', fxAccentColor];
+                                      const col =
+                                        keyPressFx === 'magic_sparkle'
+                                          ? '#FDE047'
+                                          : keyPressFx === 'confetti_burst'
+                                          ? palette[sIdx % palette.length]
+                                          : fxAccentColor;
+                                      return (
+                                        <span
+                                          key={sIdx}
+                                          className="absolute w-2 h-2 rounded-full pointer-events-none animate-talgol-spark z-30"
+                                          style={
+                                            {
+                                              backgroundColor: col,
+                                              boxShadow: `0 0 ${Math.round(8 * fxGlow01)}px ${col}`,
+                                              '--tx': tx,
+                                              '--ty': ty,
+                                            } as React.CSSProperties
+                                          }
+                                        />
+                                      );
+                                    })}
+                                  </>
+                                )}
+
+                              {isBursting &&
+                                (keyPressFx === 'key_blaze' || keyPressFx === 'fire_touch') && (
+                                  <>
                                     <span
-                                      key={sIdx}
-                                      className="absolute w-2 h-2 rounded-full pointer-events-none animate-talgol-spark z-30"
-                                      style={
-                                        {
-                                          backgroundColor: sp.c,
-                                          boxShadow: `0 0 7px ${sp.c}`,
-                                          '--tx': sp.tx,
-                                          '--ty': sp.ty,
-                                        } as React.CSSProperties
-                                      }
+                                      className="absolute inset-0 pointer-events-none rounded-[inherit]"
+                                      style={{
+                                        border: '2px solid #F97316',
+                                        backgroundColor: 'rgba(249, 115, 22, 0.24)',
+                                        boxShadow: `0 0 ${Math.round(16 * fxGlow01)}px rgba(249, 115, 22, 0.85)`,
+                                      }}
                                     />
-                                  ))}
-                                </>
-                              )}
+                                    <span className="absolute -top-3.5 inset-x-0 flex items-end justify-center gap-0.5 pointer-events-none z-30">
+                                      {[0, 1, 2].map((fIdx) => (
+                                        <svg
+                                          key={fIdx}
+                                          viewBox="0 0 16 18"
+                                          className="w-3.5 h-4 animate-talgol-blaze-flicker"
+                                          style={{ animationDelay: `${fIdx * 45}ms` }}
+                                        >
+                                          <path
+                                            d="M8,1 C11,5 15,9 13,15 C11,17 5,17 3,15 C1,9 5,5 8,1 Z"
+                                            fill="#F97316"
+                                          />
+                                          <path
+                                            d="M8,6 C10,9 11,12 10,15 C9,16 7,16 6,15 C5,12 6,9 8,6 Z"
+                                            fill="#FACC15"
+                                          />
+                                        </svg>
+                                      ))}
+                                    </span>
+                                  </>
+                                )}
 
-                              {isBursting && state.effect.pressEffect === 'key_blaze' && (
-                                <>
-                                  <span
-                                    className="absolute inset-0 pointer-events-none rounded-[inherit]"
-                                    style={{
-                                      border: '2px solid #F97316',
-                                      backgroundColor: 'rgba(249, 115, 22, 0.24)',
-                                      boxShadow: '0 0 14px rgba(249, 115, 22, 0.85)',
-                                    }}
-                                  />
-                                  <span className="absolute -top-3.5 inset-x-0 flex items-end justify-center gap-0.5 pointer-events-none z-30">
-                                    {[0, 1, 2].map((fIdx) => (
-                                      <svg
-                                        key={fIdx}
-                                        viewBox="0 0 16 18"
-                                        className="w-3.5 h-4 animate-talgol-blaze-flicker"
-                                        style={{ animationDelay: `${fIdx * 45}ms` }}
-                                      >
-                                        <path
-                                          d="M8,1 C11,5 15,9 13,15 C11,17 5,17 3,15 C1,9 5,5 8,1 Z"
-                                          fill="#F97316"
-                                        />
-                                        <path
-                                          d="M8,6 C10,9 11,12 10,15 C9,16 7,16 6,15 C5,12 6,9 8,6 Z"
-                                          fill="#FACC15"
-                                        />
-                                      </svg>
-                                    ))}
-                                  </span>
-                                </>
-                              )}
+                              {isBursting &&
+                                (keyPressFx === 'frost_crystal' ||
+                                  keyPressFx === 'ice_touch' ||
+                                  keyPressFx === 'crystal_shatter') && (
+                                  <>
+                                    <span
+                                      className="absolute inset-0 pointer-events-none rounded-[inherit]"
+                                      style={{
+                                        border: '1.5px solid #7DD3FC',
+                                        backgroundColor: 'rgba(56, 189, 248, 0.22)',
+                                        boxShadow: `0 0 ${Math.round(14 * fxGlow01)}px rgba(125, 211, 252, 0.85)`,
+                                      }}
+                                    />
+                                    <span
+                                      className="absolute w-7 h-7 border-2 border-sky-200 rotate-45 pointer-events-none animate-talgol-frost-shatter z-30"
+                                      style={{ boxShadow: '0 0 8px #38BDF8', transform: `scale(${fxSizeScale})` }}
+                                    />
+                                  </>
+                                )}
 
-                              {isBursting && state.effect.pressEffect === 'frost_crystal' && (
-                                <>
-                                  <span
-                                    className="absolute inset-0 pointer-events-none rounded-[inherit]"
-                                    style={{
-                                      border: '1.5px solid #7DD3FC',
-                                      backgroundColor: 'rgba(56, 189, 248, 0.22)',
-                                      boxShadow: '0 0 12px rgba(125, 211, 252, 0.85)',
-                                    }}
-                                  />
-                                  <span
-                                    className="absolute w-7 h-7 border-2 border-sky-200 rotate-45 pointer-events-none animate-talgol-frost-shatter z-30"
-                                    style={{ boxShadow: '0 0 8px #38BDF8' }}
-                                  />
-                                </>
-                              )}
-
-                              {isBursting && state.effect.pressEffect === 'heart_pop' && (
+                              {isBursting && keyPressFx === 'heart_pop' && (
                                 <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
                                   {[
                                     { tx: '-10px', delay: '0ms', col: '#F43F5E' },
@@ -5511,7 +5854,25 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 </span>
                               )}
 
-                              {isBursting && state.effect.pressEffect === 'matrix_flash' && (
+                              {isBursting && keyPressFx === 'emoji_burst' && (
+                                <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
+                                  {[
+                                    { tx: '-13px', emoji: '✨' },
+                                    { tx: '0px', emoji: '😄' },
+                                    { tx: '13px', emoji: '🎉' },
+                                  ].map((em, eIdx) => (
+                                    <span
+                                      key={eIdx}
+                                      className="text-xs animate-talgol-heart-float"
+                                      style={{ '--tx': em.tx, animationDelay: `${eIdx * 45}ms` } as React.CSSProperties}
+                                    >
+                                      {em.emoji}
+                                    </span>
+                                  ))}
+                                </span>
+                              )}
+
+                              {isBursting && keyPressFx === 'matrix_flash' && (
                                 <span
                                   className="absolute inset-0 pointer-events-none rounded-[inherit]"
                                   style={{
@@ -5522,59 +5883,129 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 />
                               )}
 
-                              {isBursting && state.effect.pressEffect === 'aurora_prism' && (
-                                <span
-                                  className="absolute inset-0 pointer-events-none rounded-[inherit] opacity-60"
-                                  style={{
-                                    background:
-                                      'linear-gradient(135deg, rgba(34,211,238,0.45), rgba(168,85,247,0.45), rgba(236,72,153,0.45))',
-                                    boxShadow: '0 0 12px rgba(168, 85, 247, 0.65)',
-                                  }}
-                                />
-                              )}
+                              {isBursting &&
+                                (keyPressFx === 'aurora_prism' ||
+                                  keyPressFx === 'chrome_flash' ||
+                                  keyPressFx === 'golden_shine' ||
+                                  keyPressFx === 'glass_press') && (
+                                  <span
+                                    className="absolute inset-0 pointer-events-none rounded-[inherit] opacity-75"
+                                    style={{
+                                      background:
+                                        keyPressFx === 'golden_shine'
+                                          ? 'linear-gradient(120deg, rgba(250,204,21,0.55), rgba(245,158,11,0.3), rgba(254,240,138,0.55))'
+                                          : keyPressFx === 'chrome_flash'
+                                          ? 'linear-gradient(125deg, rgba(255,255,255,0.65), rgba(148,163,184,0.3), rgba(255,255,255,0.6))'
+                                          : keyPressFx === 'glass_press'
+                                          ? 'radial-gradient(circle, rgba(255,255,255,0.45), rgba(186,230,253,0.22))'
+                                          : 'linear-gradient(135deg, rgba(34,211,238,0.45), rgba(168,85,247,0.45), rgba(236,72,153,0.45))',
+                                      boxShadow: `0 0 ${Math.round(14 * fxGlow01)}px ${fxAccentColor}`,
+                                    }}
+                                  />
+                                )}
 
-                              {isBursting && state.effect.pressEffect === 'ripple' && (
-                                <span
-                                  className="absolute w-8 h-8 rounded-full pointer-events-none animate-talgol-ripple"
-                                  style={{ backgroundColor: activeTheme.accentColor }}
-                                />
-                              )}
+                              {isBursting &&
+                                (keyPressFx === 'ripple' ||
+                                  keyPressFx === 'wave_press' ||
+                                  keyPressFx === 'liquid_gel' ||
+                                  keyPressFx === 'liquid_splash') && (
+                                  <span
+                                    className="absolute w-8 h-8 rounded-full pointer-events-none animate-talgol-ripple"
+                                    style={{
+                                      backgroundColor: fxAccentColor,
+                                      transform: `scale(${fxSizeScale})`,
+                                      opacity: 0.6 * fxGlow01,
+                                    }}
+                                  />
+                                )}
 
-                              {isBursting && state.effect.pressEffect === 'shockwave_ring' && (
+                              {isBursting && keyPressFx === 'shockwave_ring' && (
                                 <span
                                   className="absolute w-7 h-7 rounded-full border-2 pointer-events-none animate-talgol-shockwave"
-                                  style={{ borderColor: activeTheme.accentColor }}
-                                />
-                              )}
-
-                              {isBursting && state.effect.pressEffect === 'ink' && (
-                                <span
-                                  className="absolute inset-0 pointer-events-none opacity-45 animate-talgol-ripple"
-                                  style={{ backgroundColor: '#000000' }}
+                                  style={{ borderColor: fxAccentColor }}
                                 />
                               )}
 
                               {isBursting &&
-                                (state.effect.pressEffect === 'spark' ||
-                                  state.effect.pressEffect === 'confetti_burst') && (
+                                (keyPressFx === 'ink' || keyPressFx === 'smoke_puff') && (
+                                  <span
+                                    className="absolute inset-0 pointer-events-none opacity-45 animate-talgol-ripple rounded-[inherit]"
+                                    style={{
+                                      backgroundColor: keyPressFx === 'smoke_puff' ? '#94A3B8' : '#000000',
+                                    }}
+                                  />
+                                )}
+
+                              {isBursting &&
+                                (keyPressFx === 'laser_cross' || keyPressFx === 'laser_flash') && (
                                   <>
+                                    <span
+                                      className="absolute inset-x-0 top-1/2 h-0.5 opacity-85 pointer-events-none"
+                                      style={{ backgroundColor: fxAccentColor, boxShadow: `0 0 8px ${fxAccentColor}` }}
+                                    />
+                                    <span
+                                      className="absolute inset-y-0 left-1/2 w-0.5 opacity-85 pointer-events-none"
+                                      style={{ backgroundColor: fxAccentColor, boxShadow: `0 0 8px ${fxAccentColor}` }}
+                                    />
+                                  </>
+                                )}
+
+                              {isPressed && keyPressFx === 'glow' && (
+                                <span
+                                  className="absolute inset-0 opacity-35 pointer-events-none"
+                                  style={{ backgroundColor: fxAccentColor }}
+                                />
+                              )}
+
+                              {isBursting &&
+                                (keyPressFx === 'petal_bloom' || keyPressFx === 'flower_bloom') && (
+                                  <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
                                     {[
-                                      { tx: '-16px', ty: '-16px', c: activeTheme.accentColor },
-                                      { tx: '16px', ty: '-16px', c: '#F59E0B' },
-                                      { tx: '-16px', ty: '14px', c: '#38BDF8' },
-                                      { tx: '16px', ty: '14px', c: '#F43F5E' },
-                                    ].map((sp, sIdx) => (
+                                      { tx: '-14px', ty: '-18px', rot: '-25deg', col: '#F472B6' },
+                                      { tx: '14px', ty: '-18px', rot: '25deg', col: '#FB7185' },
+                                      { tx: '-8px', ty: '-24px', rot: '-10deg', col: '#FDE047' },
+                                      { tx: '9px', ty: '-22px', rot: '18deg', col: '#C084FC' },
+                                    ].map((pt, pIdx) => (
                                       <span
-                                        key={sIdx}
-                                        className="absolute w-1.5 h-1.5 rounded-full pointer-events-none animate-talgol-spark"
+                                        key={pIdx}
+                                        className="absolute w-2.5 h-1.5 rounded-full animate-talgol-petal-scatter"
                                         style={
                                           {
-                                            backgroundColor:
-                                              state.effect.pressEffect === 'confetti_burst'
-                                                ? sp.c
-                                                : activeTheme.accentColor,
-                                            '--tx': sp.tx,
-                                            '--ty': sp.ty,
+                                            backgroundColor: pt.col,
+                                            '--tx': pt.tx,
+                                            '--ty': pt.ty,
+                                            '--rot': pt.rot,
+                                          } as React.CSSProperties
+                                        }
+                                      />
+                                    ))}
+                                  </span>
+                                )}
+
+                              {isBursting && keyPressFx === 'neon_orbit' && (
+                                <span
+                                  className="absolute inset-[-3px] rounded-xl border-2 border-dashed border-cyan-400 pointer-events-none animate-talgol-orbit-spin z-30"
+                                  style={{ boxShadow: `0 0 10px ${fxAccentColor}` }}
+                                />
+                              )}
+
+                              {isBursting &&
+                                (keyPressFx === 'pixel_shatter' || keyPressFx === 'pixel_burst') && (
+                                  <>
+                                    {[
+                                      { tx: '-16px', ty: '-14px', c: '#38BDF8' },
+                                      { tx: '16px', ty: '-14px', c: '#A855F7' },
+                                      { tx: '-14px', ty: '12px', c: '#10B981' },
+                                      { tx: '14px', ty: '12px', c: '#F59E0B' },
+                                    ].map((px, pIdx) => (
+                                      <span
+                                        key={pIdx}
+                                        className="absolute w-2 h-2 rounded-[2px] pointer-events-none animate-talgol-spark z-30"
+                                        style={
+                                          {
+                                            backgroundColor: px.c,
+                                            '--tx': px.tx,
+                                            '--ty': px.ty,
                                           } as React.CSSProperties
                                         }
                                       />
@@ -5582,81 +6013,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                   </>
                                 )}
 
-                              {isBursting && state.effect.pressEffect === 'laser_cross' && (
-                                <>
-                                  <span
-                                    className="absolute inset-x-0 top-1/2 h-0.5 opacity-80 pointer-events-none"
-                                    style={{ backgroundColor: activeTheme.accentColor }}
-                                  />
-                                  <span
-                                    className="absolute inset-y-0 left-1/2 w-0.5 opacity-80 pointer-events-none"
-                                    style={{ backgroundColor: activeTheme.accentColor }}
-                                  />
-                                </>
-                              )}
-
-                              {isPressed && state.effect.pressEffect === 'glow' && (
-                                <span
-                                  className="absolute inset-0 opacity-35 pointer-events-none"
-                                  style={{ backgroundColor: activeTheme.accentColor }}
-                                />
-                              )}
-
-                              {isBursting && state.effect.pressEffect === 'petal_bloom' && (
-                                <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
-                                  {[
-                                    { tx: '-14px', ty: '-18px', rot: '-25deg', col: '#F472B6' },
-                                    { tx: '14px', ty: '-18px', rot: '25deg', col: '#FB7185' },
-                                    { tx: '-8px', ty: '-24px', rot: '-10deg', col: '#FDE047' },
-                                    { tx: '9px', ty: '-22px', rot: '18deg', col: '#C084FC' },
-                                  ].map((pt, pIdx) => (
-                                    <span
-                                      key={pIdx}
-                                      className="absolute w-2.5 h-1.5 rounded-full animate-talgol-petal-scatter"
-                                      style={
-                                        {
-                                          backgroundColor: pt.col,
-                                          '--tx': pt.tx,
-                                          '--ty': pt.ty,
-                                          '--rot': pt.rot,
-                                        } as React.CSSProperties
-                                      }
-                                    />
-                                  ))}
-                                </span>
-                              )}
-
-                              {isBursting && state.effect.pressEffect === 'neon_orbit' && (
-                                <span
-                                  className="absolute inset-[-3px] rounded-xl border-2 border-dashed border-cyan-400 pointer-events-none animate-talgol-orbit-spin z-30"
-                                  style={{ boxShadow: '0 0 10px rgba(34, 211, 238, 0.7)' }}
-                                />
-                              )}
-
-                              {isBursting && state.effect.pressEffect === 'pixel_shatter' && (
-                                <>
-                                  {[
-                                    { tx: '-16px', ty: '-14px', c: '#38BDF8' },
-                                    { tx: '16px', ty: '-14px', c: '#A855F7' },
-                                    { tx: '-14px', ty: '12px', c: '#10B981' },
-                                    { tx: '14px', ty: '12px', c: '#F59E0B' },
-                                  ].map((px, pIdx) => (
-                                    <span
-                                      key={pIdx}
-                                      className="absolute w-2 h-2 rounded-[2px] pointer-events-none animate-talgol-spark z-30"
-                                      style={
-                                        {
-                                          backgroundColor: px.c,
-                                          '--tx': px.tx,
-                                          '--ty': px.ty,
-                                        } as React.CSSProperties
-                                      }
-                                    />
-                                  ))}
-                                </>
-                              )}
-
-                              {isBursting && state.effect.pressEffect === 'bubble_pop_fx' && (
+                              {isBursting && keyPressFx === 'bubble_pop_fx' && (
                                 <span className="absolute -top-2 inset-x-0 flex justify-center pointer-events-none z-30">
                                   {[
                                     { tx: '-10px', ty: '-20px', sz: 8 },
@@ -5668,8 +6025,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                       className="absolute rounded-full border border-sky-200 bg-sky-300/35 animate-talgol-bubble-pop-up"
                                       style={
                                         {
-                                          width: `${bb.sz}px`,
-                                          height: `${bb.sz}px`,
+                                          width: `${Math.round(bb.sz * fxSizeScale)}px`,
+                                          height: `${Math.round(bb.sz * fxSizeScale)}px`,
                                           '--tx': bb.tx,
                                           '--ty': bb.ty,
                                         } as React.CSSProperties
@@ -5679,16 +6036,17 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 </span>
                               )}
 
-                              {isBursting && state.effect.pressEffect === 'starburst' && (
-                                <span
-                                  className="absolute inset-0 flex items-center justify-center pointer-events-none animate-talgol-starburst z-30"
-                                  style={{ color: '#FACC15', textShadow: '0 0 8px #F59E0B' }}
-                                >
-                                  ✦
-                                </span>
-                              )}
+                              {isBursting &&
+                                (keyPressFx === 'starburst' || keyPressFx === 'star_explosion') && (
+                                  <span
+                                    className="absolute inset-0 flex items-center justify-center pointer-events-none animate-talgol-starburst z-30"
+                                    style={{ color: '#FACC15', textShadow: '0 0 8px #F59E0B' }}
+                                  >
+                                    ✦
+                                  </span>
+                                )}
 
-                              {isBursting && state.effect.pressEffect === 'aqua_splash' && (
+                              {isBursting && keyPressFx === 'aqua_splash' && (
                                 <>
                                   <span className="absolute w-9 h-9 rounded-full border-2 border-cyan-300 pointer-events-none animate-talgol-shockwave z-20" />
                                   {[
@@ -5710,19 +6068,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 </>
                               )}
 
-                              {isBursting && state.effect.pressEffect === 'plasma_arc' && (
+                              {isBursting && keyPressFx === 'plasma_arc' && (
                                 <span
                                   className="absolute inset-0 pointer-events-none rounded-[inherit] z-20"
                                   style={{
-                                    border: '2px solid #C084FC',
+                                    border: `2px solid ${fxAccentColor}`,
                                     background:
                                       'linear-gradient(120deg, rgba(168,85,247,0.34), rgba(56,189,248,0.34))',
-                                    boxShadow: '0 0 14px rgba(168,85,247,0.75)',
+                                    boxShadow: `0 0 ${Math.round(14 * fxGlow01)}px ${fxAccentColor}`,
                                   }}
                                 />
                               )}
 
-                              {isBursting && state.effect.pressEffect === 'prism_tile' && (
+                              {isBursting && keyPressFx === 'prism_tile' && (
                                 <span
                                   className="absolute inset-1 border-2 border-pink-400 rotate-45 pointer-events-none animate-talgol-frost-shatter z-30"
                                   style={{
@@ -5734,11 +6092,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                           )}
 
                           {/* Secondary hint (double press / long press) */}
-                          {(key.doublePress || key.longPressOutput) && key.role === 'char' && (
-                            <span className="absolute top-0.5 right-1 text-[9px] opacity-55 leading-none pointer-events-none">
-                              {key.doublePress || key.longPressOutput}
-                            </span>
-                          )}
+                          {state.settings.keyHintsVisible !== false &&
+                            (key.doublePress || key.longPressOutput) &&
+                            key.role === 'char' && (
+                              <span className="absolute top-0.5 right-1 text-[9px] opacity-55 leading-none pointer-events-none">
+                                {key.doublePress || key.longPressOutput}
+                              </span>
+                            )}
 
                           {/* Subtle Gesture Indicator Dot */}
                           {hasAnyKeyGesture(key) && (

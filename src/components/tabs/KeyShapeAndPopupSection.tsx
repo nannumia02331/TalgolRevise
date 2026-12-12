@@ -22,6 +22,7 @@ import { fileToDataUrl } from '../../utils/storage';
 interface KeyShapeAndPopupSectionProps {
   state: TalGolState;
   activeTheme: KeyboardTheme;
+  mode?: 'all' | 'key_only' | 'popup_only';
   onSelectKeyShape: (shape: KeyShapeType, recommendedRadius: number) => void;
   onChangeCornerRadius: (radius: number) => void;
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
@@ -495,6 +496,7 @@ const PopupShapePreviewGraphic: React.FC<{
 export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = ({
   state,
   activeTheme,
+  mode = 'all',
   onSelectKeyShape,
   onChangeCornerRadius,
   onUpdateState,
@@ -552,7 +554,8 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
 
   return (
     <div className="space-y-6">
-      {/* 1. Key Shape Grid + Corner Radius (matching reference Screenshot 1) */}
+      {/* 1. Key Shape Grid + Corner Radius */}
+      {(mode === 'all' || mode === 'key_only') && (
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
         <div>
           <h3 className="text-base font-bold text-slate-900">কী-গুলোর শেপ</h3>
@@ -633,8 +636,10 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
           />
         </div>
       </div>
+      )}
 
-      {/* 2. Popup & Sub-Key Shape Section (matching reference Screenshot 2) + Popup Background Image */}
+      {/* 2. Popup & Sub-Key Shape Section + Popup Background Image */}
+      {(mode === 'all' || mode === 'popup_only') && (
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
         <div>
           <h3 className="text-base font-bold text-slate-900">পপ-আপ ও সাব-কী শেপ</h3>
@@ -937,6 +942,7 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
           )}
         </div>
       </div>
+      )}
     </div>
   );
 };

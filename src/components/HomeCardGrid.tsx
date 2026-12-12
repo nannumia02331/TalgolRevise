@@ -78,41 +78,18 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
 
   return (
     <div className="space-y-6">
-      {/* Stylish Developer Credit Banner Above Workspace Header */}
-      <div
-        className="relative overflow-hidden rounded-2xl border border-teal-400/30 px-6 py-5 text-white shadow-lg shadow-slate-900/10"
-        style={{
-          background:
-            'linear-gradient(125deg, #0F172A 0%, #134E4A 48%, #1E1B4B 100%)',
-        }}
-      >
-        <div
-          className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-35"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(45,212,191,0.7) 0%, transparent 70%)',
-          }}
-        />
-        <div
-          className="pointer-events-none absolute -left-8 -bottom-12 h-32 w-32 rounded-full opacity-25"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(167,139,250,0.65) 0%, transparent 70%)',
-          }}
-        />
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <p className="text-base sm:text-lg font-bold tracking-tight text-white">
-              Developed by Md. Nannu Mia
-            </p>
-            <p className="text-xs sm:text-sm font-medium text-teal-200 mt-0.5">
-              Ramnather Vita, Gaibandha.
-            </p>
-          </div>
-          <div className="text-xs font-medium text-slate-200/90 sm:text-right">
-            TalGol Bangla Keyboard Studio
-          </div>
+      {/* Developer Credit Banner Image & Bengali Tagline */}
+      <div className="space-y-2.5 text-center">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-200/80">
+          <img
+            src="/assets/aistudio/Nannu_044a3091.png"
+            alt="Developed by Md. Nannu Mia — TalGol Bangla Keyboard Studio"
+            className="w-full h-auto block object-contain"
+          />
         </div>
+        <p className="text-sm sm:text-base font-bold tracking-tight text-teal-800 bg-gradient-to-r from-teal-700 via-indigo-700 to-emerald-700 bg-clip-text text-transparent px-2">
+          “কথা জমলে লিখুন অল্প কথায়, অল্প ভাষায়।”
+        </p>
       </div>
 
       {/* Workspace Status Header */}

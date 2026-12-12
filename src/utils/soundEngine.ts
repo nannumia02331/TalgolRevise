@@ -267,12 +267,24 @@ export function playVoiceCueSound(soundSettings: SoundSettings, type: 'start' | 
 export function playTransitionSound(
   transitionSound: TransitionSoundType | undefined,
   soundSettings: SoundSettings,
-  kind: 'show' | 'layout' = 'layout'
+  kind: 'show' | 'layout' = 'layout',
+  customSounds?: CustomSoundAsset[],
+  customTransitionSoundId?: string
 ): void {
   if (!soundSettings.enabled || !transitionSound || transitionSound === 'none') return;
   const vol = Math.max(0, Math.min(1, soundSettings.volume / 100));
+  if (vol <= 0) return;
+
+  if (transitionSound === 'custom') {
+    const asset = customSounds?.find((s) => s.id === customTransitionSoundId) ?? customSounds?.[0];
+    if (asset) {
+      playCustomAudioAsset(asset, vol);
+      return;
+    }
+  }
+
   const ctx = getAudioContext();
-  if (!ctx || vol <= 0) return;
+  if (!ctx) return;
 
   const now = ctx.currentTime;
   const baseAmp = 0.16 * vol;
@@ -386,7 +398,150 @@ export function playTransitionSound(
       osc.start(t0);
       osc.stop(t0 + 0.05);
     });
+    return;
   }
+
+  if (transitionSound === 'digital_spark') {
+    [660 * pitchBoost, 990 * pitchBoost, 1480 * pitchBoost].forEach((freq, idx) => {
+      const t0 = now + idx * 0.022;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(baseAmp * 0.45, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.045);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.05);
+    });
+    return;
+  }
+
+  if (transitionSound === 'magic_sparkle') {
+    [784, 988, 1318, 1568].forEach((freq, idx) => {
+      const t0 = now + idx * 0.024;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * pitchBoost, t0);
+      gain.gain.setValueAtTime(baseAmp * 0.6, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.095);
+    });
+    return;
+  }
+
+  if (transitionSound === 'paper_flip') {
+    const bufferSize = Math.floor(ctx.sampleRate * 0.075);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.5);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(1350, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(baseAmp * 0.95, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+    return;
+  }
+
+  if (transitionSound === 'neon_zap') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(920 * pitchBoost, now);
+    osc.frequency.exponentialRampToValueAtTime(210 * pitchBoost, now + 0.085);
+    gain.gain.setValueAtTime(baseAmp * 0.55, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.095);
+    return;
+  }
+
+  if (transitionSound === 'water_ripple') {
+    [440, 660].forEach((freq, idx) => {
+      const t0 = now + idx * 0.038;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * pitchBoost, t0);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.45 * pitchBoost, t0 + 0.06);
+      gain.gain.setValueAtTime(baseAmp * 0.72, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + 0.085);
+    });
+    return;
+  }
+
+  if (transitionSound === 'cosmic_glide') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240 * pitchBoost, now);
+    osc.frequency.exponentialRampToValueAtTime(680 * pitchBoost, now + 0.14);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(baseAmp * 0.8, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+    return;
+  }
+
+  if (transitionSound === 'wooden_knock') {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520 * pitchBoost, now);
+    osc.frequency.exponentialRampToValueAtTime(210 * pitchBoost, now + 0.04);
+    gain.gain.setValueAtTime(baseAmp * 1.05, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.055);
+  }
+}
+
+export function playEffectCueSound(
+  effectSoundEnabled: boolean | undefined,
+  soundSettings: SoundSettings
+): void {
+  if (!effectSoundEnabled || !soundSettings.enabled) return;
+  const vol = Math.max(0, Math.min(1, soundSettings.volume / 100));
+  const ctx = getAudioContext();
+  if (!ctx || vol <= 0) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(760, now);
+  osc.frequency.exponentialRampToValueAtTime(1140, now + 0.045);
+  gain.gain.setValueAtTime(0.11 * vol, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.06);
 }
 
 export function playBuddyReactionSound(

@@ -623,44 +623,62 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
 export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
   type,
 }) => {
-  const isWave = type === 'color_wave' || type === 'aurora_prism';
-  const isMech = type === 'mech_glow';
-  const isCircuit = type === 'circuit_pulse' || type === 'matrix_flash';
+  const isWave =
+    type === 'color_wave' ||
+    type === 'aurora_prism' ||
+    type === 'wave_press' ||
+    type === 'rainbow_ripple' ||
+    type === 'rainbow_trail';
+  const isMech =
+    type === 'mech_glow' ||
+    type === 'neon_glow' ||
+    type === 'chrome_flash' ||
+    type === 'glass_press';
+  const isCircuit =
+    type === 'circuit_pulse' ||
+    type === 'matrix_flash' ||
+    type === 'electric_shock' ||
+    type === 'laser_flash';
   const isBurst =
     type === 'particle_burst' ||
     type === 'confetti_burst' ||
     type === 'spark' ||
     type === 'frost_crystal' ||
-    type === 'heart_pop';
-  const isBlaze = type === 'key_blaze';
+    type === 'ice_touch' ||
+    type === 'heart_pop' ||
+    type === 'magic_sparkle' ||
+    type === 'star_explosion' ||
+    type === 'emoji_burst' ||
+    type === 'golden_shine';
+  const isBlaze = type === 'key_blaze' || type === 'fire_touch';
 
   return (
     <svg
       viewBox="0 0 132 76"
       className="w-full h-16 rounded-xl bg-slate-100/90 border border-slate-200/80 overflow-hidden"
     >
-      {/* Background wave for color_wave / aurora_prism */}
+      {/* Background wave */}
       {isWave && (
         <>
           <circle
             cx="64"
             cy="36"
             r="46"
-            fill={type === 'aurora_prism' ? '#2DD4BF' : '#A855F7'}
+            fill={type === 'rainbow_ripple' || type === 'rainbow_trail' ? '#EC4899' : type === 'wave_press' ? '#0EA5E9' : '#2DD4BF'}
             opacity="0.22"
           />
           <circle
             cx="64"
             cy="36"
             r="30"
-            fill={type === 'aurora_prism' ? '#38BDF8' : '#7C3AED'}
+            fill={type === 'rainbow_ripple' ? '#F59E0B' : '#38BDF8'}
             opacity="0.25"
           />
           <circle
             cx="64"
             cy="36"
             r="16"
-            fill={type === 'aurora_prism' ? '#F472B6' : '#C084FC'}
+            fill="#A855F7"
             opacity="0.28"
           />
         </>
@@ -673,18 +691,22 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
         { x: 84, label: 'e' },
       ].map((item, idx) => {
         const keyGlow =
-          (isMech && idx === 2) ||
+          (isMech && idx === 1) ||
           (isBlaze && idx === 0) ||
-          (type === 'frost_crystal' && idx === 1) ||
-          (type === 'glow' && idx === 1);
+          ((type === 'frost_crystal' || type === 'ice_touch' || type === 'crystal_shatter') && idx === 1) ||
+          ((type === 'glow' || type === 'golden_shine' || type === 'jelly_bounce' || type === 'liquid_gel' || type === 'rubber_pop' || type === 'spring_bounce' || type === 'flip_3d_fx' || type === 'cartoon_pop' || type === 'magnetic_pull') && idx === 1);
         const strokeCol =
-          isMech && idx === 2
-            ? '#38BDF8'
+          type === 'neon_glow' && idx === 1
+            ? '#EC4899'
+            : type === 'golden_shine' && idx === 1
+            ? '#F59E0B'
+            : type === 'cartoon_pop' && idx === 1
+            ? '#0F172A'
             : isMech && idx === 1
-            ? '#BAE6FD'
+            ? '#38BDF8'
             : isBlaze && idx === 0
             ? '#F97316'
-            : type === 'frost_crystal' && idx === 1
+            : (type === 'frost_crystal' || type === 'ice_touch' || type === 'crystal_shatter') && idx === 1
             ? '#38BDF8'
             : '#E2E8F0';
         return (
@@ -696,7 +718,17 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
                 width={32}
                 height={32}
                 rx={8}
-                fill={isBlaze ? '#FB923C' : '#38BDF8'}
+                fill={
+                  isBlaze
+                    ? '#FB923C'
+                    : type === 'golden_shine'
+                    ? '#FACC15'
+                    : type === 'neon_glow'
+                    ? '#EC4899'
+                    : type === 'jelly_bounce' || type === 'liquid_gel'
+                    ? '#10B981'
+                    : '#38BDF8'
+                }
                 opacity="0.32"
               />
             )}
@@ -706,7 +738,7 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
               width={28}
               height={28}
               rx={7}
-              fill={isWave ? 'rgba(255,255,255,0.68)' : '#FFFFFF'}
+              fill={type === 'glass_press' ? 'rgba(255,255,255,0.55)' : type === 'chrome_flash' ? '#E2E8F0' : isWave ? 'rgba(255,255,255,0.68)' : '#FFFFFF'}
               stroke={strokeCol}
               strokeWidth={keyGlow ? 2 : 1}
             />
@@ -739,60 +771,33 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
         />
       ))}
 
-      {/* Circuit Pulse PCB Lines */}
+      {/* Circuit / Electric / Laser Lines */}
       {isCircuit && (
         <g
-          stroke={type === 'matrix_flash' ? '#10B981' : '#22C55E'}
+          stroke={type === 'electric_shock' ? '#38BDF8' : type === 'laser_flash' ? '#F43F5E' : '#22C55E'}
           strokeWidth="2.5"
           strokeLinecap="round"
         >
           <line x1="14" y1="48" x2="118" y2="48" />
           <line x1="44" y1="16" x2="44" y2="48" />
           <line x1="70" y1="48" x2="70" y2="68" />
-          <line x1="88" y1="10" x2="122" y2="10" />
-          <circle cx="14" cy="48" r="2.5" fill="#22C55E" />
-          <circle cx="70" cy="68" r="2.5" fill="#22C55E" />
-          <circle cx="118" cy="48" r="2.5" fill="#22C55E" />
+          <circle cx="14" cy="48" r="2.5" fill="#22D3EE" />
+          <circle cx="70" cy="68" r="2.5" fill="#22D3EE" />
         </g>
       )}
 
-      {/* Particle / Frost / Heart Burst */}
+      {/* Particle / Frost / Heart / Magic / Emoji Burst */}
       {isBurst && (
         <g>
-          <circle
-            cx="14"
-            cy="14"
-            r="3.5"
-            fill={type === 'heart_pop' ? '#F43F5E' : type === 'confetti_burst' ? '#F59E0B' : '#38BDF8'}
-          />
-          <circle
-            cx="32"
-            cy="8"
-            r="4.2"
-            fill={type === 'heart_pop' ? '#EC4899' : '#06B6D4'}
-          />
-          <circle
-            cx="45"
-            cy="24"
-            r="2.8"
-            fill={type === 'confetti_burst' ? '#10B981' : '#7DD3FC'}
-          />
-          <circle
-            cx="10"
-            cy="44"
-            r="3.6"
-            fill={type === 'heart_pop' ? '#FB7185' : '#0EA5E9'}
-          />
-          <circle
-            cx="42"
-            cy="48"
-            r="3"
-            fill={type === 'confetti_burst' ? '#EC4899' : '#22D3EE'}
-          />
+          <circle cx="14" cy="14" r="3.5" fill={type === 'heart_pop' ? '#F43F5E' : type === 'golden_shine' ? '#FACC15' : '#38BDF8'} />
+          <circle cx="32" cy="8" r="4.2" fill={type === 'heart_pop' ? '#EC4899' : type === 'magic_sparkle' ? '#A855F7' : '#06B6D4'} />
+          <circle cx="45" cy="24" r="2.8" fill={type === 'confetti_burst' || type === 'emoji_burst' ? '#10B981' : '#7DD3FC'} />
+          <circle cx="10" cy="44" r="3.6" fill={type === 'heart_pop' ? '#FB7185' : '#0EA5E9'} />
+          <circle cx="42" cy="48" r="3" fill={type === 'confetti_burst' ? '#EC4899' : '#F59E0B'} />
         </g>
       )}
 
-      {/* Key Blaze Flames */}
+      {/* Fire Touch / Blaze */}
       {isBlaze && (
         <g>
           <path d="M12,18 Q18,4 24,14 Q29,2 34,15 Q38,6 42,18 Z" fill="#F97316" opacity="0.92" />
@@ -800,28 +805,29 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
         </g>
       )}
 
-      {/* Ripple / Shockwave / Laser Cross */}
-      {(type === 'ripple' || type === 'shockwave_ring') && (
+      {/* Ripple / Shockwave */}
+      {(type === 'ripple' || type === 'shockwave_ring' || type === 'magnetic_pull') && (
         <circle
           cx="62"
           cy="30"
           r="20"
           fill="none"
-          stroke={type === 'shockwave_ring' ? '#8B5CF6' : '#0D9488'}
-          strokeWidth={type === 'shockwave_ring' ? 2.5 : 2}
-          opacity="0.75"
+          stroke={type === 'shockwave_ring' ? '#8B5CF6' : type === 'magnetic_pull' ? '#EC4899' : '#0D9488'}
+          strokeWidth={2.4}
+          strokeDasharray={type === 'magnetic_pull' ? '5 3' : undefined}
+          opacity="0.8"
         />
       )}
-      {type === 'laser_cross' && (
-        <g stroke="#06B6D4" strokeWidth="2" opacity="0.8">
-          <line x1="48" y1="30" x2="76" y2="30" />
-          <line x1="62" y1="16" x2="62" y2="44" />
+
+      {(type === 'smoke_puff') && (
+        <g fill="#94A3B8" opacity="0.55">
+          <circle cx="52" cy="24" r="7" />
+          <circle cx="64" cy="18" r="8" />
+          <circle cx="74" cy="26" r="6" />
         </g>
       )}
-      {type === 'ink' && (
-        <circle cx="62" cy="30" r="15" fill="#0F172A" opacity="0.32" />
-      )}
-      {type === 'petal_bloom' && (
+
+      {(type === 'petal_bloom' || type === 'flower_bloom') && (
         <g>
           {[0, 60, 120, 180, 240, 300].map((ang) => (
             <ellipse
@@ -837,14 +843,8 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
           <circle cx="62" cy="30" r="3.5" fill="#FACC15" />
         </g>
       )}
-      {type === 'neon_orbit' && (
-        <g>
-          <ellipse cx="62" cy="30" rx="22" ry="12" fill="none" stroke="#22D3EE" strokeWidth="2" strokeDasharray="5 3" />
-          <circle cx="84" cy="30" r="3" fill="#EC4899" />
-          <circle cx="40" cy="30" r="3" fill="#22D3EE" />
-        </g>
-      )}
-      {type === 'pixel_shatter' && (
+
+      {(type === 'pixel_shatter' || type === 'pixel_burst') && (
         <g>
           <rect x="40" y="12" width="5" height="5" fill="#38BDF8" />
           <rect x="78" y="14" width="5" height="5" fill="#A855F7" />
@@ -852,6 +852,7 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
           <rect x="74" y="40" width="5" height="5" fill="#F59E0B" />
         </g>
       )}
+
       {type === 'bubble_pop_fx' && (
         <g stroke="#38BDF8" strokeWidth="1.5" fill="#E0F2FE" fillOpacity="0.45">
           <circle cx="46" cy="18" r="5" />
@@ -859,40 +860,20 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
           <circle cx="62" cy="46" r="4" />
         </g>
       )}
-      {type === 'starburst' && (
-        <g stroke="#FACC15" strokeWidth="2" strokeLinecap="round">
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((ang) => (
-            <line
-              key={ang}
-              x1={62 + Math.cos((ang * Math.PI) / 180) * 8}
-              y1={30 + Math.sin((ang * Math.PI) / 180) * 8}
-              x2={62 + Math.cos((ang * Math.PI) / 180) * 19}
-              y2={30 + Math.sin((ang * Math.PI) / 180) * 19}
-            />
-          ))}
-        </g>
-      )}
-      {type === 'aqua_splash' && (
+
+      {(type === 'aqua_splash' || type === 'liquid_splash' || type === 'liquid_gel') && (
         <g fill="#0EA5E9" opacity="0.72">
           <circle cx="44" cy="18" r="3.5" />
           <circle cx="80" cy="20" r="4" />
-          <path d="M50,36 Q62,18 74,36" fill="none" stroke="#06B6D4" strokeWidth="2.4" />
+          <path d="M50,36 Q62,18 74,36" fill="none" stroke={type === 'liquid_gel' ? '#10B981' : '#06B6D4'} strokeWidth="2.4" />
         </g>
       )}
-      {type === 'plasma_arc' && (
-        <polyline
-          points="36,28 50,18 62,32 76,16 88,28"
-          fill="none"
-          stroke="#A855F7"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-      )}
-      {type === 'prism_tile' && (
+
+      {(type === 'prism_tile' || type === 'crystal_shatter') && (
         <polygon
           points="62,12 82,30 62,48 42,30"
           fill="none"
-          stroke="#EC4899"
+          stroke={type === 'crystal_shatter' ? '#38BDF8' : '#EC4899'}
           strokeWidth="2"
         />
       )}

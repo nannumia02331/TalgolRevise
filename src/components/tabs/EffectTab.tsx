@@ -14,12 +14,15 @@ import {
   KeyboardTopShape,
   PopupAnimationType,
   PopupEffectType,
+  PopupMotionPreset,
+  PopupStickerStyle,
   PressAnimationType,
   PressEffectType,
   SuggestionBarConfig,
   TalGolState,
   ToolbarOutlineConfig,
 } from '../../types/keyboard';
+import { KeyShapeAndPopupSection } from './KeyShapeAndPopupSection';
 import {
   getPopupAnimationClass,
   getPopupPresentationConfig,
@@ -423,7 +426,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
           {(
             [
               { id: 'bounce', title: 'Crisp Bounce', desc: 'Fast tactile press' },
@@ -432,6 +435,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               { id: 'press_sink', title: 'Mechanical Sink', desc: 'Deep travel click' },
               { id: 'flip_x', title: '3D Flip X', desc: 'Forward tilt snap' },
               { id: 'pulse_zoom', title: 'Pulse Zoom', desc: 'Quick scale flash' },
+              { id: 'wobble', title: 'Wobble Jiggle', desc: 'Playful side wobble' },
+              { id: 'tilt_snap', title: '3D Tilt Snap', desc: 'Dynamic angle snap' },
+              { id: 'float_lift', title: 'Float Lift', desc: 'Smooth upward rise' },
+              { id: 'ripple_press', title: 'Ripple Press', desc: 'Water-soft press wave' },
+              { id: 'elastic_snap', title: 'Elastic Snap', desc: 'Snappy rubber recoil' },
               { id: 'none', title: 'Static', desc: 'No motion' },
             ] as Array<{ id: PressAnimationType; title: string; desc: string }>
           ).map((item) => {
@@ -455,7 +463,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
         </div>
       </div>
 
-      {/* 2. কী-প্রেস ইফেক্ট (Visual Key-Press Effects) */}
+      {/* 2. কী-প্রেস ইফেক্ট (30 Visual Key-Press Effects + Role & Customization) */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -465,9 +473,9 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </svg>
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">কী-প্রেস ইফেক্ট</h2>
+              <h2 className="text-base font-bold text-slate-900">কী-প্রেস ইফেক্ট (৩০টি স্টাইল)</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                প্রতি ট্যাপে পুরো কিবোর্ড জুড়ে ছড়িয়ে পড়া রঙিন তরঙ্গ, গ্লো, সার্কিট ও অগ্নিশিখা ইফেক্ট
+                প্রতি ট্যাপে রঙিন তরঙ্গ, গ্লো, বাবল, ক্রিস্টাল ও ইমোজি বাস্ট ইফেক্ট এবং আলাদা কী-রোলের জন্য কাস্টম ইফেক্ট
               </p>
             </div>
           </div>
@@ -488,33 +496,39 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {(
             [
-              { id: 'color_wave', title: 'কালার ওয়েভ', desc: 'পুরো কিবোর্ডে রঙিন তরঙ্গ' },
-              { id: 'mech_glow', title: 'মেক গ্লো (আউটলাইন)', desc: 'নীল নিয়নের কিনারা আলো' },
-              { id: 'circuit_pulse', title: 'সার্কিট পালস', desc: 'সবুজ সার্কিট লাইট ট্রেস' },
-              { id: 'particle_burst', title: 'পার্টিকেল বাস্ট', desc: 'ছিটকে যাওয়া রঙিন কণা' },
-              { id: 'key_blaze', title: 'অগ্নিশিখা (Key Blaze)', desc: 'ট্যাপে জ্বলন্ত আগুনের শিখা' },
-              { id: 'frost_crystal', title: 'বরফ স্ফটিক (Frost)', desc: 'তুষার-নীল ক্রিস্টাল বিচ্ছুরণ' },
-              { id: 'aurora_prism', title: 'অরোরা প্রিজম', desc: 'রংধনু প্রিজম আলোর ঢেউ' },
-              { id: 'heart_pop', title: 'হৃদয় পপ (Hearts)', desc: 'ভেসে ওঠা কিউট হার্ট ইফেক্ট' },
-              { id: 'matrix_flash', title: 'ম্যাট্রিক্স ফ্ল্যাশ', desc: 'ডিজিটাল সাইবার স্ক্যান ঝলক' },
-              { id: 'ripple', title: 'ওয়াটার রিপল', desc: 'জলের বৃত্তাকার তরঙ্গ' },
-              { id: 'shockwave_ring', title: 'শকওয়েভ রিং', desc: 'হাই-স্পিড গোল পালস' },
-              { id: 'confetti_burst', title: 'কালার কনফেত্তি', desc: 'মাল্টি-কালার ঝিলিক' },
-              { id: 'spark', title: 'স্পার্ক বাস্ট', desc: 'চারদিকে আলোর কণা' },
-              { id: 'laser_cross', title: 'ক্রসহেয়ার ফ্ল্যাশ', desc: 'লেজার ক্রস ঝলকানি' },
-              { id: 'glow', title: 'গ্লো ফ্ল্যাশ', desc: 'সম্পূর্ণ কী-ক্যাপ আলো' },
-              { id: 'ink', title: 'ইঙ্ক স্প্ল্যাশ', desc: 'হাই-কন্ট্রাস্ট কালি ঢেউ' },
-              { id: 'petal_bloom', title: 'ফুলের পাপড়ি (Petal Bloom)', desc: 'ট্যাপে ফুটে ওঠা রঙিন ফুলের পাপড়ি' },
-              { id: 'neon_orbit', title: 'নিওন অরবিট রিং', desc: 'কী-এর চারপাশে ঘূর্ণায়মান নিয়ন রিং' },
-              { id: 'pixel_shatter', title: 'পিক্সেল স্পার্ক', desc: 'ডিজিটাল পিক্সেল কণার ঝিলিক' },
-              { id: 'bubble_pop_fx', title: 'বাবল পপ (Bubble)', desc: 'হালকা স্বচ্ছ বুদবুদের বিস্ফোরণ' },
-              { id: 'starburst', title: 'তারকা বিচ্ছুরণ (Starburst)', desc: 'চারদিকে ঝলসে ওঠা সোনালি রশ্মি' },
-              { id: 'aqua_splash', title: 'জল স্প্ল্যাশ (Aqua)', desc: 'নীল পানির কণা ও তরঙ্গ স্প্ল্যাশ' },
-              { id: 'plasma_arc', title: 'প্লাজমা আর্ক', desc: 'বেগুনি-নীল এনার্জি ওয়েভ ফ্ল্যাশ' },
-              { id: 'prism_tile', title: 'প্রিজম ডায়মন্ড', desc: 'হীরক কোণায় রঙিন প্রিজম ঝলক' },
+              { id: 'glass_press', title: 'গ্লাস প্রেস (Glass Press)', desc: 'স্বচ্ছ কাঁচের আলোর ঝলক' },
+              { id: 'jelly_bounce', title: 'জেলি বাউন্স (Jelly Bounce)', desc: 'নরম জেলির মতো বাউন্স ওয়েভ' },
+              { id: 'rubber_pop', title: 'রাবার পপ (Rubber Pop)', desc: 'ইলাস্টিক রাবারের দ্রুত ঝাঁকুনি' },
+              { id: 'chrome_flash', title: 'ক্রোম ফ্ল্যাশ (Chrome Flash)', desc: 'ধাতব মিরর আলোর ফ্ল্যাশ' },
+              { id: 'rainbow_ripple', title: 'রেইনবো রিপল (Rainbow Ripple)', desc: 'সাতরঙা বৃত্তাকার তরঙ্গ' },
+              { id: 'neon_glow', title: 'নিয়ন গ্লো (Neon Glow)', desc: 'উজ্জ্বল নিয়ন বর্ডার গ্লো' },
+              { id: 'magic_sparkle', title: 'ম্যাজিক স্পার্কেল (Magic Sparkle)', desc: 'ঝিকিমিকি জাদুর তারকা কণা' },
+              { id: 'liquid_splash', title: 'লিকুইড স্প্ল্যাশ (Liquid Splash)', desc: 'তরল রঙের স্প্ল্যাশ ছড়ানো' },
+              { id: 'cartoon_pop', title: 'কার্টুন পপ (Cartoon Pop)', desc: 'কমিক-স্টাইল রঙিন পপ' },
+              { id: 'confetti_burst', title: 'কনফেত্তি বাস্ট (Confetti Burst)', desc: 'মাল্টি-কালার উৎসবের কণা' },
+              { id: 'fire_touch', title: 'ফায়ার টাচ (Fire Touch)', desc: 'ট্যাপে জ্বলন্ত আগুনের স্ফুলিঙ্গ' },
+              { id: 'ice_touch', title: 'আইস টাচ (Ice Touch)', desc: 'হিমশীতল তুষার-নীল ক্রিস্টাল' },
+              { id: 'heart_pop', title: 'হার্ট পপ (Heart Pop)', desc: 'ভেসে ওঠা মিষ্টি হার্ট কণা' },
+              { id: 'bubble_pop_fx', title: 'বাবল পপ (Bubble Pop)', desc: 'হালকা স্বচ্ছ বুদবুদ বিস্ফোরণ' },
+              { id: 'electric_shock', title: 'ইলেকট্রিক শক (Electric Shock)', desc: 'বিদ্যুতের ঝলকানি ও আর্ক' },
+              { id: 'wave_press', title: 'ওয়েভ প্রেস (Wave Press)', desc: 'পুরো কিবোর্ডে নীল জলের ঢেউ' },
+              { id: 'pixel_burst', title: 'পিক্সেল বাস্ট (Pixel Burst)', desc: 'ডিজিটাল পিক্সেল ব্লক স্পার্ক' },
+              { id: 'star_explosion', title: 'স্টার এক্সপ্লোশন (Star Explosion)', desc: 'চারদিকে সোনালি তারকা রশ্মি' },
+              { id: 'flower_bloom', title: 'ফ্লাওয়ার ব্লুম (Flower Bloom)', desc: 'ট্যাপে ফুটে ওঠা ফুলের পাপড়ি' },
+              { id: 'smoke_puff', title: 'স্মোক পাফ (Smoke Puff)', desc: 'মসৃণ ধোঁয়ার হালকা মেঘ' },
+              { id: 'flip_3d_fx', title: '৩ডি ফ্লিপ (3D Flip)', desc: 'ত্রিমাত্রিক ঘূর্ণায়মান গ্লো' },
+              { id: 'spring_bounce', title: 'স্প্রিং বাউন্স (Spring Bounce)', desc: 'স্প্রিং রিং ইলাস্টিক পালস' },
+              { id: 'magnetic_pull', title: 'ম্যাগনেটিক পুল (Magnetic Pull)', desc: 'চৌম্বকীয় আলোর আকর্ষণ বলয়' },
+              { id: 'laser_flash', title: 'লেজার ফ্ল্যাশ (Laser Flash)', desc: 'ক্রস লেজার রশ্মির ঝলক' },
+              { id: 'golden_shine', title: 'গোল্ডেন শাইন (Golden Shine)', desc: 'সোনালি ধাতব শিমার আলো' },
+              { id: 'crystal_shatter', title: 'ক্রিস্টাল শ্যাটার (Crystal Shatter)', desc: 'হীরক কণার প্রিজম ঝিলিক' },
+              { id: 'liquid_gel', title: 'লিকুইড জেল (Liquid Gel)', desc: 'মসৃণ জেল গ্লসি ফ্ল্যাশ' },
+              { id: 'shockwave_ring', title: 'শকওয়েভ রিং (Shockwave Ring)', desc: 'হাই-স্পিড এনার্জি রিং' },
+              { id: 'rainbow_trail', title: 'রেইনবো ট্রেইল (Rainbow Trail)', desc: 'রংধনু গ্লো ওয়েভ ট্রেইল' },
+              { id: 'emoji_burst', title: 'ইমোজি বাস্ট (Emoji Burst)', desc: 'ট্যাপে উড়ে যাওয়া কিউট ইমোজি' },
             ] as Array<{ id: PressEffectType; title: string; desc: string }>
           ).map((item) => {
             const active = pressEffectsOn && effect.pressEffect === item.id;
@@ -558,6 +572,219 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </button>
             );
           })}
+        </div>
+
+        {/* Effect Customization Controls & Per-Key-Role Overrides */}
+        <div className="pt-4 border-t border-slate-100 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-bold text-slate-900">
+                ইফেক্ট কাস্টমাইজেশন (Speed, Duration, Size, Glow, Particles, Sound &amp; Color)
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                ইফেক্টের গতি, স্থায়িত্ব, আকার, গ্লো, কণার সংখ্যা এবং লেটার/স্পেস/এন্টার/ব্যাকস্পেস কী-এর আলাদা ইফেক্ট সেট করুন
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                updateEffect({
+                  letterPressEffect: effect.pressEffect,
+                  spacePressEffect: effect.pressEffect,
+                  enterPressEffect: effect.pressEffect,
+                  backspacePressEffect: effect.pressEffect,
+                })
+              }
+              className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-semibold text-sky-800"
+            >
+              সক্রিয় ইফেক্ট সব রোলে প্রয়োগ করুন
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>Effect Speed</span>
+                <span className="font-mono-tabular text-sky-700">{(effect.effectSpeed ?? 1).toFixed(2)}x</span>
+              </div>
+              <input
+                type="range"
+                min={0.4}
+                max={2.5}
+                step={0.1}
+                value={effect.effectSpeed ?? 1}
+                onChange={(e) => updateEffect({ effectSpeed: Number(e.target.value) })}
+                className="w-full accent-sky-600"
+              />
+            </label>
+
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>Duration</span>
+                <span className="font-mono-tabular text-sky-700">{effect.animationDurationMs ?? 190} ms</span>
+              </div>
+              <input
+                type="range"
+                min={80}
+                max={500}
+                step={10}
+                value={effect.animationDurationMs ?? 190}
+                onChange={(e) => updateEffect({ animationDurationMs: Number(e.target.value) })}
+                className="w-full accent-sky-600"
+              />
+            </label>
+
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>Effect Size</span>
+                <span className="font-mono-tabular text-sky-700">{(effect.effectSize ?? 1).toFixed(2)}x</span>
+              </div>
+              <input
+                type="range"
+                min={0.6}
+                max={1.8}
+                step={0.05}
+                value={effect.effectSize ?? 1}
+                onChange={(e) => updateEffect({ effectSize: Number(e.target.value) })}
+                className="w-full accent-sky-600"
+              />
+            </label>
+
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>Glow Intensity</span>
+                <span className="font-mono-tabular text-sky-700">{effect.effectGlowIntensity ?? 75}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={effect.effectGlowIntensity ?? 75}
+                onChange={(e) => updateEffect({ effectGlowIntensity: Number(e.target.value) })}
+                className="w-full accent-sky-600"
+              />
+            </label>
+
+            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+                <span>Particle Amount</span>
+                <span className="font-mono-tabular text-sky-700">{effect.effectParticleAmount ?? 8}</span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={16}
+                step={1}
+                value={effect.effectParticleAmount ?? 8}
+                onChange={(e) => updateEffect({ effectParticleAmount: Number(e.target.value) })}
+                className="w-full accent-sky-600"
+              />
+            </label>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => updateEffect({ effectSoundEnabled: !effect.effectSoundEnabled })}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
+                    effect.effectSoundEnabled
+                      ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  Effect Sound: {effect.effectSoundEnabled ? 'ON' : 'OFF'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateEffect({ effectUseCustomColor: !effect.effectUseCustomColor })}
+                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
+                    effect.effectUseCustomColor
+                      ? 'border-sky-600 bg-sky-50 text-sky-800'
+                      : 'border-slate-200 bg-white text-slate-700'
+                  }`}
+                >
+                  Custom Color: {effect.effectUseCustomColor ? 'ON' : 'OFF'}
+                </button>
+              </div>
+              <label className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-slate-700">Effect Color</span>
+                <input
+                  type="color"
+                  value={effect.effectCustomColor ?? '#38BDF8'}
+                  onChange={(e) =>
+                    updateEffect({
+                      effectUseCustomColor: true,
+                      effectCustomColor: e.target.value,
+                    })
+                  }
+                  className="w-10 h-6 rounded border border-slate-200 cursor-pointer"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {(
+              [
+                { key: 'letterPressEffect', label: 'Letter Key Effect' },
+                { key: 'spacePressEffect', label: 'Space Key Effect' },
+                { key: 'enterPressEffect', label: 'Enter Key Effect' },
+                { key: 'backspacePressEffect', label: 'Backspace Key Effect' },
+              ] as const
+            ).map((roleField) => {
+              const roleVal = effect[roleField.key] ?? effect.pressEffect;
+              return (
+                <label key={roleField.key}>
+                  <span className="text-[11px] font-semibold text-slate-700 block mb-1">
+                    {roleField.label}
+                  </span>
+                  <select
+                    value={roleVal}
+                    onChange={(e) =>
+                      updateEffect({
+                        [roleField.key]: e.target.value as PressEffectType,
+                        pressEffectEnabled: true,
+                      })
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-800"
+                  >
+                    <option value="none">None (বন্ধ)</option>
+                    <option value="glass_press">Glass Press</option>
+                    <option value="jelly_bounce">Jelly Bounce</option>
+                    <option value="rubber_pop">Rubber Pop</option>
+                    <option value="chrome_flash">Chrome Flash</option>
+                    <option value="rainbow_ripple">Rainbow Ripple</option>
+                    <option value="neon_glow">Neon Glow</option>
+                    <option value="magic_sparkle">Magic Sparkle</option>
+                    <option value="liquid_splash">Liquid Splash</option>
+                    <option value="cartoon_pop">Cartoon Pop</option>
+                    <option value="confetti_burst">Confetti Burst</option>
+                    <option value="fire_touch">Fire Touch</option>
+                    <option value="ice_touch">Ice Touch</option>
+                    <option value="heart_pop">Heart Pop</option>
+                    <option value="bubble_pop_fx">Bubble Pop</option>
+                    <option value="electric_shock">Electric Shock</option>
+                    <option value="wave_press">Wave Press</option>
+                    <option value="pixel_burst">Pixel Burst</option>
+                    <option value="star_explosion">Star Explosion</option>
+                    <option value="flower_bloom">Flower Bloom</option>
+                    <option value="smoke_puff">Smoke Puff</option>
+                    <option value="flip_3d_fx">3D Flip</option>
+                    <option value="spring_bounce">Spring Bounce</option>
+                    <option value="magnetic_pull">Magnetic Pull</option>
+                    <option value="laser_flash">Laser Flash</option>
+                    <option value="golden_shine">Golden Shine</option>
+                    <option value="crystal_shatter">Crystal Shatter</option>
+                    <option value="liquid_gel">Liquid Gel</option>
+                    <option value="shockwave_ring">Shockwave Ring</option>
+                    <option value="rainbow_trail">Rainbow Trail</option>
+                    <option value="emoji_burst">Emoji Burst</option>
+                  </select>
+                </label>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -1116,6 +1343,30 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             Boolean(effect.popupImageUrl)
           );
           const currentAnim: PopupAnimationType = effect.popupAnimation ?? 'spring_pop';
+          const currentSticker: PopupStickerStyle = effect.popupStickerStyle ?? 'heart';
+          const currentMotionPreset: PopupMotionPreset = effect.popupMotionPreset ?? 'scale_up';
+          const stickerEmojiMap: Record<PopupStickerStyle, string> = {
+            heart: '💖',
+            star: '⭐',
+            flower: '🌸',
+            bubble: '🫧',
+            emoji: '😄',
+            coin: '🪙',
+            butterfly: '🦋',
+            cloud: '☁️',
+            candy: '🍬',
+            magic: '🪄',
+            rocket: '🚀',
+            firework: '🎆',
+            duck: '🐥',
+            mushroom: '🍄',
+            lightning: '⚡',
+            rainbow: '🌈',
+            character: '🧸',
+            confetti: '🎉',
+            music: '🎵',
+            diamond: '💎',
+          };
 
           return (
             <div className="space-y-4">
@@ -1123,16 +1374,16 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-white">Live Animated Pop-Up Test</div>
                   <div className="text-[11px] text-slate-400">
-                    Style: {POPUP_SHAPE_OPTIONS.find((x) => x.id === currentPopupStyle)?.label ?? currentPopupStyle} · Motion: {POPUP_ANIMATION_OPTIONS.find((x) => x.id === currentAnim)?.label ?? currentAnim}
+                    Style: {POPUP_SHAPE_OPTIONS.find((x) => x.id === currentPopupStyle)?.label ?? currentPopupStyle} · Motion: {currentMotionPreset} · Sticker: {stickerEmojiMap[currentSticker]}
                   </div>
                 </div>
                 <div className="flex items-center gap-5 px-2">
-                  {['ক', 'G', '৭'].map((ch) => (
+                  {['ক', 'G', '৭'].map((ch, idx) => (
                     <button
                       key={`${ch}-${popupTestNonce}`}
                       type="button"
                       onClick={() => setPopupTestNonce((n) => n + 1)}
-                      className={`relative min-w-[44px] h-11 px-3 flex items-center justify-center font-bold cursor-pointer ${popupCfg.shapeClass} ${getPopupAnimationClass(currentAnim)}`}
+                      className={`relative min-w-[44px] h-11 px-3 flex items-center justify-center font-bold cursor-pointer ${popupCfg.shapeClass} ${getPopupAnimationClass(currentAnim)} animate-talgol-popup-motion-${currentMotionPreset}`}
                       style={{
                         ...popupCfg.inlineStyle,
                         transform: 'none',
@@ -1140,11 +1391,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                         color: resolvedEff === 'comic_pop' ? '#111827' : '#FFFFFF',
                       }}
                     >
-                      {popupCfg.badgeIcon === 'sparkle' && (
-                        <span className="absolute top-0.5 right-1 text-[9px] text-amber-200 pointer-events-none">
-                          ✦
-                        </span>
-                      )}
+                      <span
+                        className={`absolute -top-3 -right-2 text-xs pointer-events-none animate-talgol-popup-motion-${currentMotionPreset}`}
+                      >
+                        {idx === 1 ? stickerEmojiMap[currentSticker] : ch === 'ক' ? stickerEmojiMap[currentSticker] : '✨'}
+                      </span>
                       {popupCfg.badgeIcon === 'hud' && (
                         <span className="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-cyan-300 pointer-events-none" />
                       )}
@@ -1208,6 +1459,119 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                     </button>
                   );
                 })}
+              </div>
+
+              {/* 20 Pop-up Sticker Styles */}
+              <div className="pt-3 border-t border-slate-100 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold text-slate-900">
+                      ২০টি Pop-up Sticker স্টাইল (Sticker Burst on Tap)
+                    </h3>
+                    <p className="text-[11px] text-slate-500">
+                      প্রতি ট্যাপে কী পপ-আপের সাথে ভেসে ওঠা স্টিকার বেছে নিন বা Random মোড চালু করুন
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => updateEffect({ randomPopupEnabled: !effect.randomPopupEnabled })}
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-2 ${
+                      effect.randomPopupEnabled
+                        ? 'border-fuchsia-600 bg-fuchsia-50 text-fuchsia-800'
+                        : 'border-slate-200 bg-white text-slate-700'
+                    }`}
+                  >
+                    <span>Random Pop-up Every Press</span>
+                    <span>{effect.randomPopupEnabled ? 'ON' : 'OFF'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-10 gap-2">
+                  {(
+                    [
+                      { id: 'heart', emoji: '💖', label: 'Heart' },
+                      { id: 'star', emoji: '⭐', label: 'Star' },
+                      { id: 'flower', emoji: '🌸', label: 'Flower' },
+                      { id: 'bubble', emoji: '🫧', label: 'Bubble' },
+                      { id: 'emoji', emoji: '😄', label: 'Emoji' },
+                      { id: 'coin', emoji: '🪙', label: 'Coin' },
+                      { id: 'butterfly', emoji: '🦋', label: 'Butterfly' },
+                      { id: 'cloud', emoji: '☁️', label: 'Cloud' },
+                      { id: 'candy', emoji: '🍬', label: 'Candy' },
+                      { id: 'magic', emoji: '🪄', label: 'Magic' },
+                      { id: 'rocket', emoji: '🚀', label: 'Rocket' },
+                      { id: 'firework', emoji: '🎆', label: 'Firework' },
+                      { id: 'duck', emoji: '🐥', label: 'Duck' },
+                      { id: 'mushroom', emoji: '🍄', label: 'Mushroom' },
+                      { id: 'lightning', emoji: '⚡', label: 'Lightning' },
+                      { id: 'rainbow', emoji: '🌈', label: 'Rainbow' },
+                      { id: 'character', emoji: '🧸', label: 'Character' },
+                      { id: 'confetti', emoji: '🎉', label: 'Confetti' },
+                      { id: 'music', emoji: '🎵', label: 'Music' },
+                      { id: 'diamond', emoji: '💎', label: 'Diamond' },
+                    ] as Array<{ id: PopupStickerStyle; emoji: string; label: string }>
+                  ).map((st) => {
+                    const active = currentSticker === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => {
+                          setPopupTestNonce((n) => n + 1);
+                          updateEffect({ popupStickerStyle: st.id });
+                        }}
+                        className={`p-2 rounded-xl border text-center transition-all ${
+                          active
+                            ? 'border-fuchsia-600 bg-fuchsia-50/70 ring-1 ring-fuchsia-500'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
+                        }`}
+                      >
+                        <div className="text-lg leading-none">{st.emoji}</div>
+                        <div className="text-[10px] font-semibold text-slate-800 mt-1 truncate">
+                          {st.label}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 5 Pop-up Motion Presets */}
+              <div className="pt-2 space-y-2">
+                <h3 className="text-xs font-bold text-slate-900">
+                  ৫টি Pop-up Motion Preset
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                  {(
+                    [
+                      { id: 'scale_up', title: 'Scale Up', desc: 'বড় হয়ে ভেসে উঠবে' },
+                      { id: 'bounce_up', title: 'Bounce Up', desc: 'লাফিয়ে বাউন্স করবে' },
+                      { id: 'fly_away', title: 'Fly Away', desc: 'উড়ে ওপরে মিলিয়ে যাবে' },
+                      { id: 'spin_pop', title: 'Spin Pop', desc: 'ঘুরে পপ হয়ে উঠবে' },
+                      { id: 'fade_float', title: 'Fade Float', desc: 'মসৃণভাবে ভেসে মিলিয়ে যাবে' },
+                    ] as Array<{ id: PopupMotionPreset; title: string; desc: string }>
+                  ).map((mp) => {
+                    const active = currentMotionPreset === mp.id;
+                    return (
+                      <button
+                        key={mp.id}
+                        type="button"
+                        onClick={() => {
+                          setPopupTestNonce((n) => n + 1);
+                          updateEffect({ popupMotionPreset: mp.id });
+                        }}
+                        className={`p-2.5 rounded-xl border text-left transition-all ${
+                          active
+                            ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900'
+                            : 'border-slate-200 bg-slate-50/70 hover:border-slate-300 text-slate-800'
+                        }`}
+                      >
+                        <div className="text-xs font-bold">{mp.title}</div>
+                        <div className="text-[10px] text-slate-500 mt-0.5">{mp.desc}</div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           );
@@ -1305,7 +1669,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             <input
               type="range"
               min={80}
-              max={420}
+              max={500}
               step={10}
               value={effect.animationDurationMs}
               onChange={(e) => updateEffect({ animationDurationMs: Number(e.target.value) })}
@@ -1331,6 +1695,16 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
           </label>
         </div>
       </div>
+
+      {/* 5. পপ-আপ ও সাব-কী শেপ (Moved from Theme Editor Studio) */}
+      <KeyShapeAndPopupSection
+        state={state}
+        activeTheme={activeTheme}
+        mode="popup_only"
+        onSelectKeyShape={() => {}}
+        onChangeCornerRadius={() => {}}
+        onUpdateState={onUpdateState}
+      />
     </div>
   );
 };
