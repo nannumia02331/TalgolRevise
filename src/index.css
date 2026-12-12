@@ -239,128 +239,6 @@
   }
 }
 
-@keyframes talgol-buddy-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-2px); }
-}
-
-@keyframes talgol-buddy-walk {
-  0%, 100% { transform: translateX(-4px) translateY(0px); }
-  50% { transform: translateX(4px) translateY(-1.5px); }
-}
-
-@keyframes talgol-buddy-jump {
-  0% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-10px) scale(1.12, 0.92); }
-  65% { transform: translateY(-2px) scale(0.95, 1.06); }
-  100% { transform: translateY(0) scale(1); }
-}
-
-@keyframes talgol-buddy-fly {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  25% { transform: translate3d(10px, -11px, 0) rotate(9deg) scale(1.06); }
-  60% { transform: translate3d(-10px, -13px, 0) rotate(-8deg) scale(1.05); }
-  85% { transform: translate3d(3px, -5px, 0) rotate(3deg) scale(1.02); }
-  100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-}
-
-@keyframes talgol-buddy-somersault {
-  0% { transform: translateY(0) rotate(0deg) scale(1); }
-  28% { transform: translateY(-15px) rotate(130deg) scale(1.05); }
-  65% { transform: translateY(-10px) rotate(285deg) scale(1.02); }
-  86% { transform: translateY(2px) rotate(360deg) scale(1.1, 0.88); }
-  100% { transform: translateY(0) rotate(360deg) scale(1); }
-}
-
-@keyframes talgol-buddy-curtain-drag {
-  0% { transform: translateX(0) rotate(0deg); }
-  28% { transform: translateX(-11px) rotate(-7deg); }
-  68% { transform: translateX(11px) rotate(6deg); }
-  100% { transform: translateX(0) rotate(0deg); }
-}
-
-@keyframes talgol-curtain-sweep {
-  0% { transform: scaleX(0.15); opacity: 0; }
-  25% { transform: scaleX(1); opacity: 0.95; }
-  75% { transform: scaleX(0.85); opacity: 0.9; }
-  100% { transform: scaleX(0.05); opacity: 0; }
-}
-
-@keyframes talgol-buddy-ink-paint {
-  0% { transform: translateX(0) rotate(0deg); }
-  25% { transform: translateX(-10px) translateY(-2px) rotate(-11deg); }
-  60% { transform: translateX(10px) translateY(-2px) rotate(11deg); }
-  100% { transform: translateX(0) rotate(0deg); }
-}
-
-@keyframes talgol-ink-stroke {
-  0% { transform: scaleX(0.1); opacity: 0; }
-  20% { transform: scaleX(1); opacity: 0.95; }
-  80% { transform: scaleX(1); opacity: 0.85; }
-  100% { transform: scaleX(1.06); opacity: 0; }
-}
-
-@keyframes talgol-buddy-roll {
-  0% { transform: rotate(0deg) translateX(0px); }
-  50% { transform: rotate(180deg) translateX(8px) scale(0.94); }
-  100% { transform: rotate(360deg) translateX(0px); }
-}
-
-@keyframes talgol-buddy-astro-drift {
-  0%, 100% { transform: translate(-8px, 1px) rotate(-6deg); }
-  50% { transform: translate(8px, -4px) rotate(7deg); }
-}
-
-@keyframes talgol-buddy-heart-rise {
-  0% { opacity: 0; transform: translateY(2px) scale(0.5); }
-  25% { opacity: 1; transform: translateY(-6px) scale(1.1); }
-  100% { opacity: 0; transform: translateY(-22px) scale(0.85); }
-}
-
-@keyframes talgol-steam-rise {
-  0% { opacity: 0; transform: translateY(2px) scale(0.7); }
-  45% { opacity: 0.85; }
-  100% { opacity: 0; transform: translateY(-12px) scale(1.15); }
-}
-
-@keyframes talgol-flame-burst {
-  0% { opacity: 0.95; transform: translateX(0) scale(0.5); }
-  60% { opacity: 1; transform: translateX(-8px) scale(1.18); }
-  100% { opacity: 0; transform: translateX(-15px) scale(0.4); }
-}
-
-@keyframes talgol-buddy-type-bob {
-  0% { transform: translateY(0px) scale(1); }
-  45% { transform: translateY(-5px) scale(1.07, 0.94); }
-  100% { transform: translateY(0px) scale(1); }
-}
-
-@keyframes talgol-buddy-dance-step {
-  0% { transform: translate(0px, 0px) rotate(0deg); }
-  30% { transform: translate(-4px, -4px) rotate(-8deg); }
-  65% { transform: translate(4px, -3px) rotate(8deg); }
-  100% { transform: translate(0px, 0px) rotate(0deg); }
-}
-
-@keyframes talgol-buddy-happy-flip {
-  0% { transform: translateY(0px) rotate(0deg) scale(1); }
-  40% { transform: translateY(-8px) rotate(-14deg) scale(1.08); }
-  75% { transform: translateY(-3px) rotate(12deg) scale(0.97); }
-  100% { transform: translateY(0px) rotate(0deg) scale(1); }
-}
-
-@keyframes talgol-buddy-ear-wiggle {
-  0%, 100% { transform: scaleY(1) rotate(0deg); }
-  35% { transform: scaleY(1.09) scaleX(0.93) rotate(-5deg); }
-  70% { transform: scaleY(0.95) scaleX(1.06) rotate(5deg); }
-}
-
-@keyframes talgol-buddy-sparkle-pop {
-  0% { opacity: 0; transform: translateY(2px) scale(0.45); }
-  30% { opacity: 1; transform: translateY(-7px) scale(1.1); }
-  100% { opacity: 0; transform: translateY(-18px) scale(0.75); }
-}
-
 .animate-talgol-sug-pop {
   animation: talgol-sug-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -383,84 +261,6 @@
 
 .animate-talgol-cyber-glow {
   animation: talgol-cyber-glow 2.6s ease-in-out infinite;
-}
-
-.animate-talgol-buddy-float {
-  animation: talgol-buddy-float 3.4s ease-in-out infinite;
-}
-
-.animate-talgol-buddy-walk {
-  animation: talgol-buddy-walk 3.8s ease-in-out infinite;
-}
-
-.animate-talgol-buddy-jump {
-  animation: talgol-buddy-jump 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-talgol-buddy-fly {
-  animation: talgol-buddy-fly 720ms ease-in-out;
-}
-
-.animate-talgol-buddy-somersault {
-  animation: talgol-buddy-somersault 620ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-talgol-buddy-curtain-drag {
-  animation: talgol-buddy-curtain-drag 820ms ease-in-out;
-}
-
-.animate-talgol-curtain-sweep {
-  transform-origin: right center;
-  animation: talgol-curtain-sweep 860ms ease-in-out forwards;
-}
-
-.animate-talgol-buddy-ink-paint {
-  animation: talgol-buddy-ink-paint 760ms ease-in-out;
-}
-
-.animate-talgol-ink-stroke {
-  transform-origin: left center;
-  animation: talgol-ink-stroke 920ms ease-out forwards;
-}
-
-.animate-talgol-buddy-roll {
-  animation: talgol-buddy-roll 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.animate-talgol-buddy-astro {
-  animation: talgol-buddy-astro-drift 4.6s ease-in-out infinite;
-}
-
-.animate-talgol-heart-rise {
-  animation: talgol-buddy-heart-rise 900ms ease-out forwards;
-}
-
-.animate-talgol-steam-rise {
-  animation: talgol-steam-rise 1.6s ease-out infinite;
-}
-
-.animate-talgol-flame-burst {
-  animation: talgol-flame-burst 500ms ease-out forwards;
-}
-
-.animate-talgol-buddy-type-bob {
-  animation: talgol-buddy-type-bob 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-talgol-buddy-dance-step {
-  animation: talgol-buddy-dance-step 290ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-talgol-buddy-happy-flip {
-  animation: talgol-buddy-happy-flip 340ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-talgol-buddy-ear-wiggle {
-  animation: talgol-buddy-ear-wiggle 240ms ease-out;
-}
-
-.animate-talgol-buddy-sparkle-pop {
-  animation: talgol-buddy-sparkle-pop 680ms ease-out forwards;
 }
 
 /* Eye-Catching Key Press Effects & Animated Top Borders */
@@ -1174,90 +974,6 @@
   animation: talgol-sug-scanline-sweep var(--talgol-sug-speed-dur, 3.2s) linear infinite;
 }
 
-/* Extended Desk Buddy Reaction Keyframes */
-@keyframes talgol-buddy-wake {
-  0% { transform: translateY(3px) scale(0.92); }
-  45% { transform: translateY(-7px) scale(1.1); }
-  100% { transform: translateY(0) scale(1); }
-}
-
-@keyframes talgol-buddy-fast-dance {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  25% { transform: translate3d(-4px, -5px, 0) rotate(-9deg) scale(1.06, 0.96); }
-  50% { transform: translate3d(0, 1px, 0) rotate(0deg) scale(0.96, 1.04); }
-  75% { transform: translate3d(4px, -5px, 0) rotate(9deg) scale(1.06, 0.96); }
-}
-
-@keyframes talgol-buddy-tired-sit {
-  0%, 100% { transform: translateY(3px) scale(1.04, 0.92); }
-  50% { transform: translateY(4.5px) scale(1.06, 0.89); }
-}
-
-@keyframes talgol-buddy-surprised {
-  0% { transform: translateY(0) scale(1); }
-  25% { transform: translateY(-7px) scale(1.12, 0.94) rotate(-6deg); }
-  55% { transform: translateY(-3px) scale(0.96, 1.06) rotate(6deg); }
-  100% { transform: translateY(0) scale(1) rotate(0deg); }
-}
-
-@keyframes talgol-buddy-clap {
-  0%, 100% { transform: translateY(0) scale(1); }
-  25% { transform: translateY(-3px) scale(0.92, 1.08); }
-  50% { transform: translateY(0) scale(1.09, 0.92); }
-  75% { transform: translateY(-3px) scale(0.92, 1.08); }
-}
-
-@keyframes talgol-buddy-laugh {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-4px) rotate(-5deg); }
-  50% { transform: translateY(0) rotate(5deg); }
-  75% { transform: translateY(-3px) rotate(-4deg); }
-}
-
-@keyframes talgol-buddy-goodbye {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-3px) rotate(-10deg); }
-  55% { transform: translateY(-4px) rotate(12deg); }
-  80% { transform: translateY(-2px) rotate(-8deg); }
-}
-
-@keyframes talgol-buddy-music-bob {
-  0%, 100% { transform: translateY(0) rotate(-3deg); }
-  50% { transform: translateY(-4px) rotate(3deg) scale(1.04); }
-}
-
-.animate-talgol-buddy-wake {
-  animation: talgol-buddy-wake 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-talgol-buddy-fast-dance {
-  animation: talgol-buddy-fast-dance 460ms ease-in-out 2;
-}
-
-.animate-talgol-buddy-tired {
-  animation: talgol-buddy-tired-sit 2.4s ease-in-out 2;
-}
-
-.animate-talgol-buddy-surprised {
-  animation: talgol-buddy-surprised 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.animate-talgol-buddy-clap {
-  animation: talgol-buddy-clap 380ms ease-in-out;
-}
-
-.animate-talgol-buddy-laugh {
-  animation: talgol-buddy-laugh 440ms ease-in-out;
-}
-
-.animate-talgol-buddy-goodbye {
-  animation: talgol-buddy-goodbye 620ms ease-in-out;
-}
-
-.animate-talgol-buddy-music {
-  animation: talgol-buddy-music-bob 0.65s ease-in-out infinite;
-}
-
 /* Pandora Animated Floating Ambient Particles */
 @keyframes talgol-pandora-fall {
   0% {
@@ -1487,31 +1203,101 @@
 .animate-talgol-popup-motion-spin_pop { animation: talgol-pm-spin-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .animate-talgol-popup-motion-fade_float { animation: talgol-pm-fade-float 210ms ease-out both; }
 
-/* Extra Desk Buddy Rich Actions */
-@keyframes talgol-buddy-sneeze {
-  0%, 100% { transform: translateY(0) scale(1); }
-  35% { transform: translateY(-5px) scale(0.95, 1.08) rotate(-8deg); }
-  55% { transform: translateY(2px) scale(1.12, 0.88) rotate(10deg); }
+/* Distinct 30 Key Press Effect Keyframes */
+@keyframes talgol-fx-glass-wipe {
+  0% { transform: translateX(-110%) skewX(-22deg); opacity: 0.9; }
+  100% { transform: translateX(130%) skewX(-22deg); opacity: 0; }
 }
-@keyframes talgol-buddy-yawn {
-  0%, 100% { transform: scale(1); }
-  50% { transform: translateY(-2px) scale(0.96, 1.08); }
+@keyframes talgol-fx-chrome-sweep {
+  0% { transform: translateX(-120%) skewX(-28deg); opacity: 0.95; }
+  50% { opacity: 1; }
+  100% { transform: translateX(140%) skewX(-28deg); opacity: 0; }
 }
-@keyframes talgol-buddy-angry {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-3px) rotate(-4deg); }
-  50% { transform: translateX(3px) rotate(4deg); }
-  75% { transform: translateX(-2px) rotate(-2deg); }
+@keyframes talgol-fx-rainbow-ring {
+  0% { transform: scale(0.35); opacity: 0.95; }
+  100% { transform: scale(2.1); opacity: 0; }
 }
-@keyframes talgol-buddy-shy {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(-6deg) translateY(2px) scale(0.95); }
+@keyframes talgol-fx-confetti-fall {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translate(var(--tx, 16px), var(--ty, -18px)) rotate(var(--rot, 210deg)) scale(0.5); opacity: 0; }
 }
-.animate-talgol-buddy-dance { animation: talgol-buddy-fast-dance 480ms ease-in-out 2; }
-.animate-talgol-buddy-sneeze { animation: talgol-buddy-sneeze 440ms ease-in-out; }
-.animate-talgol-buddy-yawn { animation: talgol-buddy-yawn 900ms ease-in-out; }
-.animate-talgol-buddy-angry { animation: talgol-buddy-angry 360ms ease-in-out 2; }
-.animate-talgol-buddy-shy { animation: talgol-buddy-shy 700ms ease-in-out; }
-.animate-talgol-buddy-rain { animation: talgol-buddy-music-bob 0.55s ease-in-out 2; }
-.animate-talgol-buddy-magic { animation: talgol-buddy-wake 480ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes talgol-fx-lightning-zap {
+  0%, 100% { opacity: 0; }
+  15% { opacity: 1; transform: scale(1.06); }
+  35% { opacity: 0.35; }
+  55% { opacity: 1; transform: scale(1.12); }
+  85% { opacity: 0.15; }
+}
+@keyframes talgol-fx-wave-glide {
+  0% { transform: translateX(-45%); opacity: 0.95; }
+  100% { transform: translateX(35%); opacity: 0; }
+}
+@keyframes talgol-fx-3d-flip-glow {
+  0% { transform: perspective(360px) rotateY(0deg) scale(0.92); opacity: 0.95; }
+  50% { transform: perspective(360px) rotateY(180deg) scale(1.12); opacity: 0.9; }
+  100% { transform: perspective(360px) rotateY(360deg) scale(1); opacity: 0; }
+}
+@keyframes talgol-fx-spring-coil {
+  0% { transform: scaleY(0.55) scaleX(1.15); opacity: 0.95; }
+  45% { transform: scaleY(1.38) scaleX(0.92) translateY(-6px); opacity: 0.9; }
+  100% { transform: scaleY(1.65) scaleX(1.05) translateY(-10px); opacity: 0; }
+}
+@keyframes talgol-fx-magnet-in {
+  0% { transform: scale(1.65) rotate(0deg); opacity: 0.95; }
+  70% { transform: scale(0.88) rotate(90deg); opacity: 0.85; }
+  100% { transform: scale(0.55) rotate(135deg); opacity: 0; }
+}
+@keyframes talgol-fx-laser-slice {
+  0% { transform: scaleX(0.15) scaleY(0.15); opacity: 1; }
+  60% { transform: scaleX(1.25) scaleY(1.25); opacity: 0.95; }
+  100% { transform: scaleX(1.45) scaleY(1.45); opacity: 0; }
+}
+@keyframes talgol-fx-gold-glint {
+  0% { transform: scale(0.4) rotate(0deg); opacity: 0; }
+  40% { transform: scale(1.25) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0.8) rotate(95deg); opacity: 0; }
+}
+@keyframes talgol-fx-crystal-shard {
+  0% { transform: translate(0, 0) rotate(0deg) scale(0.6); opacity: 1; }
+  100% { transform: translate(var(--tx, 14px), var(--ty, -14px)) rotate(var(--rot, 115deg)) scale(0.95); opacity: 0; }
+}
+@keyframes talgol-fx-gel-blob {
+  0% { transform: scale(0.65, 1.15); opacity: 0.88; }
+  45% { transform: scale(1.22, 0.84); opacity: 0.82; }
+  100% { transform: scale(1.42, 1.18); opacity: 0; }
+}
+@keyframes talgol-fx-sonic-ring {
+  0% { transform: scale(0.45); opacity: 0.98; }
+  100% { transform: scale(2.45); opacity: 0; }
+}
+@keyframes talgol-fx-rainbow-arc {
+  0% { transform: translateX(-35%) translateY(6px) scale(0.8); opacity: 0.95; }
+  100% { transform: translateX(35%) translateY(-10px) scale(1.18); opacity: 0; }
+}
+@keyframes talgol-fx-smoke-billow {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0.78; }
+  100% { transform: translate(var(--tx, 0px), var(--ty, -22px)) scale(1.75); opacity: 0; }
+}
+@keyframes talgol-fx-comic-pop {
+  0% { transform: scale(0.4) rotate(-14deg); opacity: 1; }
+  55% { transform: scale(1.28) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1.45) rotate(0deg); opacity: 0; }
+}
 
+.animate-talgol-fx-glass-wipe { animation: talgol-fx-glass-wipe 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-talgol-fx-chrome-sweep { animation: talgol-fx-chrome-sweep 340ms ease-out forwards; }
+.animate-talgol-fx-rainbow-ring { animation: talgol-fx-rainbow-ring 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-talgol-fx-confetti { animation: talgol-fx-confetti-fall 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-talgol-fx-lightning { animation: talgol-fx-lightning-zap 340ms linear forwards; }
+.animate-talgol-fx-wave-glide { animation: talgol-fx-wave-glide 420ms ease-out forwards; }
+.animate-talgol-fx-3d-flip-glow { animation: talgol-fx-3d-flip-glow 420ms ease-out forwards; }
+.animate-talgol-fx-spring-coil { animation: talgol-fx-spring-coil 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.animate-talgol-fx-magnet-in { animation: talgol-fx-magnet-in 380ms ease-in-out forwards; }
+.animate-talgol-fx-laser-slice { animation: talgol-fx-laser-slice 320ms ease-out forwards; }
+.animate-talgol-fx-gold-glint { animation: talgol-fx-gold-glint 400ms ease-out forwards; }
+.animate-talgol-fx-crystal-shard { animation: talgol-fx-crystal-shard 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-talgol-fx-gel-blob { animation: talgol-fx-gel-blob 420ms ease-out forwards; }
+.animate-talgol-fx-sonic-ring { animation: talgol-fx-sonic-ring 440ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.animate-talgol-fx-rainbow-arc { animation: talgol-fx-rainbow-arc 460ms ease-out forwards; }
+.animate-talgol-fx-smoke-billow { animation: talgol-fx-smoke-billow 540ms ease-out forwards; }
+.animate-talgol-fx-comic-pop { animation: talgol-fx-comic-pop 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }

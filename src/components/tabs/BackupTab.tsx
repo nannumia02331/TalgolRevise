@@ -421,13 +421,6 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900">Backup &amp; Import</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                ফোন স্টোরেজের{' '}
-                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/theme/</span>,{' '}
-                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/layout/</span>,{' '}
-                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/settings/</span> ও{' '}
-                <span className="font-mono-tabular font-semibold text-slate-700">TalGol/backup/full/</span> এ সংরক্ষণ ও রিস্টোর করুন
-              </p>
             </div>
           </div>
 

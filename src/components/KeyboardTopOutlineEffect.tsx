@@ -41,14 +41,6 @@ export const TOOLBAR_OUTLINE_PRESETS: ToolbarOutlinePresetMeta[] = [
     defaultSecondary: '#FF2E00',
   },
   {
-    id: 'desk_buddy_rim',
-    title: 'ডেস্ক বাডি',
-    subtitle: 'গ্লোয়িং নিয়ন রিমের ওপর হাঁটাচলা ও লাফানো কিউট ডেস্ক বাডি',
-    dotColor: '#00E5FF',
-    defaultPrimary: '#00E5FF',
-    defaultSecondary: '#C026D3',
-  },
-  {
     id: 'electric_lightning',
     title: 'ইলেকট্রিক লাইটনিং',
     subtitle: 'বজ্রবিদ্যুতের নীল-বেগুনি ঝলকানি ও প্লাজমা স্পার্ক',
@@ -623,132 +615,121 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
 export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
   type,
 }) => {
-  const isWave =
-    type === 'color_wave' ||
-    type === 'aurora_prism' ||
-    type === 'wave_press' ||
-    type === 'rainbow_ripple' ||
-    type === 'rainbow_trail';
-  const isMech =
-    type === 'mech_glow' ||
-    type === 'neon_glow' ||
-    type === 'chrome_flash' ||
-    type === 'glass_press';
-  const isCircuit =
-    type === 'circuit_pulse' ||
-    type === 'matrix_flash' ||
-    type === 'electric_shock' ||
-    type === 'laser_flash';
-  const isBurst =
-    type === 'particle_burst' ||
-    type === 'confetti_burst' ||
-    type === 'spark' ||
-    type === 'frost_crystal' ||
-    type === 'ice_touch' ||
-    type === 'heart_pop' ||
-    type === 'magic_sparkle' ||
-    type === 'star_explosion' ||
-    type === 'emoji_burst' ||
-    type === 'golden_shine';
-  const isBlaze = type === 'key_blaze' || type === 'fire_touch';
+  const darkBg = [
+    'neon_glow',
+    'electric_shock',
+    'laser_flash',
+    'fire_touch',
+    'key_blaze',
+    'magic_sparkle',
+    'star_explosion',
+    'starburst',
+    'pixel_burst',
+    'pixel_shatter',
+    'flip_3d_fx',
+    'shockwave_ring',
+    'neon_orbit',
+    'matrix_flash',
+  ].includes(type);
+
+  const keyBg =
+    type === 'glass_press'
+      ? 'rgba(255,255,255,0.58)'
+      : type === 'chrome_flash'
+      ? '#E2E8F0'
+      : type === 'golden_shine'
+      ? '#FEF3C7'
+      : type === 'cartoon_pop'
+      ? '#FEF08A'
+      : type === 'jelly_bounce'
+      ? '#D1FAE5'
+      : type === 'liquid_gel'
+      ? '#A7F3D0'
+      : darkBg
+      ? '#1E293B'
+      : '#FFFFFF';
+
+  const keyStroke = darkBg ? '#475569' : type === 'cartoon_pop' ? '#0F172A' : '#CBD5E1';
+  const keyText = darkBg ? '#F8FAFC' : '#0F172A';
 
   return (
     <svg
       viewBox="0 0 132 76"
-      className="w-full h-16 rounded-xl bg-slate-100/90 border border-slate-200/80 overflow-hidden"
+      className={`w-full h-16 rounded-xl border overflow-hidden ${
+        darkBg ? 'bg-slate-900 border-slate-700' : 'bg-slate-100/90 border-slate-200/80'
+      }`}
     >
-      {/* Background wave */}
-      {isWave && (
+      {/* Background aura for wave / rainbow / fire / aurora */}
+      {(type === 'rainbow_ripple' || type === 'color_wave') && (
         <>
-          <circle
-            cx="64"
-            cy="36"
-            r="46"
-            fill={type === 'rainbow_ripple' || type === 'rainbow_trail' ? '#EC4899' : type === 'wave_press' ? '#0EA5E9' : '#2DD4BF'}
-            opacity="0.22"
-          />
-          <circle
-            cx="64"
-            cy="36"
-            r="30"
-            fill={type === 'rainbow_ripple' ? '#F59E0B' : '#38BDF8'}
-            opacity="0.25"
-          />
-          <circle
-            cx="64"
-            cy="36"
-            r="16"
-            fill="#A855F7"
-            opacity="0.28"
-          />
+          <circle cx="62" cy="30" r="34" fill="none" stroke="#EC4899" strokeWidth="2.5" opacity="0.65" />
+          <circle cx="62" cy="30" r="24" fill="none" stroke="#F59E0B" strokeWidth="2.5" opacity="0.8" />
+          <circle cx="62" cy="30" r="14" fill="none" stroke="#06B6D4" strokeWidth="2.5" opacity="0.9" />
         </>
       )}
+      {type === 'rainbow_trail' && (
+        <>
+          <path d="M12,56 Q56,12 118,22" fill="none" stroke="#F43F5E" strokeWidth="4" opacity="0.7" strokeLinecap="round" />
+          <path d="M14,61 Q58,17 120,27" fill="none" stroke="#FACC15" strokeWidth="3.5" opacity="0.8" strokeLinecap="round" />
+          <path d="M16,66 Q60,22 122,32" fill="none" stroke="#06B6D4" strokeWidth="3" opacity="0.85" strokeLinecap="round" />
+        </>
+      )}
+      {type === 'wave_press' && (
+        <path d="M0,44 Q22,26 44,44 T88,44 T132,44 L132,76 L0,76 Z" fill="#0EA5E9" opacity="0.28" />
+      )}
 
-      {/* Key silhouettes row 1: q w e */}
+      {/* Row 1 Keys */}
       {[
         { x: 12, label: 'q' },
         { x: 48, label: 'w' },
         { x: 84, label: 'e' },
       ].map((item, idx) => {
-        const keyGlow =
-          (isMech && idx === 1) ||
-          (isBlaze && idx === 0) ||
-          ((type === 'frost_crystal' || type === 'ice_touch' || type === 'crystal_shatter') && idx === 1) ||
-          ((type === 'glow' || type === 'golden_shine' || type === 'jelly_bounce' || type === 'liquid_gel' || type === 'rubber_pop' || type === 'spring_bounce' || type === 'flip_3d_fx' || type === 'cartoon_pop' || type === 'magnetic_pull') && idx === 1);
-        const strokeCol =
-          type === 'neon_glow' && idx === 1
-            ? '#EC4899'
-            : type === 'golden_shine' && idx === 1
-            ? '#F59E0B'
-            : type === 'cartoon_pop' && idx === 1
-            ? '#0F172A'
-            : isMech && idx === 1
-            ? '#38BDF8'
-            : isBlaze && idx === 0
-            ? '#F97316'
-            : (type === 'frost_crystal' || type === 'ice_touch' || type === 'crystal_shatter') && idx === 1
-            ? '#38BDF8'
-            : '#E2E8F0';
+        const isCenter = idx === 1;
+        const wRect = isCenter && type === 'jelly_bounce' ? 32 : isCenter && type === 'rubber_pop' ? 24 : 28;
+        const hRect = isCenter && type === 'jelly_bounce' ? 24 : isCenter && type === 'rubber_pop' ? 32 : 28;
+        const rx =
+          type === 'liquid_gel' && isCenter
+            ? 14
+            : type === 'rubber_pop' && isCenter
+            ? 11
+            : 7;
         return (
           <g key={item.label}>
-            {keyGlow && (
-              <rect
-                x={item.x - 2}
-                y={14}
-                width={32}
-                height={32}
-                rx={8}
-                fill={
-                  isBlaze
-                    ? '#FB923C'
-                    : type === 'golden_shine'
-                    ? '#FACC15'
-                    : type === 'neon_glow'
-                    ? '#EC4899'
-                    : type === 'jelly_bounce' || type === 'liquid_gel'
-                    ? '#10B981'
-                    : '#38BDF8'
-                }
-                opacity="0.32"
-              />
+            {isCenter && type === 'neon_glow' && (
+              <rect x={item.x - 3} y={13} width={34} height={34} rx={9} fill="none" stroke="#22D3EE" strokeWidth="2.8" />
+            )}
+            {isCenter && type === 'magnetic_pull' && (
+              <rect x={item.x - 5} y={11} width={38} height={38} rx={10} fill="none" stroke="#EC4899" strokeWidth="1.8" strokeDasharray="4 3" />
             )}
             <rect
-              x={item.x}
-              y={16}
-              width={28}
-              height={28}
-              rx={7}
-              fill={type === 'glass_press' ? 'rgba(255,255,255,0.55)' : type === 'chrome_flash' ? '#E2E8F0' : isWave ? 'rgba(255,255,255,0.68)' : '#FFFFFF'}
-              stroke={strokeCol}
-              strokeWidth={keyGlow ? 2 : 1}
+              x={item.x + (28 - wRect) / 2}
+              y={16 + (28 - hRect) / 2}
+              width={wRect}
+              height={hRect}
+              rx={rx}
+              fill={
+                isCenter && type === 'neon_glow'
+                  ? '#0F172A'
+                  : isCenter && type === 'flip_3d_fx'
+                  ? '#4F46E5'
+                  : keyBg
+              }
+              stroke={
+                isCenter && type === 'cartoon_pop'
+                  ? '#0F172A'
+                  : isCenter && type === 'golden_shine'
+                  ? '#F59E0B'
+                  : keyStroke
+              }
+              strokeWidth={isCenter && type === 'cartoon_pop' ? 2.2 : 1.2}
             />
             <text
               x={item.x + 14}
               y={34}
               textAnchor="middle"
               fontSize="13"
-              fontWeight="600"
-              fill="#0F172A"
+              fontWeight="700"
+              fill={isCenter && type === 'flip_3d_fx' ? '#FFFFFF' : keyText}
             >
               {item.label}
             </text>
@@ -756,126 +737,184 @@ export const KeyPressEffectThumbnail: React.FC<{ type: PressEffectType }> = ({
         );
       })}
 
-      {/* Row 2 partial keys */}
+      {/* Row 2 keys */}
       {[2, 38, 74, 110].map((xPos, i) => (
-        <rect
-          key={i}
-          x={xPos}
-          y={52}
-          width={28}
-          height={22}
-          rx={6}
-          fill={isWave ? 'rgba(255,255,255,0.6)' : '#FFFFFF'}
-          stroke={isMech && i >= 2 ? '#38BDF8' : '#E2E8F0'}
-          strokeWidth={isMech && i >= 2 ? 1.5 : 1}
-        />
+        <rect key={i} x={xPos} y={52} width={28} height={22} rx={6} fill={keyBg} stroke={keyStroke} strokeWidth={1} />
       ))}
 
-      {/* Circuit / Electric / Laser Lines */}
-      {isCircuit && (
-        <g
-          stroke={type === 'electric_shock' ? '#38BDF8' : type === 'laser_flash' ? '#F43F5E' : '#22C55E'}
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        >
-          <line x1="14" y1="48" x2="118" y2="48" />
-          <line x1="44" y1="16" x2="44" y2="48" />
-          <line x1="70" y1="48" x2="70" y2="68" />
-          <circle cx="14" cy="48" r="2.5" fill="#22D3EE" />
-          <circle cx="70" cy="68" r="2.5" fill="#22D3EE" />
+      {/* Distinct Overlays per Effect */}
+      {type === 'glass_press' && (
+        <polygon points="44,12 62,12 52,48 36,48" fill="#FFFFFF" opacity="0.72" />
+      )}
+      {type === 'chrome_flash' && (
+        <polygon points="52,14 66,14 54,46 42,46" fill="#38BDF8" opacity="0.55" />
+      )}
+      {type === 'golden_shine' && (
+        <g fill="#F59E0B">
+          <polygon points="48,10 51,16 57,18 51,20 48,26 45,20 39,18 45,16" />
+          <circle cx="80" cy="40" r="3" fill="#FACC15" />
         </g>
       )}
-
-      {/* Particle / Frost / Heart / Magic / Emoji Burst */}
-      {isBurst && (
+      {(type === 'fire_touch' || type === 'key_blaze') && (
         <g>
-          <circle cx="14" cy="14" r="3.5" fill={type === 'heart_pop' ? '#F43F5E' : type === 'golden_shine' ? '#FACC15' : '#38BDF8'} />
-          <circle cx="32" cy="8" r="4.2" fill={type === 'heart_pop' ? '#EC4899' : type === 'magic_sparkle' ? '#A855F7' : '#06B6D4'} />
-          <circle cx="45" cy="24" r="2.8" fill={type === 'confetti_burst' || type === 'emoji_burst' ? '#10B981' : '#7DD3FC'} />
-          <circle cx="10" cy="44" r="3.6" fill={type === 'heart_pop' ? '#FB7185' : '#0EA5E9'} />
-          <circle cx="42" cy="48" r="3" fill={type === 'confetti_burst' ? '#EC4899' : '#F59E0B'} />
+          <path d="M46,24 Q54,2 62,16 Q68,0 74,18 Q78,8 82,24 Z" fill="#F97316" />
+          <path d="M52,24 Q58,9 63,18 Q68,9 74,24 Z" fill="#FACC15" />
         </g>
       )}
-
-      {/* Fire Touch / Blaze */}
-      {isBlaze && (
+      {(type === 'ice_touch' || type === 'frost_crystal') && (
+        <g stroke="#38BDF8" strokeWidth="2.2" strokeLinecap="round">
+          <line x1="62" y1="12" x2="62" y2="46" />
+          <line x1="45" y1="29" x2="79" y2="29" />
+          <line x1="50" y1="17" x2="74" y2="41" />
+          <line x1="74" y1="17" x2="50" y2="41" />
+        </g>
+      )}
+      {type === 'crystal_shatter' && (
         <g>
-          <path d="M12,18 Q18,4 24,14 Q29,2 34,15 Q38,6 42,18 Z" fill="#F97316" opacity="0.92" />
-          <path d="M17,18 Q22,7 27,15 Q31,7 36,18 Z" fill="#FACC15" opacity="0.95" />
+          <polygon points="62,10 78,28 62,48 46,28" fill="#38BDF8" fillOpacity="0.28" stroke="#0EA5E9" strokeWidth="1.8" />
+          <polygon points="42,14 50,20 40,26" fill="#A855F7" />
+          <polygon points="84,16 74,22 86,28" fill="#EC4899" />
         </g>
       )}
-
-      {/* Ripple / Shockwave */}
-      {(type === 'ripple' || type === 'shockwave_ring' || type === 'magnetic_pull') && (
-        <circle
-          cx="62"
-          cy="30"
-          r="20"
+      {type === 'heart_pop' && (
+        <g fill="#F43F5E">
+          <text x="45" y="20" fontSize="14">♥</text>
+          <text x="68" y="14" fontSize="11" fill="#EC4899">♥</text>
+          <text x="58" y="45" fontSize="10" fill="#FB7185">♥</text>
+        </g>
+      )}
+      {type === 'emoji_burst' && (
+        <g>
+          <text x="42" y="19" fontSize="12">✨</text>
+          <text x="58" y="15" fontSize="13">😄</text>
+          <text x="74" y="21" fontSize="12">🎉</text>
+        </g>
+      )}
+      {type === 'confetti_burst' && (
+        <g>
+          <rect x="40" y="10" width="7" height="3.5" rx="1" fill="#EC4899" transform="rotate(25 43 12)" />
+          <rect x="78" y="12" width="7" height="3.5" rx="1" fill="#10B981" transform="rotate(-30 81 14)" />
+          <rect x="44" y="42" width="7" height="3.5" rx="1" fill="#F59E0B" transform="rotate(-20 47 44)" />
+          <rect x="76" y="40" width="7" height="3.5" rx="1" fill="#38BDF8" transform="rotate(35 79 42)" />
+        </g>
+      )}
+      {type === 'magic_sparkle' && (
+        <g fill="#FDE047">
+          <polygon points="44,10 46,15 51,17 46,19 44,24 42,19 37,17 42,15" />
+          <polygon points="80,14 81.5,18 85.5,19.5 81.5,21 80,25 78.5,21 74.5,19.5 78.5,18" fill="#C084FC" />
+          <circle cx="62" cy="12" r="2.2" fill="#38BDF8" />
+        </g>
+      )}
+      {(type === 'star_explosion' || type === 'starburst') && (
+        <g stroke="#FACC15" strokeWidth="2" strokeLinecap="round">
+          <line x1="62" y1="8" x2="62" y2="18" />
+          <line x1="62" y1="40" x2="62" y2="50" />
+          <line x1="40" y1="29" x2="50" y2="29" />
+          <line x1="74" y1="29" x2="84" y2="29" />
+          <line x1="46" y1="13" x2="53" y2="20" />
+          <line x1="78" y1="13" x2="71" y2="20" />
+          <text x="56" y="34" fontSize="13" fill="#FACC15" stroke="none">★</text>
+        </g>
+      )}
+      {type === 'electric_shock' && (
+        <polyline
+          points="36,22 54,14 58,28 74,18 68,36 86,28"
           fill="none"
-          stroke={type === 'shockwave_ring' ? '#8B5CF6' : type === 'magnetic_pull' ? '#EC4899' : '#0D9488'}
-          strokeWidth={2.4}
-          strokeDasharray={type === 'magnetic_pull' ? '5 3' : undefined}
-          opacity="0.8"
+          stroke="#38BDF8"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       )}
-
-      {(type === 'smoke_puff') && (
-        <g fill="#94A3B8" opacity="0.55">
-          <circle cx="52" cy="24" r="7" />
-          <circle cx="64" cy="18" r="8" />
-          <circle cx="74" cy="26" r="6" />
+      {type === 'laser_flash' && (
+        <g stroke="#F43F5E" strokeWidth="2.4" strokeLinecap="round">
+          <line x1="16" y1="30" x2="114" y2="30" />
+          <line x1="62" y1="6" x2="62" y2="62" stroke="#22D3EE" />
+          <circle cx="62" cy="30" r="4" fill="#FFFFFF" stroke="none" />
         </g>
       )}
-
-      {(type === 'petal_bloom' || type === 'flower_bloom') && (
+      {type === 'pixel_burst' && (
+        <g>
+          <rect x="38" y="10" width="6" height="6" fill="#38BDF8" />
+          <rect x="80" y="10" width="6" height="6" fill="#A855F7" />
+          <rect x="38" y="42" width="6" height="6" fill="#10B981" />
+          <rect x="80" y="42" width="6" height="6" fill="#F59E0B" />
+          <rect x="59" y="6" width="6" height="6" fill="#EC4899" />
+        </g>
+      )}
+      {type === 'bubble_pop_fx' && (
+        <g stroke="#0284C7" strokeWidth="1.6" fill="#BAE6FD" fillOpacity="0.55">
+          <circle cx="44" cy="18" r="6" />
+          <circle cx="78" cy="14" r="7" />
+          <circle cx="62" cy="48" r="4.5" />
+        </g>
+      )}
+      {type === 'liquid_splash' && (
+        <g fill="#06B6D4">
+          <path d="M44,18 Q36,8 40,22 Z" />
+          <path d="M80,18 Q88,8 84,22 Z" />
+          <circle cx="62" cy="10" r="3" fill="#0EA5E9" />
+          <circle cx="38" cy="38" r="2.8" />
+          <circle cx="86" cy="38" r="2.8" />
+        </g>
+      )}
+      {type === 'liquid_gel' && (
+        <ellipse cx="62" cy="30" rx="18" ry="12" fill="#10B981" opacity="0.32" stroke="#059669" strokeWidth="1.5" />
+      )}
+      {type === 'cartoon_pop' && (
+        <polygon
+          points="62,6 68,15 80,12 75,23 86,30 74,36 78,46 66,42 62,52 57,42 46,46 49,36 38,30 49,23 44,12 56,15"
+          fill="none"
+          stroke="#F43F5E"
+          strokeWidth="2.2"
+        />
+      )}
+      {type === 'flower_bloom' && (
         <g>
           {[0, 60, 120, 180, 240, 300].map((ang) => (
             <ellipse
               key={ang}
               cx={62 + Math.cos((ang * Math.PI) / 180) * 14}
               cy={30 + Math.sin((ang * Math.PI) / 180) * 14}
-              rx="4.2"
-              ry="2.5"
+              rx="4.8"
+              ry="2.6"
               fill="#F472B6"
               transform={`rotate(${ang} ${62 + Math.cos((ang * Math.PI) / 180) * 14} ${30 + Math.sin((ang * Math.PI) / 180) * 14})`}
             />
           ))}
-          <circle cx="62" cy="30" r="3.5" fill="#FACC15" />
+          <circle cx="62" cy="30" r="3.8" fill="#FACC15" />
         </g>
       )}
-
-      {(type === 'pixel_shatter' || type === 'pixel_burst') && (
-        <g>
-          <rect x="40" y="12" width="5" height="5" fill="#38BDF8" />
-          <rect x="78" y="14" width="5" height="5" fill="#A855F7" />
-          <rect x="44" y="42" width="5" height="5" fill="#10B981" />
-          <rect x="74" y="40" width="5" height="5" fill="#F59E0B" />
+      {type === 'smoke_puff' && (
+        <g fill="#94A3B8" opacity="0.58">
+          <circle cx="50" cy="22" r="8" />
+          <circle cx="63" cy="16" r="9.5" />
+          <circle cx="76" cy="23" r="7.5" />
         </g>
       )}
-
-      {type === 'bubble_pop_fx' && (
-        <g stroke="#38BDF8" strokeWidth="1.5" fill="#E0F2FE" fillOpacity="0.45">
-          <circle cx="46" cy="18" r="5" />
-          <circle cx="78" cy="14" r="6" />
-          <circle cx="62" cy="46" r="4" />
+      {type === 'spring_bounce' && (
+        <g stroke="#10B981" strokeWidth="2" fill="none">
+          <path d="M46,14 Q62,6 78,14" />
+          <path d="M48,46 Q62,54 76,46" />
         </g>
       )}
-
-      {(type === 'aqua_splash' || type === 'liquid_splash' || type === 'liquid_gel') && (
-        <g fill="#0EA5E9" opacity="0.72">
-          <circle cx="44" cy="18" r="3.5" />
-          <circle cx="80" cy="20" r="4" />
-          <path d="M50,36 Q62,18 74,36" fill="none" stroke={type === 'liquid_gel' ? '#10B981' : '#06B6D4'} strokeWidth="2.4" />
+      {type === 'shockwave_ring' && (
+        <g fill="none">
+          <circle cx="62" cy="30" r="24" stroke="#A855F7" strokeWidth="2.4" opacity="0.85" />
+          <circle cx="62" cy="30" r="15" stroke="#22D3EE" strokeWidth="2" opacity="0.95" />
         </g>
       )}
-
-      {(type === 'prism_tile' || type === 'crystal_shatter') && (
-        <polygon
-          points="62,12 82,30 62,48 42,30"
-          fill="none"
-          stroke={type === 'crystal_shatter' ? '#38BDF8' : '#EC4899'}
-          strokeWidth="2"
-        />
+      {type === 'flip_3d_fx' && (
+        <path d="M44,14 A20,20 0 0,1 80,14" fill="none" stroke="#22D3EE" strokeWidth="2.2" markerEnd="none" />
+      )}
+      {type === 'rubber_pop' && (
+        <g stroke="#EC4899" strokeWidth="2.2" fill="none">
+          <line x1="40" y1="22" x2="40" y2="38" />
+          <line x1="84" y1="22" x2="84" y2="38" />
+        </g>
+      )}
+      {type === 'jelly_bounce' && (
+        <circle cx="80" cy="16" r="4" fill="#10B981" opacity="0.7" />
       )}
     </svg>
   );
@@ -1093,24 +1132,6 @@ export const ToolbarOutlineThumbnail: React.FC<{
               fill="#FFE600"
             />
           ))}
-        </>
-      )}
-
-      {styleId === 'desk_buddy_rim' && (
-        <>
-          <path
-            d="M10,23 Q10,10 23,10 L117,10 Q130,10 130,23"
-            fill="none"
-            stroke="#00E5FF"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
-          {/* Cute Mini Buddy Perched on Top Center */}
-          <circle cx="70" cy="9" r="6" fill="#FDE68A" />
-          <circle cx="66" cy="4.5" r="2" fill="#F59E0B" />
-          <circle cx="74" cy="4.5" r="2" fill="#F59E0B" />
-          <circle cx="68" cy="8.5" r="1" fill="#0F172A" />
-          <circle cx="72" cy="8.5" r="1" fill="#0F172A" />
         </>
       )}
 

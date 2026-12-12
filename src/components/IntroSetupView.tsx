@@ -34,7 +34,11 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
       }
     };
     window.addEventListener('focus', syncNativeStatus);
-    return () => window.removeEventListener('focus', syncNativeStatus);
+    document.addEventListener('visibilitychange', syncNativeStatus);
+    return () => {
+      window.removeEventListener('focus', syncNativeStatus);
+      document.removeEventListener('visibilitychange', syncNativeStatus);
+    };
   }, [imeEnabled, imeSelected, onEnableIme, onSelectIme]);
 
   useEffect(() => {
@@ -83,11 +87,11 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
           'linear-gradient(160deg, #0284C7 0%, #3B82F6 35%, #7C3AED 70%, #EC4899 100%)',
       }}
     >
-      {/* Visual Setup Canvas locked cleanly to opening_page_bg_7df12eb9.png */}
-      <div className="relative w-full max-w-[440px] min-h-screen sm:min-h-0 sm:rounded-3xl overflow-hidden shadow-2xl border-0 sm:border sm:border-white/25 flex items-center justify-center bg-[#1D4ED8]">
+      {/* Visual Setup Canvas locked cleanly to the user-provided opening image */}
+      <div className="relative w-full max-w-[440px] min-h-screen sm:min-h-0 sm:rounded-3xl overflow-hidden shadow-2xl border-0 sm:border sm:border-white/25 flex items-center justify-center bg-[#0284C7]">
         <div className="relative w-full">
           <img
-            src="/assets/aistudio/opening_page_bg_7df12eb9.png"
+            src="/assets/aistudio/file_00000000d97c821198bab6d0378fee14_713ba6e6.png"
             alt="TalGol Keyboard IME Setup & Keyboard Select"
             className="w-full h-auto block select-none"
             draggable={false}
@@ -98,7 +102,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
             type="button"
             onClick={handleStep1Click}
             aria-label="1. Enable TalGol in Android Settings"
-            className={`absolute left-[4%] right-[4%] top-[32.5%] h-[22%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
+            className={`absolute left-[3.5%] right-[3.5%] top-[41.8%] h-[17.2%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
               imeEnabled
                 ? 'ring-3 ring-emerald-400 bg-emerald-400/10'
                 : 'hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white'
@@ -118,7 +122,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
             type="button"
             onClick={handleStep2Click}
             aria-label="2. Select TalGol as Active Keyboard"
-            className={`absolute left-[4%] right-[4%] top-[55.8%] h-[22.5%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
+            className={`absolute left-[3.5%] right-[3.5%] top-[59.8%] h-[18.2%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
               imeSelected
                 ? 'ring-3 ring-emerald-400 bg-emerald-400/10'
                 : imeEnabled
@@ -140,7 +144,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
             type="button"
             onClick={onContinue}
             aria-label="Skip to Studio"
-            className="absolute left-[3.5%] w-[39.5%] top-[79.2%] h-[5.8%] rounded-full hover:bg-white/15 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute left-[11%] w-[41.5%] top-[79.4%] h-[4.5%] rounded-full hover:bg-white/15 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <span className="sr-only">Skip to Studio</span>
           </button>
@@ -150,7 +154,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
             type="button"
             onClick={handleOpenHomeClick}
             aria-label="Open TalGol Home"
-            className={`absolute left-[3.5%] right-[3.5%] top-[86%] h-[11.2%] rounded-full transition-all active:scale-[0.98] focus:outline-none ${
+            className={`absolute left-[5.5%] right-[5.5%] top-[85.4%] h-[8.4%] rounded-full transition-all active:scale-[0.98] focus:outline-none ${
               bothReady
                 ? 'ring-3 ring-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.55)] hover:bg-white/10'
                 : 'hover:bg-white/10'

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   HardDrive,
@@ -73,6 +73,24 @@ export default function App() {
   );
   const [selectedKeyForSizing, setSelectedKeyForSizing] = useState<string | null>(null);
   const [mobileShowPreview, setMobileShowPreview] = useState(false);
+  const savedScrollYRef = useRef(0);
+  const savedScrollTabRef = useRef<HomeTab>('home');
+  const prevMobileShowPreviewRef = useRef(false);
+
+  useLayoutEffect(() => {
+    const wasPreview = prevMobileShowPreviewRef.current;
+    prevMobileShowPreviewRef.current = mobileShowPreview;
+    if (wasPreview && !mobileShowPreview && savedScrollTabRef.current === activeTab) {
+      const targetY = savedScrollYRef.current;
+      window.scrollTo(0, targetY);
+      requestAnimationFrame(() => {
+        window.scrollTo(0, targetY);
+        requestAnimationFrame(() => {
+          window.scrollTo(0, targetY);
+        });
+      });
+    }
+  }, [mobileShowPreview, activeTab]);
 
   useEffect(() => {
     const hydrateState = async () => {
@@ -273,17 +291,21 @@ export default function App() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() =>
-              setMobileShowPreview((p) => {
-                const next = !p;
-                if (next) {
-                  window.setTimeout(() => {
-                    window.dispatchEvent(new CustomEvent('talgol:preview-show-transition'));
-                  }, 16);
-                }
-                return next;
-              })
-            }
+            onClick={() => {
+              const currentY =
+                window.scrollY ||
+                document.documentElement.scrollTop ||
+                document.body.scrollTop ||
+                0;
+              if (!mobileShowPreview) {
+                savedScrollYRef.current = currentY;
+                savedScrollTabRef.current = activeTab;
+                window.setTimeout(() => {
+                  window.dispatchEvent(new CustomEvent('talgol:preview-show-transition'));
+                }, 16);
+              }
+              setMobileShowPreview((p) => !p);
+            }}
             className="lg:hidden px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Keyboard className="w-3.5 h-3.5" />
@@ -407,9 +429,7 @@ export default function App() {
             {activeTab === 'backup' && (
               <BackupTab state={state} onUpdateState={setState} />
             )}
-            {activeTab === 'desk_buddy' && (
-              <DeskBuddyTab state={state} onUpdateState={setState} />
-            )}
+            {activeTab === 'desk_buddy' && <DeskBuddyTab />}
           </div>
 
           {/* Live Keyboard & Suggestion Bar Column */}
