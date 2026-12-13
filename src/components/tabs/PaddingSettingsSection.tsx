@@ -1,5 +1,5 @@
-import React from 'react';
-import { Maximize2, MoveHorizontal, RotateCcw } from 'lucide-react';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, Maximize2, MoveHorizontal, RotateCcw } from 'lucide-react';
 import { TalGolState } from '../../types/keyboard';
 
 interface PaddingSettingsSectionProps {
@@ -12,6 +12,7 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
   onUpdateState,
 }) => {
   const { size } = state;
+  const [isOpen, setIsOpen] = useState(false);
   const paddingTop = size.paddingTopPx ?? 4;
   const paddingBottom = size.marginBottomPx ?? 0;
   const paddingLeft = size.marginLeftPx ?? 0;
@@ -78,23 +79,39 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
   const syncedHorizEdge = edgeLeft === edgeRight ? edgeLeft : Math.round((edgeLeft + edgeRight) / 2);
 
   return (
-    <div className="bg-rose-50/45 border border-rose-200 rounded-2xl p-6 space-y-6">
+    <div className="bg-rose-50/45 border border-rose-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <button
+        type="button"
+        onClick={() => setIsOpen((v) => !v)}
+        className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-rose-50/90 to-white hover:bg-rose-50 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <MoveHorizontal className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Keyboard Border Gap &amp; Outer Padding
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              বর্ডার ও কী-এর মাঝের ফাঁক এবং চারপাশের বাইরের প্যাডিং (0–36 px)
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-rose-200/80 text-rose-800 text-[11px] font-semibold shrink-0">
+          <span>{isOpen ? 'Hide' : 'Show'}</span>
+          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
+
+      {isOpen && (
+        <div className="p-4 sm:p-6 border-t border-rose-100 bg-white/75 space-y-6">
       {/* 1. Keyboard Border-to-Key Edge Gap (Exact Inner Side Margin Between Frame & First/Last Keys) */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-              <MoveHorizontal className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Keyboard Border &amp; Key Gap (বর্ডার ও কী-এর মাঝের ফাঁক)
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                কিবোর্ডের পাশের বর্ডার এবং প্রথম/শেষ কী-গুলোর মাঝের দূরত্ব কমান বা বাড়ান (0–36 px)
-              </p>
-            </div>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900">
+            Keyboard Border &amp; Key Gap (বর্ডার ও কী-এর মাঝের ফাঁক)
+          </h3>
 
           <button
             type="button"
@@ -316,6 +333,8 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
           ))}
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 };

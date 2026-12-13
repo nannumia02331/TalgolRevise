@@ -78,6 +78,7 @@ export const KeyboardGestureSection: React.FC<KeyboardGestureSectionProps> = ({
   const enabled = settings.keyboardGesturesEnabled !== false;
   const gestures = settings.keyboardGestures ?? DEFAULT_KEYBOARD_GESTURES;
 
+  const [isOpen, setIsOpen] = useState(false);
   const [editorOpen, setEditorOpen] = useState(true);
   const [selectedLayoutId, setSelectedLayoutId] = useState<string>(() => {
     const enLayout = state.layouts.find((l) => l.id === 'layout-en-qwerty');
@@ -164,23 +165,36 @@ export const KeyboardGestureSection: React.FC<KeyboardGestureSectionProps> = ({
   };
 
   return (
-    <div className="bg-orange-50/45 border border-orange-200 rounded-2xl p-6 space-y-5">
-      {/* Header + ON/OFF Switch */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+    <div className="bg-orange-50/45 border border-orange-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <button
+        type="button"
+        onClick={() => setIsOpen((v) => !v)}
+        className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-orange-50/90 to-white hover:bg-orange-50 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-sm">
             <Hand className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
               Keyboard Gesture (Key Swipe Functions)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              যেকোনো key-তে উপরে, নিচে, ডানে বা বামে swipe করলে আলাদা আলাদা ফাংশন (যেমন t → ডানে Copy, w → নিচে সামনের word delete) সেট করুন · {gestures.length} configured
-            </p>
+            <span className="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800 text-[10px] font-bold">
+              {enabled ? 'ON' : 'OFF'} · {gestures.length}
+            </span>
           </div>
         </div>
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-orange-200/80 text-orange-800 text-[11px] font-semibold shrink-0">
+          <span>{isOpen ? 'Hide' : 'Show'}</span>
+          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
 
+      {isOpen && (
+        <div className="p-4 sm:p-6 border-t border-orange-100 bg-white/75 space-y-5">
+      {/* Enable Switch */}
+      <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-100">
+        <span className="text-sm font-semibold text-slate-900">Enable Key Swipe Gestures</span>
         <button
           type="button"
           onClick={() => updateSettings({ keyboardGesturesEnabled: !enabled })}
@@ -193,7 +207,7 @@ export const KeyboardGestureSection: React.FC<KeyboardGestureSectionProps> = ({
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setEditorOpen((v) => !v)}
@@ -276,14 +290,9 @@ export const KeyboardGestureSection: React.FC<KeyboardGestureSectionProps> = ({
           {selectedKey && activeLayout && (
             <div className="border border-slate-200 rounded-xl p-4 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Key: “{selectedKey.label || selectedKey.singlePress || selectedKey.id}” Gesture Settings
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    এই key থেকে যে দিকে আঙুল swipe করবেন সেই দিকের কাজ সেট করুন
-                  </p>
-                </div>
+                <h3 className="text-sm font-bold text-slate-900">
+                  Key: “{selectedKey.label || selectedKey.singlePress || selectedKey.id}” Gesture Settings
+                </h3>
 
                 {currentBinding && (
                   <div className="flex items-center gap-3">
@@ -413,6 +422,8 @@ export const KeyboardGestureSection: React.FC<KeyboardGestureSectionProps> = ({
               </div>
             </div>
           )}
+        </div>
+      )}
         </div>
       )}
     </div>

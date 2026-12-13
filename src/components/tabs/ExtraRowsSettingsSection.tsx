@@ -68,6 +68,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
   const textEditingRowHeight =
     settings.textEditingRowHeightPx ?? Math.max(30, Math.round(state.size.rowHeightPx * 0.76));
 
+  const [isOpen, setIsOpen] = useState(false);
   const [numberEditorOpen, setNumberEditorOpen] = useState(false);
   const [selectedNumKeyId, setSelectedNumKeyId] = useState<string>(numberKeys[0]?.id ?? '');
 
@@ -183,28 +184,37 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
   };
 
   return (
-    <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl p-6 space-y-5">
-      <div>
-        <h2 className="text-base font-bold text-slate-900">
-          Extra Keyboard Rows (Number Row &amp; Text Editing Tools)
-        </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          কিবোর্ডের উপরে আলাদা Number Row এবং Text Editing Tools Row চালু/বন্ধ ও কাস্টম এডিট করুন
-        </p>
-      </div>
+    <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <button
+        type="button"
+        onClick={() => setIsOpen((v) => !v)}
+        className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-emerald-50/90 to-white hover:bg-emerald-50 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Hash className="w-5 h-5" />
+          </div>
+          <h2 className="text-sm sm:text-base font-bold text-slate-900">
+            Extra Keyboard Rows (Number Row &amp; Text Editing Tools)
+          </h2>
+        </div>
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-emerald-200/80 text-emerald-800 text-[11px] font-semibold shrink-0">
+          <span>{isOpen ? 'Hide' : 'Show'}</span>
+          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
 
+      {isOpen && (
+        <div className="p-4 sm:p-6 border-t border-emerald-100 bg-white/75 space-y-5">
       {/* 1. Number Row Card */}
-      <div className="border border-slate-200 rounded-xl p-4 space-y-4">
+      <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-white">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
               <Hash className="w-4 h-4" />
             </div>
-            <div>
-              <div className="text-sm font-semibold text-slate-900">Number Row (1–0 / ১–০)</div>
-              <div className="text-xs text-slate-500">
-                Main layout-এর উপরে সরাসরি সংখ্যা সারি প্রদর্শন করুন · {numberKeys.length} keys
-              </div>
+            <div className="text-sm font-semibold text-slate-900">
+              Number Row (1–0 / ১–০)
             </div>
           </div>
 
@@ -444,20 +454,14 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
       </div>
 
       {/* 2. Text Editing Tools Row Card */}
-      <div className="border border-slate-200 rounded-xl p-4 space-y-4">
+      <div className="border border-slate-200 rounded-xl p-4 space-y-4 bg-white">
         <div className="flex items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
+          <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
               <PenTool className="w-4 h-4" />
             </div>
-            <div>
-              <div className="text-sm font-semibold text-slate-900">
-                Text Editing Tools Row
-              </div>
-              <div className="text-xs text-slate-500">
-                Copy, Paste, Cut, Undo, Redo, Left/Right/Up/Down, HOME, END, Select, Select All সারি ·{' '}
-                {editingKeys.length} tools
-              </div>
+            <div className="text-sm font-semibold text-slate-900">
+              Text Editing Tools Row
             </div>
           </div>
 
@@ -692,6 +696,8 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
           </div>
         )}
       </div>
+        </div>
+      )}
     </div>
   );
 };

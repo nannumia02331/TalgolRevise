@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  LayoutGrid,
   Plus,
   RotateCcw,
   ShieldCheck,
+  SlidersHorizontal,
   Smartphone,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { ChangeToRule, KeyCombinationRule, LayoutCategory, TalGolState } from '../../types/keyboard';
@@ -21,6 +26,13 @@ interface SettingsTabProps {
   onResetAll: () => void;
 }
 
+type SettingsSectionId =
+  | 'ime'
+  | 'default_layouts'
+  | 'typing_mode'
+  | 'key_rules'
+  | 'reset_studio';
+
 export const SettingsTab: React.FC<SettingsTabProps> = ({
   state,
   activePreviewLayoutId,
@@ -29,6 +41,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onResetAll,
 }) => {
   const { settings, ruleSettings } = state;
+
+  const [openSections, setOpenSections] = useState<Record<SettingsSectionId, boolean>>({
+    ime: true,
+    default_layouts: false,
+    typing_mode: false,
+    key_rules: false,
+    reset_studio: false,
+  });
+
+  const toggleSection = (id: SettingsSectionId) => {
+    setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const [selectedLayoutId, setSelectedLayoutId] = useState<string>(
     activePreviewLayoutId || settings.defaultLayouts.main
@@ -142,150 +166,202 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 pb-12">
       {/* IME Setup Status Card */}
-      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('ime')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-teal-50/90 to-white hover:bg-teal-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <ShieldCheck className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">IME Setup &amp; Active Keyboard</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Android Settings: {settings.imeEnabledInAndroid ? 'Enabled' : 'Disabled'} · Active IME:{' '}
-                {settings.imeSelectedAsActive ? 'TalGol Keyboard' : 'Not Selected'}
-              </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                IME Setup &amp; Active Keyboard
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-[10px] font-bold">
+                {settings.imeEnabledInAndroid && settings.imeSelectedAsActive
+                  ? 'Active'
+                  : settings.imeEnabledInAndroid
+                  ? 'Enabled'
+                  : 'Setup Needed'}
+              </span>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onOpenIntroWizard}
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 min-h-[40px]"
-          >
-            <Smartphone className="w-4 h-4" />
-            Run IME Setup Wizard
-          </button>
-        </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-teal-200/80 text-teal-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.ime ? 'Hide' : 'Show'}</span>
+            {openSections.ime ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </div>
+        </button>
+
+        {openSections.ime && (
+          <div className="p-4 sm:p-6 border-t border-teal-100 bg-white/75 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="text-xs font-medium text-slate-700">
+              Android: {settings.imeEnabledInAndroid ? 'Enabled' : 'Disabled'} · Active IME:{' '}
+              {settings.imeSelectedAsActive ? 'TalGol Keyboard' : 'Not Selected'}
+            </div>
+            <button
+              type="button"
+              onClick={onOpenIntroWizard}
+              className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 min-h-[40px]"
+            >
+              <Smartphone className="w-4 h-4" />
+              Run IME Setup Wizard
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Default Layouts Assignment */}
-      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">Default Category Layouts</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Select which saved layout opens by default for each keyboard mode
-          </p>
-        </div>
+      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('default_layouts')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-indigo-50/90 to-white hover:bg-indigo-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <LayoutGrid className="w-5 h-5" />
+            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Default Category Layouts
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-indigo-200/80 text-indigo-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.default_layouts ? 'Hide' : 'Show'}</span>
+            {openSections.default_layouts ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {categoryLabels.map(({ key, syncKey, title, categoryFilter }) => {
-            const matching = state.layouts.filter(
-              (l) => !categoryFilter || l.category === categoryFilter || l.category === 'custom'
-            );
-            const resolvedVal =
-              settings.defaultLayouts[key] ??
-              (syncKey ? settings.defaultLayouts[syncKey] : undefined) ??
-              matching[0]?.id ??
-              '';
-            return (
-              <label key={key} className="block">
-                <span className="text-xs font-medium text-slate-700 block mb-1.5">{title}</span>
-                <select
-                  value={resolvedVal}
-                  onChange={(e) => {
-                    const nextDefaults = { ...settings.defaultLayouts, [key]: e.target.value };
-                    if (syncKey) {
-                      nextDefaults[syncKey] = e.target.value;
-                    }
-                    updateSettings({ defaultLayouts: nextDefaults });
-                  }}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
-                >
-                  {matching.map((lay) => (
-                    <option key={lay.id} value={lay.id}>
-                      {lay.name} ({lay.category})
-                    </option>
-                  ))}
-                </select>
-              </label>
-            );
-          })}
-        </div>
+        {openSections.default_layouts && (
+          <div className="p-4 sm:p-6 border-t border-indigo-100 bg-white/75">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {categoryLabels.map(({ key, syncKey, title, categoryFilter }) => {
+                const matching = state.layouts.filter(
+                  (l) => !categoryFilter || l.category === categoryFilter || l.category === 'custom'
+                );
+                const resolvedVal =
+                  settings.defaultLayouts[key] ??
+                  (syncKey ? settings.defaultLayouts[syncKey] : undefined) ??
+                  matching[0]?.id ??
+                  '';
+                return (
+                  <label key={key} className="block">
+                    <span className="text-xs font-medium text-slate-700 block mb-1.5">{title}</span>
+                    <select
+                      value={resolvedVal}
+                      onChange={(e) => {
+                        const nextDefaults = { ...settings.defaultLayouts, [key]: e.target.value };
+                        if (syncKey) {
+                          nextDefaults[syncKey] = e.target.value;
+                        }
+                        updateSettings({ defaultLayouts: nextDefaults });
+                      }}
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+                    >
+                      {matching.map((lay) => (
+                        <option key={lay.id} value={lay.id}>
+                          {lay.name} ({lay.category})
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Input & Feedback Preferences */}
-      <div className="bg-sky-50/45 border border-sky-200 rounded-2xl p-6 space-y-4">
-        <h2 className="text-base font-bold text-slate-900">Typing, Suggestion Bar &amp; Mode Settings</h2>
+      <div className="bg-sky-50/45 border border-sky-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('typing_mode')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-sky-50/90 to-white hover:bg-sky-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <SlidersHorizontal className="w-5 h-5" />
+            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Typing, Suggestion Bar &amp; Mode Settings
+            </h2>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-sky-200/80 text-sky-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.typing_mode ? 'Hide' : 'Show'}</span>
+            {openSections.typing_mode ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
 
-        <div className="divide-y divide-slate-100">
+        {openSections.typing_mode && (
+          <div className="p-4 sm:p-6 border-t border-sky-100 bg-white/75">
+            <div className="divide-y divide-slate-100">
           {[
             {
               label: 'Show Suggestion Bar',
-              desc: 'Display horizontally scrollable word suggestions and voice input bar',
               checked: settings.showSuggestionBar,
               onChange: (v: boolean) => updateSettings({ showSuggestionBar: v }),
             },
             {
               label: 'Auto-Hide Suggestion Tools While Typing',
-              desc: 'Keep extra icons hidden while typing; tap the leftmost icon to reveal them',
               checked: settings.hideToolsWhileTyping,
               onChange: (v: boolean) => updateSettings({ hideToolsWhileTyping: v }),
             },
             {
               label: 'Key Press Popup Preview',
-              desc: 'Show floating magnified character bubble above pressed key',
               checked: settings.keyPopupPreview,
               onChange: (v: boolean) => updateSettings({ keyPopupPreview: v }),
             },
             {
               label: 'Key Hints Text Show (কী-এর উপরের ছোট হিন্ট টেক্সট)',
-              desc: 'প্রধান কী-এর কোনায় থাকা ডাবল-ট্যাপ / লং-প্রেস হিন্ট টেক্সট দেখানো বা লুকানো',
               checked: settings.keyHintsVisible !== false,
               onChange: (v: boolean) => updateSettings({ keyHintsVisible: v }),
             },
             {
               label: 'Haptic Vibration Feedback',
-              desc: 'Vibrate briefly when keys are tapped on touch devices',
               checked: settings.hapticFeedback,
               onChange: (v: boolean) => updateSettings({ hapticFeedback: v }),
             },
             {
               label: 'Floating Keyboard Mode',
-              desc: 'Compact floating keyboard frame inside workspace',
               checked: settings.floatingMode,
               onChange: (v: boolean) => updateSettings({ floatingMode: v }),
             },
             {
               label: 'Guess Missing Letters (অক্ষর ছাড়াই শব্দ অনুমান)',
-              desc: 'Vowel বা অক্ষর বাদ দিয়ে টাইপ করলেও সম্পূর্ণ শব্দ অনুমান করে (যেমন nsary→necessary, Thks→Thanks)',
               checked: settings.guessMissingLetters !== false,
               onChange: (v: boolean) => updateSettings({ guessMissingLetters: v }),
             },
             {
               label: 'Desk Bar 4-Direction Cursor Gesture (উপর-নিচ-ডানে-বামে)',
-              desc: 'Suggestion / Desk Bar-এ হাত দিয়ে উপরে, নিচে, ডানে বা বামে টানলে লেখার cursor সেদিকে সরবে',
               checked: Boolean(settings.deskBarCursorGestureEnabled),
               onChange: (v: boolean) => updateSettings({ deskBarCursorGestureEnabled: v }),
             },
             {
               label: 'Repeat Backspace Hold On / Off',
-              desc: 'Backspace ধরে রাখলে একটানা একের পর এক অক্ষর মুছে যাবে',
               checked: ruleSettings.repeatBackspaceHold,
               onChange: (v: boolean) => updateRuleSettings({ repeatBackspaceHold: v }),
             },
             {
               label: 'Double-Tap Shift = Caps Lock On / Off',
-              desc: 'Shift পরপর দুইবার চাপলে বড় হাতের অক্ষর / Shift লেয়ার লক হবে',
               checked: ruleSettings.doubleTapShiftCapsLock,
               onChange: (v: boolean) => updateRuleSettings({ doubleTapShiftCapsLock: v }),
             },
           ].map((item) => (
-            <div key={item.label} className="py-3.5 flex items-center justify-between gap-4">
-              <div>
-                <div className="text-sm font-semibold text-slate-900">{item.label}</div>
-                <div className="text-xs text-slate-500">{item.desc}</div>
-              </div>
+            <div key={item.label} className="py-3 flex items-center justify-between gap-4">
+              <div className="text-sm font-semibold text-slate-900">{item.label}</div>
               <button
                 type="button"
                 onClick={() => item.onChange(!item.checked)}
@@ -299,15 +375,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           ))}
 
           {/* Spacebar Swipe Settings */}
-          <div className="py-3.5 space-y-2.5">
+          <div className="py-3 space-y-2.5">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-sm font-semibold text-slate-900">
-                  Spacebar Swipe (স্পেসবার ডানে-বামে সোয়াইপ)
-                </div>
-                <div className="text-xs text-slate-500">
-                  স্পেসবারে ডানে বা বামে সোয়াইপ করলে Cursor সরবে নাকি ভাষা পরিবর্তন হবে তা বেছে নিন
-                </div>
+              <div className="text-sm font-semibold text-slate-900">
+                Spacebar Swipe (স্পেসবার ডানে-বামে সোয়াইপ)
               </div>
               <button
                 type="button"
@@ -325,7 +396,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               </button>
             </div>
             {(settings.spacebarSwipeEnabled ?? settings.spacebarCursorSwipe !== false) && (
-              <div className="flex items-center gap-2 pl-1">
+              <div className="flex flex-wrap items-center gap-2 pl-1">
                 <span className="text-xs font-medium text-slate-600">Swipe Action:</span>
                 {(
                   [
@@ -351,15 +422,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
 
           {/* Spacebar Long Press Swipe Settings */}
-          <div className="py-3.5 space-y-2.5">
+          <div className="py-3 space-y-2.5">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-sm font-semibold text-slate-900">
-                  Spacebar Long Press Swipe (চেপে ধরে সোয়াইপ)
-                </div>
-                <div className="text-xs text-slate-500">
-                  স্পেসবার একটু চেপে ধরে ডানে-বামে সোয়াইপ করলে কোন কাজ হবে তা নির্বাচন করুন
-                </div>
+              <div className="text-sm font-semibold text-slate-900">
+                Spacebar Long Press Swipe (চেপে ধরে সোয়াইপ)
               </div>
               <button
                 type="button"
@@ -378,7 +444,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               </button>
             </div>
             {settings.spacebarLongPressSwipeEnabled !== false && (
-              <div className="flex items-center gap-2 pl-1">
+              <div className="flex flex-wrap items-center gap-2 pl-1">
                 <span className="text-xs font-medium text-slate-600">Long Press Swipe Action:</span>
                 {(
                   [
@@ -404,11 +470,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
 
           {/* Voice Input Default Language */}
-          <div className="py-3.5 flex items-center justify-between gap-4">
-            <div>
-              <div className="text-sm font-semibold text-slate-900">Built-in Voice Input Language</div>
-              <div className="text-xs text-slate-500">Default speech recognition language in suggestion bar</div>
-            </div>
+          <div className="py-3 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-sm font-semibold text-slate-900">Built-in Voice Input Language</div>
             <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
               <button
                 type="button"
@@ -432,11 +495,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
 
           {/* One Handed Mode */}
-          <div className="py-3.5 flex items-center justify-between gap-4">
-            <div>
-              <div className="text-sm font-semibold text-slate-900">One-Handed Mode</div>
-              <div className="text-xs text-slate-500">Align keyboard compactly to left or right thumb reach</div>
-            </div>
+          <div className="py-3 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-sm font-semibold text-slate-900">One-Handed Mode</div>
             <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
               {(['off', 'left', 'right'] as const).map((m) => (
                 <button
@@ -453,32 +513,56 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             </div>
           </div>
         </div>
+          </div>
+        )}
       </div>
 
       {/* Multi-Character Combination Rules Engine (Per-Layout) moved from Key Rules Tab */}
-      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Key Combination Rules (Per Layout)
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Combine 2, 3, 4 or more sequential keys into conjuncts (যুক্তবর্ণ), words, or full sentences
-            </p>
+      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('key_rules')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-amber-50/90 to-white hover:bg-amber-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Key Combination Rules (Per Layout)
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">
+                {layoutRules.length + changeToRules.length} rules
+              </span>
+            </div>
           </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/80 text-amber-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.key_rules ? 'Hide' : 'Show'}</span>
+            {openSections.key_rules ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
 
-          <select
-            value={selectedLayoutId}
-            onChange={(e) => setSelectedLayoutId(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-600"
-          >
-            {state.layouts.map((lay) => (
-              <option key={lay.id} value={lay.id}>
-                Layout: {lay.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {openSections.key_rules && (
+          <div className="p-4 sm:p-6 border-t border-amber-100 bg-white/75 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-slate-700">Target Layout</span>
+              <select
+                value={selectedLayoutId}
+                onChange={(e) => setSelectedLayoutId(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-600"
+              >
+                {state.layouts.map((lay) => (
+                  <option key={lay.id} value={lay.id}>
+                    Layout: {lay.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
         {/* Rule Builder */}
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
@@ -597,15 +681,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
         {/* Change To Rule Section inside Key Combination Rules */}
         <div className="pt-4 border-t border-slate-100 space-y-3">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Change To Rule (শব্দ বা অক্ষর অটো-পরিবর্তন রুল)
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              যেমন: <code className="bg-slate-100 px-1 rounded">শিক</code> টাইপ করলে বা স্পেস দিলে স্বয়ংক্রিয়ভাবে{' '}
-              <code className="bg-teal-50 text-teal-800 px-1 rounded">শিক্ষক</code> হয়ে যাবে
-            </p>
-          </div>
+          <h3 className="text-sm font-bold text-slate-900">
+            Change To Rule (শব্দ বা অক্ষর অটো-পরিবর্তন রুল)
+          </h3>
 
           <div className="bg-indigo-50/50 border border-indigo-200/80 rounded-2xl p-3.5 flex flex-wrap items-center gap-2">
             <input
@@ -673,6 +751,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             </div>
           )}
         </div>
+          </div>
+        )}
       </div>
 
       {/* Keyboard Show & Layout Switch Transitions + Transition Sounds */}
@@ -688,21 +768,43 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       <KeyboardGestureSection state={state} onUpdateState={onUpdateState} />
 
       {/* Reset Studio Data */}
-      <div className="bg-rose-50/45 border border-rose-200 rounded-2xl p-6 flex items-center justify-between gap-4">
-        <div>
-          <h3 className="text-sm font-bold text-slate-900">Reset TalGol Studio</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Restore all default layouts, combination rules, themes, and sound settings
-          </p>
-        </div>
+      <div className="bg-rose-50/45 border border-rose-200 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
           type="button"
-          onClick={onResetAll}
-          className="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0"
+          onClick={() => toggleSection('reset_studio')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-rose-50/90 to-white hover:bg-rose-50 transition-colors"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Reset All
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <RotateCcw className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">Reset TalGol Studio</h3>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-rose-200/80 text-rose-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.reset_studio ? 'Hide' : 'Show'}</span>
+            {openSections.reset_studio ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
         </button>
+
+        {openSections.reset_studio && (
+          <div className="p-4 sm:p-6 border-t border-rose-100 bg-white/75 flex items-center justify-between gap-4">
+            <span className="text-xs font-medium text-slate-700">
+              Restore default layouts, rules, themes &amp; sound settings
+            </span>
+            <button
+              type="button"
+              onClick={onResetAll}
+              className="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold flex items-center gap-2 whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset All
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

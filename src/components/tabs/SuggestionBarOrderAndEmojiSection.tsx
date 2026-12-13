@@ -4,11 +4,14 @@ import {
   ArrowUp,
   Calculator,
   Check,
+  ChevronDown,
+  ChevronUp,
   ClipboardList,
   Eraser,
   Grid,
   Hash,
   Home,
+  ListOrdered,
   Mic,
   Palette,
   PenTool,
@@ -164,6 +167,8 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
   const emojiFontFileRef = useRef<HTMLInputElement | null>(null);
   const [fontNotice, setFontNotice] = useState<string | null>(null);
   const [failedSprites, setFailedSprites] = useState<Record<string, boolean>>({});
+  const [orderOpen, setOrderOpen] = useState(false);
+  const [emojiFontOpen, setEmojiFontOpen] = useState(false);
 
   const moveTool = (idx: number, delta: -1 | 1) => {
     const targetIdx = idx + delta;
@@ -221,118 +226,143 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
   return (
     <>
       {/* 1. Suggestion Bar Icon Ordering */}
-      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
+      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => setOrderOpen((v) => !v)}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-cyan-50/90 to-white hover:bg-cyan-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <ListOrdered className="w-5 h-5" />
+            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
               Suggestion Bar Icon Order (আইকন সাজানো)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              সাজেশন বারের টুল আইকনগুলোর ক্রম আপনার পছন্দমতো আগে-পরে সাজান
-            </p>
           </div>
-          <button
-            type="button"
-            onClick={resetOrder}
-            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Default Order
-          </button>
-        </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-cyan-200/80 text-cyan-800 text-[11px] font-semibold shrink-0">
+            <span>{orderOpen ? 'Hide' : 'Show'}</span>
+            {orderOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </div>
+        </button>
 
-        {/* Live Left-to-Right Order Preview Strip */}
-        <div className="rounded-xl bg-slate-900 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {currentOrder.map((toolId) => {
-            const meta = TOOL_META[toolId];
-            return (
-              <div
-                key={toolId}
-                className="w-7 h-7 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0"
-                title={meta.label}
+        {orderOpen && (
+          <div className="p-4 sm:p-6 border-t border-cyan-100 bg-white/75 space-y-4">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={resetOrder}
+                className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
               >
-                {meta.icon}
-              </div>
-            );
-          })}
-        </div>
+                <RotateCcw className="w-3.5 h-3.5" />
+                Default Order
+              </button>
+            </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {currentOrder.map((toolId, idx) => {
-            const meta = TOOL_META[toolId];
-            return (
-              <div
-                key={toolId}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="text-[11px] font-mono-tabular font-bold text-slate-400 w-4 shrink-0">
-                    {idx + 1}
-                  </span>
+            {/* Live Left-to-Right Order Preview Strip */}
+            <div className="rounded-xl bg-slate-900 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {currentOrder.map((toolId) => {
+                const meta = TOOL_META[toolId];
+                return (
                   <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.badge}`}
+                    key={toolId}
+                    className="w-7 h-7 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0"
+                    title={meta.label}
                   >
                     {meta.icon}
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-slate-900 truncate">{meta.label}</div>
-                    <div className="text-[10px] text-slate-500 truncate">{meta.desc}</div>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {currentOrder.map((toolId, idx) => {
+                const meta = TOOL_META[toolId];
+                return (
+                  <div
+                    key={toolId}
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-[11px] font-mono-tabular font-bold text-slate-400 w-4 shrink-0">
+                        {idx + 1}
+                      </span>
+                      <div
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${meta.badge}`}
+                      >
+                        {meta.icon}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-900 truncate">{meta.label}</div>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveTool(idx, -1)}
+                        className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
+                        title="Move earlier"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === currentOrder.length - 1}
+                        onClick={() => moveTool(idx, 1)}
+                        className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
+                        title="Move later"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => moveTool(idx, -1)}
-                    className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
-                    title="Move earlier"
-                  >
-                    <ArrowUp className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === currentOrder.length - 1}
-                    onClick={() => moveTool(idx, 1)}
-                    className="w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 disabled:opacity-35 flex items-center justify-center text-slate-700"
-                    title="Move later"
-                  >
-                    <ArrowDown className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 2. Emoji Font Selector & Custom Font Importer */}
-      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
+      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => setEmojiFontOpen((v) => !v)}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-fuchsia-50/90 to-white hover:bg-fuchsia-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Smile className="w-5 h-5" />
+            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
               Emoji Font &amp; Style (ইমোজি ফন্ট)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              System Emoji, Noto 3D, OpenMoji বা যেকোনো .ttf / .otf / .zip ইমোজি ফন্ট ব্যবহার করুন
-            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => emojiFontFileRef.current?.click()}
-            className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            Add Font (.ttf / .otf / .zip)
-          </button>
-          <input
-            ref={emojiFontFileRef}
-            type="file"
-            accept=".ttf,.otf,.woff,.woff2,.zip"
-            multiple
-            onChange={handleEmojiFontUpload}
-            className="hidden"
-          />
-        </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-fuchsia-200/80 text-fuchsia-800 text-[11px] font-semibold shrink-0">
+            <span>{emojiFontOpen ? 'Hide' : 'Show'}</span>
+            {emojiFontOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </div>
+        </button>
+
+        {emojiFontOpen && (
+          <div className="p-4 sm:p-6 border-t border-fuchsia-100 bg-white/75 space-y-4">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => emojiFontFileRef.current?.click()}
+                className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Add Font (.ttf / .otf / .zip)
+              </button>
+              <input
+                ref={emojiFontFileRef}
+                type="file"
+                accept=".ttf,.otf,.woff,.woff2,.zip"
+                multiple
+                onChange={handleEmojiFontUpload}
+                className="hidden"
+              />
+            </div>
 
         {fontNotice && (
           <div className="text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
@@ -368,10 +398,7 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
                     : 'border-slate-200 bg-slate-50 hover:bg-slate-100'
                 }`}
               >
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900">{preset.title}</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{preset.subtitle}</div>
-                </div>
+                <div className="text-xs font-bold text-slate-900 truncate">{preset.title}</div>
                 {active && (
                   <span className="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
@@ -510,6 +537,8 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
             })}
           </div>
         </div>
+          </div>
+        )}
       </div>
     </>
   );

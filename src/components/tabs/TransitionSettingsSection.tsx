@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { Play, Sparkles, Upload, Volume2 } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, Play, Sparkles, Upload, Volume2 } from 'lucide-react';
 import {
   CustomSoundAsset,
   KeyboardShowTransitionType,
@@ -89,6 +89,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
   const transitionSound = settings.transitionSound ?? 'soft_whoosh';
   const customTransitionSoundId = settings.customTransitionSoundId ?? '';
   const customAudioRef = useRef<HTMLInputElement | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
 
   const updateSettings = (patch: Partial<typeof settings>) => {
     onUpdateState((prev) => ({
@@ -140,41 +141,46 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
   };
 
   return (
-    <div className="bg-violet-50/45 border border-violet-200 rounded-2xl p-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+    <div className="bg-violet-50/45 border border-violet-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <button
+        type="button"
+        onClick={() => setIsOpen((v) => !v)}
+        className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-violet-50/90 to-white hover:bg-violet-50 transition-colors"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
             <Sparkles className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900">
-              Keyboard Transitions &amp; Transition Sound
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              PowerPoint স্টাইল ট্রানজিশন, কিবোর্ড ওপেন/লেআউট বদল এবং কাস্টম ট্রানজিশন সাউন্ড সেট করুন
-            </p>
-          </div>
+          <h2 className="text-sm sm:text-base font-bold text-slate-900">
+            Keyboard Transitions &amp; Transition Sound
+          </h2>
         </div>
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-violet-200/80 text-violet-800 text-[11px] font-semibold shrink-0">
+          <span>{isOpen ? 'Hide' : 'Show'}</span>
+          {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </div>
+      </button>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => triggerShowPreview()}
-            className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5 transition-colors"
-          >
-            <Play className="w-3 h-3" />
-            Preview Show
-          </button>
-          <button
-            type="button"
-            onClick={() => triggerLayoutPreview()}
-            className="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-500 flex items-center gap-1.5 transition-colors"
-          >
-            <Play className="w-3 h-3" />
-            Preview Layout
-          </button>
-        </div>
-      </div>
+      {isOpen && (
+        <div className="p-4 sm:p-6 border-t border-violet-100 bg-white/75 space-y-6">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => triggerShowPreview()}
+              className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 flex items-center gap-1.5 transition-colors"
+            >
+              <Play className="w-3 h-3" />
+              Preview Show
+            </button>
+            <button
+              type="button"
+              onClick={() => triggerLayoutPreview()}
+              className="px-3 py-1.5 rounded-xl bg-teal-600 text-white text-xs font-semibold hover:bg-teal-500 flex items-center gap-1.5 transition-colors"
+            >
+              <Play className="w-3 h-3" />
+              Preview Layout
+            </button>
+          </div>
 
       {/* 1. Keyboard Show Transition */}
       <div className="space-y-2.5">
@@ -364,12 +370,10 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
               className="hidden"
             />
           </div>
-
-          <p className="text-[10px] text-slate-500">
-            Sound ট্যাবের ভলিউম ও মিউট সেটিংস অনুযায়ী ট্রানজিশন সাউন্ড বাজবে
-          </p>
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 };

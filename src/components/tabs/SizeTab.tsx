@@ -1,5 +1,18 @@
 import React, { useRef, useState } from 'react';
-import { Maximize2, Play, Trash2, Upload, Volume2, VolumeX } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Grid,
+  Layers,
+  Maximize2,
+  Move,
+  Play,
+  Sliders,
+  Trash2,
+  Upload,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import {
   BuiltInSoundProfile,
   CustomSoundAsset,
@@ -115,6 +128,15 @@ const SliderWithInput: React.FC<SliderWithInputProps> = ({
   );
 };
 
+type SizeTabSectionId =
+  | 'dimensions'
+  | 'margins'
+  | 'per_row'
+  | 'per_key'
+  | 'sound_volume'
+  | 'custom_audio'
+  | 'per_key_sound';
+
 export const SizeTab: React.FC<SizeTabProps> = ({
   state,
   activePreviewLayoutId,
@@ -124,6 +146,20 @@ export const SizeTab: React.FC<SizeTabProps> = ({
 }) => {
   const layout: KeyboardLayout =
     state.layouts.find((l) => l.id === activePreviewLayoutId) || state.layouts[0];
+
+  const [openSections, setOpenSections] = useState<Record<SizeTabSectionId, boolean>>({
+    dimensions: true,
+    margins: false,
+    per_row: false,
+    per_key: false,
+    sound_volume: false,
+    custom_audio: false,
+    per_key_sound: false,
+  });
+
+  const toggleSection = (id: SizeTabSectionId) => {
+    setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const [localKeyId, setLocalKeyId] = useState<string | null>(
     selectedKeyId || layout.rows[0]?.keys[0]?.id || null
@@ -337,7 +373,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
   const selectedSoundKey = allKeys.find((k) => k.id === soundSelectedKeyId) || allKeys[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 pb-12">
       {/* Unified Size & Sound Workspace Header */}
       <div className="bg-sky-50/45 border border-sky-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -357,14 +393,37 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       </div>
 
       {/* Core Dimension Sliders with Direct Numeric Input */}
-      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">Keyboard Dimensions &amp; Timing</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Adjust with sliders or enter exact pixel / millisecond values directly
-          </p>
-        </div>
+      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('dimensions')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-teal-50/90 to-white hover:bg-teal-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Sliders className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Keyboard Dimensions &amp; Timing
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Adjust with sliders or enter exact pixel / millisecond values directly
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-teal-200/80 text-teal-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.dimensions ? 'Hide' : 'Show'}</span>
+            {openSections.dimensions ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
 
+        {openSections.dimensions && (
+          <div className="p-4 sm:p-6 border-t border-teal-100 bg-white/75 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <SliderWithInput
             label={`Keyboard Row Height (${layout.name})`}
@@ -450,11 +509,40 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             }
           />
         </div>
+          </div>
+        )}
       </div>
 
       {/* Keyboard Bottom, Left, Right Margin & Top Row / Suggestion Bar Gap */}
-      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl p-6 space-y-4">
-        <h2 className="text-base font-bold text-slate-900">Keyboard Margins</h2>
+      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('margins')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-amber-50/90 to-white hover:bg-amber-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Move className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">Keyboard Margins</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Top row gap ও bottom, left, right margin নিয়ন্ত্রণ করুন
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/80 text-amber-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.margins ? 'Hide' : 'Show'}</span>
+            {openSections.margins ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
+
+        {openSections.margins && (
+          <div className="p-4 sm:p-6 border-t border-amber-100 bg-white/75 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <SliderWithInput
             label="Top Row & Suggestion Bar Gap"
@@ -497,18 +585,42 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             onChange={(v) => updateSize({ marginRightPx: v })}
           />
         </div>
+          </div>
+        )}
       </div>
 
       {/* Individual Per-Row Height Controls */}
-      <div className="bg-violet-50/45 border border-violet-200 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Per-Row Height ({layout.name})
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Set custom height independently for every row in this layout
-          </p>
-        </div>
+      <div className="bg-violet-50/45 border border-violet-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('per_row')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-violet-50/90 to-white hover:bg-violet-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Layers className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Per-Row Height ({layout.name})
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Set custom height independently for every row in this layout
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-violet-200/80 text-violet-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.per_row ? 'Hide' : 'Show'}</span>
+            {openSections.per_row ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
+
+        {openSections.per_row && (
+          <div className="p-4 sm:p-6 border-t border-violet-100 bg-white/75 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {layout.rows.map((row, idx) => (
             <SliderWithInput
@@ -523,19 +635,42 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             />
           ))}
         </div>
+          </div>
+        )}
       </div>
 
       {/* Tap Any Key to Resize Its Individual Width & Height */}
-      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Tap Any Key to Customize Its Width &amp; Height
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Select a key below (or tap it on the live keyboard) to widen or narrow it individually
-          </p>
-        </div>
+      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('per_key')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-indigo-50/90 to-white hover:bg-indigo-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Grid className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Tap Any Key to Customize Its Width &amp; Height
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Select a key below (or tap it on the live keyboard) to widen or narrow it individually
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-indigo-200/80 text-indigo-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.per_key ? 'Hide' : 'Show'}</span>
+            {openSections.per_key ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
 
+        {openSections.per_key && (
+          <div className="p-4 sm:p-6 border-t border-indigo-100 bg-white/75 space-y-4">
         <div className="bg-slate-900 rounded-2xl p-3 space-y-1.5">
           {layout.rows.map((row) => (
             <div key={row.id} className="flex gap-1">
@@ -644,6 +779,8 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             />
           </div>
         )}
+          </div>
+        )}
       </div>
 
       {/* Keyboard Border & Key Gap + Keyboard Padding Controls */}
@@ -654,30 +791,56 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       {/* ===================================================================== */}
 
       {/* Master Volume & Default Sound Profile */}
-      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl p-6 space-y-5">
-        <div className="flex items-center justify-between gap-4">
+      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('sound_volume')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-fuchsia-50/90 to-white hover:bg-fuchsia-50 transition-colors"
+        >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               {sound.enabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Key Sound &amp; Volume Control</h2>
-              <p className="text-xs text-slate-500">
-                Adjust typing volume, built-in sound profiles, and upload MP3 / OGG / WAV audio per key
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  Key Sound &amp; Volume Control
+                </h2>
+                <span className="px-2 py-0.5 rounded-lg bg-fuchsia-100 text-fuchsia-800 text-[10px] font-bold">
+                  {sound.enabled ? `${sound.volume}%` : 'Muted'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Adjust typing volume, built-in sound profiles, and voice cue tones
               </p>
             </div>
           </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-fuchsia-200/80 text-fuchsia-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.sound_volume ? 'Hide' : 'Show'}</span>
+            {openSections.sound_volume ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => updateSound({ enabled: !sound.enabled })}
-            className={`w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 ${
-              sound.enabled ? 'bg-fuchsia-600 justify-end' : 'bg-slate-300 justify-start'
-            }`}
-          >
-            <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
-          </button>
-        </div>
+        {openSections.sound_volume && (
+          <div className="p-4 sm:p-6 border-t border-fuchsia-100 bg-white/75 space-y-5">
+            <div className="flex items-center justify-between gap-4 pb-3 border-b border-slate-100">
+              <span className="text-sm font-semibold text-slate-900">
+                Enable Key Press Sound
+              </span>
+              <button
+                type="button"
+                onClick={() => updateSound({ enabled: !sound.enabled })}
+                className={`w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 ${
+                  sound.enabled ? 'bg-fuchsia-600 justify-end' : 'bg-slate-300 justify-start'
+                }`}
+              >
+                <span className="w-5 h-5 rounded-full bg-white shadow-sm block" />
+              </button>
+            </div>
 
         <div className="bg-fuchsia-50/50 border border-fuchsia-200/80 rounded-xl p-4 space-y-2">
           <div className="flex items-center justify-between text-xs">
@@ -762,34 +925,65 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             ))}
           </div>
         </div>
+          </div>
+        )}
       </div>
 
       {/* Custom MP3 / OGG / WAV Audio Library */}
-      <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold text-slate-900">Custom Audio Files (MP3, OGG, WAV)</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Upload MP3, OGG, or WAV audio clips and assign unique sounds to individual keys
-            </p>
+      <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('custom_audio')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-emerald-50/90 to-white hover:bg-emerald-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Upload className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  Custom Audio Files (MP3, OGG, WAV)
+                </h2>
+                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                  {state.customSounds.length}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Upload MP3, OGG, or WAV audio clips and assign unique sounds to individual keys
+              </p>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => audioInputRef.current?.click()}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
-          >
-            <Upload className="w-3.5 h-3.5" />
-            Upload MP3 / OGG / WAV
-          </button>
-          <input
-            ref={audioInputRef}
-            type="file"
-            accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/*"
-            multiple
-            onChange={handleUploadSoundFile}
-            className="hidden"
-          />
-        </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-emerald-200/80 text-emerald-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.custom_audio ? 'Hide' : 'Show'}</span>
+            {openSections.custom_audio ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
+
+        {openSections.custom_audio && (
+          <div className="p-4 sm:p-6 border-t border-emerald-100 bg-white/75 space-y-4">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => audioInputRef.current?.click()}
+                className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 min-h-[40px]"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                Upload MP3 / OGG / WAV
+              </button>
+              <input
+                ref={audioInputRef}
+                type="file"
+                accept=".mp3,.ogg,.wav,audio/mpeg,audio/ogg,audio/wav,audio/x-wav,audio/*"
+                multiple
+                onChange={handleUploadSoundFile}
+                className="hidden"
+              />
+            </div>
 
         {state.customSounds.length === 0 ? (
           <div className="py-6 text-center border border-dashed border-slate-200 rounded-xl text-xs text-slate-500">
@@ -830,19 +1024,42 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             ))}
           </div>
         )}
+          </div>
+        )}
       </div>
 
       {/* Per-Key Sound Assignment */}
-      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">
-            Assign Sound Per Key ({layout.name})
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Tap any key to give it a distinct MP3, OGG, WAV, or synthesized sound effect
-          </p>
-        </div>
+      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('per_key_sound')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-cyan-50/90 to-white hover:bg-cyan-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Volume2 className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Assign Sound Per Key ({layout.name})
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Tap any key to give it a distinct MP3, OGG, WAV, or synthesized sound effect
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-cyan-200/80 text-cyan-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.per_key_sound ? 'Hide' : 'Show'}</span>
+            {openSections.per_key_sound ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
+          </div>
+        </button>
 
+        {openSections.per_key_sound && (
+          <div className="p-4 sm:p-6 border-t border-cyan-100 bg-white/75 space-y-4">
         <div className="bg-slate-900 rounded-2xl p-3 space-y-1.5">
           {layout.rows.map((row) => (
             <div key={row.id} className="flex gap-1">
@@ -907,6 +1124,8 @@ export const SizeTab: React.FC<SizeTabProps> = ({
               <Play className="w-3.5 h-3.5" />
               Test Key
             </button>
+          </div>
+        )}
           </div>
         )}
       </div>
