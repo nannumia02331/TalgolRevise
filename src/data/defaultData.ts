@@ -2555,6 +2555,7 @@ export const DEFAULT_SUGGESTION_TOOL_ORDER: SuggestionToolId[] = [
   'edit',
   'layout_picker',
   'shortcuts',
+  'resize',
   'home',
 ];
 

@@ -144,6 +144,54 @@ export const TOOLBAR_OUTLINE_PRESETS: ToolbarOutlinePresetMeta[] = [
     defaultPrimary: '#F472B6',
     defaultSecondary: '#FECDD3',
   },
+  {
+    id: 'rainbow_prism_flow',
+    title: 'রেইনবো প্রিজম ফ্লো',
+    subtitle: 'সাতরঙা প্রিজম আলোর দ্রুত প্রবাহ ও ক্রিস্টাল বিচ্ছুরণ',
+    dotColor: '#F43F5E',
+    defaultPrimary: '#F43F5E',
+    defaultSecondary: '#38BDF8',
+  },
+  {
+    id: 'emerald_matrix_pulse',
+    title: 'এমারেল্ড ম্যাট্রিক্স পালস',
+    subtitle: 'সাইবার-সবুজ ডিজিটাল ডেটা পালস ও শিমার নোড',
+    dotColor: '#10B981',
+    defaultPrimary: '#10B981',
+    defaultSecondary: '#34D399',
+  },
+  {
+    id: 'cosmic_nebula_rim',
+    title: 'কসমিক নেবুলা রিম',
+    subtitle: 'মহাজাগতিক বেগুনি-নীল নেবুলা ও গ্রহ-তারার দ্যুতি',
+    dotColor: '#A855F7',
+    defaultPrimary: '#7C3AED',
+    defaultSecondary: '#EC4899',
+  },
+  {
+    id: 'cherry_heart_parade',
+    title: 'ভাসমান হার্ট প্যারেড',
+    subtitle: 'টপ প্রান্ত জুড়ে রঙিন হার্ট ও রোমান্টিক স্পার্কল',
+    dotColor: '#FB7185',
+    defaultPrimary: '#E11D48',
+    defaultSecondary: '#FDA4AF',
+  },
+  {
+    id: 'golden_dragon_spark',
+    title: 'গোল্ডেন ড্রাগন স্পার্ক',
+    subtitle: 'উত্তপ্ত অগ্নিগোল্ড ও উজ্জ্বল কমলা রাজকীয় আভা',
+    dotColor: '#F59E0B',
+    defaultPrimary: '#F59E0B',
+    defaultSecondary: '#EF4444',
+  },
+  {
+    id: 'ice_aurora_frost',
+    title: 'আর্কটিক আইস ফ্রস্ট',
+    subtitle: 'হিমশীতল তুষার ক্রিস্টাল ও স্নিগ্ধ গ্লেসিয়ার রিম',
+    dotColor: '#7DD3FC',
+    defaultPrimary: '#0284C7',
+    defaultSecondary: '#E0F2FE',
+  },
 ];
 
 interface LiveTopOutlineProps {
@@ -169,13 +217,20 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
   const speedDur = Math.max(0.9, 4.2 / Math.max(0.4, config.speed || 1.2));
 
   const radiusClass =
-    topShape === 'pill_gap' || topShape === 'floating_ribbon' || topShape === 'twin_pods'
+    topShape === 'pill_gap' ||
+    topShape === 'floating_ribbon' ||
+    topShape === 'twin_pods' ||
+    topShape === 'notch_capsule'
       ? 'rounded-full'
-      : topShape === 'crown_arch'
+      : topShape === 'crown_arch' || topShape === 'scallop_lace'
       ? 'rounded-t-[44px]'
-      : topShape === 'stepped_terrace'
+      : topShape === 'stepped_terrace' || topShape === 'wave_crest'
       ? 'rounded-t-2xl'
-      : topShape === 'bevel_hex' || topShape === 'bracket_wing'
+      : topShape === 'bevel_hex' ||
+        topShape === 'bracket_wing' ||
+        topShape === 'cathedral_arch' ||
+        topShape === 'chevron_crown' ||
+        topShape === 'double_bezel'
       ? 'rounded-none'
       : topShape === 'concave_dip'
       ? 'rounded-b-xl'
@@ -212,6 +267,18 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
       ? 'linear-gradient(90deg, #D97706, #FFB800, #FFF3B0, #FACC15, #B45309, #FFF3B0)'
       : config.style === 'cyber_pulse_rim' && !config.useCustomColors
       ? 'linear-gradient(90deg, #FF007F, #FF55B8, #00F0FF, #7000FF, #FF007F)'
+      : config.style === 'rainbow_prism_flow' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #EF4444, #F59E0B, #10B981, #06B6D4, #3B82F6, #A855F7, #EC4899, #EF4444)'
+      : config.style === 'emerald_matrix_pulse' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #059669, #10B981, #6EE7B7, #047857, #34D399, #059669)'
+      : config.style === 'cosmic_nebula_rim' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #4C1D95, #7C3AED, #EC4899, #38BDF8, #6D28D9, #4C1D95)'
+      : config.style === 'cherry_heart_parade' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #BE123C, #FB7185, #FECDD3, #F43F5E, #BE123C)'
+      : config.style === 'golden_dragon_spark' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #B45309, #F59E0B, #FEF08A, #EF4444, #F59E0B, #B45309)'
+      : config.style === 'ice_aurora_frost' && !config.useCustomColors
+      ? 'linear-gradient(90deg, #0369A1, #38BDF8, #E0F2FE, #A5F3FC, #0EA5E9, #0369A1)'
       : `linear-gradient(90deg, ${c1}, ${c2}, ${c1}, ${c2})`;
 
   const glowSpread = Math.round((8 + thickness * 2.4) * glowRatio);
@@ -607,6 +674,115 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
                 animationDelay: `${idx * 75}ms`,
               }}
             />
+          ))}
+        </div>
+      )}
+
+      {/* Rainbow Prism Flow */}
+      {config.style === 'rainbow_prism_flow' && (
+        <div className="absolute inset-x-3 -top-1.5 flex items-center justify-between">
+          {['#EF4444', '#F59E0B', '#10B981', '#06B6D4', '#3B82F6', '#A855F7', '#EC4899'].map((col, idx) => (
+            <span
+              key={col}
+              className="w-2 h-2 rounded-full animate-pulse"
+              style={{
+                backgroundColor: col,
+                boxShadow: hasGlow ? `0 0 ${Math.round(8 * glowRatio)}px ${col}` : 'none',
+                animationDelay: `${idx * 120}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Emerald Matrix Pulse */}
+      {config.style === 'emerald_matrix_pulse' && (
+        <div className="absolute inset-x-3 -top-1 flex items-center justify-between">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
+            <span
+              key={idx}
+              className="w-1.5 h-2 rounded-sm animate-pulse"
+              style={{
+                backgroundColor: idx % 2 === 0 ? '#10B981' : '#6EE7B7',
+                boxShadow: hasGlow ? `0 0 ${Math.round(7 * glowRatio)}px #10B981` : 'none',
+                animationDelay: `${idx * 110}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Cosmic Nebula Rim */}
+      {config.style === 'cosmic_nebula_rim' && (
+        <div className="absolute inset-x-4 -top-2 flex items-center justify-between">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <span
+              key={idx}
+              className="text-[10px] leading-none animate-pulse"
+              style={{
+                color: idx % 2 === 0 ? '#FDE047' : '#E879F9',
+                textShadow: hasGlow ? `0 0 ${Math.round(8 * glowRatio)}px #A855F7` : 'none',
+                animationDelay: `${idx * 200}ms`,
+              }}
+            >
+              {idx === 2 ? '🪐' : '✦'}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Cherry Heart Parade */}
+      {config.style === 'cherry_heart_parade' && (
+        <div className="absolute inset-x-4 -top-2 flex items-center justify-between">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span
+              key={idx}
+              className="text-[11px] leading-none"
+              style={{
+                color: idx % 2 === 0 ? '#FB7185' : '#FECDD3',
+                animation: `talgol-flower-bloom-sway ${(1.4 + (idx % 3) * 0.2).toFixed(2)}s ease-in-out infinite`,
+                animationDelay: `${idx * 160}ms`,
+                filter: hasGlow ? `drop-shadow(0 0 ${Math.round(5 * glowRatio)}px #F43F5E)` : undefined,
+              }}
+            >
+              ♥
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Golden Dragon Spark */}
+      {config.style === 'golden_dragon_spark' && (
+        <div className="absolute inset-x-3 -top-2 flex items-end justify-between">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span
+              key={idx}
+              className="w-2 h-2 rotate-45 rounded-[2px]"
+              style={{
+                background: idx % 2 === 0 ? '#FACC15' : '#EF4444',
+                boxShadow: hasGlow ? `0 0 ${Math.round(9 * glowRatio)}px #F59E0B` : 'none',
+                animation: `talgol-lava-flame-tongue ${(0.8 + (idx % 3) * 0.16).toFixed(2)}s ease-in-out infinite`,
+                animationDelay: `${idx * 130}ms`,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Ice Aurora Frost */}
+      {config.style === 'ice_aurora_frost' && (
+        <div className="absolute inset-x-4 -top-2 flex items-center justify-between">
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <span
+              key={idx}
+              className="text-[10px] text-sky-100 leading-none animate-pulse"
+              style={{
+                textShadow: hasGlow ? `0 0 ${Math.round(7 * glowRatio)}px #38BDF8` : 'none',
+                animationDelay: `${idx * 180}ms`,
+              }}
+            >
+              ❄
+            </span>
           ))}
         </div>
       )}
@@ -1087,6 +1263,119 @@ export const TopShapeThumbnail: React.FC<{ shape: KeyboardTopShape }> = ({
     );
   }
 
+  if (shape === 'scallop_lace') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <path
+          d="M8,76 L8,16 Q21,5 34,15 Q47,5 60,15 Q73,5 86,15 Q99,5 112,15 Q118,9 124,16 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#EC4899"
+          strokeWidth="1.6"
+        />
+        {[22, 44, 66, 88, 110].map((cx) => (
+          <circle key={cx} cx={cx} cy={17} r={1.8} fill="#F472B6" />
+        ))}
+        <path d="M12,24 Q66,20 120,24" fill="none" stroke="#FBCFE8" strokeWidth="1.1" />
+        {renderKeyGrid(30)}
+      </svg>
+    );
+  }
+
+  if (shape === 'cathedral_arch') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <path
+          d="M8,76 L8,24 Q24,10 66,3 Q108,10 124,24 L124,76 Z"
+          fill="#0F172A"
+          stroke="#38BDF8"
+          strokeWidth="1.6"
+        />
+        {[24, 45, 66, 87, 108].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={i === 2 ? 12 : i === 1 || i === 3 ? 15 : 20} r={1.7} fill="#38BDF8" />
+        ))}
+        <path d="M14,26 L66,18 L118,26" fill="none" stroke="#1E293B" strokeWidth="1.2" />
+        {renderKeyGrid(30)}
+      </svg>
+    );
+  }
+
+  if (shape === 'chevron_crown') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <path
+          d="M8,76 L8,17 L44,17 L66,5 L88,17 L124,17 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#F59E0B"
+          strokeWidth="1.6"
+        />
+        <polygon points="66,9 69,13 66,17 63,13" fill="#F59E0B" />
+        {[22, 42, 90, 110].map((cx) => (
+          <circle key={cx} cx={cx} cy={21} r={1.6} fill="#94A3B8" />
+        ))}
+        {renderKeyGrid(30)}
+      </svg>
+    );
+  }
+
+  if (shape === 'notch_capsule') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <rect x={24} y={5} width={84} height={13} rx={6.5} fill="#0F172A" stroke="#22D3EE" strokeWidth="1.5" />
+        {[36, 51, 66, 81, 96].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={11.5} r={1.6} fill={i === 2 ? '#22D3EE' : '#94A3B8'} />
+        ))}
+        <path
+          d="M8,76 L8,21 L22,21 Q25,15 32,15 L100,15 Q107,15 110,21 L124,21 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#CBD5E1"
+          strokeWidth="1.4"
+        />
+        {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
+  if (shape === 'wave_crest') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <path
+          d="M8,76 L8,16 C36,3 54,23 82,11 C102,4 114,10 124,16 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#0EA5E9"
+          strokeWidth="1.6"
+        />
+        {[24, 45, 66, 87, 108].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={i % 2 === 0 ? 15 : 18} r={1.7} fill="#0EA5E9" />
+        ))}
+        <line x1="12" y1="25" x2="120" y2="25" stroke="#E0F2FE" strokeWidth="1.2" />
+        {renderKeyGrid(30)}
+      </svg>
+    );
+  }
+
+  if (shape === 'double_bezel') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        <path
+          d="M16,6 L116,6 L124,15 L124,76 L8,76 L8,15 Z"
+          fill="#0F172A"
+          stroke="#A855F7"
+          strokeWidth="1.6"
+        />
+        <path
+          d="M20,10 L112,10 L119,17 L119,23 L13,23 L13,17 Z"
+          fill="#1E1B4B"
+          stroke="#38BDF8"
+          strokeWidth="1"
+        />
+        {[26, 46, 66, 86, 106].map((cx) => (
+          <circle key={cx} cx={cx} cy={16.5} r={1.6} fill="#E879F9" />
+        ))}
+        {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
   if (shape === 'rounded') {
     return (
       <svg viewBox="0 0 132 82" className="w-full h-20">
@@ -1303,6 +1592,64 @@ export const ToolbarOutlineThumbnail: React.FC<{
               rx={1.5}
               fill={i % 2 === 0 ? '#10B981' : '#38BDF8'}
             />
+          ))}
+        </>
+      )}
+
+      {styleId === 'rainbow_prism_flow' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#F43F5E" strokeWidth="3.2" strokeLinecap="round" />
+          {['#EF4444', '#F59E0B', '#10B981', '#06B6D4', '#A855F7'].map((col, idx) => (
+            <circle key={col} cx={24 + idx * 23} cy={11} r={2.8} fill={col} />
+          ))}
+        </>
+      )}
+
+      {styleId === 'emerald_matrix_pulse' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#059669" strokeWidth="3" strokeLinecap="round" />
+          {[22, 42, 62, 82, 102, 118].map((mx, i) => (
+            <rect key={mx} x={mx} y={7} width={5} height={5} rx={1} fill={i % 2 === 0 ? '#10B981' : '#6EE7B7'} />
+          ))}
+        </>
+      )}
+
+      {styleId === 'cosmic_nebula_rim' && (
+        <>
+          <path d="M10,22 Q10,10 23,10 L117,10 Q130,10 130,22" fill="none" stroke="#7C3AED" strokeWidth="3.6" strokeLinecap="round" />
+          <circle cx={70} cy={10} r={4.2} fill="#EC4899" stroke="#FDE047" strokeWidth="1.2" />
+          <circle cx={38} cy={10} r={2} fill="#FDE047" />
+          <circle cx={102} cy={10} r={2} fill="#38BDF8" />
+        </>
+      )}
+
+      {styleId === 'cherry_heart_parade' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#E11D48" strokeWidth="3" strokeLinecap="round" />
+          {[34, 70, 106].map((hx, i) => (
+            <text key={hx} x={hx - 4} y={13} fontSize="11" fill={i === 1 ? '#FECDD3' : '#FB7185'}>
+              ♥
+            </text>
+          ))}
+        </>
+      )}
+
+      {styleId === 'golden_dragon_spark' && (
+        <>
+          <path d="M10,22 Q10,10 23,10 L117,10 Q130,10 130,22" fill="none" stroke="#F59E0B" strokeWidth="3.8" strokeLinecap="round" />
+          {[30, 56, 84, 110].map((dx) => (
+            <polygon key={dx} points={`${dx},5 ${dx + 4},10 ${dx},15 ${dx - 4},10`} fill="#EF4444" stroke="#FEF08A" strokeWidth="0.9" />
+          ))}
+        </>
+      )}
+
+      {styleId === 'ice_aurora_frost' && (
+        <>
+          <path d="M12,11 L128,11" stroke="#38BDF8" strokeWidth="3.4" strokeLinecap="round" />
+          {[32, 70, 108].map((sx) => (
+            <text key={sx} x={sx - 4} y={13} fontSize="11" fill="#E0F2FE">
+              ❄
+            </text>
           ))}
         </>
       )}

@@ -11,6 +11,7 @@ interface IntroSetupViewProps {
   imeSelected: boolean;
   onEnableIme: () => void;
   onSelectIme: () => void;
+  onSyncNativeStatus?: (enabled: boolean, selected: boolean) => void;
   onContinue: () => void;
 }
 
@@ -19,6 +20,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
   imeSelected,
   onEnableIme,
   onSelectIme,
+  onSyncNativeStatus,
   onContinue,
 }) => {
   const [showAndroidSettingsSheet, setShowAndroidSettingsSheet] = useState(false);
@@ -28,18 +30,31 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
   useEffect(() => {
     const syncNativeStatus = () => {
       const status = checkNativeImeStatus();
-      if (status) {
-        if (status.enabled && !imeEnabled) onEnableIme();
+      if (!status) return;
+      const effectiveEnabled = status.enabled || status.selected;
+      if (onSyncNativeStatus) {
+        if (effectiveEnabled !== imeEnabled || status.selected !== imeSelected) {
+          onSyncNativeStatus(effectiveEnabled, status.selected);
+        }
+      } else {
+        if (effectiveEnabled && !imeEnabled) onEnableIme();
         if (status.selected && !imeSelected) onSelectIme();
       }
     };
+
+    syncNativeStatus();
     window.addEventListener('focus', syncNativeStatus);
+    window.addEventListener('pageshow', syncNativeStatus);
     document.addEventListener('visibilitychange', syncNativeStatus);
+    const pollTimer = window.setInterval(syncNativeStatus, 350);
+
     return () => {
       window.removeEventListener('focus', syncNativeStatus);
+      window.removeEventListener('pageshow', syncNativeStatus);
       document.removeEventListener('visibilitychange', syncNativeStatus);
+      window.clearInterval(pollTimer);
     };
-  }, [imeEnabled, imeSelected, onEnableIme, onSelectIme]);
+  }, [imeEnabled, imeSelected, onEnableIme, onSelectIme, onSyncNativeStatus]);
 
   useEffect(() => {
     if (!unlockHint) return;
@@ -60,10 +75,18 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
       return;
     }
     if (openNativeImePicker()) {
-      window.setTimeout(() => {
-        const status = checkNativeImeStatus();
-        if (status?.selected) onSelectIme();
-      }, 600);
+      [350, 800, 1500, 2500].forEach((ms) => {
+        window.setTimeout(() => {
+          const status = checkNativeImeStatus();
+          if (status?.selected) {
+            if (onSyncNativeStatus) {
+              onSyncNativeStatus(true, true);
+            } else {
+              onSelectIme();
+            }
+          }
+        }, ms);
+      });
       return;
     }
     setShowInputPickerSheet(true);

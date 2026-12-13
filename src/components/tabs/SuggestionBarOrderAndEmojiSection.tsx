@@ -9,7 +9,6 @@ import {
   ClipboardList,
   Eraser,
   Grid,
-  Hash,
   Home,
   ListOrdered,
   Mic,
@@ -22,6 +21,13 @@ import {
   Upload,
   Zap,
 } from 'lucide-react';
+import {
+  Numpad2BanglaSvg,
+  NumpadGridSvg,
+  ResizeKeyboardSvg,
+  SymbolExtendedSvg,
+  SymbolPrimarySvg,
+} from '../SuggestionBarIcons';
 import { DEFAULT_SUGGESTION_TOOL_ORDER } from '../../data/defaultData';
 import { EmojiFontPreset, SuggestionToolId, TalGolState } from '../../types/keyboard';
 import {
@@ -74,25 +80,25 @@ const TOOL_META: Record<
   numpad: {
     label: 'Numpad Layout',
     desc: 'Switch to number pad layout',
-    icon: <Hash className="w-3.5 h-3.5" />,
-    badge: 'bg-slate-100 text-slate-700',
+    icon: <NumpadGridSvg className="w-4 h-4" />,
+    badge: 'bg-sky-50 text-sky-700',
   },
   numpad2: {
     label: 'Numpad2 Layout',
     desc: 'Switch to Bangla Numpad (Numpad2)',
-    icon: <span className="text-[10px] font-bold">১২</span>,
+    icon: <Numpad2BanglaSvg className="w-4 h-4" />,
     badge: 'bg-emerald-50 text-emerald-700',
   },
   symbol: {
     label: 'Symbol Layout',
     desc: 'Switch to primary Symbol layout',
-    icon: <span className="text-[10px] font-bold">!?</span>,
+    icon: <SymbolPrimarySvg className="w-4 h-4" />,
     badge: 'bg-amber-50 text-amber-800',
   },
   symbol2: {
     label: 'Symbol2 Layout',
     desc: 'Switch to extended Math & Symbol2',
-    icon: <span className="text-[10px] font-bold">∑π</span>,
+    icon: <SymbolExtendedSvg className="w-4 h-4" />,
     badge: 'bg-fuchsia-50 text-fuchsia-700',
   },
   phone: {
@@ -130,6 +136,12 @@ const TOOL_META: Record<
     desc: 'Insert saved text expansions',
     icon: <Zap className="w-3.5 h-3.5" />,
     badge: 'bg-orange-50 text-orange-700',
+  },
+  resize: {
+    label: 'Resize Keyboard',
+    desc: 'Adjust keyboard height, width & font size',
+    icon: <ResizeKeyboardSvg className="w-4 h-4" />,
+    badge: 'bg-teal-50 text-teal-700',
   },
   home: {
     label: 'App Home Menu',

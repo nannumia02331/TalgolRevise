@@ -497,7 +497,13 @@ export type KeyboardTopShape =
   | 'floating_ribbon'
   | 'stepped_terrace'
   | 'concave_dip'
-  | 'bracket_wing';
+  | 'bracket_wing'
+  | 'scallop_lace'
+  | 'cathedral_arch'
+  | 'chevron_crown'
+  | 'notch_capsule'
+  | 'wave_crest'
+  | 'double_bezel';
 
 export type ToolbarOutlineStyle =
   | 'aurora_silk'
@@ -516,7 +522,13 @@ export type ToolbarOutlineStyle =
   | 'fireworks_spark'
   | 'butterflies_flutter'
   | 'music_spectrum'
-  | 'sakura_drift';
+  | 'sakura_drift'
+  | 'rainbow_prism_flow'
+  | 'emerald_matrix_pulse'
+  | 'cosmic_nebula_rim'
+  | 'cherry_heart_parade'
+  | 'golden_dragon_spark'
+  | 'ice_aurora_frost';
 
 export interface ToolbarOutlineConfig {
   enabled: boolean;
@@ -541,6 +553,12 @@ export type PressAnimationType =
   | 'float_lift'
   | 'ripple_press'
   | 'elastic_snap'
+  | 'pop_rotate'
+  | 'squash_stretch'
+  | 'shiver_tap'
+  | 'swing_pendulum'
+  | 'drop_thud'
+  | 'twist_snap'
   | 'none';
 
 export type Effect3DType =
@@ -549,7 +567,13 @@ export type Effect3DType =
   | 'tilt_perspective'
   | 'floating_elevate'
   | 'isometric_block'
-  | 'flip_card';
+  | 'flip_card'
+  | 'convex_cushion'
+  | 'concave_dish'
+  | 'neon_bevel_3d'
+  | 'layered_deck_3d'
+  | 'tilted_stadium_3d'
+  | 'arcade_plunger_3d';
 
 export type PopupEffectType =
   | 'bubble'
@@ -1110,6 +1134,7 @@ export type SuggestionToolId =
   | 'edit'
   | 'layout_picker'
   | 'shortcuts'
+  | 'resize'
   | 'home';
 
 export type EmojiFontPreset =

@@ -126,10 +126,135 @@ export const NumpadGridSvg: React.FC<IconProps> = ({ className = 'w-4 h-4' }) =>
     fill="none"
     className={`${className} transition-transform duration-200 group-hover:scale-110`}
   >
-    <rect x="4" y="4" width="6.5" height="6.5" rx="1.8" fill="#38BDF8" />
-    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" fill="#A855F7" />
-    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" fill="#10B981" />
-    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" fill="#F59E0B" />
+    <defs>
+      <linearGradient id="tg-np-1" x1="3" y1="3" x2="11" y2="11" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#38BDF8" />
+        <stop offset="100%" stopColor="#0284C7" />
+      </linearGradient>
+      <linearGradient id="tg-np-2" x1="13" y1="3" x2="21" y2="11" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#C084FC" />
+        <stop offset="100%" stopColor="#7C3AED" />
+      </linearGradient>
+    </defs>
+    <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" fill="url(#tg-np-1)" />
+    <rect x="13" y="3.5" width="7.5" height="7.5" rx="2" fill="url(#tg-np-2)" />
+    <rect x="3.5" y="13" width="7.5" height="7.5" rx="2" fill="#10B981" />
+    <rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="#F59E0B" />
+    <path d="M7.3 5.7V8.8M16.7 6H17.4C17.9 6 18.2 6.3 18.2 6.7C18.2 7.2 17.5 7.5 16.7 8.1V8.6H18.4" stroke="#FFFFFF" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="7.25" cy="16.75" r="1.2" fill="#FFFFFF" />
+    <circle cx="16.75" cy="16.75" r="1.2" fill="#FFFFFF" />
+  </svg>
+);
+
+export const Numpad2BanglaSvg: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={`${className} transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3`}
+  >
+    <defs>
+      <linearGradient id="tg-np2-bg" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#10B981" />
+        <stop offset="55%" stopColor="#0EA5E9" />
+        <stop offset="100%" stopColor="#6366F1" />
+      </linearGradient>
+    </defs>
+    <rect x="2.5" y="3.5" width="19" height="17" rx="4.2" fill="url(#tg-np2-bg)" />
+    <rect x="3.8" y="4.8" width="16.4" height="14.4" rx="3" stroke="#ECFDF5" strokeOpacity="0.45" strokeWidth="1" />
+    <text
+      x="12"
+      y="14.5"
+      textAnchor="middle"
+      fill="#FFFFFF"
+      fontSize="8.8"
+      fontWeight="800"
+      fontFamily="sans-serif"
+    >
+      ১২৩
+    </text>
+    <circle cx="19" cy="5.5" r="2.1" fill="#FBBF24" />
+  </svg>
+);
+
+export const SymbolPrimarySvg: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={`${className} transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3`}
+  >
+    <defs>
+      <linearGradient id="tg-sym1-a" x1="2" y1="3" x2="14" y2="15" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#F59E0B" />
+        <stop offset="100%" stopColor="#F43F5E" />
+      </linearGradient>
+      <linearGradient id="tg-sym1-b" x1="10" y1="9" x2="22" y2="21" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#38BDF8" />
+        <stop offset="100%" stopColor="#6366F1" />
+      </linearGradient>
+    </defs>
+    <rect x="3" y="3.5" width="11.5" height="11.5" rx="3" fill="url(#tg-sym1-a)" />
+    <rect x="9.5" y="9" width="11.5" height="11.5" rx="3" fill="url(#tg-sym1-b)" stroke="#FFFFFF" strokeOpacity="0.4" strokeWidth="1" />
+    <path d="M6.5 9.2H11M8.75 7V11.5" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
+    <path d="M13 13.8H17.5M13 16.4H17.5" stroke="#FEF08A" strokeWidth="1.6" strokeLinecap="round" />
+  </svg>
+);
+
+export const SymbolExtendedSvg: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={`${className} transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6`}
+  >
+    <defs>
+      <linearGradient id="tg-sym2-bg" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#EC4899" />
+        <stop offset="50%" stopColor="#A855F7" />
+        <stop offset="100%" stopColor="#22D3EE" />
+      </linearGradient>
+    </defs>
+    <rect x="3" y="3.5" width="18" height="17" rx="4.5" fill="url(#tg-sym2-bg)" />
+    <path
+      d="M8.8 7.5L9.7 9.8L12 10.7L9.7 11.6L8.8 13.9L7.9 11.6L5.6 10.7L7.9 9.8L8.8 7.5Z"
+      fill="#FDE047"
+    />
+    <path
+      d="M12.5 11.5H18.5M14.2 11.5V16.8M16.8 11.5V15.6C16.8 16.4 17.4 16.8 18.1 16.6"
+      stroke="#FFFFFF"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <circle cx="17.5" cy="7.2" r="1.3" fill="#67E8F9" />
+  </svg>
+);
+
+export const ResizeKeyboardSvg: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className={`${className} transition-transform duration-200 group-hover:scale-110`}
+  >
+    <defs>
+      <linearGradient id="tg-resize-bg" x1="3" y1="4" x2="21" y2="20" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#14B8A6" />
+        <stop offset="100%" stopColor="#0EA5E9" />
+      </linearGradient>
+    </defs>
+    <rect x="3" y="4.5" width="18" height="15" rx="3.2" fill="url(#tg-resize-bg)" fillOpacity="0.22" stroke="url(#tg-resize-bg)" strokeWidth="1.7" />
+    <path
+      d="M12 7.5V16.5M9.5 10L12 7.5L14.5 10M9.5 14L12 16.5L14.5 14"
+      stroke="#2DD4BF"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M6.5 12H17.5M8.6 9.8L6.5 12L8.6 14.2M15.4 9.8L17.5 12L15.4 14.2"
+      stroke="#FBBF24"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 

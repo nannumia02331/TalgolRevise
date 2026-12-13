@@ -1172,6 +1172,47 @@
 .animate-talgol-ripple_press { animation: talgol-press-ripple 200ms ease-out; }
 .animate-talgol-elastic_snap { animation: talgol-press-elastic-snap 210ms cubic-bezier(0.22, 1, 0.36, 1); }
 
+@keyframes talgol-press-pop-rotate {
+  0% { transform: scale(1) rotate(0deg); }
+  45% { transform: scale(1.12) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes talgol-press-squash-stretch {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.16, 0.78); }
+  65% { transform: scale(0.9, 1.12); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes talgol-press-shiver-tap {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px) scale(0.96); }
+  45% { transform: translateX(3px) scale(0.97); }
+  70% { transform: translateX(-2px); }
+}
+@keyframes talgol-press-swing-pendulum {
+  0% { transform-origin: top center; transform: rotate(0deg); }
+  35% { transform-origin: top center; transform: rotate(-11deg) scale(0.97); }
+  70% { transform-origin: top center; transform: rotate(8deg); }
+  100% { transform-origin: top center; transform: rotate(0deg); }
+}
+@keyframes talgol-press-drop-thud {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(4px) scale(0.93, 0.91); }
+  75% { transform: translateY(-1px) scale(1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes talgol-press-twist-snap {
+  0% { transform: perspective(260px) rotateY(0deg) rotateX(0deg); }
+  45% { transform: perspective(260px) rotateY(-22deg) rotateX(12deg) scale(0.95); }
+  100% { transform: perspective(260px) rotateY(0deg) rotateX(0deg) scale(1); }
+}
+.animate-talgol-pop_rotate { animation: talgol-press-pop-rotate 210ms cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-talgol-squash_stretch { animation: talgol-press-squash-stretch 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-talgol-shiver_tap { animation: talgol-press-shiver-tap 180ms ease-out; }
+.animate-talgol-swing_pendulum { animation: talgol-press-swing-pendulum 230ms ease-out; }
+.animate-talgol-drop_thud { animation: talgol-press-drop-thud 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.animate-talgol-twist_snap { animation: talgol-press-twist-snap 210ms cubic-bezier(0.22, 1, 0.36, 1); }
+
 /* 5 Pop-up Motion Presets */
 @keyframes talgol-pm-scale-up {
   0% { opacity: 0.2; transform: scale(0.55); }

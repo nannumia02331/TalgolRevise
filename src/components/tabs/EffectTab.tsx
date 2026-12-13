@@ -234,7 +234,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             </div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                সাজেশন বার স্টাইল ও থিম
+                Suggestion Bar Styles Themes
               </h2>
               <span className="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-[10px] font-bold">
                 36+ Themes
@@ -301,6 +301,12 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   { id: 'float_lift', title: 'Float Lift', desc: 'Smooth upward rise' },
                   { id: 'ripple_press', title: 'Ripple Press', desc: 'Water-soft press wave' },
                   { id: 'elastic_snap', title: 'Elastic Snap', desc: 'Snappy rubber recoil' },
+                  { id: 'pop_rotate', title: 'Pop Rotate', desc: 'Tactile angle pop' },
+                  { id: 'squash_stretch', title: 'Squash & Stretch', desc: 'Cartoon elastic squash' },
+                  { id: 'shiver_tap', title: 'Micro Shiver', desc: 'Fast horizontal shiver' },
+                  { id: 'swing_pendulum', title: 'Swing Pendulum', desc: 'Top-hinge pendulum swing' },
+                  { id: 'drop_thud', title: 'Heavy Thud', desc: 'Weighted drop bounce' },
+                  { id: 'twist_snap', title: '3D Twist Snap', desc: 'Diagonal 3D twist press' },
                   { id: 'none', title: 'Static', desc: 'No motion' },
                 ] as Array<{ id: PressAnimationType; title: string; desc: string }>
               ).map((item) => {
@@ -338,7 +344,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             </div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                কী-প্রেস ইফেক্ট (৩০টি স্টাইল)
+                Key Press Effects
               </h2>
               <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
                 pressEffectsOn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
@@ -536,7 +542,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             </div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                কিবোর্ডের উপরের অংশের ধরন
+                Keyboard Top Shape
               </h2>
               <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-[10px] font-bold">
                 {topShape}
@@ -564,6 +570,12 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   { id: 'stepped_terrace', title: 'স্টেপড টেরেস ডেক', desc: 'দুই ধাপের সিঁড়ির মতো টপ প্ল্যাটফর্ম', badge: 'Terrace' },
                   { id: 'concave_dip', title: 'কনকেভ ওয়েভ ডিপ', desc: 'মাঝখানে মসৃণ U-আকৃতির ভেতরের বাঁক', badge: 'Concave' },
                   { id: 'bracket_wing', title: 'উইং ব্র্যাকেট ফ্রেম', desc: 'দুই পাশে ডানার মতো প্রসারিত প্রান্ত', badge: 'Winged' },
+                  { id: 'scallop_lace', title: 'স্ক্যালপ লেস আর্চ', desc: 'মসৃণ পাপড়ি খাঁজকাটা টপ প্রান্ত', badge: 'Scallop' },
+                  { id: 'cathedral_arch', title: 'গথিক ক্রিস্টাল আর্চ', desc: 'সুচালো ক্রিস্টাল গম্বুজ আর্চ', badge: 'Gothic' },
+                  { id: 'chevron_crown', title: 'শেভরন ক্রাউন কাট', desc: 'মাঝখানে প্রিসম হীরক শীর্ষ প্রান্ত', badge: 'Chevron' },
+                  { id: 'notch_capsule', title: 'নচ ক্যাপসুল ফ্রেম', desc: 'সেন্টার নচ ক্যাপসুল ও রিসেস ডেক', badge: 'Notch' },
+                  { id: 'wave_crest', title: 'ওয়েভ ক্রেস্ট কার্ভ', desc: 'মসৃণ S-আকৃতির ঢেউ খেলানো টপ', badge: 'Wave' },
+                  { id: 'double_bezel', title: 'ডাবল বেজেল ফ্রেম', desc: 'দ্বিস্তর ধাতব চ্যাম্ফার ফ্রেম', badge: 'Bezel' },
                 ] as Array<{ id: KeyboardTopShape; title: string; desc: string; badge: string }>
               ).map((item) => {
                 const active = topShape === item.id;
@@ -686,7 +698,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             </div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                টুলবার আউটলাইন কানেক্টর
+                Toolbar Outline Connector
               </h2>
               <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
                 outlineCfg.enabled ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-600'
@@ -812,6 +824,12 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   { id: 'floating_elevate', title: '3D Floating Lift', desc: 'Keys rise & cast deep shadow' },
                   { id: 'isometric_block', title: 'Isometric 3D Block', desc: 'Sculpted side-wall extrusion' },
                   { id: 'flip_card', title: '3D Card Flip', desc: 'Rotational depth snap' },
+                  { id: 'convex_cushion', title: '3D Convex Cushion', desc: 'Puffed glossy pillow keycap' },
+                  { id: 'concave_dish', title: '3D Sculpted Dish', desc: 'Ergonomic inward dish keycap' },
+                  { id: 'neon_bevel_3d', title: '3D Neon Bevel', desc: 'Luminous 3D accent bevel' },
+                  { id: 'layered_deck_3d', title: '3D Layered Deck', desc: 'Multi-step pedestal shadow' },
+                  { id: 'tilted_stadium_3d', title: '3D Stadium Curve', desc: 'Deep angled amphitheater plane' },
+                  { id: 'arcade_plunger_3d', title: '3D Arcade Plunger', desc: 'Extra-tall chunky push cap' },
                 ] as Array<{ id: Effect3DType; title: string; desc: string }>
               ).map((item) => {
                 const active = (effect.effect3d ?? 'tactile_keycap') === item.id;
@@ -880,7 +898,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               <Smile className="w-5 h-5" />
             </div>
             <h2 className="text-sm sm:text-base font-bold text-slate-900">
-              Pop-up settings
+              Pop-up Settings
             </h2>
           </div>
 

@@ -248,6 +248,12 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
           'stepped_terrace',
           'concave_dip',
           'bracket_wing',
+          'scallop_lace',
+          'cathedral_arch',
+          'chevron_crown',
+          'notch_capsule',
+          'wave_crest',
+          'double_bezel',
         ]);
         if (raw && valid.has(raw)) {
           return raw as import('../types/keyboard').KeyboardTopShape;

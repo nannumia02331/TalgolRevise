@@ -413,10 +413,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
   return (
     <div className="space-y-6">
       {/* Header & Storage Path Overview */}
-      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-gradient-to-r from-cyan-50 via-teal-50/70 to-white border border-cyan-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <HardDrive className="w-5 h-5" />
             </div>
             <div>
@@ -497,19 +497,21 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
         className="hidden"
       />
 
-      {/* 4-Row Structured Backup & Import Matrix */}
-      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl overflow-hidden divide-y divide-indigo-200/70">
-        {/* Row 1: Theme */}
-        <div className="p-4 sm:p-5 space-y-3">
+      {/* 4-Row Colored Backup & Import Matrix */}
+      <div className="space-y-3.5">
+        {/* Row 1: Theme (Violet) */}
+        <div className="bg-violet-50/70 border border-violet-200 rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div className="sm:col-span-6 flex items-center gap-3">
-              <span className="text-xs font-semibold text-slate-400 font-mono-tabular w-5">1.</span>
+              <span className="w-6 h-6 rounded-lg bg-violet-600 text-white text-xs font-bold font-mono-tabular flex items-center justify-center shrink-0">
+                1
+              </span>
               <div className="flex-1 min-w-0">
                 <select
                   value={selectedThemeId}
                   onChange={(e) => setSelectedThemeId(e.target.value)}
                   aria-label="Select Theme"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-sm font-semibold text-violet-950 focus:outline-none focus:border-violet-500"
                 >
                   {state.themes.map((t) => (
                     <option key={t.id} value={t.id}>
@@ -518,8 +520,8 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                   ))}
                   <option value="__all__">All Themes ({state.themes.length})</option>
                 </select>
-                <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
-                  <Folder className="w-3 h-3 text-slate-400" />
+                <div className="text-[11px] text-violet-700/80 font-medium mt-1 flex items-center gap-1.5">
+                  <Folder className="w-3 h-3 text-violet-500" />
                   <span>TalGol/backup/theme/</span>
                   {inApk && (
                     <>
@@ -535,7 +537,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={handleBackupTheme}
-                className="w-full px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 Backup
@@ -546,7 +548,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={() => triggerImport('backup/theme')}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Import
@@ -555,13 +557,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           </div>
 
           {pickerFolder === 'backup/theme' && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div className="rounded-xl bg-white/90 border border-violet-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/backup/theme/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-violet-950">TalGol/backup/theme/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => themeFileInputRef.current?.click()}
-                  className="text-teal-700 hover:underline font-semibold flex items-center gap-1"
+                  className="text-violet-700 hover:underline font-semibold flex items-center gap-1"
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   Browse Other File
@@ -573,10 +575,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                     key={f.name}
                     type="button"
                     onClick={() => handleImportFromNativeFolder('backup/theme', f.name)}
-                    className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-500 text-xs flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 rounded-lg bg-violet-50/40 border border-violet-200 hover:border-violet-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>
-                    <span className="text-[11px] text-teal-700 font-semibold shrink-0 ml-2">Restore</span>
+                    <span className="text-[11px] text-violet-700 font-semibold shrink-0 ml-2">Restore</span>
                   </button>
                 ))}
               </div>
@@ -584,17 +586,19 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           )}
         </div>
 
-        {/* Row 2: Layout */}
-        <div className="p-4 sm:p-5 space-y-3">
+        {/* Row 2: Layout (Sky Blue) */}
+        <div className="bg-sky-50/75 border border-sky-200 rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div className="sm:col-span-6 flex items-center gap-3">
-              <span className="text-xs font-semibold text-slate-400 font-mono-tabular w-5">2.</span>
+              <span className="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs font-bold font-mono-tabular flex items-center justify-center shrink-0">
+                2
+              </span>
               <div className="flex-1 min-w-0">
                 <select
                   value={selectedLayoutId}
                   onChange={(e) => setSelectedLayoutId(e.target.value)}
                   aria-label="Select Layout"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:border-teal-600"
+                  className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2.5 text-sm font-semibold text-sky-950 focus:outline-none focus:border-sky-500"
                 >
                   {state.layouts.map((l) => (
                     <option key={l.id} value={l.id}>
@@ -603,8 +607,8 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                   ))}
                   <option value="__all__">All Layouts ({state.layouts.length})</option>
                 </select>
-                <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
-                  <Folder className="w-3 h-3 text-slate-400" />
+                <div className="text-[11px] text-sky-700/80 font-medium mt-1 flex items-center gap-1.5">
+                  <Folder className="w-3 h-3 text-sky-500" />
                   <span>TalGol/backup/layout/</span>
                   {inApk && (
                     <>
@@ -620,7 +624,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={handleBackupLayout}
-                className="w-full px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 Backup
@@ -631,7 +635,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={() => triggerImport('backup/layout')}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Import
@@ -640,13 +644,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           </div>
 
           {pickerFolder === 'backup/layout' && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div className="rounded-xl bg-white/90 border border-sky-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/backup/layout/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-sky-950">TalGol/backup/layout/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => layoutFileInputRef.current?.click()}
-                  className="text-teal-700 hover:underline font-semibold flex items-center gap-1"
+                  className="text-sky-700 hover:underline font-semibold flex items-center gap-1"
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   Browse Other File
@@ -658,10 +662,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                     key={f.name}
                     type="button"
                     onClick={() => handleImportFromNativeFolder('backup/layout', f.name)}
-                    className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-500 text-xs flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 rounded-lg bg-sky-50/40 border border-sky-200 hover:border-sky-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>
-                    <span className="text-[11px] text-teal-700 font-semibold shrink-0 ml-2">Restore</span>
+                    <span className="text-[11px] text-sky-700 font-semibold shrink-0 ml-2">Restore</span>
                   </button>
                 ))}
               </div>
@@ -669,17 +673,19 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           )}
         </div>
 
-        {/* Row 3: Settings */}
-        <div className="p-4 sm:p-5 space-y-3">
+        {/* Row 3: Settings (Amber / Orange) */}
+        <div className="bg-amber-50/75 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div className="sm:col-span-6 flex items-center gap-3">
-              <span className="text-xs font-semibold text-slate-400 font-mono-tabular w-5">3.</span>
+              <span className="w-6 h-6 rounded-lg bg-amber-600 text-white text-xs font-bold font-mono-tabular flex items-center justify-center shrink-0">
+                3
+              </span>
               <div className="flex-1 min-w-0">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-900">
+                <div className="rounded-xl border border-amber-200 bg-white px-3 py-2.5 text-sm font-semibold text-amber-950">
                   Settings
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
-                  <Folder className="w-3 h-3 text-slate-400" />
+                <div className="text-[11px] text-amber-800/80 font-medium mt-1 flex items-center gap-1.5">
+                  <Folder className="w-3 h-3 text-amber-600" />
                   <span>TalGol/backup/settings/</span>
                   <span>·</span>
                   <span>Rules, Size, Effect &amp; Sound</span>
@@ -697,7 +703,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={handleBackupSettings}
-                className="w-full px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 Backup
@@ -708,7 +714,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={() => triggerImport('backup/settings')}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-orange-900 hover:bg-orange-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Import
@@ -717,13 +723,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           </div>
 
           {pickerFolder === 'backup/settings' && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div className="rounded-xl bg-white/90 border border-amber-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/backup/settings/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-amber-950">TalGol/backup/settings/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => settingsFileInputRef.current?.click()}
-                  className="text-teal-700 hover:underline font-semibold flex items-center gap-1"
+                  className="text-amber-700 hover:underline font-semibold flex items-center gap-1"
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   Browse Other File
@@ -735,10 +741,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                     key={f.name}
                     type="button"
                     onClick={() => handleImportFromNativeFolder('backup/settings', f.name)}
-                    className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-teal-500 text-xs flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 rounded-lg bg-amber-50/40 border border-amber-200 hover:border-amber-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>
-                    <span className="text-[11px] text-teal-700 font-semibold shrink-0 ml-2">Restore</span>
+                    <span className="text-[11px] text-amber-700 font-semibold shrink-0 ml-2">Restore</span>
                   </button>
                 ))}
               </div>
@@ -746,18 +752,20 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           )}
         </div>
 
-        {/* Row 4: Full Backup & Import */}
-        <div className="p-4 sm:p-5 space-y-3 bg-gradient-to-r from-indigo-50/40 via-white to-teal-50/40">
+        {/* Row 4: Full Backup & Import (Rose / Emerald) */}
+        <div className="bg-gradient-to-r from-rose-50/80 via-pink-50/50 to-emerald-50/60 border border-rose-200 rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
             <div className="sm:col-span-6 flex items-center gap-3">
-              <span className="text-xs font-semibold text-indigo-500 font-mono-tabular w-5">4.</span>
+              <span className="w-6 h-6 rounded-lg bg-rose-600 text-white text-xs font-bold font-mono-tabular flex items-center justify-center shrink-0">
+                4
+              </span>
               <div className="flex-1 min-w-0">
-                <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2.5 text-sm font-bold text-indigo-950 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-indigo-600 shrink-0" />
+                <div className="rounded-xl border border-rose-200 bg-white px-3 py-2.5 text-sm font-bold text-rose-950 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>Full Backup (সব একসাথে)</span>
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5">
-                  <Folder className="w-3 h-3 text-indigo-500" />
+                <div className="text-[11px] text-rose-800/80 font-medium mt-1 flex items-center gap-1.5">
+                  <Folder className="w-3 h-3 text-rose-500" />
                   <span>TalGol/backup/full/</span>
                   <span>·</span>
                   <span>Themes + Layouts + Settings + Sounds</span>
@@ -775,7 +783,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={handleBackupFull}
-                className="w-full px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Download className="w-3.5 h-3.5" />
                 Full Backup
@@ -786,7 +794,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
               <button
                 type="button"
                 onClick={() => triggerImport('backup/full')}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors"
+                className="w-full px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-h-[42px] transition-colors shadow-xs"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Import Full
@@ -795,13 +803,13 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
           </div>
 
           {pickerFolder === 'backup/full' && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+            <div className="rounded-xl bg-white/90 border border-rose-200 p-3 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-800">TalGol/backup/full/ ফোল্ডারের ফাইল</span>
+                <span className="font-semibold text-rose-950">TalGol/backup/full/ ফোল্ডারের ফাইল</span>
                 <button
                   type="button"
                   onClick={() => fullFileInputRef.current?.click()}
-                  className="text-indigo-700 hover:underline font-semibold flex items-center gap-1"
+                  className="text-rose-700 hover:underline font-semibold flex items-center gap-1"
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   Browse Other File
@@ -813,10 +821,10 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
                     key={f.name}
                     type="button"
                     onClick={() => handleImportFromNativeFolder('backup/full', f.name)}
-                    className="w-full text-left px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-500 text-xs flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 rounded-lg bg-rose-50/40 border border-rose-200 hover:border-rose-500 text-xs flex items-center justify-between"
                   >
                     <span className="font-medium text-slate-900 truncate">{f.name}</span>
-                    <span className="text-[11px] text-indigo-700 font-semibold shrink-0 ml-2">Restore</span>
+                    <span className="text-[11px] text-rose-700 font-semibold shrink-0 ml-2">Restore</span>
                   </button>
                 ))}
               </div>

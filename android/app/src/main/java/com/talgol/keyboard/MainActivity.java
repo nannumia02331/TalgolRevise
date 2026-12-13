@@ -170,6 +170,19 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && webView != null) {
+            webView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
+            webView.postDelayed(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript("window.dispatchEvent(new Event('focus'));", null);
+                }
+            }, 180);
+        }
+    }
+
     private String querySafDisplayName(Uri uri) {
         if (uri == null) return "";
         try (Cursor cursor = getContentResolver().query(

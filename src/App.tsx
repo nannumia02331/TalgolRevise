@@ -230,6 +230,16 @@ export default function App() {
             settings: { ...prev.settings, imeSelectedAsActive: true },
           }))
         }
+        onSyncNativeStatus={(enabled, selected) =>
+          setState((prev) => ({
+            ...prev,
+            settings: {
+              ...prev.settings,
+              imeEnabledInAndroid: enabled,
+              imeSelectedAsActive: selected,
+            },
+          }))
+        }
         onContinue={() => {
           setState((prev) => ({
             ...prev,

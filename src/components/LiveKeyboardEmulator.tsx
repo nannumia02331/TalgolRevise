@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardList,
   CornerDownLeft,
+  Delete,
   Eraser,
   Globe,
   Grid,
@@ -13,6 +14,7 @@ import {
   Hash,
   Keyboard as KeyboardIcon,
   Lock,
+  Maximize2,
   Mic,
   MicOff,
   Minimize2,
@@ -117,7 +119,11 @@ import {
   EraserSparkSvg,
   LayoutBlocksSvg,
   MagicWandSvg,
+  Numpad2BanglaSvg,
   NumpadGridSvg,
+  ResizeKeyboardSvg,
+  SymbolExtendedSvg,
+  SymbolPrimarySvg,
   ThemePaletteSvg,
   VibrantClipboardSvg,
   VoiceWaveSvg,
@@ -2993,7 +2999,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       if (!keyboardHidden && !state.settings.floatingMode && conn.setDockedHeight) {
         const box = keyboardBoxRef.current;
         if (box) {
-          const extraBar = resizeInlineOpen ? 54 : 0;
+          const extraBar = resizeInlineOpen ? 128 : 0;
           conn.setDockedHeight(box.offsetHeight + extraBar, window.innerHeight);
         }
       }
@@ -3284,45 +3290,136 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
       {/* Inline Resize Bar when TOGGLE_RESIZE is active */}
       {resizeInlineOpen && (
-        <div className="bg-slate-100 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
-          <span className="font-medium text-slate-700">Row Height: {state.size.rowHeightPx}px</span>
-          <input
-            type="range"
-            min={34}
-            max={74}
-            value={state.size.rowHeightPx}
-            onChange={(e) => {
-              const nextHeight = Number(e.target.value);
-              onUpdateState((prev) => ({
-                ...prev,
-                size: { ...prev.size, rowHeightPx: nextHeight },
-                layouts: prev.layouts.map((l) =>
-                  l.id === activeLayout.id
-                    ? {
-                        ...l,
-                        rows: l.rows.map((r) => ({
-                          ...r,
-                          heightPx: nextHeight,
-                          keys: r.keys.map((k) => {
-                            if (k.heightPx === undefined) return k;
-                            const { heightPx: _omitted, ...rest } = k;
-                            return rest;
-                          }),
-                        })),
-                      }
-                    : l
-                ),
-              }));
-            }}
-            className="flex-1 accent-teal-600"
-          />
-          <button
-            type="button"
-            onClick={() => setResizeInlineOpen(false)}
-            className="px-2.5 py-1 bg-slate-900 text-white rounded-md font-medium"
-          >
-            Done
-          </button>
+        <div className="bg-slate-900/95 border border-teal-500/40 text-white rounded-xl p-2.5 space-y-2 text-[11px] shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-bold text-teal-300 flex items-center gap-1.5">
+              <Maximize2 className="w-3.5 h-3.5" />
+              Keyboard Resize
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdateState((prev) => ({
+                    ...prev,
+                    size: {
+                      ...prev.size,
+                      rowHeightPx: 48,
+                      keyWidthScale: 100,
+                      fontSizePx: 17,
+                    },
+                    layouts: prev.layouts.map((l) =>
+                      l.id === activeLayout.id
+                        ? {
+                            ...l,
+                            rows: l.rows.map((r) => {
+                              const { heightPx: _rh, ...rowRest } = r;
+                              return {
+                                ...rowRest,
+                                keys: r.keys.map((k) => {
+                                  if (k.heightPx === undefined) return k;
+                                  const { heightPx: _kh, ...keyRest } = k;
+                                  return keyRest;
+                                }),
+                              };
+                            }),
+                          }
+                        : l
+                    ),
+                  }));
+                }}
+                className="px-2 py-1 bg-white/10 hover:bg-white/20 text-slate-200 rounded-md font-medium flex items-center gap-1"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setResizeInlineOpen(false)}
+                className="px-2.5 py-1 bg-teal-600 hover:bg-teal-500 text-white rounded-md font-semibold"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-1.5">
+            <div className="flex items-center gap-2">
+              <span className="w-20 text-slate-300 font-medium shrink-0">
+                Height: <strong className="text-white">{state.size.rowHeightPx}px</strong>
+              </span>
+              <input
+                type="range"
+                min={34}
+                max={74}
+                value={state.size.rowHeightPx}
+                onChange={(e) => {
+                  const nextHeight = Number(e.target.value);
+                  onUpdateState((prev) => ({
+                    ...prev,
+                    size: { ...prev.size, rowHeightPx: nextHeight },
+                    layouts: prev.layouts.map((l) =>
+                      l.id === activeLayout.id
+                        ? {
+                            ...l,
+                            rows: l.rows.map((r) => ({
+                              ...r,
+                              heightPx: nextHeight,
+                              keys: r.keys.map((k) => {
+                                if (k.heightPx === undefined) return k;
+                                const { heightPx: _omitted, ...rest } = k;
+                                return rest;
+                              }),
+                            })),
+                          }
+                        : l
+                    ),
+                  }));
+                }}
+                className="flex-1 accent-teal-400"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="w-20 text-slate-300 font-medium shrink-0">
+                Width: <strong className="text-white">{state.size.keyWidthScale ?? 100}%</strong>
+              </span>
+              <input
+                type="range"
+                min={70}
+                max={100}
+                value={state.size.keyWidthScale ?? 100}
+                onChange={(e) => {
+                  const nextWidth = Number(e.target.value);
+                  onUpdateState((prev) => ({
+                    ...prev,
+                    size: { ...prev.size, keyWidthScale: nextWidth },
+                  }));
+                }}
+                className="flex-1 accent-sky-400"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="w-20 text-slate-300 font-medium shrink-0">
+                Font: <strong className="text-white">{state.size.fontSizePx}px</strong>
+              </span>
+              <input
+                type="range"
+                min={11}
+                max={24}
+                value={state.size.fontSizePx}
+                onChange={(e) => {
+                  const nextFont = Number(e.target.value);
+                  onUpdateState((prev) => ({
+                    ...prev,
+                    size: { ...prev.size, fontSizePx: nextFont },
+                  }));
+                }}
+                className="flex-1 accent-amber-400"
+              />
+            </div>
+          </div>
         </div>
       )}
 
@@ -3367,24 +3464,28 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             const isDetachedTop =
               topShape === 'pill_gap' ||
               topShape === 'twin_pods' ||
-              topShape === 'floating_ribbon';
+              topShape === 'floating_ribbon' ||
+              topShape === 'notch_capsule';
             const topGapPx = Math.max(2, Math.min(20, state.effect.topShapeGapPx ?? 8));
             const topSideInsetPx = Math.max(0, Math.min(40, state.effect.topShapeSideInsetPx ?? 8));
             const topRadiusPx = Math.max(6, Math.min(30, state.effect.topShapeRadiusPx ?? 22));
             const matrixRadiusPx = Math.max(4, Math.min(28, state.effect.topShapeMatrixRadiusPx ?? 18));
             const useAccentRim = state.effect.topShapeAccentRim !== false;
             const useGlassTint = state.effect.topShapeGlassTint !== false;
+            const dockedWidthPct = Math.max(70, Math.min(100, state.size.keyWidthScale ?? 100));
 
             const outerShapeClass = state.settings.floatingMode
               ? 'rounded-2xl shadow-2xl border border-white/20'
               : isDetachedTop
               ? 'bg-transparent overflow-visible'
-              : topShape === 'crown_arch'
+              : topShape === 'crown_arch' || topShape === 'scallop_lace'
               ? 'rounded-t-[44px] overflow-hidden'
               : topShape === 'rounded'
               ? 'rounded-t-[26px] overflow-hidden'
-              : topShape === 'stepped_terrace'
+              : topShape === 'stepped_terrace' || topShape === 'wave_crest'
               ? 'rounded-t-2xl overflow-hidden'
+              : topShape === 'double_bezel'
+              ? 'ring-1 ring-inset ring-white/25 overflow-hidden'
               : 'overflow-hidden';
 
             const chamferOuterStyle: React.CSSProperties =
@@ -3408,6 +3509,31 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     clipPath:
                       'polygon(0 0, 26% 0, 32% 10px, 68% 10px, 74% 0, 100% 0, calc(100% - 8px) 24px, calc(100% - 8px) 100%, 8px 100%, 8px 24px)',
                   }
+                : !state.settings.floatingMode && topShape === 'scallop_lace'
+                ? {
+                    clipPath:
+                      'polygon(0 12px, 6% 4px, 12.5% 0, 19% 4px, 25% 11px, 31% 4px, 37.5% 0, 44% 4px, 50% 11px, 56% 4px, 62.5% 0, 69% 4px, 75% 11px, 81% 4px, 87.5% 0, 94% 4px, 100% 12px, 100% 100%, 0 100%)',
+                  }
+                : !state.settings.floatingMode && topShape === 'cathedral_arch'
+                ? {
+                    clipPath:
+                      'polygon(0 20px, 14% 9px, 32% 3px, 50% 0, 68% 3px, 86% 9px, 100% 20px, 100% 100%, 0 100%)',
+                  }
+                : !state.settings.floatingMode && topShape === 'chevron_crown'
+                ? {
+                    clipPath:
+                      'polygon(0 12px, 34% 12px, 50% 0, 66% 12px, 100% 12px, 100% 100%, 0 100%)',
+                  }
+                : !state.settings.floatingMode && topShape === 'wave_crest'
+                ? {
+                    clipPath:
+                      'polygon(0 12px, 10% 4px, 22% 1px, 35% 6px, 48% 12px, 62% 7px, 76% 1px, 89% 5px, 100% 12px, 100% 100%, 0 100%)',
+                  }
+                : !state.settings.floatingMode && topShape === 'double_bezel'
+                ? {
+                    clipPath:
+                      'polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%, 0 14px)',
+                  }
                 : {};
 
             return (
@@ -3419,14 +3545,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 : ''
             }`}
             style={{
-              ...(state.settings.floatingMode
+              ...((state.settings.floatingMode
                 ? {
                     position: 'absolute',
                     left: `${floatingRect.x}px`,
                     top: `${floatingRect.y}px`,
                     width: `${floatingRect.width}px`,
                   }
-                : {}),
+                : state.settings.oneHandedMode === 'off' && dockedWidthPct < 100
+                ? {
+                    width: `${dockedWidthPct}%`,
+                    marginInline: 'auto',
+                  }
+                : {}) as React.CSSProperties),
               paddingTop: `${state.size.paddingTopPx ?? 0}px`,
               paddingBottom: `${state.size.marginBottomPx}px`,
               paddingLeft: `${state.size.marginLeftPx}px`,
@@ -3641,11 +3772,15 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   : 'rounded-xl hover:brightness-105';
 
               const detachedBarSideMargin =
-                topShape === 'floating_ribbon'
+                topShape === 'notch_capsule'
+                  ? Math.max(26, topSideInsetPx + 22)
+                  : topShape === 'floating_ribbon'
                   ? Math.max(18, topSideInsetPx + 14)
                   : topSideInsetPx;
               const detachedBarRadius =
-                topShape === 'pill_gap' || topShape === 'floating_ribbon' || topShape === 'twin_pods'
+                topShape === 'notch_capsule'
+                  ? 999
+                  : topShape === 'pill_gap' || topShape === 'floating_ribbon' || topShape === 'twin_pods'
                   ? Math.max(18, topRadiusPx)
                   : Math.min(20, topRadiusPx);
 
@@ -3801,11 +3936,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 className={`relative z-10 flex items-center gap-1.5 px-2 ${
                   isDetachedTop
                     ? 'overflow-visible'
-                    : topShape === 'crown_arch'
+                    : topShape === 'crown_arch' || topShape === 'scallop_lace'
                     ? 'rounded-t-[44px] overflow-hidden'
                     : topShape === 'rounded'
                     ? 'rounded-t-[26px] overflow-hidden'
-                    : topShape === 'stepped_terrace'
+                    : topShape === 'stepped_terrace' || topShape === 'wave_crest'
                     ? 'rounded-t-2xl overflow-hidden'
                     : 'overflow-hidden'
                 } ${sugVisuals.barAnimClass} ${
@@ -4118,14 +4253,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                   activeLayout.subCategory === 'numpad_bengali' ? 'main' : 'numpadBengali'
                                 )
                               }
-                              className={`group px-2 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                              className={`group h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                                sugCfg.colorfulIcons ? 'w-8' : 'px-2'
+                              } ${
                                 activeLayout.subCategory === 'numpad_bengali'
                                   ? 'bg-white/25'
+                                  : sugCfg.colorfulIcons
+                                  ? 'hover:bg-white/15'
                                   : 'bg-white/10 hover:bg-white/20'
                               }`}
                               title="Numpad 2 (Bangla)"
                             >
-                              ১২৩
+                              {sugCfg.colorfulIcons ? (
+                                <Numpad2BanglaSvg className="w-4 h-4" />
+                              ) : (
+                                '১২৩'
+                              )}
                             </button>
                           );
                         case 'symbol':
@@ -4140,14 +4283,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                     : 'symbol'
                                 )
                               }
-                              className={`group px-2 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                              className={`group h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                                sugCfg.colorfulIcons ? 'w-8' : 'px-2'
+                              } ${
                                 activeLayout.category === 'symbol' && activeLayout.subCategory !== 'symbol_2'
                                   ? 'bg-white/25'
+                                  : sugCfg.colorfulIcons
+                                  ? 'hover:bg-white/15'
                                   : 'bg-white/10 hover:bg-white/20'
                               }`}
                               title="Symbol 1"
                             >
-                              #+=
+                              {sugCfg.colorfulIcons ? (
+                                <SymbolPrimarySvg className="w-4 h-4" />
+                              ) : (
+                                '#+='
+                              )}
                             </button>
                           );
                         case 'symbol2':
@@ -4160,14 +4311,22 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                   activeLayout.subCategory === 'symbol_2' ? 'main' : 'symbol2'
                                 )
                               }
-                              className={`group px-2 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                              className={`group h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
+                                sugCfg.colorfulIcons ? 'w-8' : 'px-2'
+                              } ${
                                 activeLayout.subCategory === 'symbol_2'
                                   ? 'bg-white/25'
+                                  : sugCfg.colorfulIcons
+                                  ? 'hover:bg-white/15'
                                   : 'bg-white/10 hover:bg-white/20'
                               }`}
                               title="Symbol 2"
                             >
-                              ★☆
+                              {sugCfg.colorfulIcons ? (
+                                <SymbolExtendedSvg className="w-4 h-4" />
+                              ) : (
+                                '★☆'
+                              )}
                             </button>
                           );
                         case 'phone':
@@ -4303,6 +4462,24 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 <MagicWandSvg className="w-4 h-4" />
                               ) : (
                                 <Zap className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
+                              )}
+                            </button>
+                          );
+                        case 'resize':
+                          return (
+                            <button
+                              key={toolId}
+                              type="button"
+                              onClick={() => executeAction('TOGGLE_RESIZE')}
+                              className={`group w-8 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                resizeInlineOpen ? 'bg-white/25' : 'hover:bg-white/15'
+                              }`}
+                              title="Resize Keyboard"
+                            >
+                              {sugCfg.colorfulIcons ? (
+                                <ResizeKeyboardSvg className="w-4 h-4" />
+                              ) : (
+                                <Maximize2 className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
                               )}
                             </button>
                           );
@@ -5171,6 +5348,16 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
                               <button
                                 type="button"
+                                onClick={() => deleteOneChar(false)}
+                                className={`${railBtnBase} ${idleRailClass}`}
+                                title="Backspace"
+                              >
+                                <Delete className="w-3 h-3 shrink-0 text-amber-300" />
+                                <span className="truncate">Backspace</span>
+                              </button>
+
+                              <button
+                                type="button"
                                 onClick={() => setClipDeleteAfterInsert((v) => !v)}
                                 style={clipDeleteAfterInsert ? activeRailStyle : undefined}
                                 className={`${railBtnBase} ${clipDeleteAfterInsert ? '' : idleRailClass}`}
@@ -5506,6 +5693,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               transform:
                 state.effect.effect3d === 'tilt_perspective'
                   ? 'rotateX(10deg)'
+                  : state.effect.effect3d === 'tilted_stadium_3d'
+                  ? 'rotateX(13deg)'
                   : undefined,
               transformStyle: 'preserve-3d',
               '--talgol-tr-duration': `${transitionDurationMs}ms`,
@@ -5802,6 +5991,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       else if (pa === 'float_lift') animClass = 'animate-talgol-float_lift';
                       else if (pa === 'ripple_press') animClass = 'animate-talgol-ripple_press';
                       else if (pa === 'elastic_snap') animClass = 'animate-talgol-elastic_snap';
+                      else if (pa === 'pop_rotate') animClass = 'animate-talgol-pop_rotate';
+                      else if (pa === 'squash_stretch') animClass = 'animate-talgol-squash_stretch';
+                      else if (pa === 'shiver_tap') animClass = 'animate-talgol-shiver_tap';
+                      else if (pa === 'swing_pendulum') animClass = 'animate-talgol-swing_pendulum';
+                      else if (pa === 'drop_thud') animClass = 'animate-talgol-drop_thud';
+                      else if (pa === 'twist_snap') animClass = 'animate-talgol-twist_snap';
                     }
                     if (!animClass && isBursting) {
                       if (keyPressFx === 'jelly_bounce' || keyPressFx === 'liquid_gel') {
@@ -5826,6 +6021,30 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         : 'translate3d(0, -2px, 12px)';
                     } else if (state.effect.effect3d === 'flip_card' && isPressed) {
                       transform3d = 'rotateY(14deg) scale(0.96)';
+                    } else if (state.effect.effect3d === 'convex_cushion') {
+                      transform3d = isPressed
+                        ? 'translate3d(0, 2px, 0) scale(0.95)'
+                        : 'translate3d(0, -1px, 5px)';
+                    } else if (state.effect.effect3d === 'concave_dish') {
+                      transform3d = isPressed
+                        ? 'translate3d(0, 2px, -3px) scale(0.94)'
+                        : 'translate3d(0, 0, 0)';
+                    } else if (state.effect.effect3d === 'neon_bevel_3d') {
+                      transform3d = isPressed
+                        ? `translate3d(0, ${Math.max(2, depth3d - 1)}px, 0) scale(0.96)`
+                        : 'translate3d(0, -1px, 6px)';
+                    } else if (state.effect.effect3d === 'layered_deck_3d') {
+                      transform3d = isPressed
+                        ? `translate3d(0, ${depth3d}px, 0) scale(0.96)`
+                        : 'translate3d(0, -2px, 8px)';
+                    } else if (state.effect.effect3d === 'tilted_stadium_3d') {
+                      transform3d = isPressed
+                        ? `translate3d(0, ${Math.max(2, depth3d)}px, -2px) scale(0.95)`
+                        : 'translate3d(0, -1px, 6px)';
+                    } else if (state.effect.effect3d === 'arcade_plunger_3d') {
+                      transform3d = isPressed
+                        ? `translate3d(0, ${Math.max(3, depth3d)}px, 0) scale(0.94)`
+                        : 'translate3d(0, -3px, 10px)';
                     } else if (state.effect.pressAnimation === 'press_sink' && isPressed) {
                       transform3d = `translateY(${Math.max(2, depth3d)}px) scale(0.95)`;
                     } else if (state.effect.pressAnimation === 'pulse_zoom' && isPressed) {
@@ -5858,7 +6077,30 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         keyShapePatch.extraDepthPx)
                     ) {
                       const pressedDepth = isPressed ? 1 : depth3d;
-                      boxShadowParts.push(`0 ${pressedDepth}px 0 ${depthColor}`);
+                      if (state.effect.effect3d === 'neon_bevel_3d') {
+                        boxShadowParts.push(`0 ${pressedDepth}px 0 ${activeTheme.accentColor}cc`);
+                        boxShadowParts.push(`0 0 10px ${activeTheme.accentColor}66`);
+                        boxShadowParts.push('inset 0 1px 1px rgba(255,255,255,0.38)');
+                      } else if (state.effect.effect3d === 'layered_deck_3d') {
+                        boxShadowParts.push(`0 ${pressedDepth}px 0 ${depthColor}`);
+                        boxShadowParts.push(`0 ${pressedDepth + 3}px 0 rgba(2,6,23,0.45)`);
+                      } else if (state.effect.effect3d === 'arcade_plunger_3d') {
+                        boxShadowParts.push(`0 ${pressedDepth + 2}px 0 ${depthColor}`);
+                        boxShadowParts.push('inset 0 2px 3px rgba(255,255,255,0.48)');
+                      } else {
+                        boxShadowParts.push(`0 ${pressedDepth}px 0 ${depthColor}`);
+                      }
+                    }
+                    if (state.effect.effect3d === 'convex_cushion') {
+                      boxShadowParts.push(
+                        'inset 0 2px 4px rgba(255,255,255,0.42)',
+                        'inset 0 -3px 5px rgba(0,0,0,0.24)'
+                      );
+                    } else if (state.effect.effect3d === 'concave_dish') {
+                      boxShadowParts.push(
+                        'inset 0 3px 6px rgba(0,0,0,0.34)',
+                        'inset 0 -2px 3px rgba(255,255,255,0.24)'
+                      );
                     }
                     if (mergedKeyStyle.glossy) {
                       boxShadowParts.push('inset 0 1px 0 rgba(255,255,255,0.42)');
