@@ -42,7 +42,7 @@ const TOOL_META: Record<
   { label: string; desc: string; icon: React.ReactNode; badge: string }
 > = {
   voice_lang: {
-    label: 'Voice Language (বাংলা / ENG)',
+    label: 'Voice Language',
     desc: 'Switch Bangla/English voice recognition language',
     icon: <span className="text-[10px] font-bold">BN</span>,
     badge: 'bg-sky-50 text-sky-700',
@@ -237,7 +237,7 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
               <ListOrdered className="w-5 h-5" />
             </div>
             <h2 className="text-sm sm:text-base font-bold text-slate-900">
-              Suggestion Bar Icon Order (আইকন সাজানো)
+              Suggestion Bar Icon Order
             </h2>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-cyan-200/80 text-cyan-800 text-[11px] font-semibold shrink-0">
@@ -334,7 +334,7 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
               <Smile className="w-5 h-5" />
             </div>
             <h2 className="text-sm sm:text-base font-bold text-slate-900">
-              Emoji Font &amp; Style (ইমোজি ফন্ট)
+              Emoji Font &amp; Style
             </h2>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-fuchsia-200/80 text-fuchsia-800 text-[11px] font-semibold shrink-0">

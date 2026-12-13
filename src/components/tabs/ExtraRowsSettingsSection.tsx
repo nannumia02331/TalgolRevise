@@ -195,7 +195,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
             <Hash className="w-5 h-5" />
           </div>
           <h2 className="text-sm sm:text-base font-bold text-slate-900">
-            Extra Keyboard Rows (Number Row &amp; Text Editing Tools)
+            Add Extra Rows
           </h2>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-emerald-200/80 text-emerald-800 text-[11px] font-semibold shrink-0">
@@ -214,7 +214,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
               <Hash className="w-4 h-4" />
             </div>
             <div className="text-sm font-semibold text-slate-900">
-              Number Row (1–0 / ১–০)
+              Number Row
             </div>
           </div>
 
@@ -297,7 +297,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
               }}
               className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700"
             >
-              ১–০ (বাংলা)
+              ১–০
             </button>
           </div>
         </div>
@@ -548,7 +548,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
             {/* Active Tools Strip */}
             <div className="space-y-2">
               <div className="text-xs font-semibold text-slate-700">
-                Active Row Tools (ক্লিক করে নাম, ফাংশন বা অবস্থান এডিট করুন)
+                Active Row Tools
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {editingKeys.map((ek) => {
@@ -618,7 +618,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
                     />
                   </label>
                   <label>
-                    <span className="text-slate-600 block mb-1">Tap Action (ট্যাপ করলে যা করবে)</span>
+                    <span className="text-slate-600 block mb-1">Tap Action</span>
                     <select
                       value={selectedEditKey.tapAction ?? 'None'}
                       onChange={(e) => {
@@ -639,7 +639,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
                   </label>
                   <label>
                     <span className="text-slate-600 block mb-1">
-                      Long Press Action (চেপে রাখলে যা করবে)
+                      Long Press Action
                     </span>
                     <select
                       value={selectedEditKey.longPressAction}
@@ -659,7 +659,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
                   </label>
                   <label>
                     <span className="text-slate-600 block mb-1">
-                      Custom Text Output (Action = None হলে)
+                      Custom Text Output
                     </span>
                     <input
                       type="text"

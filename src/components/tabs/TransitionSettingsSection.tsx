@@ -18,64 +18,62 @@ interface TransitionSettingsSectionProps {
 const KEYBOARD_SHOW_OPTIONS: Array<{
   id: KeyboardShowTransitionType;
   label: string;
-  desc: string;
 }> = [
-  { id: 'spring_rise', label: 'Spring Rise', desc: 'মসৃণ স্প্রিং-সহ নিচ থেকে ওঠা' },
-  { id: 'slide_up', label: 'Slide Up', desc: 'নিচ থেকে সোজা স্লাইড' },
-  { id: 'fade', label: 'Soft Fade', desc: 'ধীরে ধীরে দৃশ্যমান হওয়া' },
-  { id: 'scale_pop', label: 'Scale Pop', desc: 'হালকা জুম পপ-ইন' },
-  { id: 'flip_up', label: '3D Flip Up', desc: 'থ্রিডি কার্ডের মতো ফ্লিপ' },
-  { id: 'glide_blur', label: 'Glide Blur', desc: 'ব্লার থেকে স্বচ্ছ গ্লাইড' },
-  { id: 'ppt_curtain', label: 'Curtain (PPT)', desc: 'পর্দা খোলার মতো উন্মোচন' },
-  { id: 'ppt_morph', label: 'Morph (PPT)', desc: 'মসৃণ পাওয়ারপয়েন্ট মর্ফ' },
-  { id: 'ppt_origami', label: 'Origami (PPT)', desc: 'অরিগ্যামি ভাঁজ খুলে আসা' },
-  { id: 'ppt_cube', label: 'Cube Spin (PPT)', desc: '৩ডি কিউব ঘুরে প্রদর্শন' },
-  { id: 'ppt_blinds', label: 'Blinds (PPT)', desc: 'ব্লাইন্ড স্ল্যাট খুলে আসা' },
-  { id: 'ppt_crush', label: 'Crush (PPT)', desc: 'ক্রাশ ইফেক্টে দৃশ্যমান' },
-  { id: 'ppt_zoom_portal', label: 'Zoom Portal (PPT)', desc: 'গভীর থেকে জুম পোর্টাল' },
-  { id: 'ppt_ripple', label: 'Ripple Dissolve (PPT)', desc: 'জলের তরঙ্গ ডিজলভ' },
-  { id: 'ppt_peel', label: 'Page Peel (PPT)', desc: 'পাতা উল্টানোর মতো খোলা' },
-  { id: 'none', label: 'None', desc: 'ট্রানজিশন বন্ধ' },
+  { id: 'spring_rise', label: 'Spring Rise' },
+  { id: 'slide_up', label: 'Slide Up' },
+  { id: 'fade', label: 'Soft Fade' },
+  { id: 'scale_pop', label: 'Scale Pop' },
+  { id: 'flip_up', label: '3D Flip Up' },
+  { id: 'glide_blur', label: 'Glide Blur' },
+  { id: 'ppt_curtain', label: 'Curtain (PPT)' },
+  { id: 'ppt_morph', label: 'Morph (PPT)' },
+  { id: 'ppt_origami', label: 'Origami (PPT)' },
+  { id: 'ppt_cube', label: 'Cube Spin (PPT)' },
+  { id: 'ppt_blinds', label: 'Blinds (PPT)' },
+  { id: 'ppt_crush', label: 'Crush (PPT)' },
+  { id: 'ppt_zoom_portal', label: 'Zoom Portal (PPT)' },
+  { id: 'ppt_ripple', label: 'Ripple Dissolve (PPT)' },
+  { id: 'ppt_peel', label: 'Page Peel (PPT)' },
+  { id: 'none', label: 'None' },
 ];
 
 const LAYOUT_CHANGE_OPTIONS: Array<{
   id: LayoutChangeTransitionType;
   label: string;
-  desc: string;
 }> = [
-  { id: 'soft_fade', label: 'Soft Fade', desc: 'নরম ও মসৃণ ক্রস-ফেড' },
-  { id: 'smooth_slide', label: 'Smooth Slide', desc: 'পেলবভাবে পাশ থেকে স্লাইড' },
-  { id: 'gentle_zoom', label: 'Gentle Zoom', desc: 'হালকা জুম ও স্বচ্ছ রূপান্তর' },
-  { id: 'silk_flip', label: 'Silk Flip', desc: 'সিল্কি ৩ডি ফ্লিপ পরিবর্তন' },
-  { id: 'cascade_wave', label: 'Cascade Wave', desc: 'সারি-ভিত্তিক নরম ওয়েভ' },
-  { id: 'ppt_curtain', label: 'Curtain (PPT)', desc: 'পর্দা স্লাইড লেআউট বদল' },
-  { id: 'ppt_morph', label: 'Morph (PPT)', desc: 'স্মুথ মর্ফ ট্রানজিশন' },
-  { id: 'ppt_origami', label: 'Origami (PPT)', desc: 'কাগজের ভাঁজ রূপান্তর' },
-  { id: 'ppt_cube', label: 'Cube Spin (PPT)', desc: '৩ডি কিউব রোটেশন' },
-  { id: 'ppt_blinds', label: 'Blinds (PPT)', desc: 'ভেনেশিয়ান ব্লাইন্ডস স্লাইড' },
-  { id: 'ppt_crush', label: 'Crush (PPT)', desc: 'ক্রাশ জুম রূপান্তর' },
-  { id: 'ppt_zoom_portal', label: 'Zoom Portal (PPT)', desc: 'ডায়নামিক পোর্টাল জুম' },
-  { id: 'ppt_ripple', label: 'Ripple Dissolve (PPT)', desc: 'তরঙ্গ ডিজলভ পরিবর্তন' },
-  { id: 'ppt_peel', label: 'Page Peel (PPT)', desc: 'পাতা উল্টে নতুন লেআউট' },
-  { id: 'none', label: 'None', desc: 'তাৎক্ষণিক পরিবর্তন' },
+  { id: 'soft_fade', label: 'Soft Fade' },
+  { id: 'smooth_slide', label: 'Smooth Slide' },
+  { id: 'gentle_zoom', label: 'Gentle Zoom' },
+  { id: 'silk_flip', label: 'Silk Flip' },
+  { id: 'cascade_wave', label: 'Cascade Wave' },
+  { id: 'ppt_curtain', label: 'Curtain (PPT)' },
+  { id: 'ppt_morph', label: 'Morph (PPT)' },
+  { id: 'ppt_origami', label: 'Origami (PPT)' },
+  { id: 'ppt_cube', label: 'Cube Spin (PPT)' },
+  { id: 'ppt_blinds', label: 'Blinds (PPT)' },
+  { id: 'ppt_crush', label: 'Crush (PPT)' },
+  { id: 'ppt_zoom_portal', label: 'Zoom Portal (PPT)' },
+  { id: 'ppt_ripple', label: 'Ripple Dissolve (PPT)' },
+  { id: 'ppt_peel', label: 'Page Peel (PPT)' },
+  { id: 'none', label: 'None' },
 ];
 
 const TRANSITION_SOUND_OPTIONS: Array<{ id: TransitionSoundType; label: string }> = [
-  { id: 'none', label: 'Silent (কোনো শব্দ নয়)' },
-  { id: 'soft_whoosh', label: 'Soft Whoosh (মৃদু বাতাসের শব্দ)' },
-  { id: 'crystal_chime', label: 'Crystal Chime (মিষ্টি ঘণ্টি)' },
-  { id: 'bubble_pop', label: 'Bubble Pop (নরম বাবল পপ)' },
-  { id: 'silk_swipe', label: 'Silk Swipe (সিল্ক সোয়াইপ)' },
-  { id: 'zen_bell', label: 'Zen Bell (শান্ত জেন ধ্বনি)' },
-  { id: 'flutter', label: 'Flutter (হালকা পাখা সুর)' },
-  { id: 'digital_spark', label: 'Digital Spark (ডিজিটাল স্পার্ক)' },
-  { id: 'magic_sparkle', label: 'Magic Sparkle (ম্যাজিক সুর)' },
-  { id: 'paper_flip', label: 'Paper Flip (পাতা উল্টানো)' },
-  { id: 'neon_zap', label: 'Neon Zap (নিয়ন জ্যাপ)' },
-  { id: 'water_ripple', label: 'Water Ripple (জলের তরঙ্গ)' },
-  { id: 'cosmic_glide', label: 'Cosmic Glide (মহাকাশ গ্লাইড)' },
-  { id: 'wooden_knock', label: 'Wooden Knock (কাঠের নক)' },
-  { id: 'custom', label: 'Custom Audio File (নিজের অডিও)' },
+  { id: 'none', label: 'Silent' },
+  { id: 'soft_whoosh', label: 'Soft Whoosh' },
+  { id: 'crystal_chime', label: 'Crystal Chime' },
+  { id: 'bubble_pop', label: 'Bubble Pop' },
+  { id: 'silk_swipe', label: 'Silk Swipe' },
+  { id: 'zen_bell', label: 'Zen Bell' },
+  { id: 'flutter', label: 'Flutter' },
+  { id: 'digital_spark', label: 'Digital Spark' },
+  { id: 'magic_sparkle', label: 'Magic Sparkle' },
+  { id: 'paper_flip', label: 'Paper Flip' },
+  { id: 'neon_zap', label: 'Neon Zap' },
+  { id: 'water_ripple', label: 'Water Ripple' },
+  { id: 'cosmic_glide', label: 'Cosmic Glide' },
+  { id: 'wooden_knock', label: 'Wooden Knock' },
+  { id: 'custom', label: 'Custom Audio File' },
 ];
 
 export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps> = ({
@@ -186,7 +184,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-slate-800">
-            Keyboard Show Transition (কিবোর্ড প্রদর্শনের ট্রানজিশন)
+            Keyboard Show Transition
           </span>
           <span className="text-[11px] font-mono-tabular text-slate-500">{showTransition}</span>
         </div>
@@ -205,7 +203,6 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
                 }`}
               >
                 <div className="text-xs font-bold text-slate-900">{opt.label}</div>
-                <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{opt.desc}</div>
               </button>
             );
           })}
@@ -216,7 +213,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
       <div className="space-y-2.5 pt-4 border-t border-slate-100">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold text-slate-800">
-            Layout Change Transition (লেআউট পরিবর্তনের ট্রানজিশন)
+            Layout Change Transition
           </span>
           <span className="text-[11px] font-mono-tabular text-slate-500">{layoutTransition}</span>
         </div>
@@ -235,7 +232,6 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
                 }`}
               >
                 <div className="text-xs font-bold text-slate-900">{opt.label}</div>
-                <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{opt.desc}</div>
               </button>
             );
           })}
@@ -246,7 +242,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-slate-800">Transition Time (সময়কাল)</span>
+            <span className="text-xs font-bold text-slate-800">Transition Time</span>
             <span className="text-xs font-mono-tabular font-bold text-teal-700">{durationMs} ms</span>
           </div>
           <div className="flex items-center gap-2.5">
@@ -300,7 +296,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Volume2 className="w-3.5 h-3.5 text-teal-600" />
-              Transition Sound (ট্রানজিশন সাউন্ড)
+              Transition Sound
             </span>
             <button
               type="button"

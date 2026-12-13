@@ -150,19 +150,108 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     syncKey?: keyof typeof settings.defaultLayouts;
     title: string;
     categoryFilter?: LayoutCategory;
+    cardClass: string;
+    labelClass: string;
+    selectClass: string;
   }> = [
-    { key: 'main', title: 'Default Bangla Layout', categoryFilter: 'custom' },
-    { key: 'english', title: 'Default English Layout', categoryFilter: 'custom' },
-    { key: 'numpad', title: 'Default Numpad Layout', categoryFilter: 'numpad' },
-    { key: 'numpad2', syncKey: 'numpadBengali', title: 'Default Numpad2 Layout', categoryFilter: 'numpad' },
-    { key: 'symbol', title: 'Default Symbol Layout', categoryFilter: 'symbol' },
-    { key: 'symbol2', title: 'Default Symbol2 Layout', categoryFilter: 'symbol' },
-    { key: 'themeSwitcher', syncKey: 'layoutSwitcher', title: 'Default Theme Switcher Slot', categoryFilter: 'phone' },
-    { key: 'calculator', title: 'Default Simple Calculator Layout', categoryFilter: 'calculator' },
-    { key: 'edit', title: 'Default Edit Pad Layout', categoryFilter: 'edit' },
-    { key: 'edit2', title: 'Default Edit Pad2 Layout', categoryFilter: 'edit' },
-    { key: 'phone', title: 'Default Phone Layout', categoryFilter: 'phone' },
-    { key: 'macro', title: 'Default Macro Layout', categoryFilter: 'custom' },
+    {
+      key: 'main',
+      title: 'Default Bangla Layout',
+      categoryFilter: 'custom',
+      cardClass: 'bg-emerald-50/75 border-emerald-200',
+      labelClass: 'text-emerald-900',
+      selectClass: 'border-emerald-200 focus:border-emerald-500',
+    },
+    {
+      key: 'english',
+      title: 'Default English Layout',
+      categoryFilter: 'custom',
+      cardClass: 'bg-sky-50/75 border-sky-200',
+      labelClass: 'text-sky-900',
+      selectClass: 'border-sky-200 focus:border-sky-500',
+    },
+    {
+      key: 'numpad',
+      title: 'Default Numpad Layout',
+      categoryFilter: 'numpad',
+      cardClass: 'bg-amber-50/75 border-amber-200',
+      labelClass: 'text-amber-900',
+      selectClass: 'border-amber-200 focus:border-amber-500',
+    },
+    {
+      key: 'numpad2',
+      syncKey: 'numpadBengali',
+      title: 'Default Numpad2 Layout',
+      categoryFilter: 'numpad',
+      cardClass: 'bg-orange-50/75 border-orange-200',
+      labelClass: 'text-orange-900',
+      selectClass: 'border-orange-200 focus:border-orange-500',
+    },
+    {
+      key: 'symbol',
+      title: 'Default Symbol Layout',
+      categoryFilter: 'symbol',
+      cardClass: 'bg-violet-50/75 border-violet-200',
+      labelClass: 'text-violet-900',
+      selectClass: 'border-violet-200 focus:border-violet-500',
+    },
+    {
+      key: 'symbol2',
+      title: 'Default Symbol2 Layout',
+      categoryFilter: 'symbol',
+      cardClass: 'bg-purple-50/75 border-purple-200',
+      labelClass: 'text-purple-900',
+      selectClass: 'border-purple-200 focus:border-purple-500',
+    },
+    {
+      key: 'themeSwitcher',
+      syncKey: 'layoutSwitcher',
+      title: 'Default Theme Switcher Slot',
+      categoryFilter: 'phone',
+      cardClass: 'bg-pink-50/75 border-pink-200',
+      labelClass: 'text-pink-900',
+      selectClass: 'border-pink-200 focus:border-pink-500',
+    },
+    {
+      key: 'calculator',
+      title: 'Default Simple Calculator Layout',
+      categoryFilter: 'calculator',
+      cardClass: 'bg-teal-50/75 border-teal-200',
+      labelClass: 'text-teal-900',
+      selectClass: 'border-teal-200 focus:border-teal-500',
+    },
+    {
+      key: 'edit',
+      title: 'Default Edit Pad Layout',
+      categoryFilter: 'edit',
+      cardClass: 'bg-indigo-50/75 border-indigo-200',
+      labelClass: 'text-indigo-900',
+      selectClass: 'border-indigo-200 focus:border-indigo-500',
+    },
+    {
+      key: 'edit2',
+      title: 'Default Edit Pad2 Layout',
+      categoryFilter: 'edit',
+      cardClass: 'bg-cyan-50/75 border-cyan-200',
+      labelClass: 'text-cyan-900',
+      selectClass: 'border-cyan-200 focus:border-cyan-500',
+    },
+    {
+      key: 'phone',
+      title: 'Default Phone Layout',
+      categoryFilter: 'phone',
+      cardClass: 'bg-rose-50/75 border-rose-200',
+      labelClass: 'text-rose-900',
+      selectClass: 'border-rose-200 focus:border-rose-500',
+    },
+    {
+      key: 'macro',
+      title: 'Default Macro Layout',
+      categoryFilter: 'custom',
+      cardClass: 'bg-fuchsia-50/75 border-fuchsia-200',
+      labelClass: 'text-fuchsia-900',
+      selectClass: 'border-fuchsia-200 focus:border-fuchsia-500',
+    },
   ];
 
   return (
@@ -198,11 +287,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </button>
 
         {openSections.ime && (
-          <div className="p-4 sm:p-6 border-t border-teal-100 bg-white/75 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="text-xs font-medium text-slate-700">
-              Android: {settings.imeEnabledInAndroid ? 'Enabled' : 'Disabled'} · Active IME:{' '}
-              {settings.imeSelectedAsActive ? 'TalGol Keyboard' : 'Not Selected'}
-            </div>
+          <div className="p-4 sm:p-6 border-t border-teal-100 bg-white/75 flex items-center justify-end">
             <button
               type="button"
               onClick={onOpenIntroWizard}
@@ -242,8 +327,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
         {openSections.default_layouts && (
           <div className="p-4 sm:p-6 border-t border-indigo-100 bg-white/75">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {categoryLabels.map(({ key, syncKey, title, categoryFilter }) => {
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {categoryLabels.map(({ key, syncKey, title, categoryFilter, cardClass, labelClass, selectClass }) => {
                 const matching = state.layouts.filter(
                   (l) => !categoryFilter || l.category === categoryFilter || l.category === 'custom'
                 );
@@ -253,8 +338,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                   matching[0]?.id ??
                   '';
                 return (
-                  <label key={key} className="block">
-                    <span className="text-xs font-medium text-slate-700 block mb-1.5">{title}</span>
+                  <label key={key} className={`block rounded-xl border p-3.5 ${cardClass}`}>
+                    <span className={`text-xs font-bold block mb-1.5 ${labelClass}`}>{title}</span>
                     <select
                       value={resolvedVal}
                       onChange={(e) => {
@@ -264,7 +349,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                         }
                         updateSettings({ defaultLayouts: nextDefaults });
                       }}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-teal-600"
+                      className={`w-full rounded-xl border bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none ${selectClass}`}
                     >
                       {matching.map((lay) => (
                         <option key={lay.id} value={lay.id}>
@@ -325,7 +410,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onChange: (v: boolean) => updateSettings({ keyPopupPreview: v }),
             },
             {
-              label: 'Key Hints Text Show (কী-এর উপরের ছোট হিন্ট টেক্সট)',
+              label: 'Key Hints Text Show',
               checked: settings.keyHintsVisible !== false,
               onChange: (v: boolean) => updateSettings({ keyHintsVisible: v }),
             },
@@ -340,22 +425,22 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onChange: (v: boolean) => updateSettings({ floatingMode: v }),
             },
             {
-              label: 'Guess Missing Letters (অক্ষর ছাড়াই শব্দ অনুমান)',
+              label: 'Guess Missing Letters',
               checked: settings.guessMissingLetters !== false,
               onChange: (v: boolean) => updateSettings({ guessMissingLetters: v }),
             },
             {
-              label: 'Desk Bar 4-Direction Cursor Gesture (উপর-নিচ-ডানে-বামে)',
+              label: 'Desk Bar Cursor Gesture',
               checked: Boolean(settings.deskBarCursorGestureEnabled),
               onChange: (v: boolean) => updateSettings({ deskBarCursorGestureEnabled: v }),
             },
             {
-              label: 'Repeat Backspace Hold On / Off',
+              label: 'Repeat Backspace',
               checked: ruleSettings.repeatBackspaceHold,
               onChange: (v: boolean) => updateRuleSettings({ repeatBackspaceHold: v }),
             },
             {
-              label: 'Double-Tap Shift = Caps Lock On / Off',
+              label: 'Double tap Caps Lock',
               checked: ruleSettings.doubleTapShiftCapsLock,
               onChange: (v: boolean) => updateRuleSettings({ doubleTapShiftCapsLock: v }),
             },
@@ -378,7 +463,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="py-3 space-y-2.5">
             <div className="flex items-center justify-between gap-4">
               <div className="text-sm font-semibold text-slate-900">
-                Spacebar Swipe (স্পেসবার ডানে-বামে সোয়াইপ)
+                Spacebar short Press Swipe
               </div>
               <button
                 type="button"
@@ -397,11 +482,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             </div>
             {(settings.spacebarSwipeEnabled ?? settings.spacebarCursorSwipe !== false) && (
               <div className="flex flex-wrap items-center gap-2 pl-1">
-                <span className="text-xs font-medium text-slate-600">Swipe Action:</span>
                 {(
                   [
-                    { id: 'cursor', label: 'Cursor Swipe (কার্সর সরানো)' },
-                    { id: 'change_language', label: 'Change Language (ভাষা বদল)' },
+                    { id: 'cursor', label: 'Cursor Swipe' },
+                    { id: 'change_language', label: 'Change Language' },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -425,7 +509,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="py-3 space-y-2.5">
             <div className="flex items-center justify-between gap-4">
               <div className="text-sm font-semibold text-slate-900">
-                Spacebar Long Press Swipe (চেপে ধরে সোয়াইপ)
+                Spacebar Long Press Swipe
               </div>
               <button
                 type="button"
@@ -445,11 +529,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             </div>
             {settings.spacebarLongPressSwipeEnabled !== false && (
               <div className="flex flex-wrap items-center gap-2 pl-1">
-                <span className="text-xs font-medium text-slate-600">Long Press Swipe Action:</span>
                 {(
                   [
-                    { id: 'cursor', label: 'Cursor Swipe (কার্সর সরানো)' },
-                    { id: 'change_language', label: 'Change Language (ভাষা বদল)' },
+                    { id: 'cursor', label: 'Cursor Swipe' },
+                    { id: 'change_language', label: 'Change Language' },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -471,7 +554,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
           {/* Voice Input Default Language */}
           <div className="py-3 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-sm font-semibold text-slate-900">Built-in Voice Input Language</div>
+            <div className="text-sm font-semibold text-slate-900">Voice Input Language</div>
             <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
               <button
                 type="button"
@@ -682,7 +765,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         {/* Change To Rule Section inside Key Combination Rules */}
         <div className="pt-4 border-t border-slate-100 space-y-3">
           <h3 className="text-sm font-bold text-slate-900">
-            Change To Rule (শব্দ বা অক্ষর অটো-পরিবর্তন রুল)
+            Change To Rule
           </h3>
 
           <div className="bg-indigo-50/50 border border-indigo-200/80 rounded-2xl p-3.5 flex flex-wrap items-center gap-2">
@@ -690,7 +773,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               type="text"
               value={changeFrom}
               onChange={(e) => setChangeFrom(e.target.value)}
-              placeholder="যখন টাইপ হবে (From e.g. শিক)"
+              placeholder="From"
               className="flex-1 min-w-[140px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:border-indigo-600"
             />
             <ArrowRight className="w-4 h-4 text-indigo-500 shrink-0" />
@@ -698,7 +781,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               type="text"
               value={changeTo}
               onChange={(e) => setChangeTo(e.target.value)}
-              placeholder="পরিবর্তিত হয়ে হবে (To e.g. শিক্ষক)"
+              placeholder="To"
               className="flex-1 min-w-[140px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:border-indigo-600"
             />
             <button

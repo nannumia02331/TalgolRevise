@@ -323,8 +323,12 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
       ...(partial.sound ?? {}),
     },
     layouts: mergedLayouts,
-    rules: partial.rules ?? INITIAL_TALGOL_STATE.rules,
-    changeToRules: partial.changeToRules ?? INITIAL_TALGOL_STATE.changeToRules,
+    rules: (partial.rules ?? INITIAL_TALGOL_STATE.rules ?? []).filter(
+      (r) => !/^rule-[1-8]$/.test(r.id)
+    ),
+    changeToRules: (partial.changeToRules ?? INITIAL_TALGOL_STATE.changeToRules ?? []).filter(
+      (r) => !/^cto-[1-3]$/.test(r.id)
+    ),
     themes: [...missingReadyThemes, ...existingThemes],
     customSounds: partial.customSounds ?? INITIAL_TALGOL_STATE.customSounds,
     customFonts: partial.customFonts ?? INITIAL_TALGOL_STATE.customFonts,

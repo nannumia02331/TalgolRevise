@@ -696,28 +696,9 @@ export const DEFAULT_LAYOUTS: KeyboardLayout[] = [
   DEFAULT_MACRO_LAYOUT,
 ];
 
-export const DEFAULT_CHANGE_TO_RULES: ChangeToRule[] = [
-  { id: 'cto-1', from: 'শিক', to: 'শিক্ষক', enabled: true },
-  { id: 'cto-2', from: 'ধন্য', to: 'ধন্যবাদ', enabled: true },
-  { id: 'cto-3', from: 'talgol', to: 'TalGol', enabled: true },
-];
+export const DEFAULT_CHANGE_TO_RULES: ChangeToRule[] = [];
 
-export const DEFAULT_RULES: KeyCombinationRule[] = [
-  { id: 'rule-1', layoutId: 'layout-bn-talgol', inputs: ['আ', 'আ'], output: 'অ', enabled: true },
-  { id: 'rule-2', layoutId: 'layout-bn-talgol', inputs: ['ন', 'জ'], output: 'ঞ্জ', enabled: true },
-  { id: 'rule-3', layoutId: 'layout-bn-talgol', inputs: ['ক', 'খ', 'খ'], output: 'ক্ষ্ম', enabled: true },
-  { id: 'rule-4', layoutId: 'layout-bn-talgol', inputs: ['ো', 'ো'], output: 'ৌ', enabled: true },
-  { id: 'rule-5', layoutId: 'layout-bn-talgol', inputs: ['ি', 'ি'], output: 'ী', enabled: true },
-  { id: 'rule-6', layoutId: 'layout-bn-talgol', inputs: ['এ', 'এ'], output: 'ঐ', enabled: true },
-  {
-    id: 'rule-7',
-    layoutId: 'layout-bn-talgol',
-    inputs: ['গ', 'ড', 'থ', 'জ'],
-    output: 'রামনাথের ভিটা গাইবান্ধা।',
-    enabled: true,
-  },
-  { id: 'rule-8', layoutId: 'layout-en-qwerty', inputs: ['t', 'g', 'k'], output: 'TalGol Keyboard', enabled: true },
-];
+export const DEFAULT_RULES: KeyCombinationRule[] = [];
 
 export const READY_THEMES: KeyboardTheme[] = [
   {

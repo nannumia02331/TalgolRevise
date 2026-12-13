@@ -39,22 +39,22 @@ const DIRECTION_META: Array<{
 ];
 
 const ACTION_LABELS: Partial<Record<LongPressAction, string>> = {
-  'Delete next word': 'Delete next word (সামনের word মুছুন)',
-  'Delete prev word': 'Delete prev word (পিছনের word মুছুন)',
-  'Word left': 'Word left (বামের শব্দে সরান)',
-  'Word right': 'Word right (ডানের শব্দে সরান)',
-  Copy: 'Copy (কপি)',
-  Cut: 'Cut (কাট)',
-  Paste: 'Paste (পেস্ট)',
-  'Copy all': 'Copy all (সব কপি)',
-  'Select all': 'Select all (সব সিলেক্ট)',
-  'delete all': 'Delete all (সব মুছুন)',
-  'Forward delete': 'Forward delete (সামনের অক্ষর মুছুন)',
-  Undo: 'Undo (আনডু)',
-  Redo: 'Redo (রিডু)',
-  'Open Clipboard': 'Open Clipboard (ক্লিপবোর্ড)',
-  'Open emoji': 'Open Emoji (ইমোজি)',
-  'Voice input': 'Voice Input (ভয়েস টাইপিং)',
+  'Delete next word': 'Delete next word',
+  'Delete prev word': 'Delete prev word',
+  'Word left': 'Word left',
+  'Word right': 'Word right',
+  Copy: 'Copy',
+  Cut: 'Cut',
+  Paste: 'Paste',
+  'Copy all': 'Copy all',
+  'Select all': 'Select all',
+  'delete all': 'Delete all',
+  'Forward delete': 'Forward delete',
+  Undo: 'Undo',
+  Redo: 'Redo',
+  'Open Clipboard': 'Open Clipboard',
+  'Open emoji': 'Open Emoji',
+  'Voice input': 'Voice Input',
   'Hide keyboard': 'Hide Keyboard',
 };
 
@@ -177,7 +177,7 @@ export const KeyboardGestureSection: React.FC<KeyboardGestureSectionProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm sm:text-base font-bold text-slate-900">
-              Keyboard Gesture (Key Swipe Functions)
+              Key Swipe Activity
             </h2>
             <span className="px-2 py-0.5 rounded-lg bg-orange-100 text-orange-800 text-[10px] font-bold">
               {enabled ? 'ON' : 'OFF'} · {gestures.length}
