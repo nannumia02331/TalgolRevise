@@ -1110,7 +1110,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       )}
 
       {/* 1. TOP BAR: Android SAF Backup & Import + Folder/Filename Customizer */}
-      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-gradient-to-r from-white/85 via-sky-50/80 to-indigo-50/80`}>
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-gradient-to-r from-sky-50/90 via-blue-50/75 to-indigo-50/80 border-sky-200`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100/80 border border-sky-200 px-2 py-0.5 rounded-full inline-block mb-0.5">
@@ -1185,7 +1185,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       </div>
 
       {/* 2. EDIT EXISTING / CREATE NEW + NAME + LANGUAGE + HORIZONTAL CATEGORY + FONT + TYPE */}
-      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5`}>
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-emerald-50/45 border-emerald-200`}>
         {/* Edit Existing vs Create New */}
         <div className="flex flex-col sm:flex-row gap-2 sm:items-end justify-between">
           <label className="flex-1 block">
@@ -1523,7 +1523,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       </div>
 
       {/* 3. KEYBOARD PREVIEW SECTION (Themed, Interactive Selection & Drag-and-Drop) */}
-      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5`}>
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-indigo-50/45 border-indigo-200`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-extrabold text-slate-900">
@@ -1870,7 +1870,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
       {/* 4. SELECTED KEY INSPECTOR: SWITCH (Key View | Key Property) + LABEL & ACTION */}
       {selectedKey && (
-        <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5`}>
+        <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-violet-50/45 border-violet-200`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
@@ -3284,7 +3284,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       )}
 
       {/* 5. BOTTOM FOOTER: Backup, Import & Set Default Button */}
-      <div className={`${GLASS_CARD} p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2`}>
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 bg-amber-50/45 border-amber-200`}>
         <div className="flex flex-wrap items-center gap-1.5">
           <button type="button" onClick={handleSafBackup} className={GLOSS_BTN_BLUE}>
             <Save className="w-4 h-4" />

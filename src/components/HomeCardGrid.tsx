@@ -80,7 +80,7 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
     <div className="space-y-6">
       {/* Developer Credit Banner Image & Bengali Tagline */}
       <div className="space-y-2.5 text-center">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-200/80">
+        <div className="overflow-hidden rounded-2xl bg-amber-50/45 shadow-sm border border-amber-200">
           <img
             src="/assets/images/nannu_banner.png"
             alt="Developed by Md. Nannu Mia — TalGol Bangla Keyboard Studio"
@@ -93,7 +93,7 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       </div>
 
       {/* 4-Column Circular Quick-Access Workspace Tabs Card */}
-      <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
+      <div className="bg-emerald-50/45 border border-emerald-200 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor" aria-hidden="true">
@@ -134,7 +134,7 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       </div>
 
       {/* Workspace Status Header */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-sky-50/45 border border-sky-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-medium text-teal-700">TalGol Studio</p>
           <h1 className="text-2xl font-bold text-slate-900 mt-0.5 text-balance">

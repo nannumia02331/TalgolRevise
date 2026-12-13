@@ -341,7 +341,8 @@ export function getPopupPresentationConfig(
   popupScale: number,
   accentColor: string,
   hasPopupImage: boolean,
-  popupPosition: import('../types/keyboard').PopupPositionType = 'above'
+  popupPosition: import('../types/keyboard').PopupPositionType = 'above',
+  popupOffsetY: number = 0
 ): {
   positionClass: string;
   shapeClass: string;
@@ -365,7 +366,10 @@ export function getPopupPresentationConfig(
     baseTransform = `translate(-50%, -50%) scale(${popupScale})`;
   }
 
-  const cssVarScale = { ['--talgol-popup-scale' as string]: String(popupScale) };
+  const cssVarScale: React.CSSProperties = {
+    ['--talgol-popup-scale' as string]: String(popupScale),
+    ...(popupOffsetY ? { marginTop: `${-popupOffsetY}px` } : {}),
+  };
 
   switch (effectiveShape) {
     case 'magnetic_bloom':

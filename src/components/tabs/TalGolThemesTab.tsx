@@ -569,7 +569,7 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Header + 13-Category Horizontal Scrollbar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-teal-700">
@@ -628,7 +628,7 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
         <div className="space-y-5">
           {/* Immediate Selected Theme Preview Bar (Preview before Apply) */}
           {selectedPreviewTheme && (
-            <div className="bg-white border-2 border-teal-500/40 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
+            <div className="bg-sky-50/45 border-2 border-sky-300/70 rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -684,7 +684,7 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
           )}
 
           {/* Classic Filter Strip & Theme Backup/Import */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-amber-50/45 border border-amber-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto no-scrollbar">
               {(
                 [
@@ -883,7 +883,7 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
 
       {/* Categories 3–13: Empty Store Categories Ready for Future Packs */}
       {selectedCategory !== 'pandora_classic' && selectedCategory !== 'pandora_animated' && (
-        <div className="bg-white border border-dashed border-slate-300 rounded-2xl p-10 text-center space-y-3">
+        <div className="bg-violet-50/45 border border-dashed border-violet-300 rounded-2xl p-10 text-center space-y-3">
           <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
             <Layers className="w-6 h-6" />
           </div>

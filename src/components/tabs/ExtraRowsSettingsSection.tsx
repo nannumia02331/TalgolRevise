@@ -183,7 +183,7 @@ export const ExtraRowsSettingsSection: React.FC<ExtraRowsSettingsSectionProps> =
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+    <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl p-6 space-y-5">
       <div>
         <h2 className="text-base font-bold text-slate-900">
           Extra Keyboard Rows (Number Row &amp; Text Editing Tools)

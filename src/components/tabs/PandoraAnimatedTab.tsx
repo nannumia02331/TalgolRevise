@@ -358,7 +358,7 @@ export const PandoraAnimatedTab: React.FC<PandoraAnimatedTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Hero Engine Header */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-fuchsia-700">

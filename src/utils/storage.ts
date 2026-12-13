@@ -277,6 +277,8 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         partial.effect?.popupStickerStyle ?? INITIAL_TALGOL_STATE.effect.popupStickerStyle,
       popupMotionPreset:
         partial.effect?.popupMotionPreset ?? INITIAL_TALGOL_STATE.effect.popupMotionPreset,
+      popupOffsetY:
+        partial.effect?.popupOffsetY ?? INITIAL_TALGOL_STATE.effect.popupOffsetY,
       randomPopupEnabled:
         partial.effect?.randomPopupEnabled ?? INITIAL_TALGOL_STATE.effect.randomPopupEnabled,
       toolbarOutline: {
@@ -287,7 +289,9 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         ...INITIAL_TALGOL_STATE.effect.suggestionBarConfig!,
         ...(partial.effect?.suggestionBarConfig ?? {}),
         buddy:
-          partial.effect?.suggestionBarConfig?.buddy === 'rgb_gamer_boy'
+          partial.effect?.suggestionBarConfig?.buddy === 'rgb_gamer_boy' ||
+          partial.effect?.suggestionBarConfig?.buddy === 'cute_girl_typer' ||
+          partial.effect?.suggestionBarConfig?.buddy === 'cute_cat_typer'
             ? 'talgol_photo_boy'
             : partial.effect?.suggestionBarConfig?.buddy ??
               INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddy,
@@ -295,7 +299,11 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
           partial.effect?.suggestionBarConfig?.buddySlots ??
           INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySlots!
         ).map((slot) =>
-          slot.id === 'rgb_gamer_boy' ? { ...slot, id: 'talgol_photo_boy' as const } : slot
+          slot.id === 'rgb_gamer_boy' ||
+          slot.id === 'cute_girl_typer' ||
+          slot.id === 'cute_cat_typer'
+            ? { ...slot, id: 'talgol_photo_boy' as const }
+            : slot
         ),
         buddySelectedActivities:
           partial.effect?.suggestionBarConfig?.buddySelectedActivities ??

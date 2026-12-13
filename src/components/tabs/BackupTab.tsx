@@ -413,7 +413,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
   return (
     <div className="space-y-6">
       {/* Header & Storage Path Overview */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
@@ -498,7 +498,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({ state, onUpdateState }) =>
       />
 
       {/* 4-Row Structured Backup & Import Matrix */}
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-200">
+      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl overflow-hidden divide-y divide-indigo-200/70">
         {/* Row 1: Theme */}
         <div className="p-4 sm:p-5 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">

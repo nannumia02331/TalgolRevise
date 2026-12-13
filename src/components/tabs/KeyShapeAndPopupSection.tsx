@@ -556,7 +556,7 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
     <div className="space-y-6">
       {/* 1. Key Shape Grid + Corner Radius */}
       {(mode === 'all' || mode === 'key_only') && (
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+      <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl p-6 space-y-5">
         <div>
           <h3 className="text-base font-bold text-slate-900">কী-গুলোর শেপ</h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -640,7 +640,7 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
 
       {/* 2. Popup & Sub-Key Shape Section + Popup Background Image */}
       {(mode === 'all' || mode === 'popup_only') && (
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl p-6 space-y-5">
         <div>
           <h3 className="text-base font-bold text-slate-900">পপ-আপ ও সাব-কী শেপ</h3>
           <p className="text-xs text-slate-500 mt-0.5">

@@ -1013,6 +1013,7 @@ export interface EffectSettings {
   randomPopupEnabled?: boolean;
   popupColor: string;
   popupScale: number;
+  popupOffsetY?: number;
   popupImageUrl?: string;
   popupImageScale?: KeyImageScaleType;
   swipeTrailEnabled: boolean;

@@ -38,24 +38,6 @@ export const DESK_BUDDY_CATALOG: DeskBuddyCatalogItem[] = [
     defaultOutfitColor: '#1E293B',
     defaultHasSunglasses: true,
   },
-  {
-    id: 'cute_girl_typer',
-    name: 'Cute Girl Typer',
-    bnTitle: 'কিউট গার্ল টাইপার',
-    bnDesc: 'প্যাস্টেল কী-বোর্ডে হাত চালিয়ে এক্সপ্রেসিভ টাইপিং করা মিষ্টি মেয়ে',
-    badge: 'Girl',
-    defaultPrimaryColor: '#EC4899',
-    defaultOutfitColor: '#F472B6',
-  },
-  {
-    id: 'cute_cat_typer',
-    name: 'Cute Cat Typer',
-    bnTitle: 'কিউট ক্যাট টাইপার',
-    bnDesc: 'ছোট্ট পাঞ্জা দিয়ে মিনি RGB কী-বোর্ডে দ্রুত টাইপ করা কিউট বিড়ালছানা',
-    badge: 'Cat',
-    defaultPrimaryColor: '#F59E0B',
-    defaultOutfitColor: '#FB923C',
-  },
 ];
 
 export interface DeskBuddyActivityMeta {
@@ -139,12 +121,8 @@ export interface DeskBuddyRendererProps {
   className?: string;
 }
 
-function normalizeBuddyId(id: DeskBuddyId): 'talgol_photo_boy' | 'talgol_3d_boy' | 'cute_girl_typer' | 'cute_cat_typer' {
+function normalizeBuddyId(id: DeskBuddyId): 'talgol_photo_boy' | 'talgol_3d_boy' {
   if (id === 'talgol_3d_boy' || id === 'coder_girl') return 'talgol_3d_boy';
-  if (id === 'cute_girl_typer' || id === 'gamer_girl') return 'cute_girl_typer';
-  if (id === 'cute_cat_typer' || id === 'white_kitten' || id === 'bongo_cat' || id === 'pixel_cat') {
-    return 'cute_cat_typer';
-  }
   return 'talgol_photo_boy';
 }
 
@@ -202,7 +180,9 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
     ? 'animate-talgol-buddy-hop'
     : isSleeping
     ? 'animate-talgol-buddy-sleep'
-    : 'animate-talgol-buddy-breathe';
+    : isTyping
+    ? 'animate-talgol-buddy-breathe'
+    : '';
 
   const effectiveHat = hatEnabled && hat !== 'none' ? hat : 'none';
   const showDefaultShades = kind === 'talgol_3d_boy' && !glassesEnabled;
@@ -225,27 +205,11 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
     ? outfitColor
     : kind === 'talgol_3d_boy'
     ? '#181B24'
-    : kind === 'cute_girl_typer'
-    ? '#F472B6'
-    : kind === 'cute_cat_typer'
-    ? '#FED7AA'
     : '#5B1A78';
 
-  const skinColor =
-    kind === 'cute_cat_typer'
-      ? '#FFF7ED'
-      : kind === 'cute_girl_typer'
-      ? '#FFE2D1'
-      : kind === 'talgol_3d_boy'
-      ? '#F7C9AA'
-      : '#ECC1A1';
+  const skinColor = kind === 'talgol_3d_boy' ? '#F7C9AA' : '#ECC1A1';
 
-  const skinShade =
-    kind === 'cute_cat_typer'
-      ? '#FDBA74'
-      : kind === 'cute_girl_typer'
-      ? '#F7C6AD'
-      : '#DBA37E';
+  const skinShade = '#DBA37E';
 
   return (
     <div
@@ -325,22 +289,20 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
           {kind !== 'talgol_photo_boy' && (
           <>
           {/* 1. Gaming Chair / Desk Backdrop */}
-          {kind !== 'cute_cat_typer' && (
-            <g className={bodyAnimClass}>
-              {/* Racing Gaming Chair */}
-              <path
-                d="M41,70 L43,34 Q44,24 63,24 Q82,24 83,34 L85,70 Z"
-                fill="#0F172A"
-                stroke={kind === 'cute_girl_typer' ? '#F472B6' : '#0284C7'}
-                strokeWidth="2.4"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M46,35 Q48,29 63,29 Q78,29 80,35 L79,52 L47,52 Z"
-                fill="#1E293B"
-              />
-            </g>
-          )}
+          <g className={bodyAnimClass}>
+            {/* Racing Gaming Chair */}
+            <path
+              d="M41,70 L43,34 Q44,24 63,24 Q82,24 83,34 L85,70 Z"
+              fill="#0F172A"
+              stroke="#0284C7"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M46,35 Q48,29 63,29 Q78,29 80,35 L79,52 L47,52 Z"
+              fill="#1E293B"
+            />
+          </g>
 
           {/* Extra Props behind / beside desk for TalGol 3D Boy (Wider Desk) */}
           {kind === 'talgol_3d_boy' && (
@@ -394,29 +356,6 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
 
           {/* 2. Torso & Outfit */}
           <g className={bodyAnimClass}>
-            {kind === 'cute_cat_typer' ? (
-              <g>
-                {/* Wagging Striped Cat Tail */}
-                <path
-                  d="M84,68 Q98,63 96,49 Q94,44 90,48"
-                  fill="none"
-                  stroke="#FDBA74"
-                  strokeWidth="6.5"
-                  strokeLinecap="round"
-                  className="animate-talgol-buddy-tail"
-                />
-                {/* Round Chubby Cat Body */}
-                <ellipse cx="63" cy="62" rx="22" ry="17" fill="#FFF7ED" stroke="#FDBA74" strokeWidth="1.6" />
-                <ellipse cx="63" cy="63" rx="13" ry="12" fill="#FFFFFF" />
-                {hasCustomOutfit && (
-                  <path
-                    d="M44,54 Q63,58 82,54 L84,72 Q63,76 42,72 Z"
-                    fill={shirtColor}
-                    opacity="0.92"
-                  />
-                )}
-              </g>
-            ) : (
               <g>
                 {/* Shoulders & Shirt */}
                 <path
@@ -459,78 +398,27 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
                 {/* Neck */}
                 <rect x="58.5" y="40" width="9" height="9" rx="3" fill={skinShade} />
               </g>
-            )}
-
             {/* 3. Head, Hair, Face & Expressions */}
             <g transform={`translate(${gazeShiftX}, 0)`}>
-              {/* Cat Ears */}
-              {kind === 'cute_cat_typer' && (
-                <>
-                  <polygon points="44,30 41,13 55,22" fill="#FED7AA" stroke="#FB923C" strokeWidth="1.3" strokeLinejoin="round" />
-                  <polygon points="45,27 43,17 52,23" fill="#FDA4AF" />
-                  <polygon points="82,30 85,13 71,22" fill="#FED7AA" stroke="#FB923C" strokeWidth="1.3" strokeLinejoin="round" />
-                  <polygon points="81,27 83,17 74,23" fill="#FDA4AF" />
-                </>
-              )}
-
-              {/* Cute Girl Back Hair */}
-              {kind === 'cute_girl_typer' && (
-                <path
-                  d="M42,26 Q37,45 41,62 L85,62 Q89,45 84,26 Q63,11 42,26 Z"
-                  fill="#3B2314"
-                />
-              )}
-
               {/* Ears */}
-              {kind !== 'cute_cat_typer' && (
-                <>
-                  <ellipse cx="47" cy="30.5" rx="2.8" ry="4" fill={skinShade} />
-                  <ellipse cx="79" cy="30.5" rx="2.8" ry="4" fill={skinShade} />
-                </>
-              )}
+              <ellipse cx="47" cy="30.5" rx="2.8" ry="4" fill={skinShade} />
+              <ellipse cx="79" cy="30.5" rx="2.8" ry="4" fill={skinShade} />
 
               {/* Head Silhouette */}
               <ellipse
                 cx="63"
                 cy="29.5"
-                rx={kind === 'cute_cat_typer' ? 19 : 15.5}
-                ry={kind === 'cute_cat_typer' ? 15.5 : 16.5}
+                rx={15.5}
+                ry={16.5}
                 fill={isAngry ? '#FCA5A5' : skinColor}
-                stroke={kind === 'cute_cat_typer' ? '#FB923C' : 'none'}
-                strokeWidth="1.2"
               />
 
-              {/* Cat Forehead Stripes & Whiskers */}
-              {kind === 'cute_cat_typer' && (
-                <g stroke="#EA580C" strokeWidth="1.3" strokeLinecap="round" opacity="0.72">
-                  <line x1="63" y1="15.5" x2="63" y2="19.5" />
-                  <line x1="58.5" y1="16.5" x2="59.5" y2="19.5" />
-                  <line x1="67.5" y1="16.5" x2="66.5" y2="19.5" />
-                  <line x1="40" y1="31" x2="48" y2="32" />
-                  <line x1="40" y1="35" x2="48" y2="34.5" />
-                  <line x1="86" y1="31" x2="78" y2="32" />
-                  <line x1="86" y1="35" x2="78" y2="34.5" />
-                </g>
-              )}
-
               {/* Hair by Character */}
-
               {kind === 'talgol_3d_boy' && (
                 <path
                   d="M46,27 Q45,11 63,9.5 Q81,11 80,27 Q76,19 69,21 Q62,15 56,21 Q50,19 46,27 Z"
                   fill="#0F172A"
                 />
-              )}
-
-              {kind === 'cute_girl_typer' && (
-                <g>
-                  <path
-                    d="M46,27 Q47,12 63,12 Q79,12 80,27 Q73,19 63,21 Q53,19 46,27 Z"
-                    fill="#3B2314"
-                  />
-                  {/* Cute Pink Hairpin */}
-                  <rect x="72" y="19" width="6" height="2.4" rx="1.2" transform="rotate(-18 75 20)" fill="#FB7185" />
-                </g>
               )}
 
               {/* Cheeks / Blush */}
@@ -605,8 +493,7 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
                 </g>
               )}
 
-              {/* Cat Nose or Human Mouth */}
-              {kind === 'cute_cat_typer' && <polygon points="61.5,31.5 64.5,31.5 63,33.5" fill="#FB7185" />}
+              {/* Mouth */}
 
               {isSurprised ? (
                 <ellipse cx="63" cy="38.5" rx="2.5" ry="3.2" fill="#991B1B" />
@@ -715,72 +602,29 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
             </g>
           </g>
 
-          {/* 4. Wide Mechanical Keyboards (Stretched Left & Right) */}
-          <g transform={`translate(${kind === 'talgol_3d_boy' ? 9 : -15}, 70)`}>
-            {kind === 'talgol_3d_boy' ? (
-              /* Wider Sleek Cyan TalGol Keyboard */
-              <g>
-                <rect x="0" y="0" width="108" height="14" rx="3.5" fill="#090D16" stroke="#22D3EE" strokeWidth="1.4" />
-                <g fill="#1E293B" stroke="#38BDF8" strokeWidth="0.45">
-                  {[4, 12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 99].map((kx) => (
-                    <rect key={kx} x={kx} y="2.5" width="5.5" height="3.2" rx="0.8" />
-                  ))}
-                  {[6, 14, 22, 30, 38, 46, 54, 62, 70, 78, 86, 94].map((kx) => (
-                    <rect key={kx} x={kx} y="6.8" width="5.5" height="3" rx="0.8" />
-                  ))}
-                  <rect x="28" y="10.4" width="52" height="2.2" rx="1" fill="#0EA5E9" />
-                </g>
-                {isTyping && (
-                  <circle
-                    cx={typingZone === 'left' ? 22 : typingZone === 'right' ? 86 : 54}
-                    cy="7"
-                    r="7"
-                    fill="#22D3EE"
-                    opacity="0.52"
-                  />
-                )}
-              </g>
-            ) : (
-              /* Extra-Wide Full Rainbow RGB Mechanical Keyboard (Girl & Cat) */
-              <g>
-                <rect
-                  x="0"
-                  y="2"
-                  width="156"
-                  height="16.5"
-                  rx="4.5"
-                  fill="#0B0F1A"
-                  stroke={`url(#rgbKb_${kind})`}
-                  strokeWidth="2.1"
-                />
-                <rect
-                  x="4"
-                  y="4.5"
-                  width="148"
-                  height="11"
-                  rx="2.5"
-                  fill={`url(#rgbKb_${kind})`}
-                  opacity={isTyping ? 0.85 : 0.55}
-                />
-                {[6, 14, 22, 30, 38, 46, 54, 62, 70, 78, 86, 94, 102, 110, 118, 126, 134, 142].map((kx) => (
-                  <rect key={`r1-${kx}`} x={kx} y="5.2" width="5.6" height="3.2" rx="0.8" fill="#090D16" opacity="0.72" />
+          {/* 4. Wide Sleek Cyan TalGol Keyboard */}
+          <g transform="translate(9, 70)">
+            <g>
+              <rect x="0" y="0" width="108" height="14" rx="3.5" fill="#090D16" stroke="#22D3EE" strokeWidth="1.4" />
+              <g fill="#1E293B" stroke="#38BDF8" strokeWidth="0.45">
+                {[4, 12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 99].map((kx) => (
+                  <rect key={kx} x={kx} y="2.5" width="5.5" height="3.2" rx="0.8" />
                 ))}
-                {[8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144].map((kx) => (
-                  <rect key={`r2-${kx}`} x={kx} y="9.2" width="5.6" height="3" rx="0.8" fill="#090D16" opacity="0.72" />
+                {[6, 14, 22, 30, 38, 46, 54, 62, 70, 78, 86, 94].map((kx) => (
+                  <rect key={kx} x={kx} y="6.8" width="5.5" height="3" rx="0.8" />
                 ))}
-                <rect x="44" y="13" width="68" height="2.2" rx="1" fill="#090D16" opacity="0.82" />
-                {isTyping && (
-                  <ellipse
-                    cx={typingZone === 'left' ? 32 : typingZone === 'right' ? 124 : 78}
-                    cy="10"
-                    rx="14"
-                    ry="4.8"
-                    fill="#FFFFFF"
-                    opacity="0.52"
-                  />
-                )}
+                <rect x="28" y="10.4" width="52" height="2.2" rx="1" fill="#0EA5E9" />
               </g>
-            )}
+              {isTyping && (
+                <circle
+                  cx={typingZone === 'left' ? 22 : typingZone === 'right' ? 86 : 54}
+                  cy="7"
+                  r="7"
+                  fill="#22D3EE"
+                  opacity="0.52"
+                />
+              )}
+            </g>
           </g>
 
           {/* 5. Independent Left/Right Animated Typing Arms & Hands */}
@@ -823,9 +667,7 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
                   strokeWidth="9"
                   strokeLinecap="round"
                 />
-                {kind !== 'cute_cat_typer' && (
-                  <rect x="81" y="68" width="5.5" height="3.2" rx="1" fill="#0F172A" stroke="#38BDF8" strokeWidth="0.5" />
-                )}
+                <rect x="81" y="68" width="5.5" height="3.2" rx="1" fill="#0F172A" stroke="#38BDF8" strokeWidth="0.5" />
                 <ellipse cx="80" cy="74" rx="5.2" ry="3.6" fill={skinColor} stroke={skinShade} strokeWidth="0.9" />
               </g>
             </g>

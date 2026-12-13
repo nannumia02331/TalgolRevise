@@ -164,7 +164,7 @@ export const KeyboardGestureSection: React.FC<KeyboardGestureSectionProps> = ({
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+    <div className="bg-orange-50/45 border border-orange-200 rounded-2xl p-6 space-y-5">
       {/* Header + ON/OFF Switch */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-start gap-3.5">

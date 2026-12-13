@@ -2701,6 +2701,7 @@ export const INITIAL_TALGOL_STATE: TalGolState = {
     randomPopupEnabled: false,
     popupColor: '#0D9488',
     popupScale: 1.25,
+    popupOffsetY: 0,
     popupImageUrl: undefined,
     popupImageScale: 'center_crop',
     swipeTrailEnabled: true,

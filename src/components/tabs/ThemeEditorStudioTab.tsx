@@ -835,7 +835,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
 
       {/* 1. TOP CONTROL BAR: Backup & Import + Layout Selection + Current/Imported Theme + Edit/Save/Apply */}
       <div
-        className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-gradient-to-r from-white/90 via-teal-50/80 to-indigo-50/80`}
+        className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-gradient-to-r from-teal-50/90 via-cyan-50/75 to-indigo-50/80 border-teal-200`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -1021,7 +1021,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
       <div
         ref={designSectionRef}
         id="theme-design-studio-section"
-        className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-3`}
+        className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-3 bg-indigo-50/40 border-indigo-200`}
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2.5 border-b border-teal-200/60">
           <div className="flex-1">
@@ -2268,7 +2268,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
       </div>
 
       {/* 3. PLAY STORE KEYBOARD THEME BRIDGE — Moved cleanly from ThemeTab */}
-      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5`}>
+      <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-amber-50/45 border-amber-200`}>
         <div className={`${GLASS_SUBCARD} p-2.5 space-y-2.5`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">

@@ -454,17 +454,9 @@ export default function App() {
         </div>
       </main>
 
-      {/* Mobile Bottom Thumb Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 grid grid-cols-5 h-16 px-1">
-        {(
-          [
-            { id: 'home', label: 'Home', icon: Home },
-            { id: 'layout_studio', label: 'Editor Studio', icon: LayoutGrid },
-            { id: 'talgol_themes', label: 'Themes', icon: Palette },
-            { id: 'size', label: 'Size & Sound', icon: Maximize2 },
-            { id: 'settings', label: 'Settings', icon: Settings },
-          ] as Array<{ id: HomeTab; label: string; icon: React.ComponentType<{ className?: string }> }>
-        ).map((item) => {
+      {/* Mobile Bottom Thumb Navigation Bar (All Top Nav Items, Horizontally Scrollable) */}
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 flex items-center overflow-x-auto no-scrollbar gap-1 px-2 h-16">
+        {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id && !mobileShowPreview;
           return (
@@ -475,12 +467,12 @@ export default function App() {
                 setActiveTab(item.id);
                 setMobileShowPreview(false);
               }}
-              className={`flex flex-col items-center justify-center min-h-[44px] ${
-                active ? 'text-teal-700' : 'text-slate-500'
+              className={`shrink-0 min-w-[78px] px-2 flex flex-col items-center justify-center min-h-[44px] rounded-xl transition-colors ${
+                active ? 'text-teal-700 bg-teal-50/80' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium mt-1 truncate max-w-full px-0.5">
+              <Icon className="w-5 h-5 shrink-0" />
+              <span className="text-[10px] font-medium mt-1 whitespace-nowrap">
                 {item.label}
               </span>
             </button>

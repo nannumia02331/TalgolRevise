@@ -78,7 +78,7 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
   const syncedHorizEdge = edgeLeft === edgeRight ? edgeLeft : Math.round((edgeLeft + edgeRight) / 2);
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+    <div className="bg-rose-50/45 border border-rose-200 rounded-2xl p-6 space-y-6">
       {/* 1. Keyboard Border-to-Key Edge Gap (Exact Inner Side Margin Between Frame & First/Last Keys) */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

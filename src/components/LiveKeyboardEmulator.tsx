@@ -2619,7 +2619,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       const idles: BuddyIdleSubState[] = ['calm', 'coffee', 'music'];
       const nextIdle = idles[Math.floor(Math.random() * idles.length)];
       setBuddyIdleSubState(nextIdle);
-    }, 1800);
+    }, 420);
 
     let funcReact: BuddyFunctionalReaction = 'none';
     if (key.role === 'enter') funcReact = 'enter';
@@ -4819,19 +4819,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     backgroundColor: 'rgba(15, 23, 42, 0.42)',
                   }}
                 >
-                  {/* Themed Header Bar */}
-                  <div
-                    className="relative z-10 flex items-center justify-between px-3 py-2 border-b border-black/10 shrink-0"
-                    style={{
-                      backgroundColor: activeTheme.suggestionBar.backgroundColor,
-                      color: activeTheme.suggestionBar.textColor,
-                    }}
-                  >
-                    <span className="text-xs font-bold tracking-tight whitespace-nowrap truncate">
-                      {subPanelTitle}
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {activeSubPanel !== 'emoji' && activeSubPanel !== 'clipboard' && (
+                  {/* Themed Header Bar (Hidden for Emoji & Clipboard so they get maximum height) */}
+                  {activeSubPanel !== 'emoji' && activeSubPanel !== 'clipboard' && (
+                    <div
+                      className="relative z-10 flex items-center justify-between px-3 py-2 border-b border-black/10 shrink-0"
+                      style={{
+                        backgroundColor: activeTheme.suggestionBar.backgroundColor,
+                        color: activeTheme.suggestionBar.textColor,
+                      }}
+                    >
+                      <span className="text-xs font-bold tracking-tight whitespace-nowrap truncate">
+                        {subPanelTitle}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => setActiveSubPanel('none')}
@@ -4840,9 +4840,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         >
                           Close
                         </button>
-                      )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   {/* Emoji Category Tabs Strip */}
                   {activeSubPanel === 'emoji' && (
@@ -5889,7 +5889,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       state.effect.popupScale,
                       activeTheme.accentColor,
                       Boolean(state.effect.popupImageUrl),
-                      state.effect.popupPosition || 'above'
+                      state.effect.popupPosition || 'above',
+                      state.effect.popupOffsetY ?? 0
                     );
 
                     return (

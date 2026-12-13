@@ -339,7 +339,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
   return (
     <div className="space-y-6">
       {/* Unified Size & Sound Workspace Header */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-sky-50/45 border border-sky-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
             <Maximize2 className="w-5 h-5" />
@@ -357,7 +357,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       </div>
 
       {/* Core Dimension Sliders with Direct Numeric Input */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-slate-900">Keyboard Dimensions &amp; Timing</h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -453,7 +453,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       </div>
 
       {/* Keyboard Bottom, Left, Right Margin & Top Row / Suggestion Bar Gap */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-slate-900">Keyboard Margins</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <SliderWithInput
@@ -500,7 +500,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       </div>
 
       {/* Individual Per-Row Height Controls */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-violet-50/45 border border-violet-200 rounded-2xl p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-slate-900">
             Per-Row Height ({layout.name})
@@ -526,7 +526,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       </div>
 
       {/* Tap Any Key to Resize Its Individual Width & Height */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-slate-900">
             Tap Any Key to Customize Its Width &amp; Height
@@ -654,7 +654,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       {/* ===================================================================== */}
 
       {/* Master Volume & Default Sound Profile */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl p-6 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center shrink-0">
@@ -765,7 +765,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       </div>
 
       {/* Custom MP3 / OGG / WAV Audio Library */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900">Custom Audio Files (MP3, OGG, WAV)</h2>
@@ -833,7 +833,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
       </div>
 
       {/* Per-Key Sound Assignment */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-slate-900">
             Assign Sound Per Key ({layout.name})

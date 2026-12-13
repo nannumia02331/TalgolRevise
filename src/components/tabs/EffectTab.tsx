@@ -128,13 +128,21 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
   const activeTheme =
     state.themes.find((t) => t.id === state.activeThemeId) ?? state.themes[0];
 
-  // Single-open accordion state: only ONE section open at any time
-  const [openSection, setOpenSection] = useState<EffectTabSectionId>('popup');
+  // Independent show/hide state for each section
+  const [openSections, setOpenSections] = useState<Record<EffectTabSectionId, boolean>>({
+    sug_bar: false,
+    press_anim: false,
+    press_fx: false,
+    top_shape: false,
+    toolbar_outline: false,
+    effect_3d: false,
+    popup: true,
+  });
   const [testPopupActive, setTestPopupActive] = useState<boolean>(true);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const toggleSection = (id: EffectTabSectionId) => {
-    setOpenSection((prev) => (prev === id ? id : id));
+    setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const updateEffect = (patch: Partial<EffectSettings>) => {
@@ -205,7 +213,8 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
     effect.popupScale || 1.15,
     activeTheme.accentColor || '#38BDF8',
     Boolean(effect.popupImageUrl),
-    effect.popupPosition || 'above'
+    effect.popupPosition || 'above',
+    effect.popupOffsetY ?? 0
   );
 
   const popupAnimClass = getPopupAnimationClass(effect.popupAnimation);
@@ -213,11 +222,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
   return (
     <div className="space-y-4 pb-12">
       {/* 0. Suggestion Bar Style & 36 Themes Accordion */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('sug_bar')}
-          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-teal-50/90 to-white hover:bg-teal-50 transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -237,13 +246,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </p>
             </div>
           </div>
-          <div className="p-1 rounded-lg text-slate-400">
-            {openSection === 'sug_bar' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-teal-200/80 text-teal-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.sug_bar ? 'Hide' : 'Show'}</span>
+            {openSections.sug_bar ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </button>
 
-        {openSection === 'sug_bar' && (
-          <div className="p-4 sm:p-6 border-t border-slate-100">
+        {openSections.sug_bar && (
+          <div className="p-4 sm:p-6 border-t border-teal-100 bg-white/75">
             <SuggestionBarThemeSection
               state={state}
               activeTheme={activeTheme}
@@ -255,11 +265,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
       </div>
 
       {/* 1. Key Press Animations Accordion */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <div className="bg-sky-50/45 border border-sky-200 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('press_anim')}
-          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-sky-50/90 to-white hover:bg-sky-50 transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -279,13 +289,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </p>
             </div>
           </div>
-          <div className="p-1 rounded-lg text-slate-400">
-            {openSection === 'press_anim' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-sky-200/80 text-sky-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.press_anim ? 'Hide' : 'Show'}</span>
+            {openSections.press_anim ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </button>
 
-        {openSection === 'press_anim' && (
-          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-4">
+        {openSections.press_anim && (
+          <div className="p-4 sm:p-6 border-t border-sky-100 bg-white/75 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
               {(
                 [
@@ -326,11 +337,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
       </div>
 
       {/* 2. কী-প্রেস ইফেক্ট (30 Visual Key-Press Effects) Accordion */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('press_fx')}
-          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-cyan-50/90 to-white hover:bg-cyan-50 transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -352,13 +363,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </p>
             </div>
           </div>
-          <div className="p-1 rounded-lg text-slate-400">
-            {openSection === 'press_fx' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-cyan-200/80 text-cyan-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.press_fx ? 'Hide' : 'Show'}</span>
+            {openSections.press_fx ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </button>
 
-        {openSection === 'press_fx' && (
-          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-5">
+        {openSections.press_fx && (
+          <div className="p-4 sm:p-6 border-t border-cyan-100 bg-white/75 space-y-5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-bold text-slate-800">
                 মাস্টার ইফেক্ট অন / অফ সুইচ
@@ -529,11 +541,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
       </div>
 
       {/* 3. কিবোর্ডের উপরের অংশের ধরন (Keyboard Top Shape) Accordion */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('top_shape')}
-          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-indigo-50/90 to-white hover:bg-indigo-50 transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -553,13 +565,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </p>
             </div>
           </div>
-          <div className="p-1 rounded-lg text-slate-400">
-            {openSection === 'top_shape' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-indigo-200/80 text-indigo-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.top_shape ? 'Hide' : 'Show'}</span>
+            {openSections.top_shape ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </button>
 
-        {openSection === 'top_shape' && (
-          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-5">
+        {openSections.top_shape && (
+          <div className="p-4 sm:p-6 border-t border-indigo-100 bg-white/75 space-y-5">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {(
                 [
@@ -684,11 +697,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
       </div>
 
       {/* 4. টুলবার আউটলাইন কানেক্টর Accordion */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <div className="bg-violet-50/45 border border-violet-200 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('toolbar_outline')}
-          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-violet-50/90 to-white hover:bg-violet-50 transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -710,13 +723,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </p>
             </div>
           </div>
-          <div className="p-1 rounded-lg text-slate-400">
-            {openSection === 'toolbar_outline' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-violet-200/80 text-violet-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.toolbar_outline ? 'Hide' : 'Show'}</span>
+            {openSections.toolbar_outline ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </button>
 
-        {openSection === 'toolbar_outline' && (
-          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-4">
+        {openSections.toolbar_outline && (
+          <div className="p-4 sm:p-6 border-t border-violet-100 bg-white/75 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-bold text-slate-800">
                 টুলবার আউটলাইন অন / অফ
@@ -790,11 +804,11 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
       </div>
 
       {/* 5. 3D Keycap & Perspective Effects Accordion */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('effect_3d')}
-          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-amber-50/90 to-white hover:bg-amber-50 transition-colors"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -814,13 +828,14 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </p>
             </div>
           </div>
-          <div className="p-1 rounded-lg text-slate-400">
-            {openSection === 'effect_3d' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/80 text-amber-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.effect_3d ? 'Hide' : 'Show'}</span>
+            {openSections.effect_3d ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </button>
 
-        {openSection === 'effect_3d' && (
-          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-4">
+        {openSections.effect_3d && (
+          <div className="p-4 sm:p-6 border-t border-amber-100 bg-white/75 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {(
                 [
@@ -887,46 +902,30 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
         )}
       </div>
 
-      {/* 6. NEW Comprehensive Key Pop-up Preview Studio Accordion (At the very bottom!) */}
-      <div className="bg-white border-2 border-indigo-200 rounded-3xl shadow-sm overflow-hidden transition-all">
+      {/* 6. Pop-up settings Accordion */}
+      <div className="bg-rose-50/45 border border-rose-200 rounded-3xl shadow-sm overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('popup')}
-          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-indigo-50/80 via-white to-pink-50/60 hover:bg-indigo-50/50 transition-colors"
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-rose-50/90 via-white to-pink-50/60 hover:bg-rose-50/60 transition-colors"
         >
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-pink-500 text-white flex items-center justify-center shrink-0 shadow-md">
-              <Smile className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 via-fuchsia-600 to-pink-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Smile className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-black text-slate-900">
-                  কী পপ-আপ প্রিভিউ স্টুডিও (Key Pop-up Preview Studio)
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
-                  New Studio
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                ১৭টি পপ-আপ শেপ, ৫টি পজিশন, অ্যানিমেশন, মোশন এবং পপ-আপ কী-এর ব্যাকগ্রাউন্ড ছবি সেট করার ব্যবস্থা
-              </p>
-            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Pop-up settings
+            </h2>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-              settings.keyPopupPreview ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
-            }`}>
-              {settings.keyPopupPreview ? 'Popup ON' : 'Popup OFF'}
-            </span>
-            <div className="p-1 rounded-lg text-slate-400">
-              {openSection === 'popup' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-            </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/85 border border-rose-200 text-rose-800 text-[11px] font-semibold shrink-0">
+            <span>{openSections.popup ? 'Hide' : 'Show'}</span>
+            {openSections.popup ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </div>
         </button>
 
-        {openSection === 'popup' && (
-          <div className="p-4 sm:p-6 border-t border-indigo-100 space-y-6">
+        {openSections.popup && (
+          <div className="p-4 sm:p-6 border-t border-rose-100 bg-white/75 space-y-6">
             {/* Pop-up Enable Switch & Live Interactive Preview Box */}
             <div className="rounded-2xl border border-indigo-200 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 p-5 text-white shadow-lg space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
@@ -1138,23 +1137,41 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
               </div>
             </div>
 
-            {/* 4. Pop-up Scale & Color Controls */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50/80 rounded-2xl border border-slate-200 p-4">
+            {/* 4. Pop-up Size, Height Above Key & Color Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50/80 rounded-2xl border border-slate-200 p-4">
               <label className="space-y-1">
                 <div className="flex justify-between text-xs font-semibold text-slate-800">
-                  <span>Popup Scale</span>
+                  <span>Pop-up Size (পপ-আপ সাইজ)</span>
                   <span className="font-mono-tabular text-indigo-700 font-bold">
                     {(effect.popupScale ?? 1.15).toFixed(2)}x
                   </span>
                 </div>
                 <input
                   type="range"
-                  min={0.8}
-                  max={1.6}
+                  min={0.7}
+                  max={2.2}
                   step={0.05}
                   value={effect.popupScale ?? 1.15}
                   onChange={(e) => updateEffect({ popupScale: Number(e.target.value) })}
                   className="w-full accent-indigo-600"
+                />
+              </label>
+
+              <label className="space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>Height Above Key (কী থেকে উচ্চতা)</span>
+                  <span className="font-mono-tabular text-rose-700 font-bold">
+                    {effect.popupOffsetY ?? 0} px
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={-12}
+                  max={72}
+                  step={2}
+                  value={effect.popupOffsetY ?? 0}
+                  onChange={(e) => updateEffect({ popupOffsetY: Number(e.target.value) })}
+                  className="w-full accent-rose-600"
                 />
               </label>
 

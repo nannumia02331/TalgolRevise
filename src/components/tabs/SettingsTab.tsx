@@ -144,7 +144,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   return (
     <div className="space-y-6">
       {/* IME Setup Status Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6">
+      <div className="bg-teal-50/45 border border-teal-200 rounded-2xl p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
@@ -170,7 +170,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </div>
 
       {/* Default Layouts Assignment */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-indigo-50/45 border border-indigo-200 rounded-2xl p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-slate-900">Default Category Layouts</h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -215,7 +215,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </div>
 
       {/* Input & Feedback Preferences */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-sky-50/45 border border-sky-200 rounded-2xl p-6 space-y-4">
         <h2 className="text-base font-bold text-slate-900">Typing, Suggestion Bar &amp; Mode Settings</h2>
 
         <div className="divide-y divide-slate-100">
@@ -456,7 +456,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </div>
 
       {/* Multi-Character Combination Rules Engine (Per-Layout) moved from Key Rules Tab */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900">
@@ -688,7 +688,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       <KeyboardGestureSection state={state} onUpdateState={onUpdateState} />
 
       {/* Reset Studio Data */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex items-center justify-between gap-4">
+      <div className="bg-rose-50/45 border border-rose-200 rounded-2xl p-6 flex items-center justify-between gap-4">
         <div>
           <h3 className="text-sm font-bold text-slate-900">Reset TalGol Studio</h3>
           <p className="text-xs text-slate-500 mt-0.5">

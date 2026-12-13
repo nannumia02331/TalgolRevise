@@ -104,7 +104,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
         ];
 
   const [activeSlotIdx, setActiveSlotIdx] = useState<number>(0);
-  const [testTyping, setTestTyping] = useState<boolean>(true);
+  const [testTyping, setTestTyping] = useState<boolean>(false);
   const [testZone, setTestZone] = useState<'left' | 'center' | 'right'>('center');
   const [testReaction, setTestReaction] = useState<BuddyFunctionalReaction>('none');
   const [testIdle, setTestIdle] = useState<BuddyIdleSubState>('calm');
@@ -147,8 +147,6 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
     const availableBuddies: DeskBuddyId[] = [
       'talgol_photo_boy',
       'talgol_3d_boy',
-      'cute_girl_typer',
-      'cute_cat_typer',
     ];
     const usedIds = currentSlots.map((s) => s.id);
     const nextId = availableBuddies.find((id) => !usedIds.includes(id)) || 'talgol_3d_boy';
@@ -248,7 +246,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
   return (
     <div className="space-y-6 pb-12">
       {/* 1. Header & Master Enable Switch */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-xs">
+      <div className="bg-cyan-50/45 border border-cyan-200 rounded-3xl p-5 sm:p-6 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-md">
@@ -291,7 +289,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
       </div>
 
       {/* 2. Interactive 3-Buddy Slots Bar */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs">
+      <div className="bg-sky-50/45 border border-sky-200 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -538,7 +536,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
           <label className="text-xs font-bold uppercase tracking-wider text-slate-600 block">
             বাডি পরিবর্তন করুন (Slot {activeSlotIdx + 1} এর জন্য)
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {DESK_BUDDY_CATALOG.map((cat) => {
               const active = selectedSlot.id === cat.id;
               return (
@@ -578,7 +576,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                       buddyId={cat.id}
                       sizePx={48}
                       primaryColor={cat.defaultPrimaryColor}
-                      isTyping={true}
+                      isTyping={false}
                       typingSpeedCps={3}
                     />
                   </div>
@@ -715,7 +713,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
       </div>
 
       {/* 6. Buddy Extra Activity Section (37 Activities, Interval, Random duration) */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs">
+      <div className="bg-indigo-50/45 border border-indigo-200 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -872,7 +870,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
       </div>
 
       {/* 7. Buddy Settings Section (Sliders, Gap, Height, Placement, Positions) */}
-      <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs">
+      <div className="bg-teal-50/45 border border-teal-200 rounded-3xl p-5 sm:p-6 space-y-5 shadow-xs">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
             <Sliders className="w-5 h-5" />

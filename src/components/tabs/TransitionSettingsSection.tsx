@@ -140,7 +140,7 @@ export const TransitionSettingsSection: React.FC<TransitionSettingsSectionProps>
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+    <div className="bg-violet-50/45 border border-violet-200 rounded-2xl p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">

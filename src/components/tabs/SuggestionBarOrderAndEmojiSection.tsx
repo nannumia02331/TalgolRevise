@@ -221,7 +221,7 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
   return (
     <>
       {/* 1. Suggestion Bar Icon Ordering */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-slate-900">
@@ -306,7 +306,7 @@ export const SuggestionBarOrderAndEmojiSection: React.FC<
       </div>
 
       {/* 2. Emoji Font Selector & Custom Font Importer */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
+      <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900">

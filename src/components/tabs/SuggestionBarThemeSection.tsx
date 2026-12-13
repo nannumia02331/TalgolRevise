@@ -442,7 +442,7 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
   return (
     <div className="space-y-6">
       {/* Live Interactive Preview Stage (Preview Before Applying) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+      <div className="bg-cyan-50/45 border border-cyan-200 rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -1061,7 +1061,7 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
       </div>
 
       {/* Dedicated Section: Suggestion Bar Theme (36 Curated + Live Wallpaper + Custom Copy/Edit/Save) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
+      <div className="bg-amber-50/45 border border-amber-200 rounded-2xl p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-600 to-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
