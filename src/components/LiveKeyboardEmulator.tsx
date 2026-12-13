@@ -87,6 +87,7 @@ import {
 } from '../utils/keyShapes';
 import { resolveKeyCustomDesignStyle } from '../utils/keyXmlParser';
 import {
+  playBuddyCueSound,
   playBuiltInSound,
   playEffectCueSound,
   playKeySound,
@@ -98,6 +99,11 @@ import {
   preloadSuggestionDatabases,
   queryWordSuggestionsSync,
 } from '../utils/wordSuggestionEngine';
+import {
+  BuddyFunctionalReaction,
+  BuddyIdleSubState,
+  DeskBuddyRenderer,
+} from './DeskBuddyRenderer';
 import { KeyIconRenderer } from './KeyIconRenderer';
 import { KeyPressBurstOverlay } from './KeyPressBurstOverlay';
 import { KeyboardTopOutlineEffect } from './KeyboardTopOutlineEffect';
@@ -783,6 +789,81 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
     },
     [pandoraCfg.enabled, pandoraCfg.reactiveBoost]
   );
+
+  // Live Keyboard-Reactive Desk Buddy State
+  const [isBuddyTyping, setIsBuddyTyping] = useState<boolean>(false);
+  const [buddyTypingSpeed, setBuddyTypingSpeed] = useState<number>(3);
+  const [buddyTypingZone, setBuddyTypingZone] = useState<'left' | 'center' | 'right'>('center');
+  const [buddyIdleSubState, setBuddyIdleSubState] = useState<BuddyIdleSubState>('calm');
+  const [buddyFunctionalReaction, setBuddyFunctionalReaction] = useState<BuddyFunctionalReaction>('none');
+  const [buddyActiveActivity, setBuddyActiveActivity] = useState<import('../types/keyboard').DeskBuddyAction>('idle');
+  const [dynamicBuddyPos, setDynamicBuddyPos] = useState<'left' | 'center' | 'right'>('center');
+  const typingKeyTimesRef = useRef<number[]>([]);
+  const stopTypingTimeoutRef = useRef<number | null>(null);
+  const reactionTimeoutRef = useRef<number | null>(null);
+  const activityTimeoutRef = useRef<number | null>(null);
+
+  const sugBarBuddyConfig = state.effect.suggestionBarConfig ?? DEFAULT_SUGGESTION_BAR_CONFIG;
+
+  // Extra activities interval timer (triggers randomly between typing pauses)
+  useEffect(() => {
+    if (
+      sugBarBuddyConfig.buddyEnabled === false ||
+      sugBarBuddyConfig.buddyExtraActivitiesEnabled === false ||
+      !sugBarBuddyConfig.buddySelectedActivities ||
+      sugBarBuddyConfig.buddySelectedActivities.length === 0
+    ) {
+      return;
+    }
+    const baseSec = Math.max(5, Math.min(60, sugBarBuddyConfig.buddyActivityIntervalSec ?? 14));
+    let timer: number | null = null;
+
+    const scheduleNext = () => {
+      const variance =
+        sugBarBuddyConfig.buddyRandomActivityDuration !== false ? Math.random() * 0.6 - 0.3 : 0;
+      const delayMs = Math.max(3500, Math.round(baseSec * (1 + variance) * 1000));
+
+      timer = window.setTimeout(() => {
+        if (!isBuddyTyping && sugBarBuddyConfig.buddySelectedActivities?.length) {
+          const acts = sugBarBuddyConfig.buddySelectedActivities;
+          const chosen = acts[Math.floor(Math.random() * acts.length)];
+          setBuddyActiveActivity(chosen);
+          playBuddyCueSound(sugBarBuddyConfig.buddySoundEnabled, state.sound, 'activity');
+          if (activityTimeoutRef.current) window.clearTimeout(activityTimeoutRef.current);
+          activityTimeoutRef.current = window.setTimeout(() => {
+            setBuddyActiveActivity('idle');
+          }, 3400);
+        }
+        scheduleNext();
+      }, delayMs);
+    };
+
+    scheduleNext();
+
+    return () => {
+      if (timer) window.clearTimeout(timer);
+      if (activityTimeoutRef.current) window.clearTimeout(activityTimeoutRef.current);
+    };
+  }, [
+    sugBarBuddyConfig.buddyEnabled,
+    sugBarBuddyConfig.buddyExtraActivitiesEnabled,
+    sugBarBuddyConfig.buddySelectedActivities,
+    sugBarBuddyConfig.buddyActivityIntervalSec,
+    sugBarBuddyConfig.buddyRandomActivityDuration,
+    sugBarBuddyConfig.buddySoundEnabled,
+    isBuddyTyping,
+    state.sound,
+  ]);
+
+  // Dynamic Position Change Timer
+  useEffect(() => {
+    if (sugBarBuddyConfig.buddyPosition !== 'dynamic_random') return;
+    const intervalSec = Math.max(2, Math.min(20, sugBarBuddyConfig.buddyPositionChangeSec ?? 6));
+    const timer = window.setInterval(() => {
+      setDynamicBuddyPos((prev) => (prev === 'left' ? 'center' : prev === 'center' ? 'right' : 'left'));
+    }, intervalSec * 1000);
+    return () => window.clearInterval(timer);
+  }, [sugBarBuddyConfig.buddyPosition, sugBarBuddyConfig.buddyPositionChangeSec]);
 
   useEffect(() => {
     if (activePreviewLayoutId) {
@@ -2513,6 +2594,51 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
     triggerReactiveTypingBoost(false);
 
+    // Reactive Desk Buddy Typing & Feedback
+    const now = Date.now();
+    typingKeyTimesRef.current.push(now);
+    if (typingKeyTimesRef.current.length > 5) typingKeyTimesRef.current.shift();
+    if (typingKeyTimesRef.current.length >= 2) {
+      const span = now - typingKeyTimesRef.current[0];
+      if (span > 0) {
+        const cps = Math.max(1, Math.min(10, Math.round((typingKeyTimesRef.current.length / (span / 1000)) * 10) / 10));
+        setBuddyTypingSpeed(cps);
+      }
+    }
+    if (computedPos) {
+      if (computedPos.xPct < 35) setBuddyTypingZone('left');
+      else if (computedPos.xPct > 65) setBuddyTypingZone('right');
+      else setBuddyTypingZone('center');
+    }
+    setIsBuddyTyping(true);
+    setBuddyActiveActivity('idle');
+
+    if (stopTypingTimeoutRef.current) window.clearTimeout(stopTypingTimeoutRef.current);
+    stopTypingTimeoutRef.current = window.setTimeout(() => {
+      setIsBuddyTyping(false);
+      const idles: BuddyIdleSubState[] = ['calm', 'coffee', 'music'];
+      const nextIdle = idles[Math.floor(Math.random() * idles.length)];
+      setBuddyIdleSubState(nextIdle);
+    }, 1800);
+
+    let funcReact: BuddyFunctionalReaction = 'none';
+    if (key.role === 'enter') funcReact = 'enter';
+    else if (key.role === 'space') funcReact = 'space';
+    else if (key.role === 'backspace') funcReact = 'backspace';
+    else if (key.role === 'shift') funcReact = 'shift';
+    else if (key.role === 'numpad' || key.label === '123') funcReact = 'numpad';
+    else if (key.tapAction === 'Open text editing' || key.role === 'action') funcReact = 'edit';
+    else if (key.role === 'symbol') funcReact = 'symbol';
+
+    if (funcReact !== 'none') {
+      setBuddyFunctionalReaction(funcReact);
+      playBuddyCueSound(sugBarBuddyConfig.buddySoundEnabled, state.sound, funcReact);
+      if (reactionTimeoutRef.current) window.clearTimeout(reactionTimeoutRef.current);
+      reactionTimeoutRef.current = window.setTimeout(() => {
+        setBuddyFunctionalReaction('none');
+      }, 850);
+    }
+
     const effectivePressFx = resolveEffectivePressEffect(state.effect, key.role);
     const fxSpeed = Math.max(0.4, Math.min(2.5, state.effect.effectSpeed ?? 1));
     const effectiveDurMs = Math.max(140, Math.round((state.effect.animationDurationMs ?? 190) / fxSpeed));
@@ -3365,6 +3491,87 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               </div>
             )}
 
+            {/* Live Keyboard-Reactive Desk Buddy Bar (Rendered Above Keyboard Outline) */}
+            {(() => {
+              const buddyConfig = state.effect.suggestionBarConfig ?? DEFAULT_SUGGESTION_BAR_CONFIG;
+              const buddyEnabled = buddyConfig.buddyEnabled !== false;
+              const allSlots =
+                buddyConfig.buddySlots && buddyConfig.buddySlots.length > 0
+                  ? buddyConfig.buddySlots
+                  : [
+                      {
+                        id: (buddyConfig.buddy as import('../types/keyboard').DeskBuddyId) || 'rgb_gamer_boy',
+                        enabled: true,
+                        outfit: buddyConfig.buddyOutfit || 'none',
+                        outfitColor: buddyConfig.buddyOutfitColor || '#7C3AED',
+                        primaryColor: buddyConfig.buddyColor || '#38BDF8',
+                        hatEnabled: buddyConfig.buddyHatEnabled || false,
+                        hat: buddyConfig.buddyAccessory || 'cap',
+                        hatColor: buddyConfig.buddyHatColor || '#F59E0B',
+                        glassesEnabled: buddyConfig.buddyGlassesEnabled || false,
+                        glassesStyle: buddyConfig.buddyGlassesStyle || 'cool_shades',
+                        glassesColor: buddyConfig.buddyGlassesColor || '#0F172A',
+                        extraAccessory: buddyConfig.buddyExtraAccessory || 'none',
+                        animationPreset: buddyConfig.buddyAnimationPreset || 'auto_smart',
+                      },
+                    ];
+              const activeSlots = allSlots.filter((s) => s.enabled !== false).slice(0, 3);
+              if (!buddyEnabled || activeSlots.length === 0 || buddyConfig.buddyPlacement === 'beside') {
+                return null;
+              }
+
+              const deskBarH = Math.max(28, Math.min(96, buddyConfig.buddyHeightPx ?? 46));
+              const renderedBuddyH = Math.max(24, Math.round(deskBarH * (buddyConfig.buddySizeScale ?? 1)));
+              const alignmentClass =
+                buddyConfig.buddyPosition === 'left'
+                  ? 'justify-start pl-4'
+                  : buddyConfig.buddyPosition === 'right'
+                  ? 'justify-end pr-4'
+                  : buddyConfig.buddyPosition === 'dynamic_random'
+                  ? dynamicBuddyPos === 'left'
+                    ? 'justify-start pl-6'
+                    : dynamicBuddyPos === 'right'
+                    ? 'justify-end pr-6'
+                    : 'justify-center'
+                  : 'justify-center';
+
+              return (
+                <div
+                  className={`relative z-20 w-full flex items-end ${alignmentClass} transition-all duration-300 pointer-events-none select-none`}
+                  style={{
+                    height: `${deskBarH}px`,
+                    marginBottom: `${buddyConfig.buddyOffsetAboveOutlinePx ?? 0}px`,
+                  }}
+                >
+                  <div className="flex items-end gap-2.5 px-3">
+                    {activeSlots.map((slot, sIdx) => (
+                      <DeskBuddyRenderer
+                        key={`above-slot-${sIdx}-${slot.id}`}
+                        buddyId={slot.id}
+                        sizePx={renderedBuddyH}
+                        primaryColor={slot.primaryColor}
+                        outfit={slot.outfit}
+                        outfitColor={slot.outfitColor}
+                        hatEnabled={slot.hatEnabled}
+                        hat={slot.hat}
+                        hatColor={slot.hatColor}
+                        glassesEnabled={slot.glassesEnabled}
+                        glassesStyle={slot.glassesStyle}
+                        glassesColor={slot.glassesColor}
+                        isTyping={isBuddyTyping}
+                        typingSpeedCps={buddyTypingSpeed}
+                        typingZone={buddyTypingZone}
+                        idleSubState={buddyIdleSubState}
+                        functionalReaction={buddyFunctionalReaction}
+                        activeActivity={buddyActiveActivity}
+                        animationSpeed={buddyConfig.buddyAnimationSpeed ?? 1}
+                      />
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Suggestion Bar */}
             {state.settings.showSuggestionBar && (() => {
               const sugCfg: SuggestionBarConfig = {
@@ -4143,6 +4350,57 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 ) : (
                   /* Default Clean Typing State: Animated Predictions + Ambient Primary Shimmer */
                   <div className="flex items-center gap-1.5 min-w-max py-0.5">
+                    {sugCfg.buddyEnabled !== false && sugCfg.buddyPlacement === 'beside' && (() => {
+                      const allSlots =
+                        sugCfg.buddySlots && sugCfg.buddySlots.length > 0
+                          ? sugCfg.buddySlots
+                          : [
+                              {
+                                id: (sugCfg.buddy as import('../types/keyboard').DeskBuddyId) || 'rgb_gamer_boy',
+                                enabled: true,
+                                outfit: sugCfg.buddyOutfit || 'none',
+                                outfitColor: sugCfg.buddyOutfitColor || '#7C3AED',
+                                primaryColor: sugCfg.buddyColor || '#38BDF8',
+                                hatEnabled: sugCfg.buddyHatEnabled || false,
+                                hat: sugCfg.buddyAccessory || 'cap',
+                                hatColor: sugCfg.buddyHatColor || '#F59E0B',
+                                glassesEnabled: sugCfg.buddyGlassesEnabled || false,
+                                glassesStyle: sugCfg.buddyGlassesStyle || 'cool_shades',
+                                glassesColor: sugCfg.buddyGlassesColor || '#0F172A',
+                                extraAccessory: sugCfg.buddyExtraAccessory || 'none',
+                                animationPreset: sugCfg.buddyAnimationPreset || 'auto_smart',
+                              },
+                            ];
+                      const activeSlots = allSlots.filter((s) => s.enabled !== false).slice(0, 3);
+                      if (activeSlots.length === 0) return null;
+                      return (
+                        <div className="flex items-center gap-1 shrink-0 pr-1 select-none pointer-events-none">
+                          {activeSlots.map((s, idx) => (
+                            <DeskBuddyRenderer
+                              key={`beside-${idx}-${s.id}`}
+                              buddyId={s.id}
+                              sizePx={Math.max(22, Math.min(42, suggestionBarH - 6))}
+                              primaryColor={s.primaryColor}
+                              outfit={s.outfit}
+                              outfitColor={s.outfitColor}
+                              hatEnabled={s.hatEnabled}
+                              hat={s.hat}
+                              hatColor={s.hatColor}
+                              glassesEnabled={s.glassesEnabled}
+                              glassesStyle={s.glassesStyle}
+                              glassesColor={s.glassesColor}
+                              isTyping={isBuddyTyping}
+                              typingSpeedCps={buddyTypingSpeed}
+                              typingZone={buddyTypingZone}
+                              idleSubState={buddyIdleSubState}
+                              functionalReaction={buddyFunctionalReaction}
+                              activeActivity={buddyActiveActivity}
+                              animationSpeed={sugCfg.buddyAnimationSpeed ?? 1}
+                            />
+                          ))}
+                        </div>
+                      );
+                    })()}
                     {suggestions.map((word, sIdx) => {
                       const canReplaceTyped = currentTypedWord.length > 0;
                       const isPrimary = sIdx === 0;
@@ -4234,38 +4492,10 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 )}
               </div>
 
-              {/* Right Quick Icons: Hide Emoji & Clipboard whenever word suggestions are shown during typing */}
+              {/* Right Quick Icons: Hide Emoji & Clipboard when tools are collapsed; only show Voice and Eraser */}
               {!isListening && !voiceError && !toolsVisible && (() => {
-                const isShowingWordSuggestions =
-                  currentTypedWord.length > 0 && suggestions.length > 0;
-                const showQuickEmojiClipboard =
-                  sugCfg.colorfulIcons &&
-                  !isShowingWordSuggestions &&
-                  activeLayout.category !== 'calculator';
                 return (
                   <div className="relative z-10 flex items-center gap-0.5 shrink-0">
-                    {showQuickEmojiClipboard && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => executeAction('Open emoji')}
-                          style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                          className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
-                          title="Emoji"
-                        >
-                          <ColorfulEmojiGifSvg className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => executeAction('Open Clipboard')}
-                          style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
-                          className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
-                          title="Clipboard"
-                        >
-                          <VibrantClipboardSvg className="w-4 h-4" />
-                        </button>
-                      </>
-                    )}
                     <button
                       type="button"
                       onClick={startVoiceInput}
@@ -5626,7 +5856,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       state.effect.popupColor,
                       state.effect.popupScale,
                       activeTheme.accentColor,
-                      Boolean(state.effect.popupImageUrl)
+                      Boolean(state.effect.popupImageUrl),
+                      state.effect.popupPosition || 'above'
                     );
 
                     return (

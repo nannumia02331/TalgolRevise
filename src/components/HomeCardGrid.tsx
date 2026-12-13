@@ -82,7 +82,7 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
       <div className="space-y-2.5 text-center">
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-200/80">
           <img
-            src="/assets/aistudio/Nannu_044a3091.png"
+            src="/assets/images/nannu_banner.png"
             alt="Developed by Md. Nannu Mia — TalGol Bangla Keyboard Studio"
             className="w-full h-auto block object-contain"
           />

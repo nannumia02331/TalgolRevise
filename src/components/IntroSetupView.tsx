@@ -91,7 +91,7 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
       <div className="relative w-full max-w-[440px] min-h-screen sm:min-h-0 sm:rounded-3xl overflow-hidden shadow-2xl border-0 sm:border sm:border-white/25 flex items-center justify-center bg-[#0284C7]">
         <div className="relative w-full">
           <img
-            src="/assets/aistudio/file_00000000d97c821198bab6d0378fee14_713ba6e6.png"
+            src="/assets/images/opening_setup_bg.png"
             alt="TalGol Keyboard IME Setup & Keyboard Select"
             className="w-full h-auto block select-none"
             draggable={false}
@@ -109,10 +109,15 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
             }`}
           >
             <span className="sr-only">1. Enable TalGol in Android Settings</span>
-            {imeEnabled && (
-              <span className="absolute top-2.5 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow">
-                <Check className="w-3 h-3" />
-                Enabled
+            {imeEnabled ? (
+              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-2xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 text-white text-xs font-black shadow-[0_4px_0_#065F46,0_8px_16px_rgba(5,150,105,0.45)] border border-emerald-300/80 animate-talgol-3d-cta select-none tracking-wide">
+                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Enabled</span>
+              </span>
+            ) : (
+              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-gradient-to-b from-blue-400 to-blue-600 text-white text-[11px] font-extrabold shadow-[0_3px_0_#1E3A8A,0_6px_12px_rgba(37,99,235,0.35)] border border-blue-300/70 animate-talgol-3d-cta select-none">
+                <span>Enable</span>
+                <span>👉</span>
               </span>
             )}
           </button>
@@ -131,12 +136,17 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
             }`}
           >
             <span className="sr-only">2. Select TalGol as Active Keyboard</span>
-            {imeSelected && (
-              <span className="absolute top-2.5 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold shadow">
-                <Check className="w-3 h-3" />
-                Active
+            {imeSelected ? (
+              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-2xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 text-white text-xs font-black shadow-[0_4px_0_#065F46,0_8px_16px_rgba(5,150,105,0.45)] border border-emerald-300/80 animate-talgol-3d-cta select-none tracking-wide">
+                <Check className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Active</span>
               </span>
-            )}
+            ) : imeEnabled ? (
+              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-gradient-to-b from-cyan-400 to-blue-600 text-white text-[11px] font-extrabold shadow-[0_3px_0_#0E7490,0_6px_12px_rgba(6,182,212,0.35)] border border-cyan-200/80 animate-talgol-3d-cta select-none">
+                <span>Select</span>
+                <span>👉</span>
+              </span>
+            ) : null}
           </button>
 
           {/* Skip to Studio Tap Hotspot */}

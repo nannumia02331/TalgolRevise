@@ -1,4 +1,5 @@
 import {
+  BuddyFunctionalReaction,
   BuiltInSoundProfile,
   CustomSoundAsset,
   SoundSettings,
@@ -544,3 +545,51 @@ export function playEffectCueSound(
   osc.stop(now + 0.06);
 }
 
+export function playBuddyCueSound(
+  buddySoundEnabled: boolean | undefined,
+  soundSettings: SoundSettings,
+  kind: 'activity' | 'functional' | 'idle' | BuddyFunctionalReaction = 'activity'
+): void {
+  if (!buddySoundEnabled || !soundSettings.enabled || kind === 'none') return;
+  const vol = Math.max(0, Math.min(1, soundSettings.volume / 100));
+  const ctx = getAudioContext();
+  if (!ctx || vol <= 0) return;
+
+  const now = ctx.currentTime;
+  let notes: number[];
+  if (kind === 'enter') {
+    notes = [523, 784, 1046];
+  } else if (kind === 'backspace') {
+    notes = [659, 440];
+  } else if (kind === 'space') {
+    notes = [330, 440];
+  } else if (kind === 'shift') {
+    notes = [880, 1175];
+  } else if (kind === 'numpad') {
+    notes = [587, 880];
+  } else if (kind === 'edit') {
+    notes = [700, 950];
+  } else if (kind === 'symbol') {
+    notes = [784, 1318];
+  } else if (kind === 'functional') {
+    notes = [587, 880];
+  } else if (kind === 'idle') {
+    notes = [440, 554];
+  } else {
+    notes = [659, 880, 1046];
+  }
+
+  notes.forEach((freq, idx) => {
+    const t0 = now + idx * 0.04;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.08 * vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.1);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.11);
+  });
+}

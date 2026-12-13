@@ -429,7 +429,9 @@ export default function App() {
             {activeTab === 'backup' && (
               <BackupTab state={state} onUpdateState={setState} />
             )}
-            {activeTab === 'desk_buddy' && <DeskBuddyTab />}
+            {activeTab === 'desk_buddy' && (
+              <DeskBuddyTab state={state} onUpdateState={setState} />
+            )}
           </div>
 
           {/* Live Keyboard & Suggestion Bar Column */}

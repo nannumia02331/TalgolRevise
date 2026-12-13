@@ -592,6 +592,13 @@ export type PopupAnimationType =
   | 'zoom_glow'
   | 'none';
 
+export type PopupPositionType =
+  | 'above'
+  | 'high_float'
+  | 'top_left'
+  | 'top_right'
+  | 'center';
+
 export type SuggestionBarVisualStyle =
   | 'theme_default'
   | 'glassmorphism'
@@ -696,6 +703,10 @@ export type SuggestionTapEffect =
 
 export type DeskBuddyId =
   | 'none'
+  | 'rgb_gamer_boy'
+  | 'talgol_3d_boy'
+  | 'cute_girl_typer'
+  | 'cute_cat_typer'
   | 'fluffy_chick'
   | 'white_kitten'
   | 'baby_penguin'
@@ -775,16 +786,24 @@ export type DeskBuddyAnimationPreset =
   | 'calm_sit'
   | 'reading_glasses';
 
+export type DeskBuddyGlassesStyle = 'reading_glasses' | 'cool_shades' | 'star_glasses';
+
 export interface DeskBuddySlotConfig {
   id: DeskBuddyId;
   enabled?: boolean;
   outfit: DeskBuddyOutfit;
+  outfitColor?: string;
   primaryColor: string;
+  hatEnabled?: boolean;
   hat: DeskBuddyAccessory;
+  hatColor?: string;
+  glassesEnabled?: boolean;
+  glassesStyle?: DeskBuddyGlassesStyle;
+  glassesColor?: string;
   extraAccessory: DeskBuddyExtraAccessory;
   animationPreset: DeskBuddyAnimationPreset;
 }
-
+export type BuddyFunctionalReaction = 'none' | 'enter' | 'space' | 'backspace' | 'shift' | 'numpad' | 'edit' | 'symbol';
 export type DeskBuddyPosition = 'left' | 'center' | 'right' | 'dynamic_random';
 export type DeskBuddyPlacement = 'above' | 'beside';
 export type DeskBuddyMood =
@@ -804,10 +823,12 @@ export type DeskBuddyAction =
   | 'magic'
   | 'scatter_flowers'
   | 'water_plants'
+  | 'sing_song'
   | 'sing_mic'
   | 'play_guitar'
   | 'play_drums'
   | 'dance'
+  | 'music_dance'
   | 'whistle'
   | 'dj_wave'
   | 'sleep_snore'
@@ -818,6 +839,7 @@ export type DeskBuddyAction =
   | 'angry'
   | 'shy'
   | 'yawn'
+  | 'yawn_sneeze'
   | 'sneeze'
   | 'eye_roll'
   | 'facepalm'
@@ -827,6 +849,7 @@ export type DeskBuddyAction =
   | 'butterflies'
   | 'rainbow'
   | 'confetti'
+  | 'mouth_bubbles'
   | 'blow_bubbles'
   | 'rain_dance'
   | 'smell_flower'
@@ -867,16 +890,29 @@ export interface SuggestionBarConfig {
   tapEffect: SuggestionTapEffect;
   ambientGlowOnPrimary: boolean;
   colorfulIcons: boolean;
+  buddyEnabled?: boolean;
   buddy: DeskBuddyId;
   buddyAccessory: DeskBuddyAccessory;
   buddyOutfit?: DeskBuddyOutfit;
+  buddyOutfitColor?: string;
   buddyColor?: string;
+  buddyHatEnabled?: boolean;
+  buddyHatColor?: string;
+  buddyGlassesEnabled?: boolean;
+  buddyGlassesStyle?: DeskBuddyGlassesStyle;
+  buddyGlassesColor?: string;
   buddyExtraAccessory?: DeskBuddyExtraAccessory;
   buddyAnimationPreset?: DeskBuddyAnimationPreset;
   buddySlots?: DeskBuddySlotConfig[];
   buddyCount?: 1 | 2 | 3;
   buddyPosition: DeskBuddyPosition;
   buddyPlacement: DeskBuddyPlacement;
+  buddyPositionChangeSec?: number;
+  buddyAnimationSpeed?: number;
+  buddyExtraActivitiesEnabled?: boolean;
+  buddyActivityIntervalSec?: number;
+  buddyRandomActivityDuration?: boolean;
+  buddySelectedActivities?: DeskBuddyAction[];
   buddyMoodReactive: boolean;
   buddyTapReactions: boolean;
   buddySizeScale: number;
@@ -884,6 +920,7 @@ export interface SuggestionBarConfig {
   buddyOffsetAboveOutlinePx?: number;
   buddyOutsideAlpha?: number; // 0 to 100
   buddyInteractionLevel?: number; // 10 to 100
+  buddySoundEnabled?: boolean;
   buddySilentMode?: boolean;
   buddyBatterySaver?: boolean;
   buddyDynamicMotion?: boolean;
@@ -966,6 +1003,7 @@ export interface EffectSettings {
   popupEffect: PopupEffectType;
   popupShapeStyle?: PopupShapeStyle;
   popupAnimation?: PopupAnimationType;
+  popupPosition?: PopupPositionType;
   popupStickerStyle?: PopupStickerStyle;
   popupMotionPreset?: PopupMotionPreset;
   randomPopupEnabled?: boolean;

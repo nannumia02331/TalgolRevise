@@ -254,6 +254,8 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         partial.effect?.popupShapeStyle ?? INITIAL_TALGOL_STATE.effect.popupShapeStyle,
       popupAnimation:
         partial.effect?.popupAnimation ?? INITIAL_TALGOL_STATE.effect.popupAnimation,
+      popupPosition:
+        partial.effect?.popupPosition ?? INITIAL_TALGOL_STATE.effect.popupPosition,
       popupStickerStyle:
         partial.effect?.popupStickerStyle ?? INITIAL_TALGOL_STATE.effect.popupStickerStyle,
       popupMotionPreset:
@@ -270,6 +272,9 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         buddySlots:
           partial.effect?.suggestionBarConfig?.buddySlots ??
           INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySlots,
+        buddySelectedActivities:
+          partial.effect?.suggestionBarConfig?.buddySelectedActivities ??
+          INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySelectedActivities,
         buddyUnlockedIds:
           partial.effect?.suggestionBarConfig?.buddyUnlockedIds ??
           INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddyUnlockedIds,

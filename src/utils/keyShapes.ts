@@ -340,20 +340,37 @@ export function getPopupPresentationConfig(
   popupColor: string,
   popupScale: number,
   accentColor: string,
-  hasPopupImage: boolean
+  hasPopupImage: boolean,
+  popupPosition: import('../types/keyboard').PopupPositionType = 'above'
 ): {
   positionClass: string;
   shapeClass: string;
   inlineStyle: React.CSSProperties;
   badgeIcon?: 'sparkle' | 'hud' | 'drop';
 } {
-  const baseTransform = `translateX(-50%) scale(${popupScale})`;
+  let posClassPrefix = '-top-14 left-1/2';
+  let baseTransform = `translateX(-50%) scale(${popupScale})`;
+
+  if (popupPosition === 'high_float') {
+    posClassPrefix = '-top-20 left-1/2';
+    baseTransform = `translateX(-50%) scale(${popupScale})`;
+  } else if (popupPosition === 'top_left') {
+    posClassPrefix = '-top-14 left-0';
+    baseTransform = `translateX(-15%) scale(${popupScale})`;
+  } else if (popupPosition === 'top_right') {
+    posClassPrefix = '-top-14 right-0';
+    baseTransform = `translateX(15%) scale(${popupScale})`;
+  } else if (popupPosition === 'center') {
+    posClassPrefix = 'top-1/2 left-1/2';
+    baseTransform = `translate(-50%, -50%) scale(${popupScale})`;
+  }
+
   const cssVarScale = { ['--talgol-popup-scale' as string]: String(popupScale) };
 
   switch (effectiveShape) {
     case 'magnetic_bloom':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[46px] h-12 px-3',
+        positionClass: `${posClassPrefix} min-w-[46px] h-12 px-3`,
         shapeClass: 'rounded-2xl border border-white/55',
         inlineStyle: {
           ...cssVarScale,
@@ -367,7 +384,7 @@ export function getPopupPresentationConfig(
       };
     case 'cyber_hud':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[46px] h-11 px-3',
+        positionClass: `${posClassPrefix} min-w-[46px] h-11 px-3`,
         shapeClass: 'rounded-[6px]',
         inlineStyle: {
           ...cssVarScale,
@@ -382,7 +399,7 @@ export function getPopupPresentationConfig(
       };
     case 'liquid_drop':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[46px] h-12 px-3 pb-1',
+        positionClass: `${posClassPrefix} min-w-[46px] h-12 px-3 pb-1`,
         shapeClass: 'rounded-t-full rounded-b-[14px] border border-white/60',
         inlineStyle: {
           ...cssVarScale,
@@ -396,7 +413,7 @@ export function getPopupPresentationConfig(
       };
     case 'clay_3d':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[48px] h-12 px-3',
+        positionClass: `${posClassPrefix} min-w-[48px] h-12 px-3`,
         shapeClass: 'rounded-[20px] border-2 border-white/80',
         inlineStyle: {
           ...cssVarScale,
@@ -408,7 +425,7 @@ export function getPopupPresentationConfig(
       };
     case 'aurora_glass':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[48px] h-11 px-3',
+        positionClass: `${posClassPrefix} min-w-[48px] h-11 px-3`,
         shapeClass: 'rounded-2xl backdrop-blur-md border border-white/60',
         inlineStyle: {
           ...cssVarScale,
@@ -422,7 +439,7 @@ export function getPopupPresentationConfig(
       };
     case 'retro_flip':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[46px] h-12 px-3',
+        positionClass: `${posClassPrefix} min-w-[46px] h-12 px-3`,
         shapeClass: 'rounded-lg border border-slate-300/60',
         inlineStyle: {
           ...cssVarScale,
@@ -436,7 +453,7 @@ export function getPopupPresentationConfig(
       };
     case 'sparkle_crown':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[48px] h-12 px-3',
+        positionClass: `${posClassPrefix} min-w-[48px] h-12 px-3`,
         shapeClass: 'rounded-2xl',
         inlineStyle: {
           ...cssVarScale,
@@ -452,7 +469,7 @@ export function getPopupPresentationConfig(
       };
     case 'comic_pop':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[46px] h-11 px-3',
+        positionClass: `${posClassPrefix} min-w-[46px] h-11 px-3`,
         shapeClass: 'rounded-xl',
         inlineStyle: {
           ...cssVarScale,
@@ -465,7 +482,7 @@ export function getPopupPresentationConfig(
       };
     case 'rectangle':
       return {
-        positionClass: '-top-12 left-1/2 min-w-[40px] h-10 px-2.5',
+        positionClass: `${posClassPrefix} min-w-[40px] h-10 px-2.5`,
         shapeClass: 'rounded-[3px] shadow-lg border border-white/25',
         inlineStyle: {
           ...cssVarScale,
@@ -475,7 +492,7 @@ export function getPopupPresentationConfig(
       };
     case 'large_rectangle':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[44px] h-14 px-3 pb-3',
+        positionClass: `${posClassPrefix} min-w-[44px] h-14 px-3 pb-3`,
         shapeClass: 'rounded-t-[4px] rounded-b-none shadow-xl border border-white/30',
         inlineStyle: {
           ...cssVarScale,
@@ -485,7 +502,7 @@ export function getPopupPresentationConfig(
       };
     case 'large_rounded':
       return {
-        positionClass: '-top-14 left-1/2 min-w-[46px] h-14 px-3 pb-2.5',
+        positionClass: `${posClassPrefix} min-w-[46px] h-14 px-3 pb-2.5`,
         shapeClass: 'rounded-t-2xl rounded-b-lg shadow-xl border border-white/30',
         inlineStyle: {
           ...cssVarScale,
@@ -495,7 +512,7 @@ export function getPopupPresentationConfig(
       };
     case 'pill_circle':
       return {
-        positionClass: '-top-13 left-1/2 min-w-[42px] h-[42px] px-2.5',
+        positionClass: `${posClassPrefix} min-w-[42px] h-[42px] px-2.5`,
         shapeClass: 'rounded-full shadow-xl border border-white/30',
         inlineStyle: {
           ...cssVarScale,
@@ -505,7 +522,7 @@ export function getPopupPresentationConfig(
       };
     case 'teardrop_3d':
       return {
-        positionClass: '-top-13 left-1/2 min-w-[42px] h-11 px-2.5',
+        positionClass: `${posClassPrefix} min-w-[42px] h-11 px-2.5`,
         shapeClass: 'rounded-t-full rounded-b-lg shadow-2xl border border-white/35',
         inlineStyle: {
           ...cssVarScale,
@@ -515,7 +532,7 @@ export function getPopupPresentationConfig(
       };
     case 'glass_pill':
       return {
-        positionClass: '-top-12 left-1/2 min-w-[42px] h-10 px-3',
+        positionClass: `${posClassPrefix} min-w-[42px] h-10 px-3`,
         shapeClass: 'rounded-2xl backdrop-blur-md border border-white/40 shadow-xl',
         inlineStyle: {
           ...cssVarScale,
@@ -525,7 +542,7 @@ export function getPopupPresentationConfig(
       };
     case 'neon_card':
       return {
-        positionClass: '-top-12 left-1/2 min-w-[42px] h-10 px-3',
+        positionClass: `${posClassPrefix} min-w-[42px] h-10 px-3`,
         shapeClass: 'rounded-xl shadow-2xl',
         inlineStyle: {
           ...cssVarScale,
@@ -538,7 +555,7 @@ export function getPopupPresentationConfig(
     case 'normal':
     default:
       return {
-        positionClass: '-top-12 left-1/2 min-w-[40px] h-10 px-2.5',
+        positionClass: `${posClassPrefix} min-w-[40px] h-10 px-2.5`,
         shapeClass: 'rounded-xl shadow-lg border border-white/20',
         inlineStyle: {
           ...cssVarScale,

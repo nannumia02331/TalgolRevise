@@ -155,6 +155,11 @@ public class TalGolInputMethodService extends InputMethodService {
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(true);
 
+        imeWebView.setVerticalScrollBarEnabled(false);
+        imeWebView.setHorizontalScrollBarEnabled(false);
+        imeWebView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        imeWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+
         imeWebView.addJavascriptInterface(new ImeConnectionBridge(), "TalGolIMEConnection");
 
         imeWebView.setWebViewClient(new WebViewClient() {
@@ -639,15 +644,10 @@ public class TalGolInputMethodService extends InputMethodService {
             mainHandler.post(() -> {
                 if (imeWebView == null || floatingActive || heightCss <= 0f) return;
                 float density = getResources().getDisplayMetrics().density;
-                float scaleY = (viewportH > 0f && imeWebView.getHeight() > 0)
-                        ? (imeWebView.getHeight() / viewportH)
-                        : density;
-                if (scaleY <= 0f) scaleY = density;
-
                 int screenH = getResources().getDisplayMetrics().heightPixels;
                 int minH = Math.round(140 * density);
-                int maxH = Math.round(screenH * 0.72f);
-                int computed = Math.max(minH, Math.min(maxH, Math.round(heightCss * scaleY)));
+                int maxH = Math.round(screenH * 0.88f);
+                int computed = Math.max(minH, Math.min(maxH, Math.round(heightCss * density)));
 
                 if (Math.abs(computed - currentDockedHeightPx) >= 2) {
                     currentDockedHeightPx = computed;

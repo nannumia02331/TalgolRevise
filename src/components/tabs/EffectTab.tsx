@@ -1,4 +1,24 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
+import {
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  FileImage,
+  ImageIcon,
+  Layers,
+  Maximize2,
+  Minimize2,
+  Move,
+  Palette,
+  Play,
+  RotateCcw,
+  Sliders,
+  Smile,
+  Sparkles,
+  Trash2,
+  Upload,
+  Zap,
+} from 'lucide-react';
 import {
   DEFAULT_SUGGESTION_BAR_CONFIG,
   DEFAULT_TOOLBAR_OUTLINE_CONFIG,
@@ -7,12 +27,25 @@ import {
   Effect3DType,
   EffectSettings,
   KeyboardTopShape,
+  KeyImageScaleType,
+  PopupAnimationType,
+  PopupMotionPreset,
+  PopupPositionType,
+  PopupShapeStyle,
+  PopupStickerStyle,
   PressAnimationType,
   PressEffectType,
   SuggestionBarConfig,
   TalGolState,
   ToolbarOutlineConfig,
 } from '../../types/keyboard';
+import {
+  getPopupAnimationClass,
+  getPopupPresentationConfig,
+  POPUP_ANIMATION_OPTIONS,
+  POPUP_SHAPE_OPTIONS,
+  resolveEffectivePopupShape,
+} from '../../utils/keyShapes';
 import {
   KeyPressEffectThumbnail,
   TOOLBAR_OUTLINE_PRESETS,
@@ -26,8 +59,62 @@ interface EffectTabProps {
   onUpdateState: (updater: (prev: TalGolState) => TalGolState) => void;
 }
 
+type EffectTabSectionId =
+  | 'sug_bar'
+  | 'press_anim'
+  | 'press_fx'
+  | 'top_shape'
+  | 'toolbar_outline'
+  | 'effect_3d'
+  | 'popup';
+
+const POPUP_POSITION_OPTIONS: Array<{
+  id: PopupPositionType;
+  label: string;
+  desc: string;
+  icon: string;
+}> = [
+  { id: 'above', label: 'সরাসরি উপরে (Above)', desc: 'কী-এর ঠিক উপরে স্বাভাবিক উচ্চতায়', icon: '⬆️' },
+  { id: 'high_float', label: 'উঁচুতে ভাসমান (High Float)', desc: 'কী-এর অনেক উপরে নাটকীয়ভাবে ভেসে উঠবে', icon: '🚀' },
+  { id: 'top_left', label: 'বামে হেলে (Top Left)', desc: 'উপরে বাম কোণার দিকে অফসেট পপ-আপ', icon: '↖️' },
+  { id: 'top_right', label: 'ডানে হেলে (Top Right)', desc: 'উপরে ডান কোণার দিকে অফসেট পপ-আপ', icon: '↗️' },
+  { id: 'center', label: 'সেন্টার ফোকাস (Center)', desc: 'কী-এর ঠিক মাঝখানে বড় হয়ে ভেসে উঠবে', icon: '🎯' },
+];
+
+const POPUP_MOTION_PRESETS: Array<{
+  id: PopupMotionPreset;
+  label: string;
+  desc: string;
+}> = [
+  { id: 'scale_up', label: 'স্কেল আপ (Scale Up)', desc: 'কী থেকে বড় হয়ে জুম ইন' },
+  { id: 'bounce_up', label: 'বাউন্স আপ (Bounce Up)', desc: 'লাফিয়ে উপরে ভেসে ওঠা' },
+  { id: 'fly_away', label: 'ফ্লাই ড্রিপ (Fly Away)', desc: 'ডানা মেলে ভেসে যাওয়ার ভঙ্গি' },
+  { id: 'spin_pop', label: 'স্পিন পপ (Spin Pop)', desc: 'সামান্য ঘূর্ণন সহ থ্রিডি পপ' },
+  { id: 'fade_float', label: 'ফেড ফ্লোট (Fade Float)', desc: 'মসৃণভাবে মিলিয়ে যাওয়া আলো' },
+];
+
+const POPUP_IMAGE_SCALES: Array<{ id: KeyImageScaleType; label: string }> = [
+  { id: 'full_cover', label: 'Full Cover (পুরো জায়গা)' },
+  { id: 'center_crop', label: 'Center Crop' },
+  { id: 'fit_center', label: 'Fit Center' },
+  { id: 'fit_xy', label: 'Stretch (Fit XY)' },
+  { id: 'center_inside', label: 'Center Inside' },
+];
+
+const STICKER_OPTIONS: Array<{ id: PopupStickerStyle; emoji: string; label: string }> = [
+  { id: 'heart', emoji: '💖', label: 'Heart' },
+  { id: 'star', emoji: '⭐', label: 'Star' },
+  { id: 'flower', emoji: '🌸', label: 'Flower' },
+  { id: 'bubble', emoji: '🫧', label: 'Bubble' },
+  { id: 'magic', emoji: '✨', label: 'Magic' },
+  { id: 'firework', emoji: '🎆', label: 'Firework' },
+  { id: 'diamond', emoji: '💎', label: 'Diamond' },
+  { id: 'butterfly', emoji: '🦋', label: 'Butterfly' },
+  { id: 'music', emoji: '🎵', label: 'Music' },
+];
+
 export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) => {
-  const { effect } = state;
+  const { effect, settings } = state;
   const sugCfg: SuggestionBarConfig = {
     ...DEFAULT_SUGGESTION_BAR_CONFIG,
     ...(effect.suggestionBarConfig ?? {}),
@@ -41,10 +128,26 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
   const activeTheme =
     state.themes.find((t) => t.id === state.activeThemeId) ?? state.themes[0];
 
+  // Single-open accordion state: only ONE section open at any time
+  const [openSection, setOpenSection] = useState<EffectTabSectionId>('popup');
+  const [testPopupActive, setTestPopupActive] = useState<boolean>(true);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const toggleSection = (id: EffectTabSectionId) => {
+    setOpenSection((prev) => (prev === id ? id : id));
+  };
+
   const updateEffect = (patch: Partial<EffectSettings>) => {
     onUpdateState((prev) => ({
       ...prev,
       effect: { ...prev.effect, ...patch },
+    }));
+  };
+
+  const updateSettings = (patch: Partial<TalGolState['settings']>) => {
+    onUpdateState((prev) => ({
+      ...prev,
+      settings: { ...prev.settings, ...patch },
     }));
   };
 
@@ -76,912 +179,1100 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
     }));
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      if (result) {
+        updateEffect({ popupImageUrl: result });
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const effectivePopupShape = resolveEffectivePopupShape(
+    effect.popupShapeStyle,
+    activeTheme.keyShape,
+    effect.popupEffect
+  );
+
+  const popupPresentation = getPopupPresentationConfig(
+    effectivePopupShape,
+    effect.popupColor || '#0F172A',
+    effect.popupScale || 1.15,
+    activeTheme.accentColor || '#38BDF8',
+    Boolean(effect.popupImageUrl),
+    effect.popupPosition || 'above'
+  );
+
+  const popupAnimClass = getPopupAnimationClass(effect.popupAnimation);
+
   return (
-    <div className="space-y-6">
-      {/* 0. Suggestion Bar Style, Extra Customizer & 30 Suggestion Bar Themes */}
-      <SuggestionBarThemeSection
-        state={state}
-        activeTheme={activeTheme}
-        sugCfg={sugCfg}
-        onUpdateSuggestionCfg={updateSuggestionCfg}
-      />
+    <div className="space-y-4 pb-12">
+      {/* 0. Suggestion Bar Style & 36 Themes Accordion */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('sug_bar')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Palette className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  সাজেশন বার স্টাইল, থিম ও লাইভ ওয়ালপেপার
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">
+                  36+ Themes
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                সাজেশন বারের ব্যাকগ্রাউন্ড, গতি, ফন্ট, বর্ডার ও কাস্টম থিম স্টুডিও
+              </p>
+            </div>
+          </div>
+          <div className="p-1 rounded-lg text-slate-400">
+            {openSection === 'sug_bar' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          </div>
+        </button>
 
-
-
-      {/* 1. Key Press Animations */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">Key Press Animations</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Physical motion curve applied to keys when tapped
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
-          {(
-            [
-              { id: 'bounce', title: 'Crisp Bounce', desc: 'Fast tactile press' },
-              { id: 'spring_pop', title: 'Spring Pop', desc: 'Elastic overshoot' },
-              { id: 'jelly', title: 'Jelly Squish', desc: 'Soft fluid wobble' },
-              { id: 'press_sink', title: 'Mechanical Sink', desc: 'Deep travel click' },
-              { id: 'flip_x', title: '3D Flip X', desc: 'Forward tilt snap' },
-              { id: 'pulse_zoom', title: 'Pulse Zoom', desc: 'Quick scale flash' },
-              { id: 'wobble', title: 'Wobble Jiggle', desc: 'Playful side wobble' },
-              { id: 'tilt_snap', title: '3D Tilt Snap', desc: 'Dynamic angle snap' },
-              { id: 'float_lift', title: 'Float Lift', desc: 'Smooth upward rise' },
-              { id: 'ripple_press', title: 'Ripple Press', desc: 'Water-soft press wave' },
-              { id: 'elastic_snap', title: 'Elastic Snap', desc: 'Snappy rubber recoil' },
-              { id: 'none', title: 'Static', desc: 'No motion' },
-            ] as Array<{ id: PressAnimationType; title: string; desc: string }>
-          ).map((item) => {
-            const active = (effect.pressAnimation ?? 'bounce') === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => updateEffect({ pressAnimation: item.id })}
-                className={`text-left p-3 rounded-xl border transition-all ${
-                  active
-                    ? 'border-teal-600 bg-teal-50/60'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}
-              >
-                <div className="text-xs font-bold text-slate-900">{item.title}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
-              </button>
-            );
-          })}
-        </div>
+        {openSection === 'sug_bar' && (
+          <div className="p-4 sm:p-6 border-t border-slate-100">
+            <SuggestionBarThemeSection
+              state={state}
+              activeTheme={activeTheme}
+              sugCfg={sugCfg}
+              onUpdateSuggestionCfg={updateSuggestionCfg}
+            />
+          </div>
+        )}
       </div>
 
-      {/* 2. কী-প্রেস ইফেক্ট (30 Visual Key-Press Effects + Role & Customization) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor">
-                <path d="M12 2l2.1 5.6L19.8 9.7l-5.7 2.1L12 17.5l-2.1-5.7L4.2 9.7l5.7-2.1L12 2zm7 12l1.1 2.9 2.9 1.1-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14z" />
-              </svg>
+      {/* 1. Key Press Animations Accordion */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('press_anim')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Zap className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">কী-প্রেস ইফেক্ট (৩০টি স্টাইল)</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  Key Press Animations (কী-প্রেস মোশন)
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">
+                  {effect.pressAnimation ?? 'bounce'}
+                </span>
+              </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                প্রতি ট্যাপে রঙিন তরঙ্গ, গ্লো, বাবল, ক্রিস্টাল ও ইমোজি বাস্ট ইফেক্ট এবং আলাদা কী-রোলের জন্য কাস্টম ইফেক্ট
+                কী ট্যাপ করার পর বাউন্স, স্প্রিং, জেলি ও ৩ডি টিল্ট মোশন কার্ভ
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={pressEffectsOn}
-            onClick={() => updateEffect({ pressEffectEnabled: !pressEffectsOn })}
-            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors ${
-              pressEffectsOn ? 'bg-emerald-600' : 'bg-slate-300'
-            }`}
-          >
-            <span
-              className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow transition-transform ${
-                pressEffectsOn ? 'translate-x-6.5' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
+          <div className="p-1 rounded-lg text-slate-400">
+            {openSection === 'press_anim' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          </div>
+        </button>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {(
-            [
-              { id: 'glass_press', title: 'গ্লাস প্রেস (Glass Press)', desc: 'স্বচ্ছ কাঁচের আলোর ঝলক' },
-              { id: 'jelly_bounce', title: 'জেলি বাউন্স (Jelly Bounce)', desc: 'নরম জেলির মতো বাউন্স ওয়েভ' },
-              { id: 'rubber_pop', title: 'রাবার পপ (Rubber Pop)', desc: 'ইলাস্টিক রাবারের দ্রুত ঝাঁকুনি' },
-              { id: 'chrome_flash', title: 'ক্রোম ফ্ল্যাশ (Chrome Flash)', desc: 'ধাতব মিরর আলোর ফ্ল্যাশ' },
-              { id: 'rainbow_ripple', title: 'রেইনবো রিপল (Rainbow Ripple)', desc: 'সাতরঙা বৃত্তাকার তরঙ্গ' },
-              { id: 'neon_glow', title: 'নিয়ন গ্লো (Neon Glow)', desc: 'উজ্জ্বল নিয়ন বর্ডার গ্লো' },
-              { id: 'magic_sparkle', title: 'ম্যাজিক স্পার্কেল (Magic Sparkle)', desc: 'ঝিকিমিকি জাদুর তারকা কণা' },
-              { id: 'liquid_splash', title: 'লিকুইড স্প্ল্যাশ (Liquid Splash)', desc: 'তরল রঙের স্প্ল্যাশ ছড়ানো' },
-              { id: 'cartoon_pop', title: 'কার্টুন পপ (Cartoon Pop)', desc: 'কমিক-স্টাইল রঙিন পপ' },
-              { id: 'confetti_burst', title: 'কনফেত্তি বাস্ট (Confetti Burst)', desc: 'মাল্টি-কালার উৎসবের কণা' },
-              { id: 'fire_touch', title: 'ফায়ার টাচ (Fire Touch)', desc: 'ট্যাপে জ্বলন্ত আগুনের স্ফুলিঙ্গ' },
-              { id: 'ice_touch', title: 'আইস টাচ (Ice Touch)', desc: 'হিমশীতল তুষার-নীল ক্রিস্টাল' },
-              { id: 'heart_pop', title: 'হার্ট পপ (Heart Pop)', desc: 'ভেসে ওঠা মিষ্টি হার্ট কণা' },
-              { id: 'bubble_pop_fx', title: 'বাবল পপ (Bubble Pop)', desc: 'হালকা স্বচ্ছ বুদবুদ বিস্ফোরণ' },
-              { id: 'electric_shock', title: 'ইলেকট্রিক শক (Electric Shock)', desc: 'বিদ্যুতের ঝলকানি ও আর্ক' },
-              { id: 'wave_press', title: 'ওয়েভ প্রেস (Wave Press)', desc: 'পুরো কিবোর্ডে নীল জলের ঢেউ' },
-              { id: 'pixel_burst', title: 'পিক্সেল বাস্ট (Pixel Burst)', desc: 'ডিজিটাল পিক্সেল ব্লক স্পার্ক' },
-              { id: 'star_explosion', title: 'স্টার এক্সপ্লোশন (Star Explosion)', desc: 'চারদিকে সোনালি তারকা রশ্মি' },
-              { id: 'flower_bloom', title: 'ফ্লাওয়ার ব্লুম (Flower Bloom)', desc: 'ট্যাপে ফুটে ওঠা ফুলের পাপড়ি' },
-              { id: 'smoke_puff', title: 'স্মোক পাফ (Smoke Puff)', desc: 'মসৃণ ধোঁয়ার হালকা মেঘ' },
-              { id: 'flip_3d_fx', title: '৩ডি ফ্লিপ (3D Flip)', desc: 'ত্রিমাত্রিক ঘূর্ণায়মান গ্লো' },
-              { id: 'spring_bounce', title: 'স্প্রিং বাউন্স (Spring Bounce)', desc: 'স্প্রিং রিং ইলাস্টিক পালস' },
-              { id: 'magnetic_pull', title: 'ম্যাগনেটিক পুল (Magnetic Pull)', desc: 'চৌম্বকীয় আলোর আকর্ষণ বলয়' },
-              { id: 'laser_flash', title: 'লেজার ফ্ল্যাশ (Laser Flash)', desc: 'ক্রস লেজার রশ্মির ঝলক' },
-              { id: 'golden_shine', title: 'গোল্ডেন শাইন (Golden Shine)', desc: 'সোনালি ধাতব শিমার আলো' },
-              { id: 'crystal_shatter', title: 'ক্রিস্টাল শ্যাটার (Crystal Shatter)', desc: 'হীরক কণার প্রিজম ঝিলিক' },
-              { id: 'liquid_gel', title: 'লিকুইড জেল (Liquid Gel)', desc: 'মসৃণ জেল গ্লসি ফ্ল্যাশ' },
-              { id: 'shockwave_ring', title: 'শকওয়েভ রিং (Shockwave Ring)', desc: 'হাই-স্পিড এনার্জি রিং' },
-              { id: 'rainbow_trail', title: 'রেইনবো ট্রেইল (Rainbow Trail)', desc: 'রংধনু গ্লো ওয়েভ ট্রেইল' },
-              { id: 'emoji_burst', title: 'ইমোজি বাস্ট (Emoji Burst)', desc: 'ট্যাপে উড়ে যাওয়া কিউট ইমোজি' },
-            ] as Array<{ id: PressEffectType; title: string; desc: string }>
-          ).map((item) => {
-            const active = pressEffectsOn && effect.pressEffect === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() =>
-                  updateEffect({
-                    pressEffect: item.id,
-                    letterPressEffect: item.id,
-                    spacePressEffect: item.id,
-                    enterPressEffect: item.id,
-                    backspacePressEffect: item.id,
-                    pressEffectEnabled: true,
-                  })
-                }
-                className={`group text-left rounded-2xl p-2 transition-all ${
-                  active
-                    ? 'ring-2 ring-emerald-500 bg-emerald-50/40'
-                    : 'hover:bg-slate-50 border border-slate-100'
-                }`}
-              >
-                <div className="relative">
-                  <KeyPressEffectThumbnail type={item.id} />
-                  {active && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-slate-900/10 rounded-xl">
-                      <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
-                        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="3">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </span>
-                    </span>
-                  )}
-                </div>
-                <div className="mt-2 px-0.5 text-center">
-                  <div
-                    className={`text-xs font-bold leading-snug ${
-                      active ? 'text-emerald-700' : 'text-slate-800'
+        {openSection === 'press_anim' && (
+          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+              {(
+                [
+                  { id: 'bounce', title: 'Crisp Bounce', desc: 'Fast tactile press' },
+                  { id: 'spring_pop', title: 'Spring Pop', desc: 'Elastic overshoot' },
+                  { id: 'jelly', title: 'Jelly Squish', desc: 'Soft fluid wobble' },
+                  { id: 'press_sink', title: 'Mechanical Sink', desc: 'Deep travel click' },
+                  { id: 'flip_x', title: '3D Flip X', desc: 'Forward tilt snap' },
+                  { id: 'pulse_zoom', title: 'Pulse Zoom', desc: 'Quick scale flash' },
+                  { id: 'wobble', title: 'Wobble Jiggle', desc: 'Playful side wobble' },
+                  { id: 'tilt_snap', title: '3D Tilt Snap', desc: 'Dynamic angle snap' },
+                  { id: 'float_lift', title: 'Float Lift', desc: 'Smooth upward rise' },
+                  { id: 'ripple_press', title: 'Ripple Press', desc: 'Water-soft press wave' },
+                  { id: 'elastic_snap', title: 'Elastic Snap', desc: 'Snappy rubber recoil' },
+                  { id: 'none', title: 'Static', desc: 'No motion' },
+                ] as Array<{ id: PressAnimationType; title: string; desc: string }>
+              ).map((item) => {
+                const active = (effect.pressAnimation ?? 'bounce') === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => updateEffect({ pressAnimation: item.id })}
+                    className={`text-left p-3 rounded-xl border transition-all ${
+                      active
+                        ? 'border-teal-600 bg-teal-50/70 shadow-xs ring-1 ring-teal-500'
+                        : 'border-slate-200 hover:border-slate-300 bg-white'
                     }`}
                   >
-                    {item.title}
-                  </div>
-                  <div className="text-[10px] text-slate-500 truncate mt-0.5">
-                    {item.desc}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                    <div className="text-xs font-bold text-slate-900">{item.title}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
 
-        {/* Effect Customization Controls & Per-Key-Role Overrides */}
-        <div className="pt-4 border-t border-slate-100 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* 2. কী-প্রেস ইফেক্ট (30 Visual Key-Press Effects) Accordion */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('press_fx')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Sparkles className="w-5 h-5" />
+            </div>
             <div>
-              <h3 className="text-xs font-bold text-slate-900">
-                ইফেক্ট কাস্টমাইজেশন (Speed, Duration, Size, Glow, Particles, Sound &amp; Color)
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                ইফেক্টের গতি, স্থায়িত্ব, আকার, গ্লো, কণার সংখ্যা এবং লেটার/স্পেস/এন্টার/ব্যাকস্পেস কী-এর আলাদা ইফেক্ট সেট করুন
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  কী-প্রেস ইফেক্ট (৩০টি স্টাইল ও পার-কী রোল)
+                </h2>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  pressEffectsOn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                }`}>
+                  {pressEffectsOn ? 'ON' : 'OFF'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                ট্যাপে রঙিন তরঙ্গ, গ্লো, বাবল, ক্রিস্টাল, স্পার্ক ও ইমোজি বাস্ট
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                updateEffect({
-                  letterPressEffect: effect.pressEffect,
-                  spacePressEffect: effect.pressEffect,
-                  enterPressEffect: effect.pressEffect,
-                  backspacePressEffect: effect.pressEffect,
-                })
-              }
-              className="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[11px] font-semibold text-sky-800"
-            >
-              সক্রিয় ইফেক্ট সব রোলে প্রয়োগ করুন
-            </button>
           </div>
+          <div className="p-1 rounded-lg text-slate-400">
+            {openSection === 'press_fx' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          </div>
+        </button>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>Effect Speed</span>
-                <span className="font-mono-tabular text-sky-700">{(effect.effectSpeed ?? 1).toFixed(2)}x</span>
-              </div>
-              <input
-                type="range"
-                min={0.4}
-                max={2.5}
-                step={0.1}
-                value={effect.effectSpeed ?? 1}
-                onChange={(e) => updateEffect({ effectSpeed: Number(e.target.value) })}
-                className="w-full accent-sky-600"
-              />
-            </label>
-
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>Duration</span>
-                <span className="font-mono-tabular text-sky-700">{effect.animationDurationMs ?? 190} ms</span>
-              </div>
-              <input
-                type="range"
-                min={80}
-                max={500}
-                step={10}
-                value={effect.animationDurationMs ?? 190}
-                onChange={(e) => updateEffect({ animationDurationMs: Number(e.target.value) })}
-                className="w-full accent-sky-600"
-              />
-            </label>
-
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>Effect Size</span>
-                <span className="font-mono-tabular text-sky-700">{(effect.effectSize ?? 1).toFixed(2)}x</span>
-              </div>
-              <input
-                type="range"
-                min={0.6}
-                max={1.8}
-                step={0.05}
-                value={effect.effectSize ?? 1}
-                onChange={(e) => updateEffect({ effectSize: Number(e.target.value) })}
-                className="w-full accent-sky-600"
-              />
-            </label>
-
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>Glow Intensity</span>
-                <span className="font-mono-tabular text-sky-700">{effect.effectGlowIntensity ?? 75}%</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={5}
-                value={effect.effectGlowIntensity ?? 75}
-                onChange={(e) => updateEffect({ effectGlowIntensity: Number(e.target.value) })}
-                className="w-full accent-sky-600"
-              />
-            </label>
-
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>Particle Amount</span>
-                <span className="font-mono-tabular text-sky-700">{effect.effectParticleAmount ?? 8}</span>
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={16}
-                step={1}
-                value={effect.effectParticleAmount ?? 8}
-                onChange={(e) => updateEffect({ effectParticleAmount: Number(e.target.value) })}
-                className="w-full accent-sky-600"
-              />
-            </label>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2">
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateEffect({ effectSoundEnabled: !effect.effectSoundEnabled })}
-                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
-                    effect.effectSoundEnabled
-                      ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
-                      : 'border-slate-200 bg-white text-slate-700'
+        {openSection === 'press_fx' && (
+          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-bold text-slate-800">
+                মাস্টার ইফেক্ট অন / অফ সুইচ
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={pressEffectsOn}
+                onClick={() => updateEffect({ pressEffectEnabled: !pressEffectsOn })}
+                className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors ${
+                  pressEffectsOn ? 'bg-emerald-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow transition-transform ${
+                    pressEffectsOn ? 'translate-x-6.5' : 'translate-x-1'
                   }`}
-                >
-                  Effect Sound: {effect.effectSoundEnabled ? 'ON' : 'OFF'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateEffect({ effectUseCustomColor: !effect.effectUseCustomColor })}
-                  className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
-                    effect.effectUseCustomColor
-                      ? 'border-sky-600 bg-sky-50 text-sky-800'
-                      : 'border-slate-200 bg-white text-slate-700'
-                  }`}
-                >
-                  Custom Color: {effect.effectUseCustomColor ? 'ON' : 'OFF'}
-                </button>
-              </div>
-              <label className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-slate-700">Effect Color</span>
+                />
+              </button>
+            </div>
+
+            {/* 30 Visual Thumbnails */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {(
+                [
+                  { id: 'glass_press', title: 'গ্লাস প্রেস', desc: 'স্বচ্ছ কাঁচের আলোর ঝলক' },
+                  { id: 'jelly_bounce', title: 'জেলি বাউন্স', desc: 'নরম জেলির মতো বাউন্স ওয়েভ' },
+                  { id: 'rubber_pop', title: 'রাবার পপ', desc: 'ইলাস্টিক রাবারের দ্রুত ঝাঁকুনি' },
+                  { id: 'chrome_flash', title: 'ক্রোম ফ্ল্যাশ', desc: 'ধাতব মিরর আলোর ফ্ল্যাশ' },
+                  { id: 'rainbow_ripple', title: 'রেইনবো রিপল', desc: 'সাতরঙা বৃত্তাকার তরঙ্গ' },
+                  { id: 'neon_glow', title: 'নিয়ন গ্লো', desc: 'উজ্জ্বল নিয়ন বর্ডার গ্লো' },
+                  { id: 'magic_sparkle', title: 'ম্যাজিক স্পার্কেল', desc: 'ঝিকিমিকি জাদুর তারকা কণা' },
+                  { id: 'liquid_splash', title: 'লিকুইড স্প্ল্যাশ', desc: 'তরল রঙের স্প্ল্যাশ ছড়ানো' },
+                  { id: 'cartoon_pop', title: 'কার্টুন পপ', desc: 'কমিক-স্টাইল রঙিন পপ' },
+                  { id: 'confetti_burst', title: 'কনফেত্তি বাস্ট', desc: 'মাল্টি-কালার উৎসবের কণা' },
+                  { id: 'fire_touch', title: 'ফায়ার টাচ', desc: 'ট্যাপে জ্বলন্ত আগুনের স্ফুলিঙ্গ' },
+                  { id: 'ice_touch', title: 'আইস টাচ', desc: 'হিমশীতল তুষার-নীল ক্রিস্টাল' },
+                  { id: 'heart_pop', title: 'হার্ট পপ', desc: 'ভেসে ওঠা মিষ্টি হার্ট কণা' },
+                  { id: 'bubble_pop_fx', title: 'বাবল পপ', desc: 'হালকা স্বচ্ছ বুদবুদ বিস্ফোরণ' },
+                  { id: 'electric_shock', title: 'ইলেকট্রিক শক', desc: 'বিদ্যুতের ঝলকানি ও আর্ক' },
+                  { id: 'wave_press', title: 'ওয়েভ প্রেস', desc: 'পুরো কিবোর্ডে নীল জলের ঢেউ' },
+                  { id: 'pixel_burst', title: 'পিক্সেল বাস্ট', desc: 'ডিজিটাল পিক্সেল ব্লক স্পার্ক' },
+                  { id: 'star_explosion', title: 'স্টার এক্সপ্লোশন', desc: 'চারদিকে সোনালি তারকা রশ্মি' },
+                  { id: 'flower_bloom', title: 'ফ্লাওয়ার ব্লুম', desc: 'ট্যাপে ফুটে ওঠা ফুলের পাপড়ি' },
+                  { id: 'smoke_puff', title: 'স্মোক পাফ', desc: 'মসৃণ ধোঁয়ার হালকা মেঘ' },
+                  { id: 'flip_3d_fx', title: '৩ডি ফ্লিপ', desc: 'ত্রিমাত্রিক ঘূর্ণায়মান গ্লো' },
+                  { id: 'spring_bounce', title: 'স্প্রিং বাউন্স', desc: 'স্প্রিং রিং ইলাস্টিক পালস' },
+                  { id: 'magnetic_pull', title: 'ম্যাগনেটিক পুল', desc: 'চৌম্বকীয় আলোর আকর্ষণ বলয়' },
+                  { id: 'laser_flash', title: 'লেজার ফ্ল্যাশ', desc: 'ক্রস লেজার রশ্মির ঝলক' },
+                  { id: 'golden_shine', title: 'গোল্ডেন শাইন', desc: 'সোনালি ধাতব শিমার আলো' },
+                  { id: 'crystal_shatter', title: 'ক্রিস্টাল শ্যাটার', desc: 'হীরক কণার প্রিজম ঝিলিক' },
+                  { id: 'liquid_gel', title: 'লিকুইড জেল', desc: 'মসৃণ জেল গ্লসি ফ্ল্যাশ' },
+                  { id: 'shockwave_ring', title: 'শকওয়েভ রিং', desc: 'হাই-স্পিড এনার্জি রিং' },
+                  { id: 'rainbow_trail', title: 'রেইনবো ট্রেইল', desc: 'রংধনু গ্লো ওয়েভ ট্রেইল' },
+                  { id: 'emoji_burst', title: 'ইমোজি বাস্ট', desc: 'ট্যাপে উড়ে যাওয়া কিউট ইমোজি' },
+                ] as Array<{ id: PressEffectType; title: string; desc: string }>
+              ).map((item) => {
+                const active = pressEffectsOn && effect.pressEffect === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      updateEffect({
+                        pressEffect: item.id,
+                        letterPressEffect: item.id,
+                        spacePressEffect: item.id,
+                        enterPressEffect: item.id,
+                        backspacePressEffect: item.id,
+                        pressEffectEnabled: true,
+                      })
+                    }
+                    className={`group text-left rounded-2xl p-2 transition-all ${
+                      active
+                        ? 'ring-2 ring-emerald-500 bg-emerald-50/40 shadow-xs'
+                        : 'hover:bg-slate-50 border border-slate-100'
+                    }`}
+                  >
+                    <div className="relative">
+                      <KeyPressEffectThumbnail type={item.id} />
+                      {active && (
+                        <span className="absolute inset-0 flex items-center justify-center bg-slate-900/10 rounded-xl">
+                          <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+                            ✓
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2 text-center">
+                      <div className={`text-xs font-bold truncate ${active ? 'text-emerald-700' : 'text-slate-800'}`}>
+                        {item.title}
+                      </div>
+                      <div className="text-[10px] text-slate-500 truncate mt-0.5">{item.desc}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Customizer Sliders */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>Speed</span>
+                  <span className="font-mono-tabular text-sky-700">{(effect.effectSpeed ?? 1).toFixed(1)}x</span>
+                </div>
                 <input
-                  type="color"
-                  value={effect.effectCustomColor ?? '#38BDF8'}
-                  onChange={(e) =>
-                    updateEffect({
-                      effectUseCustomColor: true,
-                      effectCustomColor: e.target.value,
-                    })
-                  }
-                  className="w-10 h-6 rounded border border-slate-200 cursor-pointer"
+                  type="range"
+                  min={0.4}
+                  max={2.5}
+                  step={0.1}
+                  value={effect.effectSpeed ?? 1}
+                  onChange={(e) => updateEffect({ effectSpeed: Number(e.target.value) })}
+                  className="w-full accent-sky-600"
+                />
+              </label>
+
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>Size</span>
+                  <span className="font-mono-tabular text-sky-700">{(effect.effectSize ?? 1).toFixed(2)}x</span>
+                </div>
+                <input
+                  type="range"
+                  min={0.6}
+                  max={1.8}
+                  step={0.05}
+                  value={effect.effectSize ?? 1}
+                  onChange={(e) => updateEffect({ effectSize: Number(e.target.value) })}
+                  className="w-full accent-sky-600"
+                />
+              </label>
+
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>Glow Intensity</span>
+                  <span className="font-mono-tabular text-sky-700">{effect.effectGlowIntensity ?? 75}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={effect.effectGlowIntensity ?? 75}
+                  onChange={(e) => updateEffect({ effectGlowIntensity: Number(e.target.value) })}
+                  className="w-full accent-sky-600"
+                />
+              </label>
+
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>Duration</span>
+                  <span className="font-mono-tabular text-sky-700">{effect.animationDurationMs ?? 190} ms</span>
+                </div>
+                <input
+                  type="range"
+                  min={80}
+                  max={500}
+                  step={10}
+                  value={effect.animationDurationMs ?? 190}
+                  onChange={(e) => updateEffect({ animationDurationMs: Number(e.target.value) })}
+                  className="w-full accent-sky-600"
                 />
               </label>
             </div>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {(
-              [
-                { key: 'letterPressEffect', label: 'Letter Key Effect' },
-                { key: 'spacePressEffect', label: 'Space Key Effect' },
-                { key: 'enterPressEffect', label: 'Enter Key Effect' },
-                { key: 'backspacePressEffect', label: 'Backspace Key Effect' },
-              ] as const
-            ).map((roleField) => {
-              const roleVal = effect[roleField.key] ?? effect.pressEffect;
-              return (
-                <label key={roleField.key}>
-                  <span className="text-[11px] font-semibold text-slate-700 block mb-1">
-                    {roleField.label}
-                  </span>
-                  <select
-                    value={roleVal}
-                    onChange={(e) =>
-                      updateEffect({
-                        [roleField.key]: e.target.value as PressEffectType,
-                        pressEffectEnabled: true,
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs font-medium text-slate-800"
-                  >
-                    <option value="none">None (বন্ধ)</option>
-                    <option value="glass_press">Glass Press</option>
-                    <option value="jelly_bounce">Jelly Bounce</option>
-                    <option value="rubber_pop">Rubber Pop</option>
-                    <option value="chrome_flash">Chrome Flash</option>
-                    <option value="rainbow_ripple">Rainbow Ripple</option>
-                    <option value="neon_glow">Neon Glow</option>
-                    <option value="magic_sparkle">Magic Sparkle</option>
-                    <option value="liquid_splash">Liquid Splash</option>
-                    <option value="cartoon_pop">Cartoon Pop</option>
-                    <option value="confetti_burst">Confetti Burst</option>
-                    <option value="fire_touch">Fire Touch</option>
-                    <option value="ice_touch">Ice Touch</option>
-                    <option value="heart_pop">Heart Pop</option>
-                    <option value="bubble_pop_fx">Bubble Pop</option>
-                    <option value="electric_shock">Electric Shock</option>
-                    <option value="wave_press">Wave Press</option>
-                    <option value="pixel_burst">Pixel Burst</option>
-                    <option value="star_explosion">Star Explosion</option>
-                    <option value="flower_bloom">Flower Bloom</option>
-                    <option value="smoke_puff">Smoke Puff</option>
-                    <option value="flip_3d_fx">3D Flip</option>
-                    <option value="spring_bounce">Spring Bounce</option>
-                    <option value="magnetic_pull">Magnetic Pull</option>
-                    <option value="laser_flash">Laser Flash</option>
-                    <option value="golden_shine">Golden Shine</option>
-                    <option value="crystal_shatter">Crystal Shatter</option>
-                    <option value="liquid_gel">Liquid Gel</option>
-                    <option value="shockwave_ring">Shockwave Ring</option>
-                    <option value="rainbow_trail">Rainbow Trail</option>
-                    <option value="emoji_burst">Emoji Burst</option>
-                  </select>
-                </label>
-              );
-            })}
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* 2B. কিবোর্ডের উপরের অংশের ধরন (Keyboard Top Area Shape) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor">
-              <path d="M14 6l-3.75 5 2.85 3.8-1.6 1.2C9.81 13.75 7 10 7 10l-6 8h22L14 6z" />
-            </svg>
-          </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900">কিবোর্ডের উপরের অংশের ধরন</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              কিবোর্ডের উপরের প্রান্ত ও টুলবার কেমন দেখাবে তা প্রিভিউ দেখে সরাসরি বেছে নিন ও ইচ্ছামতো কাস্টমাইজ করুন
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {(
-            [
-              {
-                id: 'default',
-                title: 'ডিফল্ট',
-                desc: 'সংযুক্ত ক্লাসিক সমতল টুলবার ও প্রান্ত',
-              },
-              {
-                id: 'rounded',
-                title: 'রাউন্ডেড',
-                desc: 'উপরের দুই কোণা মসৃণ গোলাকার আর্চ',
-              },
-              {
-                id: 'pill_gap',
-                title: 'পিল টুলবার ও ফাঁক',
-                desc: 'আলাদা ক্যাপসুল টুলবার, উজ্জ্বল রিম ও ফাঁক',
-              },
-              {
-                id: 'notch_island',
-                title: 'ডায়নামিক আইল্যান্ড',
-                desc: 'মাঝে ভাসমান কম্প্যাক্ট পিল ও আধুনিক কার্ড',
-              },
-              {
-                id: 'floating_bar',
-                title: 'ফ্লোটিং গ্লাস ডক',
-                desc: 'ফ্রস্টেড গ্লাস ডক ও কী বোর্ডের মধ্যে ফাঁক',
-              },
-              {
-                id: 'split_deck',
-                title: 'ডুয়াল স্প্লিট ডেক',
-                desc: 'আলাদা বাম বাটন পিল ও ডান টুলবার প্যানেল',
-              },
-              {
-                id: 'curved_wave',
-                title: 'তরঙ্গ কার্ভড আর্চ',
-                desc: 'মসৃণ বাঁকানো গম্বুজ আকৃতির উপরের বর্ডার',
-              },
-              {
-                id: 'chamfer_cyber',
-                title: 'সাইবার কাট কর্নার',
-                desc: 'কৌণিক কাটা-কোণা ফিউচারিস্টিক ফ্রেম',
-              },
-            ] as Array<{ id: KeyboardTopShape; title: string; desc: string }>
-          ).map((item) => {
-            const active = topShape === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => updateEffect({ keyboardTopShape: item.id })}
-                className={`text-left rounded-2xl p-2.5 transition-all ${
-                  active
-                    ? 'border-2 border-emerald-600 bg-emerald-50/35 shadow-xs'
-                    : 'border border-slate-200 bg-slate-50/70 hover:border-slate-300'
-                }`}
-              >
-                <div className="relative">
-                  <TopShapeThumbnail shape={item.id} />
-                  {active && (
-                    <span className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
-                      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="3">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    </span>
-                  )}
-                </div>
-                <div className="mt-2 text-center">
-                  <div
-                    className={`text-xs font-bold ${
-                      active ? 'text-emerald-700' : 'text-slate-800'
-                    }`}
-                  >
-                    {item.title}
-                  </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{item.desc}</div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Customizer Panel for Pill Toolbar & Top Separated/Detached Modes */}
-        <div className="pt-4 border-t border-slate-100 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-xs font-bold text-slate-900">
-                পিল ও ফ্লোটিং টুলবার কাস্টমাইজেশন (Gap, Radius &amp; Glow Rim)
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                টুলবার ও কী-গুলোর মাঝের ফাঁক, পাশে ছাড় ও কার্ডের গোলাকারত্ব ইচ্ছামতো সাজান
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                updateEffect({
-                  topShapeGapPx: 8,
-                  topShapeSideInsetPx: 8,
-                  topShapeRadiusPx: 22,
-                  topShapeMatrixRadiusPx: 18,
-                  topShapeGlassTint: true,
-                  topShapeAccentRim: true,
-                })
-              }
-              className="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-[11px] font-semibold text-slate-600"
-            >
-              Reset Default
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>টুলবার ও কী ফাঁক</span>
-                <span className="font-mono-tabular text-indigo-700">{effect.topShapeGapPx ?? 8}px</span>
-              </div>
-              <input
-                type="range"
-                min={2}
-                max={20}
-                step={1}
-                value={effect.topShapeGapPx ?? 8}
-                onChange={(e) => updateEffect({ topShapeGapPx: Number(e.target.value) })}
-                className="w-full accent-indigo-600"
-              />
-            </label>
-
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>টুলবার পাশের ইনসেট</span>
-                <span className="font-mono-tabular text-indigo-700">{effect.topShapeSideInsetPx ?? 8}px</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={40}
-                step={1}
-                value={effect.topShapeSideInsetPx ?? 8}
-                onChange={(e) => updateEffect({ topShapeSideInsetPx: Number(e.target.value) })}
-                className="w-full accent-indigo-600"
-              />
-            </label>
-
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>টুলবার কর্নার রেডিয়াস</span>
-                <span className="font-mono-tabular text-indigo-700">{effect.topShapeRadiusPx ?? 22}px</span>
-              </div>
-              <input
-                type="range"
-                min={6}
-                max={30}
-                step={1}
-                value={effect.topShapeRadiusPx ?? 22}
-                onChange={(e) => updateEffect({ topShapeRadiusPx: Number(e.target.value) })}
-                className="w-full accent-indigo-600"
-              />
-            </label>
-
-            <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                <span>কী কার্ড কর্নার রেডিয়াস</span>
-                <span className="font-mono-tabular text-indigo-700">{effect.topShapeMatrixRadiusPx ?? 18}px</span>
-              </div>
-              <input
-                type="range"
-                min={4}
-                max={28}
-                step={1}
-                value={effect.topShapeMatrixRadiusPx ?? 18}
-                onChange={(e) => updateEffect({ topShapeMatrixRadiusPx: Number(e.target.value) })}
-                className="w-full accent-indigo-600"
-              />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => updateEffect({ topShapeAccentRim: !(effect.topShapeAccentRim !== false) })}
-              className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
-                effect.topShapeAccentRim !== false
-                  ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
-                  : 'border-slate-200 bg-white text-slate-700'
-              }`}
-            >
-              <span>Accent Luminous Border Rim (উজ্জ্বল রিম বর্ডার)</span>
-              <span>{effect.topShapeAccentRim !== false ? 'ON' : 'OFF'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => updateEffect({ topShapeGlassTint: !(effect.topShapeGlassTint !== false) })}
-              className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
-                effect.topShapeGlassTint !== false
-                  ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
-                  : 'border-slate-200 bg-white text-slate-700'
-              }`}
-            >
-              <span>Floating Frosted Card Depth (গ্লাস ছায়া ও হাইলাইট)</span>
-              <span>{effect.topShapeGlassTint !== false ? 'ON' : 'OFF'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2C. টুলবার আউটলাইন কানেক্টর (Animated Top Border Designer) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <svg viewBox="0 0 24 24" className="w-5 h-5" fill="currentColor">
-                <path d="M11 2l1.8 4.8L17.6 8.6l-4.8 1.8L11 15.2l-1.8-4.8L4.4 8.6l4.8-1.8L11 2zm7.5 11.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6z" />
-              </svg>
+      {/* 3. কিবোর্ডের উপরের অংশের ধরন (Keyboard Top Shape) Accordion */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('top_shape')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Layers className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">টুলবার আউটলাইন কানেক্টর</h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  কিবোর্ডের উপরের অংশের ধরন (Top Shape Studio)
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                  {topShape}
+                </span>
+              </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                {TOOLBAR_OUTLINE_PRESETS.find((p) => p.id === outlineCfg.style)?.subtitle ??
-                  'টুলবারের উপরের প্রান্ত জুড়ে প্রবাহিত অ্যানিমেটেড আলো, ঝরনা ও লাভা'}
+                পিল টুলবার, ডায়নামিক আইল্যান্ড, গ্লাস ডক, তরঙ্গ আর্চ ও সাইবার কাট ফ্রেম
+              </p>
+            </div>
+          </div>
+          <div className="p-1 rounded-lg text-slate-400">
+            {openSection === 'top_shape' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          </div>
+        </button>
+
+        {openSection === 'top_shape' && (
+          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {(
+                [
+                  { id: 'default', title: 'ডিফল্ট সমতল', desc: 'সংযুক্ত ক্লাসিক সমতল টুলবার', badge: 'Classic' },
+                  { id: 'rounded', title: 'স্মুথ আর্চ রাউন্ডেড', desc: 'উপরের দুই কোণা মসৃণ গোলাকার', badge: 'Smooth' },
+                  { id: 'pill_gap', title: 'পিল ক্যাপসুল ও ফাঁক', desc: 'আলাদা ভাসমান ক্যাপসুল ও কার্ড', badge: 'Modern' },
+                  { id: 'notch_island', title: 'ডায়নামিক আইল্যান্ড', desc: 'মাঝে কম্প্যাক্ট মিনি আইল্যান্ড পিল', badge: 'Island' },
+                  { id: 'floating_bar', title: 'ফ্লোটিং গ্লাস ডক', desc: 'ভাসমান ফ্রস্টেড ডক ও স্বতন্ত্র ফাঁক', badge: 'Dock' },
+                  { id: 'split_deck', title: 'ডুয়াল স্প্লিট ডেক', desc: 'বাম বাটন ক্যাপসুল ও ডান অ্যাকশন স্ট্রিপ', badge: 'Split' },
+                  { id: 'curved_wave', title: 'তরঙ্গ ওয়েভ আর্চ', desc: 'মসৃণ বাঁকানো গম্বুজ আকৃতির বর্ডার', badge: 'Wave' },
+                  { id: 'chamfer_cyber', title: 'সাইবার কাট কর্নার', desc: 'কৌণিক কাটা-কোণা ফিউচারিস্টিক লুক', badge: 'Cyber' },
+                ] as Array<{ id: KeyboardTopShape; title: string; desc: string; badge: string }>
+              ).map((item) => {
+                const active = topShape === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => updateEffect({ keyboardTopShape: item.id })}
+                    className={`text-left rounded-2xl p-2.5 transition-all relative flex flex-col justify-between ${
+                      active
+                        ? 'border-2 border-indigo-600 bg-indigo-50/40 shadow-sm ring-1 ring-indigo-400'
+                        : 'border border-slate-200 bg-white hover:border-slate-300'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[9px] font-bold">
+                          {item.badge}
+                        </span>
+                        {active && (
+                          <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px] font-bold">
+                            ✓
+                          </span>
+                        )}
+                      </div>
+                      <div className="relative overflow-hidden rounded-xl bg-slate-100/60 p-1">
+                        <TopShapeThumbnail shape={item.id} />
+                      </div>
+                    </div>
+                    <div className="mt-2 text-center">
+                      <div className={`text-xs font-bold ${active ? 'text-indigo-700' : 'text-slate-800'}`}>
+                        {item.title}
+                      </div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{item.desc}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Gap and Radius Sliders */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100">
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>টুলবার ও কী ফাঁক</span>
+                  <span className="font-mono-tabular text-indigo-700">{effect.topShapeGapPx ?? 8}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={2}
+                  max={20}
+                  step={1}
+                  value={effect.topShapeGapPx ?? 8}
+                  onChange={(e) => updateEffect({ topShapeGapPx: Number(e.target.value) })}
+                  className="w-full accent-indigo-600"
+                />
+              </label>
+
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>পাশের ইনসেট</span>
+                  <span className="font-mono-tabular text-indigo-700">{effect.topShapeSideInsetPx ?? 8}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={40}
+                  step={1}
+                  value={effect.topShapeSideInsetPx ?? 8}
+                  onChange={(e) => updateEffect({ topShapeSideInsetPx: Number(e.target.value) })}
+                  className="w-full accent-indigo-600"
+                />
+              </label>
+
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>টুলবার কর্নার রেডিয়াস</span>
+                  <span className="font-mono-tabular text-indigo-700">{effect.topShapeRadiusPx ?? 22}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={6}
+                  max={30}
+                  step={1}
+                  value={effect.topShapeRadiusPx ?? 22}
+                  onChange={(e) => updateEffect({ topShapeRadiusPx: Number(e.target.value) })}
+                  className="w-full accent-indigo-600"
+                />
+              </label>
+
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>কী কার্ড কর্নার রেডিয়াস</span>
+                  <span className="font-mono-tabular text-indigo-700">{effect.topShapeMatrixRadiusPx ?? 18}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={4}
+                  max={28}
+                  step={1}
+                  value={effect.topShapeMatrixRadiusPx ?? 18}
+                  onChange={(e) => updateEffect({ topShapeMatrixRadiusPx: Number(e.target.value) })}
+                  className="w-full accent-indigo-600"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 4. টুলবার আউটলাইন কানেক্টর Accordion */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('toolbar_outline')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  টুলবার আউটলাইন কানেক্টর (প্রবাহিত অ্যানিমেটেড রিম)
+                </h2>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  outlineCfg.enabled ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-600'
+                }`}>
+                  {outlineCfg.enabled ? 'ON' : 'OFF'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                অরোরা সিল্ক, লাভা, তরল ঝরনা, ইলেকট্রিক লাইটনিং ও মিউজিক স্পেকট্রাম
+              </p>
+            </div>
+          </div>
+          <div className="p-1 rounded-lg text-slate-400">
+            {openSection === 'toolbar_outline' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          </div>
+        </button>
+
+        {openSection === 'toolbar_outline' && (
+          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-bold text-slate-800">
+                টুলবার আউটলাইন অন / অফ
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={outlineCfg.enabled}
+                onClick={() => updateToolbarOutline({ enabled: !outlineCfg.enabled })}
+                className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors ${
+                  outlineCfg.enabled ? 'bg-emerald-600' : 'bg-slate-300'
+                }`}
+              >
+                <span
+                  className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow transition-transform ${
+                    outlineCfg.enabled ? 'translate-x-6.5' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+              {TOOLBAR_OUTLINE_PRESETS.map((preset) => {
+                const active = outlineCfg.enabled && outlineCfg.style === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      updateToolbarOutline({
+                        enabled: true,
+                        style: preset.id,
+                        ...(outlineCfg.useCustomColors
+                          ? {}
+                          : {
+                              primaryColor: preset.defaultPrimary,
+                              secondaryColor: preset.defaultSecondary,
+                            }),
+                      });
+                    }}
+                    className={`text-left rounded-2xl p-2 transition-all ${
+                      active
+                        ? 'ring-2 ring-emerald-500 bg-emerald-50/40'
+                        : 'hover:bg-slate-50 border border-slate-100'
+                    }`}
+                  >
+                    <div className="relative">
+                      <ToolbarOutlineThumbnail
+                        styleId={preset.id}
+                        dotColor={preset.dotColor}
+                      />
+                      {active && (
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-xl">
+                          <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
+                            ✓
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2 text-center">
+                      <div className={`text-xs font-bold ${active ? 'text-emerald-700' : 'text-slate-800'}`}>
+                        {preset.title}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 5. 3D Keycap & Perspective Effects Accordion */}
+      <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('effect_3d')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-slate-50 to-white hover:bg-slate-50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Maximize2 className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                  3D Keycap &amp; Perspective Effects
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                  {effect.effect3d ?? 'tactile_keycap'}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                কী-এর ফিজিক্যাল গভীরতা, পারসপেক্টিভ টিল্ট ও থ্রিডি শ্যাডো
+              </p>
+            </div>
+          </div>
+          <div className="p-1 rounded-lg text-slate-400">
+            {openSection === 'effect_3d' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+          </div>
+        </button>
+
+        {openSection === 'effect_3d' && (
+          <div className="p-4 sm:p-6 border-t border-slate-100 space-y-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {(
+                [
+                  { id: 'none', title: 'Flat 2D', desc: 'Clean planar keys' },
+                  { id: 'tactile_keycap', title: '3D Tactile Keycap', desc: 'Physical raised bottom lip' },
+                  { id: 'tilt_perspective', title: '3D Perspective Tilt', desc: 'Tilted keyboard plane' },
+                  { id: 'floating_elevate', title: '3D Floating Lift', desc: 'Keys rise & cast deep shadow' },
+                  { id: 'isometric_block', title: 'Isometric 3D Block', desc: 'Sculpted side-wall extrusion' },
+                  { id: 'flip_card', title: '3D Card Flip', desc: 'Rotational depth snap' },
+                ] as Array<{ id: Effect3DType; title: string; desc: string }>
+              ).map((item) => {
+                const active = (effect.effect3d ?? 'tactile_keycap') === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => updateEffect({ effect3d: item.id })}
+                    className={`text-left p-3.5 rounded-xl border transition-all ${
+                      active
+                        ? 'border-amber-600 bg-amber-50/70 shadow-xs ring-1 ring-amber-500'
+                        : 'border-slate-200 hover:border-slate-300 bg-white'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-slate-900">{item.title}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>3D Keycap Depth</span>
+                  <span className="font-mono-tabular text-amber-700">{effect.depth3dPx ?? 4} px</span>
+                </div>
+                <input
+                  type="range"
+                  min={1}
+                  max={12}
+                  value={effect.depth3dPx ?? 4}
+                  onChange={(e) => updateEffect({ depth3dPx: Number(e.target.value) })}
+                  className="w-full accent-amber-600"
+                />
+              </label>
+
+              <label className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>3D Perspective Distance</span>
+                  <span className="font-mono-tabular text-amber-700">{effect.perspective3dPx ?? 750} px</span>
+                </div>
+                <input
+                  type="range"
+                  min={350}
+                  max={1400}
+                  step={50}
+                  value={effect.perspective3dPx ?? 750}
+                  onChange={(e) => updateEffect({ perspective3dPx: Number(e.target.value) })}
+                  className="w-full accent-amber-600"
+                />
+              </label>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 6. NEW Comprehensive Key Pop-up Preview Studio Accordion (At the very bottom!) */}
+      <div className="bg-white border-2 border-indigo-200 rounded-3xl shadow-sm overflow-hidden transition-all">
+        <button
+          type="button"
+          onClick={() => toggleSection('popup')}
+          className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left bg-gradient-to-r from-indigo-50/80 via-white to-pink-50/60 hover:bg-indigo-50/50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 via-fuchsia-600 to-pink-500 text-white flex items-center justify-center shrink-0 shadow-md">
+              <Smile className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-black text-slate-900">
+                  কী পপ-আপ প্রিভিউ স্টুডিও (Key Pop-up Preview Studio)
+                </h2>
+                <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                  New Studio
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-0.5">
+                ১৭টি পপ-আপ শেপ, ৫টি পজিশন, অ্যানিমেশন, মোশন এবং পপ-আপ কী-এর ব্যাকগ্রাউন্ড ছবি সেট করার ব্যবস্থা
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={outlineCfg.enabled}
-            onClick={() => updateToolbarOutline({ enabled: !outlineCfg.enabled })}
-            className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors ${
-              outlineCfg.enabled ? 'bg-emerald-600' : 'bg-slate-300'
-            }`}
-          >
-            <span
-              className={`inline-block h-5.5 w-5.5 transform rounded-full bg-white shadow transition-transform ${
-                outlineCfg.enabled ? 'translate-x-6.5' : 'translate-x-1'
-              }`}
-            />
-          </button>
-        </div>
+          <div className="flex items-center gap-2">
+            <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+              settings.keyPopupPreview ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'
+            }`}>
+              {settings.keyPopupPreview ? 'Popup ON' : 'Popup OFF'}
+            </span>
+            <div className="p-1 rounded-lg text-slate-400">
+              {openSection === 'popup' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+            </div>
+          </div>
+        </button>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {TOOLBAR_OUTLINE_PRESETS.map((preset) => {
-            const active = outlineCfg.enabled && outlineCfg.style === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => {
-                  updateToolbarOutline({
-                    enabled: true,
-                    style: preset.id,
-                    ...(outlineCfg.useCustomColors
-                      ? {}
-                      : {
-                          primaryColor: preset.defaultPrimary,
-                          secondaryColor: preset.defaultSecondary,
-                        }),
-                  });
-                }}
-                className={`text-left rounded-2xl p-2 transition-all ${
-                  active
-                    ? 'ring-2 ring-emerald-500 bg-emerald-50/40'
-                    : 'hover:bg-slate-50 border border-slate-100'
-                }`}
-              >
-                <div className="relative">
-                  <ToolbarOutlineThumbnail
-                    styleId={preset.id}
-                    dotColor={preset.dotColor}
-                  />
-                  {active && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-xl">
-                      <span className="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow">
-                        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="3">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      </span>
-                    </span>
-                  )}
+        {openSection === 'popup' && (
+          <div className="p-4 sm:p-6 border-t border-indigo-100 space-y-6">
+            {/* Pop-up Enable Switch & Live Interactive Preview Box */}
+            <div className="rounded-2xl border border-indigo-200 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 p-5 text-white shadow-lg space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs font-bold text-indigo-300">লাইভ পপ-আপ ইন্টারঅ্যাক্টিভ সিমুলেটর</span>
                 </div>
-                <div className="mt-2 text-center">
-                  <div
-                    className={`text-xs font-bold ${
-                      active ? 'text-emerald-700' : 'text-slate-800'
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTestPopupActive(false);
+                      window.setTimeout(() => setTestPopupActive(true), 150);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold flex items-center gap-1 active:scale-95 transition-all"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>টেস্ট পপ (Pop Now)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.keyPopupPreview}
+                    onClick={() => updateSettings({ keyPopupPreview: !settings.keyPopupPreview })}
+                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+                      settings.keyPopupPreview ? 'bg-indigo-500' : 'bg-slate-700'
                     }`}
                   >
-                    {preset.title}
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                        settings.keyPopupPreview ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+              </div>
+
+              {/* Stage Simulation: Simulated Key with Dynamic Pop-up Preview */}
+              <div className="relative min-h-[140px] flex items-end justify-center pb-2 select-none">
+                <div className="relative">
+                  {/* The Simulated Keycap */}
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-indigo-400 flex items-center justify-center font-bold text-xl text-white shadow-lg">
+                    ক
+                  </div>
+
+                  {/* The Live Popping Bubble */}
+                  {settings.keyPopupPreview && testPopupActive && (
+                    <div
+                      className={`absolute z-30 flex items-center justify-center pointer-events-none ${popupPresentation.positionClass} ${popupPresentation.shapeClass} ${popupAnimClass}`}
+                      style={popupPresentation.inlineStyle}
+                    >
+                      {/* Background Image if set */}
+                      {effect.popupImageUrl && (
+                        <div className="absolute inset-0 overflow-hidden rounded-[inherit]">
+                          <img
+                            src={effect.popupImageUrl}
+                            alt="Popup BG"
+                            className={`w-full h-full pointer-events-none ${
+                              effect.popupImageScale === 'fit_center'
+                                ? 'object-contain'
+                                : effect.popupImageScale === 'center_inside'
+                                ? 'object-scale-down'
+                                : effect.popupImageScale === 'center_crop'
+                                ? 'object-cover'
+                                : effect.popupImageScale === 'fit_xy'
+                                ? 'object-fill'
+                                : 'object-cover'
+                            }`}
+                          />
+                          <div className="absolute inset-0 bg-black/25 backdrop-blur-[0.5px]" />
+                        </div>
+                      )}
+
+                      <span className="relative z-10 font-bold text-lg text-white drop-shadow">
+                        ক
+                      </span>
+
+                      {effect.popupStickerStyle && (
+                        <span className="absolute -top-1.5 -right-1.5 text-xs drop-shadow">
+                          {STICKER_OPTIONS.find((s) => s.id === effect.popupStickerStyle)?.emoji ?? '✨'}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="text-center text-[11px] text-slate-400">
+                পপ-আপ শেপ: <strong className="text-white">{effectivePopupShape}</strong> | পজিশন:{' '}
+                <strong className="text-white">{effect.popupPosition ?? 'above'}</strong> | অ্যানিমেশন:{' '}
+                <strong className="text-white">{effect.popupAnimation ?? 'spring_pop'}</strong>
+              </div>
+            </div>
+
+            {/* 1. Pop-up Showing Position Options */}
+            <div className="space-y-3">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <Move className="w-3.5 h-3.5 text-indigo-600" />
+                <span>পপ-আপ প্রদর্শনের অবস্থান (Popup Showing Position)</span>
+              </label>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                {POPUP_POSITION_OPTIONS.map((pos) => {
+                  const active = (effect.popupPosition ?? 'above') === pos.id;
+                  return (
+                    <button
+                      key={pos.id}
+                      type="button"
+                      onClick={() => updateEffect({ popupPosition: pos.id })}
+                      className={`p-3 rounded-2xl border text-left transition-all ${
+                        active
+                          ? 'border-indigo-600 bg-indigo-50/80 shadow-xs ring-1 ring-indigo-500'
+                          : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="text-base mb-1">{pos.icon}</div>
+                      <div className="text-xs font-bold text-slate-900">{pos.label}</div>
+                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{pos.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2. Pop-up Shape Styles (17 distinct shapes) */}
+            <div className="space-y-3">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                <span>পপ-আপের আকৃতি ও স্টাইল (Popup Showing Shape - ১৭টি আইটেম)</span>
+              </label>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 max-h-[300px] overflow-y-auto pr-1">
+                {POPUP_SHAPE_OPTIONS.map((shape) => {
+                  const active = (effect.popupShapeStyle ?? 'auto') === shape.id;
+                  return (
+                    <button
+                      key={shape.id}
+                      type="button"
+                      onClick={() =>
+                        updateEffect({
+                          popupShapeStyle: shape.id,
+                          popupEffect:
+                            shape.id !== 'auto' && shape.id !== 'normal'
+                              ? (shape.id as import('../../types/keyboard').PopupEffectType)
+                              : effect.popupEffect,
+                        })
+                      }
+                      className={`p-3 rounded-xl border text-left transition-all relative ${
+                        active
+                          ? 'border-indigo-600 bg-indigo-50/80 shadow-xs ring-1 ring-indigo-500'
+                          : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs font-bold text-slate-900">{shape.label}</span>
+                        {active && (
+                          <span className="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">
+                            ✓
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-slate-500 leading-snug">{shape.desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3. Pop-up Animations & Motion Presets */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-700 block">
+                  পপ-আপ এন্ট্রান্স অ্যানিমেশন (Entrance Animation)
+                </label>
+                <select
+                  value={effect.popupAnimation ?? 'spring_pop'}
+                  onChange={(e) =>
+                    updateEffect({ popupAnimation: e.target.value as PopupAnimationType })
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800"
+                >
+                  {POPUP_ANIMATION_OPTIONS.map((anim) => (
+                    <option key={anim.id} value={anim.id}>
+                      {anim.label} ({anim.desc})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-700 block">
+                  পপ-আপ মোশন ইফেক্ট (Motion Preset)
+                </label>
+                <select
+                  value={effect.popupMotionPreset ?? 'scale_up'}
+                  onChange={(e) =>
+                    updateEffect({ popupMotionPreset: e.target.value as PopupMotionPreset })
+                  }
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800"
+                >
+                  {POPUP_MOTION_PRESETS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} - {m.desc}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* 4. Pop-up Scale & Color Controls */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50/80 rounded-2xl border border-slate-200 p-4">
+              <label className="space-y-1">
+                <div className="flex justify-between text-xs font-semibold text-slate-800">
+                  <span>Popup Scale</span>
+                  <span className="font-mono-tabular text-indigo-700 font-bold">
+                    {(effect.popupScale ?? 1.15).toFixed(2)}x
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0.8}
+                  max={1.6}
+                  step={0.05}
+                  value={effect.popupScale ?? 1.15}
+                  onChange={(e) => updateEffect({ popupScale: Number(e.target.value) })}
+                  className="w-full accent-indigo-600"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2">
+                <span className="text-xs font-bold text-slate-800">পপ-আপ ব্যাকগ্রাউন্ড কালার</span>
+                <input
+                  type="color"
+                  value={effect.popupColor || '#0F172A'}
+                  onChange={(e) => updateEffect({ popupColor: e.target.value })}
+                  className="w-9 h-7 rounded-lg border border-slate-200 cursor-pointer"
+                />
+              </label>
+
+              <div className="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2">
+                <span className="text-xs font-bold text-slate-800">র‍্যান্ডম পপ-আপ ইমোজি</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateEffect({ randomPopupEnabled: !effect.randomPopupEnabled })
+                  }
+                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                    effect.randomPopupEnabled
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-200 text-slate-600'
+                  }`}
+                >
+                  {effect.randomPopupEnabled ? 'ON' : 'OFF'}
+                </button>
+              </div>
+            </div>
+
+            {/* 5. Pop-up Key Background Image Upload/Set & Scale */}
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 sm:p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                    <FileImage className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs sm:text-sm font-bold text-indigo-950">
+                      পপ-আপ কী ব্যাকগ্রাউন্ড ইমেজ (Set Image as Popup Key BG)
+                    </h3>
+                    <p className="text-[11px] text-slate-500">
+                      পপ-আপ কী-এর ভেতর নিজের পছন্দের ছবি ব্যাকগ্রাউন্ড হিসেবে যুক্ত করুন
+                    </p>
                   </div>
                 </div>
-              </button>
-            );
-          })}
-        </div>
 
-        {/* Animated Top Border Fine-Tuning & Custom Color Controls */}
-        <div className="pt-4 border-t border-slate-100 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
-              টপ বর্ডার কাস্টমাইজেশন (গতি, পুরুত্ব, গ্লো ও কালার)
-            </span>
-            {outlineCfg.useCustomColors && (
-              <button
-                type="button"
-                onClick={() => {
-                  const preset =
-                    TOOLBAR_OUTLINE_PRESETS.find((p) => p.id === outlineCfg.style) ??
-                    TOOLBAR_OUTLINE_PRESETS[0];
-                  updateToolbarOutline({
-                    useCustomColors: false,
-                    primaryColor: preset.defaultPrimary,
-                    secondaryColor: preset.defaultSecondary,
-                  });
-                }}
-                className="text-[11px] font-semibold text-teal-700 hover:text-teal-800"
-              >
-                প্রিসেট কালারে ফিরিয়ে নিন
-              </button>
-            )}
+                {/* Upload Button */}
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload Image</span>
+                  </button>
+
+                  {effect.popupImageUrl && (
+                    <button
+                      type="button"
+                      onClick={() => updateEffect({ popupImageUrl: undefined })}
+                      className="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1 border border-rose-200"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Image Preview & Scale Options */}
+              {effect.popupImageUrl && (
+                <div className="flex flex-col sm:flex-row items-center gap-4 bg-white rounded-xl border border-slate-200 p-3.5">
+                  <div className="w-20 h-20 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 flex items-center justify-center">
+                    <img
+                      src={effect.popupImageUrl}
+                      alt="Popup preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <div className="flex-1 w-full space-y-2">
+                    <span className="text-xs font-bold text-slate-800 block">
+                      ইমেজ স্কেল মোড (Image Scale Mode)
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {POPUP_IMAGE_SCALES.map((scale) => {
+                        const active = (effect.popupImageScale ?? 'full_cover') === scale.id;
+                        return (
+                          <button
+                            key={scale.id}
+                            type="button"
+                            onClick={() => updateEffect({ popupImageScale: scale.id })}
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border text-center transition-colors ${
+                              active
+                                ? 'border-indigo-600 bg-indigo-50 text-indigo-800 font-bold'
+                                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                            }`}
+                          >
+                            {scale.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <label>
-              <span className="text-xs font-medium text-slate-700 block mb-1">
-                অ্যানিমেশন স্পিড ({outlineCfg.speed.toFixed(1)}x)
-              </span>
-              <input
-                type="range"
-                min={0.5}
-                max={2.5}
-                step={0.1}
-                value={outlineCfg.speed}
-                onChange={(e) =>
-                  updateToolbarOutline({ speed: Number(e.target.value) })
-                }
-                className="w-full accent-violet-600"
-              />
-            </label>
-
-            <label>
-              <span className="text-xs font-medium text-slate-700 block mb-1">
-                বর্ডার পুরুত্ব ({outlineCfg.thicknessPx} px)
-              </span>
-              <input
-                type="range"
-                min={2}
-                max={8}
-                step={1}
-                value={outlineCfg.thicknessPx}
-                onChange={(e) =>
-                  updateToolbarOutline({ thicknessPx: Number(e.target.value) })
-                }
-                className="w-full accent-violet-600"
-              />
-            </label>
-
-            <label>
-              <span className="text-xs font-medium text-slate-700 block mb-1">
-                গ্লো ও শিমার ({outlineCfg.glowIntensity}%)
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={5}
-                value={outlineCfg.glowIntensity}
-                onChange={(e) =>
-                  updateToolbarOutline({ glowIntensity: Number(e.target.value) })
-                }
-                className="w-full accent-violet-600"
-              />
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
-            <button
-              type="button"
-              onClick={() =>
-                updateToolbarOutline({
-                  useCustomColors: !outlineCfg.useCustomColors,
-                })
-              }
-              className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between ${
-                outlineCfg.useCustomColors
-                  ? 'border-violet-600 bg-violet-50 text-violet-900'
-                  : 'border-slate-200 bg-white text-slate-700'
-              }`}
-            >
-              <span>কাস্টম কালার ব্যবহার করুন</span>
-              <span>{outlineCfg.useCustomColors ? 'ON' : 'OFF'}</span>
-            </button>
-
-            <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <span className="text-xs font-medium text-slate-700 flex-1">
-                প্রাইমারি কালার
-              </span>
-              <input
-                type="color"
-                value={outlineCfg.primaryColor}
-                onChange={(e) =>
-                  updateToolbarOutline({
-                    useCustomColors: true,
-                    primaryColor: e.target.value,
-                  })
-                }
-                className="w-9 h-7 rounded-lg border border-slate-200 cursor-pointer"
-              />
-            </label>
-
-            <label className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <span className="text-xs font-medium text-slate-700 flex-1">
-                সেকেন্ডারি কালার
-              </span>
-              <input
-                type="color"
-                value={outlineCfg.secondaryColor}
-                onChange={(e) =>
-                  updateToolbarOutline({
-                    useCustomColors: true,
-                    secondaryColor: e.target.value,
-                  })
-                }
-                className="w-9 h-7 rounded-lg border border-slate-200 cursor-pointer"
-              />
-            </label>
-          </div>
-        </div>
+        )}
       </div>
-
-      {/* 3. 3D Keyboard & Keycap Effects */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
-        <div>
-          <h2 className="text-base font-bold text-slate-900">3D Keycap &amp; Perspective Effects</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Add hardware keycap depth, perspective tilt, isometric blocks, or floating elevation
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {(
-            [
-              { id: 'none', title: 'Flat 2D', desc: 'Clean planar keys' },
-              { id: 'tactile_keycap', title: '3D Tactile Keycap', desc: 'Physical raised bottom lip' },
-              { id: 'tilt_perspective', title: '3D Perspective Tilt', desc: 'Tilted keyboard plane' },
-              { id: 'floating_elevate', title: '3D Floating Lift', desc: 'Keys rise & cast deep shadow' },
-              { id: 'isometric_block', title: 'Isometric 3D Block', desc: 'Sculpted side-wall extrusion' },
-              { id: 'flip_card', title: '3D Card Flip', desc: 'Rotational depth snap' },
-            ] as Array<{ id: Effect3DType; title: string; desc: string }>
-          ).map((item) => {
-            const active = (effect.effect3d ?? 'tactile_keycap') === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => updateEffect({ effect3d: item.id })}
-                className={`text-left p-3.5 rounded-xl border transition-all ${
-                  active
-                    ? 'border-teal-600 bg-teal-50/60'
-                    : 'border-slate-200 hover:border-slate-300 bg-white'
-                }`}
-              >
-                <div className="text-xs font-bold text-slate-900">{item.title}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-          <label>
-            <span className="text-xs font-medium text-slate-700 block mb-1">
-              3D Keycap Depth ({effect.depth3dPx ?? 4} px)
-            </span>
-            <input
-              type="range"
-              min={1}
-              max={12}
-              value={effect.depth3dPx ?? 4}
-              onChange={(e) => updateEffect({ depth3dPx: Number(e.target.value) })}
-              className="w-full accent-teal-600"
-            />
-          </label>
-          <label>
-            <span className="text-xs font-medium text-slate-700 block mb-1">
-              3D Perspective Distance ({effect.perspective3dPx ?? 750} px)
-            </span>
-            <input
-              type="range"
-              min={350}
-              max={1400}
-              step={50}
-              value={effect.perspective3dPx ?? 750}
-              onChange={(e) => updateEffect({ perspective3dPx: Number(e.target.value) })}
-              className="w-full accent-teal-600"
-            />
-          </label>
-        </div>
-      </div>
-
     </div>
   );
 };
