@@ -534,11 +534,12 @@ export interface ToolbarOutlineConfig {
   enabled: boolean;
   style: ToolbarOutlineStyle;
   speed: number; // 0.5 to 2.5
-  thicknessPx: number; // 2 to 8
+  thicknessPx: number; // 1 to 14
   glowIntensity: number; // 0 to 100
   useCustomColors: boolean;
   primaryColor: string;
   secondaryColor: string;
+  alpha?: number; // 0.05 to 1.0
 }
 
 export type PressAnimationType =

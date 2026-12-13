@@ -113,6 +113,17 @@ const STICKER_OPTIONS: Array<{ id: PopupStickerStyle; emoji: string; label: stri
   { id: 'music', emoji: '🎵', label: 'Music' },
 ];
 
+const OUTLINE_COLOR_PALETTES = [
+  { name: 'Aurora Neon', c1: '#00F5D4', c2: '#FF3D9A' },
+  { name: 'Electric Flame', c1: '#2563EB', c2: '#E879F9' },
+  { name: 'Molten Sun', c1: '#FF6B00', c2: '#FFD600' },
+  { name: 'Cyber Mint', c1: '#10B981', c2: '#34D399' },
+  { name: 'Rose Blossom', c1: '#F43F5E', c2: '#FDA4AF' },
+  { name: 'Royal Gold', c1: '#F59E0B', c2: '#FEF08A' },
+  { name: 'Deep Arctic', c1: '#0284C7', c2: '#E0F2FE' },
+  { name: 'Plasma Violet', c1: '#7C3AED', c2: '#22D3EE' },
+];
+
 export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) => {
   const { effect, settings } = state;
   const sugCfg: SuggestionBarConfig = {
@@ -123,6 +134,16 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
     ...DEFAULT_TOOLBAR_OUTLINE_CONFIG,
     ...(effect.toolbarOutline ?? {}),
   };
+  const currentOutlinePreset =
+    TOOLBAR_OUTLINE_PRESETS.find((p) => p.id === outlineCfg.style) ??
+    TOOLBAR_OUTLINE_PRESETS[0];
+  const effectivePrimary = outlineCfg.useCustomColors
+    ? outlineCfg.primaryColor
+    : currentOutlinePreset.defaultPrimary;
+  const effectiveSecondary = outlineCfg.useCustomColors
+    ? outlineCfg.secondaryColor
+    : currentOutlinePreset.defaultSecondary;
+
   const topShape: KeyboardTopShape = effect.keyboardTopShape ?? 'rounded';
   const pressEffectsOn = effect.pressEffectEnabled !== false;
   const activeTheme =
@@ -782,6 +803,380 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   </button>
                 );
               })}
+            </div>
+
+            {/* Outline Connector Controls: Thickness, Glow, Alpha & Color Customization */}
+            <div className="rounded-2xl border border-violet-200/80 bg-gradient-to-br from-violet-50/50 via-white to-fuchsia-50/30 p-4 sm:p-5 space-y-4 shadow-xs">
+              <div className="flex items-center justify-between gap-2 border-b border-violet-100 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Sliders className="w-4 h-4 text-violet-600" />
+                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">
+                    Outline Connector Customizer (পুরুত্ব, গ্লো, আলফা ও রঙ)
+                  </h3>
+                </div>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800">
+                  Live Tuning
+                </span>
+              </div>
+
+              {/* Sliders Grid: Thickness, Glow, Alpha, Speed */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* 1. Outline Connector Thickness Slider */}
+                <div className="rounded-xl border border-violet-200/80 bg-white/95 p-3.5 space-y-2 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Sliders className="w-3.5 h-3.5 text-violet-600" />
+                      <span className="text-xs font-bold text-slate-800">
+                        Connector Thickness (পুরুত্ব)
+                      </span>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-extrabold px-2 py-0.5 rounded-lg bg-violet-100 text-violet-800 border border-violet-200">
+                      {outlineCfg.thicknessPx ?? 3} px
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={1}
+                    max={14}
+                    step={1}
+                    value={outlineCfg.thicknessPx ?? 3}
+                    onChange={(e) => updateToolbarOutline({ thicknessPx: Number(e.target.value) })}
+                    className="w-full accent-violet-600 cursor-pointer"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5 text-[10px]">
+                    {[1, 2, 3, 4, 6, 8, 12].map((px) => (
+                      <button
+                        key={px}
+                        type="button"
+                        onClick={() => updateToolbarOutline({ thicknessPx: px })}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all ${
+                          (outlineCfg.thicknessPx ?? 3) === px
+                            ? 'bg-violet-600 text-white shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {px}px
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2. Glow Intensity Control Slider */}
+                <div className="rounded-xl border border-amber-200/80 bg-white/95 p-3.5 space-y-2 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                      <span className="text-xs font-bold text-slate-800">
+                        Glow Intensity (গ্লো তীব্রতা)
+                      </span>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200">
+                      {outlineCfg.glowIntensity ?? 78}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={outlineCfg.glowIntensity ?? 78}
+                    onChange={(e) => updateToolbarOutline({ glowIntensity: Number(e.target.value) })}
+                    className="w-full accent-amber-500 cursor-pointer"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5 text-[10px]">
+                    {[
+                      { label: 'Off', val: 0 },
+                      { label: 'Subtle', val: 35 },
+                      { label: 'Vivid', val: 75 },
+                      { label: 'Max (100%)', val: 100 },
+                    ].map((g) => (
+                      <button
+                        key={g.label}
+                        type="button"
+                        onClick={() => updateToolbarOutline({ glowIntensity: g.val })}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all ${
+                          (outlineCfg.glowIntensity ?? 78) === g.val
+                            ? 'bg-amber-500 text-white shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {g.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 3. Connector Alpha / Opacity Slider */}
+                <div className="rounded-xl border border-sky-200/80 bg-white/95 p-3.5 space-y-2 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Eye className="w-3.5 h-3.5 text-sky-600" />
+                      <span className="text-xs font-bold text-slate-800">
+                        Connector Alpha (স্বচ্ছতা / অপাসিটি)
+                      </span>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-extrabold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 border border-sky-200">
+                      {Math.round((outlineCfg.alpha ?? 1) * 100)}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={1}
+                    step={0.05}
+                    value={outlineCfg.alpha ?? 1}
+                    onChange={(e) => updateToolbarOutline({ alpha: Number(e.target.value) })}
+                    className="w-full accent-sky-600 cursor-pointer"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5 text-[10px]">
+                    {[
+                      { label: '25%', val: 0.25 },
+                      { label: '50%', val: 0.5 },
+                      { label: '75%', val: 0.75 },
+                      { label: '100%', val: 1 },
+                    ].map((a) => (
+                      <button
+                        key={a.label}
+                        type="button"
+                        onClick={() => updateToolbarOutline({ alpha: a.val })}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all ${
+                          Math.abs((outlineCfg.alpha ?? 1) - a.val) < 0.03
+                            ? 'bg-sky-600 text-white shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {a.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 4. Animation Flow Speed Slider */}
+                <div className="rounded-xl border border-emerald-200/80 bg-white/95 p-3.5 space-y-2 shadow-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Zap className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="text-xs font-bold text-slate-800">
+                        Flow Speed (প্রবাহ গতি)
+                      </span>
+                    </div>
+                    <span className="font-mono-tabular text-xs font-extrabold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      {(outlineCfg.speed ?? 1.2).toFixed(1)}x
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0.4}
+                    max={2.5}
+                    step={0.1}
+                    value={outlineCfg.speed ?? 1.2}
+                    onChange={(e) => updateToolbarOutline({ speed: Number(e.target.value) })}
+                    className="w-full accent-emerald-600 cursor-pointer"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-1 pt-0.5 text-[10px]">
+                    {[
+                      { label: '0.6x ধীর', val: 0.6 },
+                      { label: '1.2x সাধারণ', val: 1.2 },
+                      { label: '1.8x দ্রুত', val: 1.8 },
+                      { label: '2.4x সর্বোচ্চ', val: 2.4 },
+                    ].map((s) => (
+                      <button
+                        key={s.label}
+                        type="button"
+                        onClick={() => updateToolbarOutline({ speed: s.val })}
+                        className={`px-2 py-0.5 rounded-md font-semibold transition-all ${
+                          Math.abs((outlineCfg.speed ?? 1.2) - s.val) < 0.08
+                            ? 'bg-emerald-600 text-white shadow-xs'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Color Customization Panel */}
+              <div className="rounded-xl border border-fuchsia-200/80 bg-white/95 p-3.5 space-y-3.5 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Palette className="w-4 h-4 text-fuchsia-600" />
+                    <span className="text-xs font-bold text-slate-800">
+                      Connector Color Change (কানেক্টর রঙ পরিবর্তন)
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateToolbarOutline({ useCustomColors: !outlineCfg.useCustomColors })
+                      }
+                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                        outlineCfg.useCustomColors
+                          ? 'bg-fuchsia-600 text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      <span>
+                        {outlineCfg.useCustomColors ? 'Custom Colors: ON' : 'Preset Colors: Active'}
+                      </span>
+                    </button>
+                    {outlineCfg.useCustomColors && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const cur = TOOLBAR_OUTLINE_PRESETS.find((p) => p.id === outlineCfg.style);
+                          updateToolbarOutline({
+                            useCustomColors: false,
+                            primaryColor: cur?.defaultPrimary || '#22D3EE',
+                            secondaryColor: cur?.defaultSecondary || '#EC4899',
+                          });
+                        }}
+                        className="px-2 py-1 rounded-lg hover:bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold flex items-center gap-1 transition-colors"
+                        title="Reset to Preset Signature Colors"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Color Pickers Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Primary Color */}
+                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-5 h-5 rounded-full border border-black/10 shrink-0 shadow-xs"
+                        style={{ backgroundColor: effectivePrimary }}
+                      />
+                      <div>
+                        <div className="text-[11px] font-bold text-slate-800">
+                          Primary Color (প্রধান রঙ)
+                        </div>
+                        <div className="text-[10px] font-mono uppercase text-slate-500">
+                          {effectivePrimary}
+                        </div>
+                      </div>
+                    </div>
+                    <input
+                      type="color"
+                      value={effectivePrimary}
+                      onChange={(e) =>
+                        updateToolbarOutline({
+                          useCustomColors: true,
+                          primaryColor: e.target.value,
+                        })
+                      }
+                      className="w-8 h-8 rounded-lg border border-slate-300 cursor-pointer shrink-0 p-0.5 bg-white"
+                      title="Choose Primary Color"
+                    />
+                  </div>
+
+                  {/* Secondary Color */}
+                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="w-5 h-5 rounded-full border border-black/10 shrink-0 shadow-xs"
+                        style={{ backgroundColor: effectiveSecondary }}
+                      />
+                      <div>
+                        <div className="text-[11px] font-bold text-slate-800">
+                          Secondary Color (দ্বিতীয় রঙ)
+                        </div>
+                        <div className="text-[10px] font-mono uppercase text-slate-500">
+                          {effectiveSecondary}
+                        </div>
+                      </div>
+                    </div>
+                    <input
+                      type="color"
+                      value={effectiveSecondary}
+                      onChange={(e) =>
+                        updateToolbarOutline({
+                          useCustomColors: true,
+                          secondaryColor: e.target.value,
+                        })
+                      }
+                      className="w-8 h-8 rounded-lg border border-slate-300 cursor-pointer shrink-0 p-0.5 bg-white"
+                      title="Choose Secondary Color"
+                    />
+                  </div>
+                </div>
+
+                {/* Quick Vibrant Color Palettes */}
+                <div className="space-y-1.5 pt-1">
+                  <div className="text-[11px] font-bold text-slate-600">
+                    Quick Vibrant Color Palettes:
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {OUTLINE_COLOR_PALETTES.map((pal) => {
+                      const isSelected =
+                        outlineCfg.useCustomColors &&
+                        outlineCfg.primaryColor.toLowerCase() === pal.c1.toLowerCase() &&
+                        outlineCfg.secondaryColor.toLowerCase() === pal.c2.toLowerCase();
+                      return (
+                        <button
+                          key={pal.name}
+                          type="button"
+                          onClick={() =>
+                            updateToolbarOutline({
+                              useCustomColors: true,
+                              primaryColor: pal.c1,
+                              secondaryColor: pal.c2,
+                            })
+                          }
+                          className={`p-1.5 rounded-xl border text-left flex items-center gap-2 transition-all ${
+                            isSelected
+                              ? 'border-fuchsia-500 bg-fuchsia-50/70 ring-1 ring-fuchsia-400'
+                              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                          }`}
+                        >
+                          <span
+                            className="w-5 h-5 rounded-lg shrink-0 border border-black/10 shadow-xs"
+                            style={{
+                              background: `linear-gradient(135deg, ${pal.c1}, ${pal.c2})`,
+                            }}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[11px] font-bold text-slate-800 truncate">
+                              {pal.name}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Live Miniature Preview Strip */}
+                <div className="pt-2">
+                  <div className="text-[11px] font-bold text-slate-600 mb-1 flex items-center justify-between">
+                    <span>Live Connector Preview:</span>
+                    <span className="font-mono text-[10px] text-slate-500">
+                      {outlineCfg.thicknessPx ?? 3}px · Glow {outlineCfg.glowIntensity ?? 78}% · Alpha {Math.round((outlineCfg.alpha ?? 1) * 100)}%
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-slate-900 p-3 overflow-hidden relative border border-slate-800">
+                    <div
+                      className="w-full rounded-full transition-all"
+                      style={{
+                        height: `${Math.max(1, outlineCfg.thicknessPx ?? 3)}px`,
+                        backgroundImage: `linear-gradient(90deg, ${effectivePrimary}, ${effectiveSecondary}, ${effectivePrimary})`,
+                        backgroundSize: '200% 100%',
+                        opacity: outlineCfg.alpha ?? 1,
+                        boxShadow:
+                          (outlineCfg.glowIntensity ?? 78) > 0
+                            ? `0 0 ${Math.round((8 + (outlineCfg.thicknessPx ?? 3) * 2) * ((outlineCfg.glowIntensity ?? 78) / 100))}px ${effectivePrimary}`
+                            : 'none',
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         )}

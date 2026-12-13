@@ -211,10 +211,11 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
 
   const c1 = config.useCustomColors ? config.primaryColor : preset.defaultPrimary;
   const c2 = config.useCustomColors ? config.secondaryColor : preset.defaultSecondary;
-  const thickness = Math.max(2, Math.min(8, config.thicknessPx || 3));
+  const thickness = Math.max(1, Math.min(16, config.thicknessPx || 3));
   const glowRatio = Math.max(0, Math.min(1, (config.glowIntensity ?? 78) / 100));
   const hasGlow = glowRatio > 0.01;
   const speedDur = Math.max(0.9, 4.2 / Math.max(0.4, config.speed || 1.2));
+  const alpha = typeof config.alpha === 'number' ? Math.max(0.05, Math.min(1, config.alpha)) : 1;
 
   const radiusClass =
     topShape === 'pill_gap' ||
@@ -286,7 +287,10 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
   return (
     <div
       className={`pointer-events-none absolute inset-x-0 top-0 z-30 overflow-visible ${radiusClass}`}
-      style={{ height: `${Math.max(26, thickness + 20)}px` }}
+      style={{
+        height: `${Math.max(26, thickness + 20)}px`,
+        opacity: alpha,
+      }}
       aria-hidden="true"
     >
       {/* Main Top Rim Strip (Crisp & Vivid Contour) */}

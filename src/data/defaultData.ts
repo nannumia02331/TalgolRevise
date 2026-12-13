@@ -2537,6 +2537,7 @@ export const DEFAULT_TOOLBAR_OUTLINE_CONFIG: ToolbarOutlineConfig = {
   useCustomColors: false,
   primaryColor: '#22D3EE',
   secondaryColor: '#EC4899',
+  alpha: 1,
 };
 
 export const DEFAULT_SUGGESTION_TOOL_ORDER: SuggestionToolId[] = [
