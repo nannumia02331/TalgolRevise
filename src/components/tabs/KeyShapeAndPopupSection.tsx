@@ -557,12 +557,7 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
       {/* 1. Key Shape Grid + Corner Radius */}
       {(mode === 'all' || mode === 'key_only') && (
       <div className="bg-emerald-50/45 border border-emerald-200 rounded-2xl p-6 space-y-5">
-        <div>
-          <h3 className="text-base font-bold text-slate-900">কী-গুলোর শেপ</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            কিবোর্ডের কী-গুলোর ধরন প্রিভিউ দেখে সরাসরি বেছে নিন
-          </p>
-        </div>
+        <h3 className="text-base font-bold text-slate-900">কী-গুলোর শেপ</h3>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
           {KEY_SHAPE_OPTIONS.map((opt) => {
@@ -593,9 +588,6 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
                     {opt.label}
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-500 text-center mt-0.5 leading-snug">
-                  {opt.desc}
-                </span>
               </button>
             );
           })}
@@ -604,12 +596,7 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
         {/* Key Corner Radius Slider directly below Key Shapes */}
         <div className="pt-4 border-t border-slate-100 space-y-2.5">
           <div className="flex items-start justify-between gap-3">
-            <div>
-              <h4 className="text-sm font-bold text-slate-900">কী কর্নার রেডিয়াস</h4>
-              <p className="text-xs text-slate-500">
-                সব কী-এর কোণার গোলত্ব (0–24 dp) নিজের মতো সেট করুন
-              </p>
-            </div>
+            <h4 className="text-sm font-bold text-slate-900">কী কর্নার রেডিয়াস</h4>
             <div className="flex items-center gap-2 shrink-0">
               <span className="text-sm font-bold font-mono-tabular text-teal-600">
                 {cornerRadius} dp
@@ -641,12 +628,7 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
       {/* 2. Popup & Sub-Key Shape Section + Popup Background Image */}
       {(mode === 'all' || mode === 'popup_only') && (
       <div className="bg-fuchsia-50/45 border border-fuchsia-200 rounded-2xl p-6 space-y-5">
-        <div>
-          <h3 className="text-base font-bold text-slate-900">পপ-আপ ও সাব-কী শেপ</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            অটো রাখলে কী-শেপ অনুযায়ী চলবে, অথবা আলাদাভাবে শেপ বেছে নিন
-          </p>
-        </div>
+        <h3 className="text-base font-bold text-slate-900">পপ-আপ ও সাব-কী শেপ</h3>
 
         {/* Full-Width AUTO Banner Card */}
         {(() => {
@@ -746,9 +728,6 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
                     {opt.label}
                   </span>
                 </div>
-                <span className="text-[10px] text-slate-500 text-center mt-0.5 leading-snug">
-                  {opt.desc}
-                </span>
               </button>
             );
           })}
@@ -757,14 +736,9 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
         {/* Stylish Pop-Up Entrance Animation Picker */}
         <div className="pt-3 border-t border-slate-100 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <h4 className="text-xs font-bold text-slate-900">
-                পপ-আপ অ্যানিমেশন স্টাইল (Pop-Up Motion)
-              </h4>
-              <p className="text-[11px] text-slate-500">
-                কী চাপলে পপ-আপ কীভাবে পর্দায় ভেসে উঠবে তা নির্বাচন করুন
-              </p>
-            </div>
+            <h4 className="text-xs font-bold text-slate-900">
+              পপ-আপ অ্যানিমেশন স্টাইল
+            </h4>
             <button
               type="button"
               onClick={() => setPopupAnimNonce((n) => n + 1)}
@@ -792,7 +766,6 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
                   }`}
                 >
                   <div className="text-xs font-bold">{anim.label}</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{anim.desc}</div>
                 </button>
               );
             })}
@@ -802,18 +775,13 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
         {/* Popup Key Background Image & Scale Type */}
         <div className="pt-4 border-t border-slate-100 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-start gap-2.5">
+            <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
                 <ImageIcon className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="text-sm font-bold text-slate-900">
-                  Pop-up Key Background Image (পপ-আপ ব্যাকগ্রাউন্ড ইমেজ)
-                </h4>
-                <p className="text-xs text-slate-500">
-                  কী চাপলে ভেসে ওঠা পপ-আপে পছন্দমতো কাস্টম ছবি সেট করুন
-                </p>
-              </div>
+              <h4 className="text-sm font-bold text-slate-900">
+                Pop-up Key Background Image
+              </h4>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
@@ -849,13 +817,7 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
 
           {/* Live Popup Preview Bubble */}
           <div className="rounded-xl bg-slate-900/95 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="text-xs font-bold text-white">Live Pop-up Preview (ট্যাপ করে দেখুন)</div>
-              <div className="text-[11px] text-slate-400">
-                Shape: {POPUP_SHAPE_OPTIONS.find((x) => x.id === currentPopupStyle)?.label ?? currentPopupStyle} · Motion: {POPUP_ANIMATION_OPTIONS.find((x) => x.id === currentPopupAnim)?.label ?? currentPopupAnim}
-                {state.effect.popupImageUrl ? ' · Custom Image Active' : ' · Color Fill'}
-              </div>
-            </div>
+            <div className="text-xs font-bold text-white">Live Pop-up Preview</div>
 
             <div className="relative flex items-center gap-6 px-4">
               {['ক', 'A'].map((sampleChar) => (
@@ -931,9 +893,6 @@ export const KeyShapeAndPopupSection: React.FC<KeyShapeAndPopupSectionProps> = (
                       }`}
                     >
                       <div className="text-xs font-bold text-slate-900">{opt.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">
-                        {opt.desc}
-                      </div>
                     </button>
                   );
                 })}

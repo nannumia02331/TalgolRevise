@@ -448,14 +448,9 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Palette className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Suggestion Bar Style &amp; Live Preview
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                এপ্লাই করার আগেই সাজেশন বারের রঙ, অ্যানিমেশন, বর্ডার ও ফন্ট সরাসরি টেস্ট করে দেখুন
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-slate-900">
+              Suggestion Bar Style &amp; Live Preview
+            </h2>
           </div>
 
           {/* Quick Preview Light / Dark Toggle */}
@@ -709,9 +704,7 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
                 </label>
               </>
             ) : (
-              <div className="sm:col-span-2 lg:col-span-3 flex items-center text-xs text-slate-600 px-1">
-                নিচের তালিকা থেকে যেকোনো প্রিসেট বা Suggestion Bar Theme বেছে নিন, অথবা ওপরে Gradient / Solid Color মোড চালু করুন।
-              </div>
+              <div className="sm:col-span-2 lg:col-span-3" />
             )}
 
             <div className="flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200 px-3 py-2">
@@ -762,7 +755,6 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
                   }`}
                 >
                   <div className="text-xs font-bold text-slate-900">{item.title}</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{item.desc}</div>
                 </button>
               );
             })}
@@ -1067,14 +1059,9 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-600 to-amber-500 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Suggestion Bar Theme (লাইভ ওয়ালপেপার, থিম ও কপি-এডিট)
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                যেকোনো থিম সরাসরি Apply করুন অথবা কপি করে নিজের মতো রঙ ও অ্যানিমেশন দিয়ে Save করুন
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-slate-900">
+              Suggestion Bar Theme
+            </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -1105,14 +1092,9 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
         {editingCustom && (
           <div className="rounded-2xl border-2 border-indigo-400 bg-indigo-50/40 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-indigo-950">
-                  Suggestion Bar Theme Editor (Copy / Edit / Save)
-                </h3>
-                <p className="text-[11px] text-indigo-700">
-                  নাম, ব্যাকগ্রাউন্ড, টেক্সট কালার, চিপ কালার ও অ্যানিমেশন পরিবর্তন করে Save করুন
-                </p>
-              </div>
+              <h3 className="text-sm font-bold text-indigo-950">
+                Suggestion Bar Theme Editor
+              </h3>
               <button
                 type="button"
                 onClick={() => setEditingCustom(null)}
@@ -1327,18 +1309,13 @@ export const SuggestionBarThemeSection: React.FC<SuggestionBarThemeSectionProps>
                     </span>
                   </div>
 
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900">
-                        {theme.bnTitle}
-                      </span>
-                      <span className="text-[10px] font-medium text-slate-400">
-                        {theme.name}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
-                      {theme.bnDesc}
-                    </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900">
+                      {theme.bnTitle}
+                    </span>
+                    <span className="text-[10px] font-medium text-slate-400">
+                      {theme.name}
+                    </span>
                   </div>
                 </button>
 

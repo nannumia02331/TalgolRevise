@@ -257,52 +257,6 @@ const PandoraMiniKeyboardCardPreview: React.FC<{
   );
 };
 
-function getSchemeSummary(theme: KeyboardTheme): string {
-  const summaries: Record<string, string> = {
-    capybara_cream: 'Honey cream backdrop · Caramel number & space keys · Capybara mascot stickers',
-    neon_rgb_edge: 'Obsidian jet-black keycaps · Flowing RGB rainbow neon borders · High-contrast glyphs',
-    tropical_beach: 'Sunny ocean beach backdrop · Coconut shell brown number row · Rounded white coconut keys',
-    emerald_forest: 'Deep forest night & fireflies · Frosted dark glass pills · Crisp white borders',
-    strawberry_bear: 'Pastel pink polka-dot backdrop · Rose-pink number row · Frosted blush oval keys',
-    lavender_sky: 'Violet twilight cloud gradient · Starlight sparkles · Translucent frosted keys',
-    pastel_stitch: 'Cotton-candy pastel gradient · Soft lilac number & spacebar keys · Milky white pills',
-    purple_lanterns: 'Twilight purple lantern sky · White keycaps · Coral-pink accent & festive lanterns',
-    lucky_crimson: 'Festive crimson & lucky gold coins · Amber number & spacebar keys · Crisp white keys',
-    sunset_slate: 'Warm dawn amber & pine horizon · Smoky sage glass accents · Frosted slate keycaps',
-    arctic_igloo: 'Ice-blue falling snowflakes · Sky-blue number pills · Igloo, polar bear & penguin stickers',
-    pine_holiday: 'Matte pine forest · Sage green number row & corner stickers · Snowy backdrop',
-    holly_gloss: 'Deep evergreen gloss · Crimson holiday corner tiles · Bright gold spacebar',
-    velvet_berry: 'Deep ruby crimson · Glossy berry keys · Evergreen corner tiles & blush spacebar',
-    gingerbread_stitch: 'Warm gingerbread caramel · White dashed cookie-stitch borders · Cream corner tiles',
-    cyber_christmas: 'Synthwave neon grid · Midnight navy keys · Glowing cyan & hot-pink neon rings',
-    daisy_meadow: 'Mint aqua daisy garden · Sunny yellow number & space pills · Lilac pastel keys',
-    mint_cocoa: 'Glacier mint snowflakes · Cranberry red number & spacebar keys · Cozy marshmallow mugs',
-    plaid_cozy: 'Classic red-black buffalo plaid · Ivory dashed-stitch keycaps · Evergreen Cozy Vibes bar',
-    neon_xmas: 'Midnight bokeh holiday lights · Cyan number & magenta letter rings · Neon Xmas glow',
-    omnom_frog: 'Vibrant lime frog backdrop · Frosted olive tiles · Playful green character stickers',
-    monster_pearl: 'Cosmic night sparkle · Glossy pearlescent round pills · Colorful monster stickers',
-    evergreen_neon: 'Deep pine black · Glowing emerald & crimson neon rings · Festive corner icons',
-    lime_citrus: 'Fresh lime zest backdrop · Bright kiwi number & space keys · Creamy citrus keycaps',
-    demon_magenta: 'Dark charcoal-fuchsia glow · Hot neon magenta number & corner pills · Smoked glass keys',
-    deep_space: 'Milky Way starfield · Translucent cosmos glass · Blue-rimmed keys & planet stickers',
-    kpop_scrapbook: 'Pastel scrapbook collage · Clean warm cream keys · Polaroid, star & ribbon accents',
-    kpop_galaxy: 'Deep galaxy violet cosmos · Iridescent indigo keys · Saturn, moon & Galaxy K-POP bar',
-    kpop_dream: 'Aurora pastel sky · Frosted pearlescent lavender glass · Mic, headphones & Dream K-POP bar',
-    kpop_sunny: 'Sunny golden-lemon clouds · Warm butter-cream keys · Kawaii sun & Sunny K-POP bar',
-    rose_hearts: 'Watercolor blush rose lace · Soft milky keys · Glossy crimson hearts & love envelope',
-  };
-  if (theme.themeVariant && summaries[theme.themeVariant]) {
-    return summaries[theme.themeVariant];
-  }
-  return `${
-    theme.source === 'ready'
-      ? 'Curated Theme'
-      : theme.source === 'custom'
-      ? 'Custom Saved'
-      : 'Imported Pack'
-  } · Corner radius ${theme.keyStyle.cornerRadius}px`;
-}
-
 export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
   state,
   activePreviewLayoutId,
@@ -581,7 +535,6 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
             <h1 className="text-xl font-bold text-slate-900 mt-1 text-balance">
               {activeCategoryMeta.label}
             </h1>
-            <p className="text-xs text-slate-500 mt-0.5">{activeCategoryMeta.subtitle}</p>
           </div>
 
           <button
@@ -641,7 +594,7 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
                       </span>
                     ) : (
                       <span className="text-[11px] font-semibold text-amber-700">
-                        · Preview Mode (Apply করতে ডানে চাপুন)
+                        · Preview Mode
                       </span>
                     )}
                   </div>
@@ -776,9 +729,6 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
                               </span>
                             ) : null}
                           </div>
-                          <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                            {getSchemeSummary(theme)}
-                          </p>
                         </div>
 
                         <button
@@ -883,30 +833,27 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
 
       {/* Categories 3–13: Empty Store Categories Ready for Future Packs */}
       {selectedCategory !== 'pandora_classic' && selectedCategory !== 'pandora_animated' && (
-        <div className="bg-violet-50/45 border border-dashed border-violet-300 rounded-2xl p-10 text-center space-y-3">
+        <div className="bg-violet-50/45 border border-dashed border-violet-300 rounded-2xl p-8 text-center space-y-3">
           <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
             <Layers className="w-6 h-6" />
           </div>
           <h2 className="text-base font-bold text-slate-900">{activeCategoryMeta.label}</h2>
-          <p className="text-xs text-slate-500 max-w-md mx-auto">
-            এই ক্যাটাগরিতে এখনো কোনো থিম যুক্ত করা হয়নি। এখন{' '}
+          <div className="flex flex-wrap items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => setSelectedCategory('pandora_classic')}
-              className="text-teal-700 font-semibold underline underline-offset-2"
+              className="px-3.5 py-2 rounded-xl bg-teal-600 text-white text-xs font-semibold"
             >
               Pandora classic
-            </button>{' '}
-            বা{' '}
+            </button>
             <button
               type="button"
               onClick={() => setSelectedCategory('pandora_animated')}
-              className="text-fuchsia-700 font-semibold underline underline-offset-2"
+              className="px-3.5 py-2 rounded-xl bg-fuchsia-600 text-white text-xs font-semibold"
             >
               Pandora animated
-            </button>{' '}
-            থেকে থিম প্রিভিউ ও অ্যাপ্লাই করতে পারেন।
-          </p>
+            </button>
+          </div>
         </div>
       )}
 

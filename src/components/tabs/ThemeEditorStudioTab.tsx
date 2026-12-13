@@ -839,7 +839,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-800 bg-teal-100/90 border border-teal-300/70 px-2 py-0.5 rounded-full inline-block mb-0.5">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-800 bg-teal-100/90 border border-teal-300/70 px-2 py-0.5 rounded-lg inline-block mb-0.5">
               Theme Editor Studio
             </span>
             <h2 className="text-base sm:text-lg font-extrabold bg-gradient-to-r from-slate-900 via-teal-800 to-indigo-800 bg-clip-text text-transparent tracking-tight">
@@ -909,7 +909,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
             <label className="sm:col-span-7 block">
               <span className="text-[11px] font-bold text-slate-800 block mb-0.5">
-                Target Layout Selection (কোন লেআউটের থিম তৈরি বা এডিট করবেন)
+                Target Layout Selection
               </span>
               <select
                 value={activeLayout.id}
@@ -964,7 +964,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 mb-1">
                 <span
-                  className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                  className={`text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg border ${
                     importedThemeObj
                       ? 'bg-amber-100 text-amber-900 border-amber-300'
                       : 'bg-emerald-100 text-emerald-900 border-emerald-300'
@@ -972,10 +972,11 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                 >
                   {importedThemeObj ? 'Imported Theme' : 'Active Theme'}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-600 truncate">
-                  Source: {focusedTheme.source}
-                  {isEditingTheme ? ' · Edit Mode Active' : ''}
-                </span>
+                {isEditingTheme && (
+                  <span className="text-[11px] font-semibold text-indigo-700 truncate">
+                    · Editing
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Palette className="w-4 h-4 text-teal-700 shrink-0" />
@@ -1024,15 +1025,10 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
         className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-3 bg-indigo-50/40 border-indigo-200`}
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2.5 border-b border-teal-200/60">
-          <div className="flex-1">
-            <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-teal-600" />
-              Theme Design Studio (Live Sync)
-            </h2>
-            <p className="text-[11px] text-slate-600 mt-0.5">
-              Every change updates the active keyboard immediately — customize background per layout and style any key independently
-            </p>
-          </div>
+          <h2 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-1.5">
+            <Sparkles className="w-4 h-4 text-teal-600" />
+            Theme Design Studio
+          </h2>
           <button
             type="button"
             onClick={handleSaveNewSnapshot}
@@ -1238,15 +1234,10 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
         {/* 2. Interactive Per-Key Independent Styling & Modern Key Design */}
         <div className="space-y-2.5 pt-2.5 border-t border-teal-200/60">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                2. Per-Key Color &amp; Design ·{' '}
-                <span className="text-teal-700">{targetDescription}</span>
-              </h3>
-              <p className="text-[11px] text-slate-600">
-                Tap any key on the preview board below to color, shape, add image, 3D bevel, custom CSS, or sound to that specific key
-              </p>
-            </div>
+            <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+              2. Per-Key Color &amp; Design ·{' '}
+              <span className="text-teal-700">{targetDescription}</span>
+            </h3>
             <div className="flex flex-wrap items-center gap-1.5">
               {focusedTheme.themeVariant && (
                 <button
@@ -1606,13 +1597,8 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                 <div className="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
                   <Type className="w-4 h-4" />
                 </div>
-                <div>
-                  <div className="text-xs font-bold text-slate-900">
-                    Key Custom Font, Font Size Live Preview &amp; Font Weight
-                  </div>
-                  <div className="text-[11px] text-slate-600">
-                    .ttf, .otf বা .zip ফন্ট ফাইল যোগ করুন ও ফন্ট সাইজ ও পুরুত্ব লাইভ দেখুন
-                  </div>
+                <div className="text-xs font-bold text-slate-900">
+                  Key Custom Font &amp; Weight
                 </div>
               </div>
               <button
@@ -1886,7 +1872,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
           <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-slate-800">
-                Modern Key Design (Gradient, Glass Blur, 3D Bevel, Opacity, Typography)
+                Modern Key Design
               </span>
               <button
                 type="button"
@@ -2103,7 +2089,7 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
             <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-800">
-                  Key Image Scale Type (ছবির স্কেলিং ধরন)
+                  Key Image Scale Type
                 </span>
                 <span className="text-[11px] font-mono-tabular text-teal-700 font-semibold">
                   {resolvedTargetKeyStyle.keyImageScale ?? 'center_crop'}
@@ -2125,9 +2111,6 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
                       }`}
                     >
                       <div className="text-xs font-bold text-slate-900">{opt.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">
-                        {opt.desc}
-                      </div>
                     </button>
                   );
                 })}
@@ -2275,13 +2258,8 @@ export const ThemeEditorStudioTab: React.FC<ThemeEditorStudioTabProps> = ({
               <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
                 <Store className="w-4 h-4" />
               </div>
-              <div>
-                <div className="text-sm font-bold text-slate-900">
-                  Play Store Keyboard Theme Bridge
-                </div>
-                <div className="text-xs text-slate-600">
-                  Use installed Play Store keyboard theme apps (.apk, colors.xml, theme JSON, or package ID)
-                </div>
+              <div className="text-sm font-bold text-slate-900">
+                Play Store Keyboard Theme Bridge
               </div>
             </div>
             <button

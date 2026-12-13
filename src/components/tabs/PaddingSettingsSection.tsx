@@ -67,13 +67,12 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
   const sides: Array<{
     key: 'paddingTopPx' | 'marginBottomPx' | 'marginLeftPx' | 'marginRightPx';
     label: string;
-    bnLabel: string;
     value: number;
   }> = [
-    { key: 'paddingTopPx', label: 'Outer Top Padding', bnLabel: 'বাইরের উপরের প্যাডিং', value: paddingTop },
-    { key: 'marginBottomPx', label: 'Outer Bottom Padding', bnLabel: 'বাইরের নিচের প্যাডিং', value: paddingBottom },
-    { key: 'marginLeftPx', label: 'Outer Left Padding', bnLabel: 'বাইরের বামের প্যাডিং', value: paddingLeft },
-    { key: 'marginRightPx', label: 'Outer Right Padding', bnLabel: 'বাইরের ডানের প্যাডিং', value: paddingRight },
+    { key: 'paddingTopPx', label: 'Outer Top Padding', value: paddingTop },
+    { key: 'marginBottomPx', label: 'Outer Bottom Padding', value: paddingBottom },
+    { key: 'marginLeftPx', label: 'Outer Left Padding', value: paddingLeft },
+    { key: 'marginRightPx', label: 'Outer Right Padding', value: paddingRight },
   ];
 
   const syncedHorizEdge = edgeLeft === edgeRight ? edgeLeft : Math.round((edgeLeft + edgeRight) / 2);
@@ -89,14 +88,9 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shrink-0 shadow-sm">
             <MoveHorizontal className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">
-              Keyboard Border Gap &amp; Outer Padding
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              বর্ডার ও কী-এর মাঝের ফাঁক এবং চারপাশের বাইরের প্যাডিং (0–36 px)
-            </p>
-          </div>
+          <h2 className="text-sm sm:text-base font-bold text-slate-900">
+            Keyboard Border Gap &amp; Outer Padding
+          </h2>
         </div>
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-rose-200/80 text-rose-800 text-[11px] font-semibold shrink-0">
           <span>{isOpen ? 'Hide' : 'Show'}</span>
@@ -110,7 +104,7 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-sm font-bold text-slate-900">
-            Keyboard Border &amp; Key Gap (বর্ডার ও কী-এর মাঝের ফাঁক)
+            Keyboard Border &amp; Key Gap
           </h3>
 
           <button
@@ -133,13 +127,8 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
         {/* Linked Left & Right Horizontal Border-to-Key Gap Control */}
         <div className="rounded-xl border border-rose-200/80 bg-rose-50/40 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-xs font-bold text-slate-900">
-                দুই পাশের বর্ডার ও কী-এর মাঝের ফাঁক (Both Side Horizontal Gap)
-              </div>
-              <div className="text-[11px] text-slate-500">
-                একসাথে বাম ও ডান পাশের কী-গুলোর সাথে কিবোর্ড বর্ডারের দূরত্ব নিয়ন্ত্রণ করুন
-              </div>
+            <div className="text-xs font-bold text-slate-900">
+              Both Side Horizontal Gap
             </div>
             <div className="flex items-center gap-1.5">
               <input
@@ -197,10 +186,10 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {(
             [
-              { key: 'borderKeyGapLeftPx', label: 'Left Edge Gap', bn: 'বাম বর্ডার গ্যাপ', val: edgeLeft },
-              { key: 'borderKeyGapRightPx', label: 'Right Edge Gap', bn: 'ডান বর্ডার গ্যাপ', val: edgeRight },
-              { key: 'borderKeyGapTopPx', label: 'Top Inner Gap', bn: 'উপরের ভেতরের গ্যাপ', val: edgeTop },
-              { key: 'borderKeyGapBottomPx', label: 'Bottom Inner Gap', bn: 'নিচের ভেতরের গ্যাপ', val: edgeBottom },
+              { key: 'borderKeyGapLeftPx', label: 'Left Edge Gap', val: edgeLeft },
+              { key: 'borderKeyGapRightPx', label: 'Right Edge Gap', val: edgeRight },
+              { key: 'borderKeyGapTopPx', label: 'Top Inner Gap', val: edgeTop },
+              { key: 'borderKeyGapBottomPx', label: 'Bottom Inner Gap', val: edgeBottom },
             ] as const
           ).map((item) => (
             <div
@@ -208,10 +197,7 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
               className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-bold text-slate-900">{item.label}</div>
-                  <div className="text-[10px] text-slate-500">{item.bn}</div>
-                </div>
+                <div className="text-xs font-bold text-slate-900">{item.label}</div>
                 <span className="text-xs font-mono-tabular font-bold text-rose-700">
                   {item.val}px
                 </span>
@@ -239,14 +225,9 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
             <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
               <Maximize2 className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Keyboard Padding Controls (কিবোর্ডের বাইরের প্যাডিং)
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                কিবোর্ডের চারপাশের (উপর, নিচ, বাম, ডান) বাইরের প্যাডিং রিয়েল-টাইমে নিয়ন্ত্রণ করুন
-              </p>
-            </div>
+            <h2 className="text-base font-bold text-slate-900">
+              Keyboard Padding Controls
+            </h2>
           </div>
 
           <button
@@ -298,10 +279,7 @@ export const PaddingSettingsSection: React.FC<PaddingSettingsSectionProps> = ({
               className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
-                <div>
-                  <div className="text-xs font-bold text-slate-900">{side.label}</div>
-                  <div className="text-[10px] text-slate-500">{side.bnLabel}</div>
-                </div>
+                <div className="text-xs font-bold text-slate-900">{side.label}</div>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"

@@ -232,18 +232,13 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Palette className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  সাজেশন বার স্টাইল, থিম ও লাইভ ওয়ালপেপার
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-bold">
-                  36+ Themes
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                সাজেশন বারের ব্যাকগ্রাউন্ড, গতি, ফন্ট, বর্ডার ও কাস্টম থিম স্টুডিও
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                সাজেশন বার স্টাইল ও থিম
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-teal-100 text-teal-800 text-[10px] font-bold">
+                36+ Themes
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-teal-200/80 text-teal-800 text-[11px] font-semibold shrink-0">
@@ -275,18 +270,13 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Zap className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  Key Press Animations (কী-প্রেস মোশন)
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">
-                  {effect.pressAnimation ?? 'bounce'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                কী ট্যাপ করার পর বাউন্স, স্প্রিং, জেলি ও ৩ডি টিল্ট মোশন কার্ভ
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Key Press Animations
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-[10px] font-bold">
+                {effect.pressAnimation ?? 'bounce'}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-sky-200/80 text-sky-800 text-[11px] font-semibold shrink-0">
@@ -327,7 +317,6 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                     }`}
                   >
                     <div className="text-xs font-bold text-slate-900">{item.title}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
                   </button>
                 );
               })}
@@ -347,20 +336,15 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  কী-প্রেস ইফেক্ট (৩০টি স্টাইল ও পার-কী রোল)
-                </h2>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  pressEffectsOn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
-                }`}>
-                  {pressEffectsOn ? 'ON' : 'OFF'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                ট্যাপে রঙিন তরঙ্গ, গ্লো, বাবল, ক্রিস্টাল, স্পার্ক ও ইমোজি বাস্ট
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                কী-প্রেস ইফেক্ট (৩০টি স্টাইল)
+              </h2>
+              <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                pressEffectsOn ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+              }`}>
+                {pressEffectsOn ? 'ON' : 'OFF'}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-cyan-200/80 text-cyan-800 text-[11px] font-semibold shrink-0">
@@ -463,7 +447,6 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                       <div className={`text-xs font-bold truncate ${active ? 'text-emerald-700' : 'text-slate-800'}`}>
                         {item.title}
                       </div>
-                      <div className="text-[10px] text-slate-500 truncate mt-0.5">{item.desc}</div>
                     </div>
                   </button>
                 );
@@ -551,18 +534,13 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Layers className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  কিবোর্ডের উপরের অংশের ধরন (Top Shape Studio)
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-bold">
-                  {topShape}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                ক্লাসিক, স্মুথ, পিল টুলবার ও নতুন ৭টি স্বতন্ত্র টপ ফ্রেম ডিজাইন
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                কিবোর্ডের উপরের অংশের ধরন
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-[10px] font-bold">
+                {topShape}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-indigo-200/80 text-indigo-800 text-[11px] font-semibold shrink-0">
@@ -619,7 +597,6 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                       <div className={`text-xs font-bold ${active ? 'text-indigo-700' : 'text-slate-800'}`}>
                         {item.title}
                       </div>
-                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{item.desc}</div>
                     </div>
                   </button>
                 );
@@ -707,20 +684,15 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Sparkles className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  টুলবার আউটলাইন কানেক্টর (প্রবাহিত অ্যানিমেটেড রিম)
-                </h2>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                  outlineCfg.enabled ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-600'
-                }`}>
-                  {outlineCfg.enabled ? 'ON' : 'OFF'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                অরোরা সিল্ক, লাভা, তরল ঝরনা, ইলেকট্রিক লাইটনিং ও মিউজিক স্পেকট্রাম
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                টুলবার আউটলাইন কানেক্টর
+              </h2>
+              <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                outlineCfg.enabled ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-600'
+              }`}>
+                {outlineCfg.enabled ? 'ON' : 'OFF'}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-violet-200/80 text-violet-800 text-[11px] font-semibold shrink-0">
@@ -814,18 +786,13 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Maximize2 className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  3D Keycap &amp; Perspective Effects
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                  {effect.effect3d ?? 'tactile_keycap'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                কী-এর ফিজিক্যাল গভীরতা, পারসপেক্টিভ টিল্ট ও থ্রিডি শ্যাডো
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                3D Keycap &amp; Perspective Effects
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">
+                {effect.effect3d ?? 'tactile_keycap'}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/80 text-amber-800 text-[11px] font-semibold shrink-0">
@@ -860,7 +827,6 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                     }`}
                   >
                     <div className="text-xs font-bold text-slate-900">{item.title}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">{item.desc}</div>
                   </button>
                 );
               })}
@@ -1045,7 +1011,6 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                     >
                       <div className="text-base mb-1">{pos.icon}</div>
                       <div className="text-xs font-bold text-slate-900">{pos.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">{pos.desc}</div>
                     </button>
                   );
                 })}
@@ -1081,7 +1046,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                           : 'border-slate-200 bg-white hover:border-slate-300'
                       }`}
                     >
-                      <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-900">{shape.label}</span>
                         {active && (
                           <span className="w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">
@@ -1089,7 +1054,6 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                           </span>
                         )}
                       </div>
-                      <div className="text-[10px] text-slate-500 leading-snug">{shape.desc}</div>
                     </button>
                   );
                 })}
@@ -1192,7 +1156,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   onClick={() =>
                     updateEffect({ randomPopupEnabled: !effect.randomPopupEnabled })
                   }
-                  className={`px-3 py-1 rounded-full text-xs font-bold transition-colors ${
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
                     effect.randomPopupEnabled
                       ? 'bg-indigo-600 text-white'
                       : 'bg-slate-200 text-slate-600'
@@ -1210,14 +1174,9 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
                     <FileImage className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-indigo-950">
-                      পপ-আপ কী ব্যাকগ্রাউন্ড ইমেজ (Set Image as Popup Key BG)
-                    </h3>
-                    <p className="text-[11px] text-slate-500">
-                      পপ-আপ কী-এর ভেতর নিজের পছন্দের ছবি ব্যাকগ্রাউন্ড হিসেবে যুক্ত করুন
-                    </p>
-                  </div>
+                  <h3 className="text-xs sm:text-sm font-bold text-indigo-950">
+                    পপ-আপ কী ব্যাকগ্রাউন্ড ইমেজ
+                  </h3>
                 </div>
 
                 {/* Upload Button */}

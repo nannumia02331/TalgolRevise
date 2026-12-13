@@ -382,9 +382,6 @@ export const SizeTab: React.FC<SizeTabProps> = ({
           </div>
           <div>
             <h1 className="text-lg font-bold text-slate-900">Size &amp; Sound Controls</h1>
-            <p className="text-xs text-slate-500">
-              কিবোর্ডের মাপ, প্যাডিং, কী গ্যাপ এবং কী-প্রেস সাউন্ড ও কাস্টম MP3 / OGG / WAV অডিও সেটআপ
-            </p>
           </div>
         </div>
         <div className="text-xs font-medium text-slate-600">
@@ -403,14 +400,9 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Sliders className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                Keyboard Dimensions &amp; Timing
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Adjust with sliders or enter exact pixel / millisecond values directly
-              </p>
-            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Keyboard Dimensions &amp; Timing
+            </h2>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-teal-200/80 text-teal-800 text-[11px] font-semibold shrink-0">
             <span>{openSections.dimensions ? 'Hide' : 'Show'}</span>
@@ -524,12 +516,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Move className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900">Keyboard Margins</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Top row gap ও bottom, left, right margin নিয়ন্ত্রণ করুন
-              </p>
-            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">Keyboard Margins</h2>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-amber-200/80 text-amber-800 text-[11px] font-semibold shrink-0">
             <span>{openSections.margins ? 'Hide' : 'Show'}</span>
@@ -600,14 +587,9 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Layers className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                Per-Row Height ({layout.name})
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Set custom height independently for every row in this layout
-              </p>
-            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Per-Row Height ({layout.name})
+            </h2>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-violet-200/80 text-violet-800 text-[11px] font-semibold shrink-0">
             <span>{openSections.per_row ? 'Hide' : 'Show'}</span>
@@ -650,14 +632,9 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Grid className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                Tap Any Key to Customize Its Width &amp; Height
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Select a key below (or tap it on the live keyboard) to widen or narrow it individually
-              </p>
-            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Customize Individual Key Size
+            </h2>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-indigo-200/80 text-indigo-800 text-[11px] font-semibold shrink-0">
             <span>{openSections.per_key ? 'Hide' : 'Show'}</span>
@@ -801,18 +778,13 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-fuchsia-500 to-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               {sound.enabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  Key Sound &amp; Volume Control
-                </h2>
-                <span className="px-2 py-0.5 rounded-lg bg-fuchsia-100 text-fuchsia-800 text-[10px] font-bold">
-                  {sound.enabled ? `${sound.volume}%` : 'Muted'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Adjust typing volume, built-in sound profiles, and voice cue tones
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Key Sound &amp; Volume Control
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-fuchsia-100 text-fuchsia-800 text-[10px] font-bold">
+                {sound.enabled ? `${sound.volume}%` : 'Muted'}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-fuchsia-200/80 text-fuchsia-800 text-[11px] font-semibold shrink-0">
@@ -884,10 +856,7 @@ export const SizeTab: React.FC<SizeTabProps> = ({
           </label>
 
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-semibold text-slate-900">Voice Input Cue Sound</div>
-              <div className="text-[11px] text-slate-500">Play start &amp; erase tone on mic tap</div>
-            </div>
+            <div className="text-xs font-semibold text-slate-900">Voice Input Cue Sound</div>
             <button
               type="button"
               onClick={() => updateSound({ voiceSoundEnabled: !sound.voiceSoundEnabled })}
@@ -940,18 +909,13 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Upload className="w-5 h-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                  Custom Audio Files (MP3, OGG, WAV)
-                </h2>
-                <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                  {state.customSounds.length}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Upload MP3, OGG, or WAV audio clips and assign unique sounds to individual keys
-              </p>
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                Custom Audio Files (MP3, OGG, WAV)
+              </h2>
+              <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                {state.customSounds.length}
+              </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-emerald-200/80 text-emerald-800 text-[11px] font-semibold shrink-0">
@@ -1039,14 +1003,9 @@ export const SizeTab: React.FC<SizeTabProps> = ({
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
               <Volume2 className="w-5 h-5" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-900">
-                Assign Sound Per Key ({layout.name})
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Tap any key to give it a distinct MP3, OGG, WAV, or synthesized sound effect
-              </p>
-            </div>
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+              Assign Sound Per Key ({layout.name})
+            </h2>
           </div>
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-cyan-200/80 text-cyan-800 text-[11px] font-semibold shrink-0">
             <span>{openSections.per_key_sound ? 'Hide' : 'Show'}</span>

@@ -237,6 +237,31 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
   const selectedKeyRow: KeyboardRow | undefined =
     editingLayout.rows.find((r) => r.keys.some((k) => k.id === selectedKey?.id)) || selectedRow;
 
+  const flatKeys = useMemo(
+    () =>
+      editingLayout.rows.flatMap((r) =>
+        r.keys.map((k) => ({ rowId: r.id, key: k }))
+      ),
+    [editingLayout.rows]
+  );
+
+  const currentFlatKeyIndex = useMemo(() => {
+    if (!selectedKey) return flatKeys.length > 0 ? 0 : -1;
+    const idx = flatKeys.findIndex((item) => item.key.id === selectedKey.id);
+    return idx >= 0 ? idx : 0;
+  }, [flatKeys, selectedKey]);
+
+  const handleStepKey = (delta: -1 | 1) => {
+    if (flatKeys.length === 0) return;
+    const baseIdx = currentFlatKeyIndex >= 0 ? currentFlatKeyIndex : 0;
+    const nextIdx = (baseIdx + delta + flatKeys.length) % flatKeys.length;
+    const target = flatKeys[nextIdx];
+    if (!target) return;
+    setSelectedRowId(target.rowId);
+    setSelectedKeyId(target.key.id);
+    onSelectKeyForSizing?.(target.key.id);
+  };
+
   const isCharKey = !selectedKey || !selectedKey.role || selectedKey.role === 'char';
   const resolvedFuncId = useMemo(
     () => inferFunctionKeyPresetId(selectedKey),
@@ -1046,7 +1071,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
   return (
     <div
-      className="m-0 p-0 rounded-none border-0 space-y-2"
+      className="m-0 p-0 pb-20 rounded-none border-0 space-y-2"
       style={{
         background:
           'linear-gradient(155deg, #e0f2fe 0%, #e0e7ff 38%, #f3e8ff 72%, #fef3c7 100%)',
@@ -1123,11 +1148,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={handleSafBackup} className={GLOSS_BTN_BLUE}>
               <Download className="w-4 h-4" />
-              Backup (SAF)
+              Backup
             </button>
             <button type="button" onClick={handleSafImport} className={GLOSS_BTN_EMERALD}>
               <Upload className="w-4 h-4" />
-              Import (SAF)
+              Import
             </button>
           </div>
         </div>
@@ -1136,7 +1161,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           <label className="block">
             <span className="text-[11px] font-semibold text-slate-700 flex items-center gap-1 mb-0.5">
               <FolderOpen className="w-3.5 h-3.5 text-sky-600" />
-              Storage Folder (SAF Initial)
+              Storage Folder
             </span>
             <select
               value={backupFolder}
@@ -3297,7 +3322,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAddKeyModal(false)}
-                className="min-w-[40px] min-h-[40px] rounded-full bg-white/85 flex items-center justify-center text-slate-700 hover:bg-white"
+                className="min-w-[40px] min-h-[40px] rounded-xl bg-white/85 flex items-center justify-center text-slate-700 hover:bg-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3320,6 +3345,40 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                 <span className="text-sm font-extrabold">Function Key</span>
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* FLOATING KEY SELECTOR: Previous Key & Next Key */}
+      {!showAddKeyModal && flatKeys.length > 0 && (
+        <div className="fixed bottom-20 lg:bottom-5 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 lg:left-6 lg:translate-x-0 z-30 pointer-events-none flex justify-center lg:justify-start">
+          <div className="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-2 rounded-2xl bg-white/95 backdrop-blur-xl border-2 border-indigo-300/90 shadow-[0_10px_28px_rgba(30,41,59,0.2)]">
+            <button
+              type="button"
+              onClick={() => handleStepKey(-1)}
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-[0.97] transition-all"
+            >
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <span>Previous Key</span>
+            </button>
+
+            <div className="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-center min-w-[74px]">
+              <div className="text-xs font-extrabold text-slate-900 truncate max-w-[90px]">
+                {selectedKey?.label || selectedKey?.singlePress || 'Key'}
+              </div>
+              <div className="text-[10px] font-semibold text-slate-500 font-mono-tabular">
+                {currentFlatKeyIndex + 1}/{flatKeys.length}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleStepKey(1)}
+              className="min-h-[40px] px-3 py-1.5 rounded-xl bg-gradient-to-b from-sky-500 to-blue-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-sm hover:brightness-105 active:scale-[0.97] transition-all"
+            >
+              <span>Next Key</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </button>
           </div>
         </div>
       )}

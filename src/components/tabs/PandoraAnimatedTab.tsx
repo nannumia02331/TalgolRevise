@@ -366,11 +366,8 @@ export const PandoraAnimatedTab: React.FC<PandoraAnimatedTabProps> = ({
               <span>Pandora Animated Engine</span>
             </div>
             <h1 className="text-xl font-bold text-slate-900 mt-1 text-balance">
-              Living Keyboard Worlds &amp; Floating Particle Overlays
+              Living Keyboard Worlds
             </h1>
-            <p className="text-xs text-slate-500 mt-1">
-              এক ট্যাপেই পুরো কিবোর্ডে চলমান ব্যাকগ্রাউন্ড, ভাসমান সাকুরা/জোনাকি/মিউজিক ইফেক্ট ও ম্যাচিং আউটলাইন সেট করুন
-            </p>
           </div>
 
           <button
@@ -509,10 +506,7 @@ export const PandoraAnimatedTab: React.FC<PandoraAnimatedTabProps> = ({
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <div>
-                    <h2 className="text-sm font-bold text-slate-900">{preset.bnName}</h2>
-                    <p className="text-[11px] text-slate-500">{preset.subtitle}</p>
-                  </div>
+                  <h2 className="text-sm font-bold text-slate-900">{preset.bnName}</h2>
                   {isActive && (
                     <span className="text-[11px] font-bold text-fuchsia-700 shrink-0">
                       Live

@@ -255,13 +255,10 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-bold text-slate-900">Desk Buddy Studio</h1>
-                <span className="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 text-[10px] font-extrabold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded-lg bg-cyan-100 text-cyan-800 text-[10px] font-extrabold uppercase tracking-wider">
                   Live Typer 3D
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
-                সর্বোচ্চ ৩টি ডেস্ক বাডি সিলেক্ট করুন। টাইপিং স্পিড ও কি-পজিশন অনুযায়ী তারা সরাসরি কিবোর্ডে টাইপ করবে ও ফিডব্যাক দেবে।
-              </p>
             </div>
           </div>
 
@@ -294,11 +291,8 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
           <div>
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-cyan-500" />
-              <span>একসাথে সর্বোচ্চ ৩টি Buddy Slot (সক্রিয় ও পরিচালনা)</span>
+              <span>Buddy Slots (Max 3)</span>
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              প্রতিটি বাডির আলাদা অন/অফ সুইচ রয়েছে। স্লট বাড়িয়ে বা কমিয়ে যেকোনো ৩টি বাডি ডেস্কে রাখুন।
-            </p>
           </div>
 
           {currentSlots.length < 3 && (
@@ -346,7 +340,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                         e.stopPropagation();
                         handleToggleSlotEnabled(index);
                       }}
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors ${
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-colors ${
                         isSlotOn
                           ? 'bg-emerald-500 text-white'
                           : 'bg-slate-200 text-slate-600 hover:bg-slate-300'
@@ -558,7 +552,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-2">
-                      <span className="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[9px] font-bold">
+                      <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[9px] font-bold">
                         {cat.badge}
                       </span>
                       {active && (
@@ -568,7 +562,6 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                       )}
                     </div>
                     <div className="text-xs font-bold text-slate-900">{cat.bnTitle}</div>
-                    <div className="text-[11px] text-slate-500 mt-1 leading-snug">{cat.bnDesc}</div>
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-center">
@@ -630,7 +623,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                   onClick={() =>
                     handleUpdateActiveSlot({ hatEnabled: !selectedSlot.hatEnabled })
                   }
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
                     selectedSlot.hatEnabled ? 'bg-cyan-600 text-white' : 'bg-slate-200 text-slate-600'
                   }`}
                 >
@@ -672,7 +665,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                   onClick={() =>
                     handleUpdateActiveSlot({ glassesEnabled: !selectedSlot.glassesEnabled })
                   }
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${
                     selectedSlot.glassesEnabled
                       ? 'bg-cyan-600 text-white'
                       : 'bg-slate-200 text-slate-600'
@@ -718,13 +711,10 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <span>🎭 Buddy Extra Activity Section</span>
-              <span className="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[10px] font-bold">
                 {selectedActivities.length} টি সিলেক্টেড
               </span>
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              টাইপিংয়ের মাঝে মাঝে বাডি নিজে থেকেই জাদুকরী ম্যাজিক, গান, হাসাহাসি ও আকর্ষণীয় অ্যাক্টিভিটি করবে
-            </p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -774,12 +764,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
           </label>
 
           <div className="flex items-center justify-between gap-3 bg-white rounded-xl border border-slate-200 px-4 py-2.5">
-            <div>
-              <div className="text-xs font-bold text-slate-800">Random Duration</div>
-              <div className="text-[10px] text-slate-500">
-                অ্যাক্টিভিটি শুরু হওয়ার সময় ও স্থায়িত্ব স্বয়ংক্রিয়ভাবে এলোমেলো হবে
-              </div>
-            </div>
+            <div className="text-xs font-bold text-slate-800">Random Duration</div>
             <button
               type="button"
               onClick={() =>
@@ -787,7 +772,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                   buddyRandomActivityDuration: !(sugCfg.buddyRandomActivityDuration !== false),
                 })
               }
-              className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
+              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${
                 sugCfg.buddyRandomActivityDuration !== false
                   ? 'bg-indigo-600 text-white border-indigo-600'
                   : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -877,9 +862,6 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
           </div>
           <div>
             <h2 className="text-base font-bold text-slate-900">Buddy Settings Section</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              সাউন্ড ইফেক্ট, সাইজ, অ্যানিমেশন স্পিড, ডেস্কে প্লেসমেন্ট ও অবস্থান নিয়ন্ত্রণ
-            </p>
           </div>
         </div>
 
@@ -891,12 +873,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
             ) : (
               <VolumeX className="w-5 h-5 text-slate-400" />
             )}
-            <div>
-              <div className="text-xs font-bold text-slate-800">Sound Effects (সাউন্ড ইফেক্ট)</div>
-              <div className="text-[10px] text-slate-500">
-                বাডির কি-ফিডব্যাক ও এক্সট্রা অ্যাক্টিভিটির কিউট সাউন্ড প্লে হবে
-              </div>
-            </div>
+            <div className="text-xs font-bold text-slate-800">Sound Effects (সাউন্ড ইফেক্ট)</div>
           </div>
           <button
             type="button"
@@ -1118,10 +1095,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                         : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    <div className="text-xs font-bold">{plc.label}</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5 leading-snug">
-                      {plc.desc}
-                    </div>
+                  <div className="text-xs font-bold">{plc.label}</div>
                   </button>
                 );
               })}
