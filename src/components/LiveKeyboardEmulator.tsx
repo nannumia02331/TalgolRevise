@@ -2606,8 +2606,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
       }
     }
     if (computedPos) {
-      if (computedPos.xPct < 35) setBuddyTypingZone('left');
-      else if (computedPos.xPct > 65) setBuddyTypingZone('right');
+      if (computedPos.xPct < 46) setBuddyTypingZone('left');
+      else if (computedPos.xPct > 54) setBuddyTypingZone('right');
       else setBuddyTypingZone('center');
     }
     setIsBuddyTyping(true);
@@ -3366,9 +3366,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
             };
             const isDetachedTop =
               topShape === 'pill_gap' ||
-              topShape === 'notch_island' ||
-              topShape === 'floating_bar' ||
-              topShape === 'split_deck';
+              topShape === 'twin_pods' ||
+              topShape === 'floating_ribbon';
             const topGapPx = Math.max(2, Math.min(20, state.effect.topShapeGapPx ?? 8));
             const topSideInsetPx = Math.max(0, Math.min(40, state.effect.topShapeSideInsetPx ?? 8));
             const topRadiusPx = Math.max(6, Math.min(30, state.effect.topShapeRadiusPx ?? 22));
@@ -3380,17 +3379,34 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               ? 'rounded-2xl shadow-2xl border border-white/20'
               : isDetachedTop
               ? 'bg-transparent overflow-visible'
-              : topShape === 'curved_wave'
-              ? 'rounded-t-[34px] overflow-hidden'
+              : topShape === 'crown_arch'
+              ? 'rounded-t-[44px] overflow-hidden'
               : topShape === 'rounded'
               ? 'rounded-t-[26px] overflow-hidden'
+              : topShape === 'stepped_terrace'
+              ? 'rounded-t-2xl overflow-hidden'
               : 'overflow-hidden';
 
             const chamferOuterStyle: React.CSSProperties =
-              !state.settings.floatingMode && topShape === 'chamfer_cyber'
+              !state.settings.floatingMode && topShape === 'bevel_hex'
                 ? {
                     clipPath:
-                      'polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%, 0 16px)',
+                      'polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%, 0 18px)',
+                  }
+                : !state.settings.floatingMode && topShape === 'stepped_terrace'
+                ? {
+                    clipPath:
+                      'polygon(22px 0, calc(100% - 22px) 0, calc(100% - 22px) 22px, 100% 22px, 100% 100%, 0 100%, 0 22px, 22px 22px)',
+                  }
+                : !state.settings.floatingMode && topShape === 'concave_dip'
+                ? {
+                    clipPath:
+                      'polygon(0 0, 28% 0, 42% 8px, 58% 8px, 72% 0, 100% 0, 100% 100%, 0 100%)',
+                  }
+                : !state.settings.floatingMode && topShape === 'bracket_wing'
+                ? {
+                    clipPath:
+                      'polygon(0 0, 26% 0, 32% 10px, 68% 10px, 74% 0, 100% 0, calc(100% - 8px) 24px, calc(100% - 8px) 100%, 8px 100%, 8px 24px)',
                   }
                 : {};
 
@@ -3500,7 +3516,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ? buddyConfig.buddySlots
                   : [
                       {
-                        id: (buddyConfig.buddy as import('../types/keyboard').DeskBuddyId) || 'rgb_gamer_boy',
+                        id: (buddyConfig.buddy as import('../types/keyboard').DeskBuddyId) || 'talgol_photo_boy',
                         enabled: true,
                         outfit: buddyConfig.buddyOutfit || 'none',
                         outfitColor: buddyConfig.buddyOutfitColor || '#7C3AED',
@@ -3520,8 +3536,13 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 return null;
               }
 
-              const deskBarH = Math.max(28, Math.min(96, buddyConfig.buddyHeightPx ?? 46));
-              const renderedBuddyH = Math.max(24, Math.round(deskBarH * (buddyConfig.buddySizeScale ?? 1)));
+              const deskBarH = Math.max(28, Math.min(110, buddyConfig.buddyHeightPx ?? 48));
+              const scaleFactor = buddyConfig.buddySizeScale ?? 1;
+              const renderedBuddyH = Math.max(24, Math.round(deskBarH * scaleFactor));
+              const renderedBuddyW = Math.max(
+                44,
+                Math.round((buddyConfig.buddyWidthPx ?? 92) * scaleFactor)
+              );
               const alignmentClass =
                 buddyConfig.buddyPosition === 'left'
                   ? 'justify-start pl-4'
@@ -3549,6 +3570,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         key={`above-slot-${sIdx}-${slot.id}`}
                         buddyId={slot.id}
                         sizePx={renderedBuddyH}
+                        widthPx={renderedBuddyW}
                         primaryColor={slot.primaryColor}
                         outfit={slot.outfit}
                         outfitColor={slot.outfitColor}
@@ -3619,12 +3641,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   : 'rounded-xl hover:brightness-105';
 
               const detachedBarSideMargin =
-                topShape === 'notch_island'
+                topShape === 'floating_ribbon'
                   ? Math.max(18, topSideInsetPx + 14)
                   : topSideInsetPx;
               const detachedBarRadius =
-                topShape === 'pill_gap' || topShape === 'notch_island'
-                  ? Math.max(16, topRadiusPx)
+                topShape === 'pill_gap' || topShape === 'floating_ribbon' || topShape === 'twin_pods'
+                  ? Math.max(18, topRadiusPx)
                   : Math.min(20, topRadiusPx);
 
               const detachedBarEnhancement: React.CSSProperties = isDetachedTop
@@ -3632,6 +3654,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     marginLeft: `${detachedBarSideMargin}px`,
                     marginRight: `${detachedBarSideMargin}px`,
                     marginBottom: `${topGapPx}px`,
+                    ...(topShape === 'floating_ribbon'
+                      ? {
+                          height: `${Math.max(24, suggestionBarH - 6)}px`,
+                          minHeight: `${Math.max(24, suggestionBarH - 6)}px`,
+                        }
+                      : {}),
                     borderRadius: `${detachedBarRadius}px`,
                     border: useAccentRim
                       ? `1.5px solid ${activeTheme.accentColor}99`
@@ -3773,10 +3801,12 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                 className={`relative z-10 flex items-center gap-1.5 px-2 ${
                   isDetachedTop
                     ? 'overflow-visible'
-                    : topShape === 'curved_wave'
-                    ? 'rounded-t-[34px] overflow-hidden'
+                    : topShape === 'crown_arch'
+                    ? 'rounded-t-[44px] overflow-hidden'
                     : topShape === 'rounded'
                     ? 'rounded-t-[26px] overflow-hidden'
+                    : topShape === 'stepped_terrace'
+                    ? 'rounded-t-2xl overflow-hidden'
                     : 'overflow-hidden'
                 } ${sugVisuals.barAnimClass} ${
                   sugCfg.visualStyle === 'cyberpunk_neon'
@@ -3842,8 +3872,8 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     }
                     style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
                     className={`group relative z-10 flex items-center justify-center shrink-0 transition-all ${
-                      topShape === 'split_deck'
-                        ? 'rounded-xl bg-white/15 border border-white/25 shadow-sm'
+                      topShape === 'twin_pods'
+                        ? 'rounded-full bg-white/20 border border-white/30 shadow-sm px-2'
                         : 'rounded-lg'
                     } ${
                       isLightBar ? 'hover:bg-black/10' : 'hover:bg-white/15'
@@ -4356,7 +4386,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                           ? sugCfg.buddySlots
                           : [
                               {
-                                id: (sugCfg.buddy as import('../types/keyboard').DeskBuddyId) || 'rgb_gamer_boy',
+                                id: (sugCfg.buddy as import('../types/keyboard').DeskBuddyId) || 'talgol_photo_boy',
                                 enabled: true,
                                 outfit: sugCfg.buddyOutfit || 'none',
                                 outfitColor: sugCfg.buddyOutfitColor || '#7C3AED',
@@ -4373,13 +4403,16 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                             ];
                       const activeSlots = allSlots.filter((s) => s.enabled !== false).slice(0, 3);
                       if (activeSlots.length === 0) return null;
+                      const besideH = Math.max(22, Math.min(42, suggestionBarH - 6));
+                      const besideW = Math.max(38, Math.round(besideH * ((sugCfg.buddyWidthPx ?? 92) / Math.max(28, sugCfg.buddyHeightPx ?? 48))));
                       return (
                         <div className="flex items-center gap-1 shrink-0 pr-1 select-none pointer-events-none">
                           {activeSlots.map((s, idx) => (
                             <DeskBuddyRenderer
                               key={`beside-${idx}-${s.id}`}
                               buddyId={s.id}
-                              sizePx={Math.max(22, Math.min(42, suggestionBarH - 6))}
+                              sizePx={besideH}
+                              widthPx={besideW}
                               primaryColor={s.primaryColor}
                               outfit={s.outfit}
                               outfitColor={s.outfitColor}
@@ -4796,7 +4829,6 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   >
                     <span className="text-xs font-bold tracking-tight whitespace-nowrap truncate">
                       {subPanelTitle}
-                      {activeSubPanel === 'emoji' ? ` (${ALL_EMOJIS.length}+)` : ''}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
                       {activeSubPanel !== 'emoji' && activeSubPanel !== 'clipboard' && (

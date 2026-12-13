@@ -549,7 +549,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">
-                পিল টুলবার, ডায়নামিক আইল্যান্ড, গ্লাস ডক, তরঙ্গ আর্চ ও সাইবার কাট ফ্রেম
+                ক্লাসিক, স্মুথ, পিল টুলবার ও নতুন ৭টি স্বতন্ত্র টপ ফ্রেম ডিজাইন
               </p>
             </div>
           </div>
@@ -560,17 +560,19 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
 
         {openSection === 'top_shape' && (
           <div className="p-4 sm:p-6 border-t border-slate-100 space-y-5">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
               {(
                 [
                   { id: 'default', title: 'ডিফল্ট সমতল', desc: 'সংযুক্ত ক্লাসিক সমতল টুলবার', badge: 'Classic' },
                   { id: 'rounded', title: 'স্মুথ আর্চ রাউন্ডেড', desc: 'উপরের দুই কোণা মসৃণ গোলাকার', badge: 'Smooth' },
-                  { id: 'pill_gap', title: 'পিল ক্যাপসুল ও ফাঁক', desc: 'আলাদা ভাসমান ক্যাপসুল ও কার্ড', badge: 'Modern' },
-                  { id: 'notch_island', title: 'ডায়নামিক আইল্যান্ড', desc: 'মাঝে কম্প্যাক্ট মিনি আইল্যান্ড পিল', badge: 'Island' },
-                  { id: 'floating_bar', title: 'ফ্লোটিং গ্লাস ডক', desc: 'ভাসমান ফ্রস্টেড ডক ও স্বতন্ত্র ফাঁক', badge: 'Dock' },
-                  { id: 'split_deck', title: 'ডুয়াল স্প্লিট ডেক', desc: 'বাম বাটন ক্যাপসুল ও ডান অ্যাকশন স্ট্রিপ', badge: 'Split' },
-                  { id: 'curved_wave', title: 'তরঙ্গ ওয়েভ আর্চ', desc: 'মসৃণ বাঁকানো গম্বুজ আকৃতির বর্ডার', badge: 'Wave' },
-                  { id: 'chamfer_cyber', title: 'সাইবার কাট কর্নার', desc: 'কৌণিক কাটা-কোণা ফিউচারিস্টিক লুক', badge: 'Cyber' },
+                  { id: 'pill_gap', title: 'পিল টুলবার ও ফাঁক', desc: 'আলাদা ভাসমান পিল ও কী-কার্ড', badge: 'Pill Gap' },
+                  { id: 'crown_arch', title: 'ক্রাউন ডোম আর্চ', desc: 'মাঝখানে উঁচু রাজকীয় গম্বুজ আর্চ', badge: 'Crown' },
+                  { id: 'twin_pods', title: 'টুইন পড ক্যাপসুল', desc: 'বাম ও ডানে দুটি আলাদা ক্যাপসুল পড', badge: 'Twin Pods' },
+                  { id: 'bevel_hex', title: 'ডায়মন্ড বেভেল কাট', desc: '৪৫° কৌণিক কাটা জ্যামিতিক প্রান্ত', badge: 'Bevel' },
+                  { id: 'floating_ribbon', title: 'ফ্লোটিং রিবন স্ট্রিপ', desc: 'সরু ও মার্জিত ভাসমান রিবন টুলবার', badge: 'Ribbon' },
+                  { id: 'stepped_terrace', title: 'স্টেপড টেরেস ডেক', desc: 'দুই ধাপের সিঁড়ির মতো টপ প্ল্যাটফর্ম', badge: 'Terrace' },
+                  { id: 'concave_dip', title: 'কনকেভ ওয়েভ ডিপ', desc: 'মাঝখানে মসৃণ U-আকৃতির ভেতরের বাঁক', badge: 'Concave' },
+                  { id: 'bracket_wing', title: 'উইং ব্র্যাকেট ফ্রেম', desc: 'দুই পাশে ডানার মতো প্রসারিত প্রান্ত', badge: 'Winged' },
                 ] as Array<{ id: KeyboardTopShape; title: string; desc: string; badge: string }>
               ).map((item) => {
                 const active = topShape === item.id;

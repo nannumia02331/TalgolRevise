@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, ChevronsRight, Home, Keyboard, Settings2 } from 'lucide-react';
 import {
   checkNativeImeStatus,
   openNativeImePicker,
@@ -81,105 +81,179 @@ export const IntroSetupView: React.FC<IntroSetupViewProps> = ({
 
   return (
     <div
-      className="min-h-screen w-full flex flex-col items-center justify-center p-0 sm:p-4 relative overflow-hidden"
+      className="min-h-screen w-full flex flex-col items-center justify-center p-3 sm:p-6 relative overflow-x-hidden"
       style={{
         background:
-          'linear-gradient(160deg, #0284C7 0%, #3B82F6 35%, #7C3AED 70%, #EC4899 100%)',
+          'radial-gradient(circle at 50% 0%, #0EA5E9 0%, #0B2559 42%, #071330 100%)',
       }}
     >
-      {/* Visual Setup Canvas locked cleanly to the user-provided opening image */}
-      <div className="relative w-full max-w-[440px] min-h-screen sm:min-h-0 sm:rounded-3xl overflow-hidden shadow-2xl border-0 sm:border sm:border-white/25 flex items-center justify-center bg-[#0284C7]">
-        <div className="relative w-full">
-          <img
-            src="/assets/images/opening_setup_bg.png"
-            alt="TalGol Keyboard IME Setup & Keyboard Select"
-            className="w-full h-auto block select-none"
-            draggable={false}
-          />
+      {/* Main Studio Opening Card */}
+      <div className="relative w-full max-w-[440px] rounded-[30px] overflow-hidden border border-cyan-300/25 bg-gradient-to-b from-[#0E295C]/95 via-[#0A1E46]/98 to-[#071430] shadow-[0_24px_60px_rgba(2,6,23,0.65)] flex flex-col">
+        {/* Top Hero Image Stage */}
+        <div className="relative pt-4 px-3 pb-2 flex flex-col items-center bg-gradient-to-b from-cyan-400/20 via-blue-500/10 to-transparent">
+          <div className="relative w-full flex items-center justify-center">
+            <div
+              className="pointer-events-none absolute inset-x-6 top-4 bottom-2 rounded-full blur-2xl opacity-55"
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(34,211,238,0.65) 0%, rgba(59,130,246,0.25) 60%, transparent 100%)',
+              }}
+              aria-hidden="true"
+            />
+            <img
+              src="/assets/images/opening_hero_boy.png"
+              alt="TalGol Keyboard Studio"
+              referrerPolicy="no-referrer"
+              className="relative z-10 w-full max-w-[390px] h-auto object-contain drop-shadow-[0_12px_22px_rgba(2,6,23,0.6)] select-none"
+              draggable={false}
+            />
+          </div>
 
-          {/* Step 1 Tap Hotspot: Enable TalGol in Android Settings */}
+          <div className="mt-1.5 text-center">
+            <p className="text-xs font-semibold tracking-wide text-cyan-200/90">
+              সাজিয়ে নিন আপনার স্বপ্নের বাংলা ও ইংরেজি কিবোর্ড
+            </p>
+          </div>
+        </div>
+
+        {/* Setup Options & 3D Pressable Buttons */}
+        <div className="p-4 sm:p-5 space-y-3.5">
+          {/* Option 1: Enable TalGol in Android Setting */}
           <button
             type="button"
             onClick={handleStep1Click}
-            aria-label="1. Enable TalGol in Android Settings"
-            className={`absolute left-[3.5%] right-[3.5%] top-[41.8%] h-[17.2%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
+            className={`group relative w-full text-left rounded-2xl p-3.5 transition-all duration-100 select-none focus:outline-none border-t-2 active:translate-y-[4px] ${
               imeEnabled
-                ? 'ring-3 ring-emerald-400 bg-emerald-400/10'
-                : 'hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white'
+                ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 border-emerald-200/90 text-white shadow-[0_6px_0_#065F46,0_12px_22px_rgba(5,150,105,0.38)] active:shadow-[0_2px_0_#065F46]'
+                : 'bg-gradient-to-b from-sky-400 via-blue-500 to-blue-600 border-sky-200/90 text-white shadow-[0_6px_0_#1E3A8A,0_12px_22px_rgba(37,99,235,0.38)] active:shadow-[0_2px_0_#1E3A8A] hover:brightness-105'
             }`}
           >
-            <span className="sr-only">1. Enable TalGol in Android Settings</span>
-            {imeEnabled ? (
-              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-2xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 text-white text-xs font-black shadow-[0_4px_0_#065F46,0_8px_16px_rgba(5,150,105,0.45)] border border-emerald-300/80 animate-talgol-3d-cta select-none tracking-wide">
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Enabled</span>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border-t border-white/50 shadow-[0_3px_0_rgba(0,0,0,0.28)] ${
+                    imeEnabled
+                      ? 'bg-emerald-700/60 text-white'
+                      : 'bg-blue-800/55 text-cyan-100'
+                  }`}
+                >
+                  {imeEnabled ? (
+                    <Check className="w-5 h-5 stroke-[3]" />
+                  ) : (
+                    <Settings2 className="w-5 h-5" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold leading-snug tracking-tight drop-shadow-xs">
+                    1. Enable TalGol in Android Setting
+                  </div>
+                  <div className="text-[11px] font-medium text-white/85 mt-0.5 truncate">
+                    {imeEnabled
+                      ? 'TalGol কিবোর্ড সিস্টেম সেটিংসে চালু হয়েছে'
+                      : 'অ্যান্ড্রয়েড সেটিংস থেকে TalGol কিবোর্ড অন করুন'}
+                  </div>
+                </div>
+              </div>
+
+              <span
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 border border-white/40 shadow-inner whitespace-nowrap ${
+                  imeEnabled
+                    ? 'bg-white text-emerald-700'
+                    : 'bg-slate-950/30 text-white'
+                }`}
+              >
+                {imeEnabled ? 'Enabled ✓' : 'Enable'}
               </span>
-            ) : (
-              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-gradient-to-b from-blue-400 to-blue-600 text-white text-[11px] font-extrabold shadow-[0_3px_0_#1E3A8A,0_6px_12px_rgba(37,99,235,0.35)] border border-blue-300/70 animate-talgol-3d-cta select-none">
-                <span>Enable</span>
-                <span>👉</span>
-              </span>
-            )}
+            </div>
           </button>
 
-          {/* Step 2 Tap Hotspot: Select TalGol as Active Keyboard */}
+          {/* Option 2: Select TalGol as Default Keyboard */}
           <button
             type="button"
             onClick={handleStep2Click}
-            aria-label="2. Select TalGol as Active Keyboard"
-            className={`absolute left-[3.5%] right-[3.5%] top-[59.8%] h-[18.2%] rounded-[22px] transition-all active:scale-[0.985] focus:outline-none ${
+            className={`group relative w-full text-left rounded-2xl p-3.5 transition-all duration-100 select-none focus:outline-none border-t-2 active:translate-y-[4px] ${
               imeSelected
-                ? 'ring-3 ring-emerald-400 bg-emerald-400/10'
+                ? 'bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 border-emerald-200/90 text-white shadow-[0_6px_0_#065F46,0_12px_22px_rgba(5,150,105,0.38)] active:shadow-[0_2px_0_#065F46]'
                 : imeEnabled
-                ? 'ring-2 ring-cyan-300/70 hover:bg-white/10'
-                : 'hover:bg-slate-900/10'
+                ? 'bg-gradient-to-b from-indigo-400 via-indigo-500 to-violet-600 border-indigo-200/90 text-white shadow-[0_6px_0_#3730A3,0_12px_22px_rgba(79,70,229,0.4)] active:shadow-[0_2px_0_#3730A3] hover:brightness-105'
+                : 'bg-gradient-to-b from-slate-600 via-slate-700 to-slate-800 border-slate-400/50 text-slate-200 shadow-[0_6px_0_#0F172A,0_10px_18px_rgba(2,6,23,0.35)] active:shadow-[0_2px_0_#0F172A]'
             }`}
           >
-            <span className="sr-only">2. Select TalGol as Active Keyboard</span>
-            {imeSelected ? (
-              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-2xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-600 text-white text-xs font-black shadow-[0_4px_0_#065F46,0_8px_16px_rgba(5,150,105,0.45)] border border-emerald-300/80 animate-talgol-3d-cta select-none tracking-wide">
-                <Check className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Active</span>
-              </span>
-            ) : imeEnabled ? (
-              <span className="absolute top-2.5 right-3.5 inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-gradient-to-b from-cyan-400 to-blue-600 text-white text-[11px] font-extrabold shadow-[0_3px_0_#0E7490,0_6px_12px_rgba(6,182,212,0.35)] border border-cyan-200/80 animate-talgol-3d-cta select-none">
-                <span>Select</span>
-                <span>👉</span>
-              </span>
-            ) : null}
-          </button>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border-t border-white/50 shadow-[0_3px_0_rgba(0,0,0,0.28)] ${
+                    imeSelected
+                      ? 'bg-emerald-700/60 text-white'
+                      : imeEnabled
+                      ? 'bg-indigo-900/55 text-indigo-100'
+                      : 'bg-slate-900/60 text-slate-300'
+                  }`}
+                >
+                  {imeSelected ? (
+                    <Check className="w-5 h-5 stroke-[3]" />
+                  ) : (
+                    <Keyboard className="w-5 h-5" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold leading-snug tracking-tight drop-shadow-xs">
+                    2. Select TalGol as Default Keyboard
+                  </div>
+                  <div className="text-[11px] font-medium text-white/80 mt-0.5 truncate">
+                    {imeSelected
+                      ? 'TalGol ডিফল্ট কিবোর্ড হিসেবে সেট হয়েছে'
+                      : imeEnabled
+                      ? 'ডিফল্ট ইনপুট হিসেবে TalGol নির্বাচন করুন'
+                      : 'ধাপ ১ সম্পন্ন করে আনলক করুন'}
+                  </div>
+                </div>
+              </div>
 
-          {/* Skip to Studio Tap Hotspot */}
-          <button
-            type="button"
-            onClick={onContinue}
-            aria-label="Skip to Studio"
-            className="absolute left-[11%] w-[41.5%] top-[79.4%] h-[4.5%] rounded-full hover:bg-white/15 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          >
-            <span className="sr-only">Skip to Studio</span>
-          </button>
-
-          {/* Open TalGol Home Tap Hotspot */}
-          <button
-            type="button"
-            onClick={handleOpenHomeClick}
-            aria-label="Open TalGol Home"
-            className={`absolute left-[5.5%] right-[5.5%] top-[85.4%] h-[8.4%] rounded-full transition-all active:scale-[0.98] focus:outline-none ${
-              bothReady
-                ? 'ring-3 ring-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.55)] hover:bg-white/10'
-                : 'hover:bg-white/10'
-            }`}
-          >
-            <span className="sr-only">Open TalGol Home</span>
+              <span
+                className={`px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 border border-white/40 whitespace-nowrap ${
+                  imeSelected
+                    ? 'bg-white text-emerald-700'
+                    : imeEnabled
+                    ? 'bg-slate-950/30 text-white'
+                    : 'bg-slate-950/35 text-slate-300'
+                }`}
+              >
+                {imeSelected ? 'Active ✓' : 'Select'}
+              </span>
+            </div>
           </button>
 
           {unlockHint && (
-            <div className="pointer-events-none absolute bottom-[14%] left-4 right-4 z-20 flex justify-center">
-              <div className="rounded-xl bg-slate-950/90 text-white text-xs font-medium px-3.5 py-2 shadow-xl border border-white/15 text-center">
-                {unlockHint}
-              </div>
+            <div className="rounded-xl bg-amber-500/20 border border-amber-300/50 text-amber-100 text-xs font-semibold px-3.5 py-2 text-center shadow-md">
+              {unlockHint}
             </div>
           )}
+
+          {/* Bottom 3D Action Row: Skip to Studio + Open TalGol Home */}
+          <div className="pt-2 space-y-2.5">
+            <button
+              type="button"
+              onClick={onContinue}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl bg-gradient-to-b from-slate-100 via-slate-200 to-slate-300 text-slate-800 border-t-2 border-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-[0_5px_0_#64748B,0_10px_18px_rgba(2,6,23,0.3)] active:translate-y-[3px] active:shadow-[0_2px_0_#64748B] hover:brightness-105 transition-all duration-100 select-none"
+            >
+              <ChevronsRight className="w-4 h-4 text-indigo-600 stroke-[2.6]" />
+              <span>Skip to Studio</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenHomeClick}
+              className={`w-full min-h-[52px] px-5 py-3 rounded-2xl font-black text-sm sm:text-base flex items-center justify-center gap-2.5 border-t-2 transition-all duration-100 select-none active:translate-y-[4px] ${
+                bothReady
+                  ? 'bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-500 border-white/90 text-slate-950 shadow-[0_6px_0_#047857,0_16px_30px_rgba(16,185,129,0.45)] active:shadow-[0_2px_0_#047857] animate-talgol-3d-cta'
+                  : 'bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 border-cyan-200/80 text-white shadow-[0_6px_0_#1E3A8A,0_14px_26px_rgba(14,165,233,0.35)] active:shadow-[0_2px_0_#1E3A8A] hover:brightness-110'
+              }`}
+            >
+              <Home className="w-5 h-5 stroke-[2.5]" />
+              <span>Open TalGol Home</span>
+            </button>
+          </div>
         </div>
       </div>
 

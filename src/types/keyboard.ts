@@ -491,11 +491,13 @@ export type KeyboardTopShape =
   | 'default'
   | 'rounded'
   | 'pill_gap'
-  | 'notch_island'
-  | 'curved_wave'
-  | 'chamfer_cyber'
-  | 'split_deck'
-  | 'floating_bar';
+  | 'crown_arch'
+  | 'twin_pods'
+  | 'bevel_hex'
+  | 'floating_ribbon'
+  | 'stepped_terrace'
+  | 'concave_dip'
+  | 'bracket_wing';
 
 export type ToolbarOutlineStyle =
   | 'aurora_silk'
@@ -703,6 +705,7 @@ export type SuggestionTapEffect =
 
 export type DeskBuddyId =
   | 'none'
+  | 'talgol_photo_boy'
   | 'rgb_gamer_boy'
   | 'talgol_3d_boy'
   | 'cute_girl_typer'
@@ -916,6 +919,7 @@ export interface SuggestionBarConfig {
   buddyMoodReactive: boolean;
   buddyTapReactions: boolean;
   buddySizeScale: number;
+  buddyWidthPx?: number;
   buddyHeightPx?: number;
   buddyOffsetAboveOutlinePx?: number;
   buddyOutsideAlpha?: number; // 0 to 100

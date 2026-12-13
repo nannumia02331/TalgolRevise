@@ -235,8 +235,25 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         partial.effect?.effectCustomColor ?? INITIAL_TALGOL_STATE.effect.effectCustomColor,
       effectSoundEnabled:
         partial.effect?.effectSoundEnabled ?? INITIAL_TALGOL_STATE.effect.effectSoundEnabled,
-      keyboardTopShape:
-        partial.effect?.keyboardTopShape ?? INITIAL_TALGOL_STATE.effect.keyboardTopShape,
+      keyboardTopShape: (() => {
+        const raw = partial.effect?.keyboardTopShape as string | undefined;
+        const valid = new Set([
+          'default',
+          'rounded',
+          'pill_gap',
+          'crown_arch',
+          'twin_pods',
+          'bevel_hex',
+          'floating_ribbon',
+          'stepped_terrace',
+          'concave_dip',
+          'bracket_wing',
+        ]);
+        if (raw && valid.has(raw)) {
+          return raw as import('../types/keyboard').KeyboardTopShape;
+        }
+        return INITIAL_TALGOL_STATE.effect.keyboardTopShape;
+      })(),
       topShapeGapPx:
         partial.effect?.topShapeGapPx ?? INITIAL_TALGOL_STATE.effect.topShapeGapPx,
       topShapeSideInsetPx:
@@ -269,9 +286,17 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
       suggestionBarConfig: {
         ...INITIAL_TALGOL_STATE.effect.suggestionBarConfig!,
         ...(partial.effect?.suggestionBarConfig ?? {}),
-        buddySlots:
+        buddy:
+          partial.effect?.suggestionBarConfig?.buddy === 'rgb_gamer_boy'
+            ? 'talgol_photo_boy'
+            : partial.effect?.suggestionBarConfig?.buddy ??
+              INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddy,
+        buddySlots: (
           partial.effect?.suggestionBarConfig?.buddySlots ??
-          INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySlots,
+          INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySlots!
+        ).map((slot) =>
+          slot.id === 'rgb_gamer_boy' ? { ...slot, id: 'talgol_photo_boy' as const } : slot
+        ),
         buddySelectedActivities:
           partial.effect?.suggestionBarConfig?.buddySelectedActivities ??
           INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySelectedActivities,

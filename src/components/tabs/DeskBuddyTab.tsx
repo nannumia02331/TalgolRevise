@@ -87,7 +87,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
       ? sugCfg.buddySlots
       : [
           {
-            id: (sugCfg.buddy as DeskBuddyId) || 'rgb_gamer_boy',
+            id: (sugCfg.buddy as DeskBuddyId) || 'talgol_photo_boy',
             enabled: true,
             outfit: sugCfg.buddyOutfit || 'none',
             outfitColor: sugCfg.buddyOutfitColor || '#7C3AED',
@@ -131,7 +131,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
     updateSugCfg({
       buddySlots: newSlots,
       buddyCount: Math.min(3, Math.max(1, newSlots.length)) as 1 | 2 | 3,
-      buddy: newSlots[0]?.id ?? 'rgb_gamer_boy',
+      buddy: newSlots[0]?.id ?? 'talgol_photo_boy',
     });
   };
 
@@ -145,10 +145,10 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
   const handleAddSlot = () => {
     if (currentSlots.length >= 3) return;
     const availableBuddies: DeskBuddyId[] = [
+      'talgol_photo_boy',
       'talgol_3d_boy',
       'cute_girl_typer',
       'cute_cat_typer',
-      'rgb_gamer_boy',
     ];
     const usedIds = currentSlots.map((s) => s.id);
     const nextId = availableBuddies.find((id) => !usedIds.includes(id)) || 'talgol_3d_boy';
@@ -456,6 +456,14 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
               <DeskBuddyRenderer
                 buddyId={selectedSlot.id}
                 sizePx={100}
+                widthPx={Math.max(
+                  130,
+                  Math.round(
+                    100 *
+                      ((sugCfg.buddyWidthPx ?? 92) /
+                        Math.max(28, sugCfg.buddyHeightPx ?? 48))
+                  )
+                )}
                 primaryColor={selectedSlot.primaryColor}
                 outfit={selectedSlot.outfit}
                 outfitColor={selectedSlot.outfitColor}
@@ -980,20 +988,41 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
             />
           </label>
 
-          {/* Desk Bar Height Slider */}
+          {/* Buddy Width Slider */}
           <label className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-              <span>Desk Bar Height (উচ্চতা অনুযায়ী সাইজ এডজাস্ট)</span>
+              <span>Buddy Width (বাডির প্রস্থ)</span>
               <span className="font-mono-tabular text-cyan-700 font-bold">
-                {sugCfg.buddyHeightPx ?? 46} px
+                {sugCfg.buddyWidthPx ?? 92} px
+              </span>
+            </div>
+            <input
+              type="range"
+              min={56}
+              max={200}
+              step={2}
+              value={sugCfg.buddyWidthPx ?? 92}
+              onChange={(e) =>
+                updateSugCfg({ buddyWidthPx: Number(e.target.value) })
+              }
+              className="w-full accent-cyan-600"
+            />
+          </label>
+
+          {/* Buddy Height Slider */}
+          <label className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
+              <span>Buddy Height (বাডির উচ্চতা)</span>
+              <span className="font-mono-tabular text-cyan-700 font-bold">
+                {sugCfg.buddyHeightPx ?? 48} px
               </span>
             </div>
             <input
               type="range"
               min={28}
-              max={96}
+              max={110}
               step={2}
-              value={sugCfg.buddyHeightPx ?? 46}
+              value={sugCfg.buddyHeightPx ?? 48}
               onChange={(e) =>
                 updateSugCfg({ buddyHeightPx: Number(e.target.value) })
               }

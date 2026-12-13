@@ -2480,7 +2480,7 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
   ambientGlowOnPrimary: true,
   colorfulIcons: true,
   buddyEnabled: false,
-  buddy: 'rgb_gamer_boy',
+  buddy: 'talgol_photo_boy',
   buddyAccessory: 'none',
   buddyOutfit: 'none',
   buddyOutfitColor: '#7C3AED',
@@ -2495,7 +2495,7 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
   buddyCount: 1,
   buddySlots: [
     {
-      id: 'rgb_gamer_boy',
+      id: 'talgol_photo_boy',
       enabled: true,
       outfit: 'none',
       outfitColor: '#7C3AED',
@@ -2534,7 +2534,8 @@ export const DEFAULT_SUGGESTION_BAR_CONFIG: SuggestionBarConfig = {
   buddyMoodReactive: true,
   buddyTapReactions: true,
   buddySizeScale: 1,
-  buddyHeightPx: 46,
+  buddyWidthPx: 92,
+  buddyHeightPx: 48,
   buddyOffsetAboveOutlinePx: 4,
   buddyOutsideAlpha: 28,
   buddyInteractionLevel: 75,

@@ -169,14 +169,16 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
   const speedDur = Math.max(0.9, 4.2 / Math.max(0.4, config.speed || 1.2));
 
   const radiusClass =
-    topShape === 'pill_gap' || topShape === 'notch_island'
+    topShape === 'pill_gap' || topShape === 'floating_ribbon' || topShape === 'twin_pods'
       ? 'rounded-full'
-      : topShape === 'floating_bar' || topShape === 'split_deck'
-      ? 'rounded-2xl'
-      : topShape === 'curved_wave'
-      ? 'rounded-t-[32px]'
-      : topShape === 'chamfer_cyber'
+      : topShape === 'crown_arch'
+      ? 'rounded-t-[44px]'
+      : topShape === 'stepped_terrace'
+      ? 'rounded-t-2xl'
+      : topShape === 'bevel_hex' || topShape === 'bracket_wing'
       ? 'rounded-none'
+      : topShape === 'concave_dip'
+      ? 'rounded-b-xl'
       : topShape === 'rounded'
       ? 'rounded-t-[26px]'
       : 'rounded-t-md';
@@ -959,83 +961,128 @@ export const TopShapeThumbnail: React.FC<{ shape: KeyboardTopShape }> = ({
     );
   }
 
-  if (shape === 'notch_island') {
+  if (shape === 'crown_arch') {
     return (
       <svg viewBox="0 0 132 82" className="w-full h-20">
-        {/* Compact Centered Dynamic Island Pill */}
-        <rect x={22} y={6} width={88} height={14} rx={7} fill="#0F172A" stroke="#38BDF8" strokeWidth="1.5" />
-        {[34, 50, 66, 82, 98].map((cx) => (
-          <circle key={cx} cx={cx} cy={13} r={1.6} fill="#E0F2FE" />
+        {/* High Royal Dome Arch Top */}
+        <path
+          d="M8,76 L8,21 Q66,-1 124,21 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#F59E0B"
+          strokeWidth="1.6"
+        />
+        {[24, 45, 66, 87, 108].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={i === 2 ? 12 : i === 1 || i === 3 ? 14.5 : 18.5} r={1.8} fill="#F59E0B" />
         ))}
-        {/* Sleek Key Deck Below */}
-        <rect x={8} y={25} width={116} height={51} rx={13} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-        {renderKeyGrid(31)}
+        <path d="M12,25 Q66,18 120,25" fill="none" stroke="#FDE68A" strokeWidth="1.2" />
+        {renderKeyGrid(30)}
       </svg>
     );
   }
 
-  if (shape === 'curved_wave') {
+  if (shape === 'twin_pods') {
     return (
       <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Left & Right Separated Twin Capsule Pods */}
+        <rect x={8} y={6} width={50} height={14} rx={7} fill="#0F172A" stroke="#EC4899" strokeWidth="1.5" />
+        <circle cx={21} cy={13} r={1.8} fill="#F472B6" />
+        <circle cx={34} cy={13} r={1.8} fill="#E2E8F0" />
+        <circle cx={47} cy={13} r={1.8} fill="#E2E8F0" />
+        <rect x={74} y={6} width={50} height={14} rx={7} fill="#0F172A" stroke="#8B5CF6" strokeWidth="1.5" />
+        <circle cx={87} cy={13} r={1.8} fill="#E2E8F0" />
+        <circle cx={100} cy={13} r={1.8} fill="#E2E8F0" />
+        <circle cx={113} cy={13} r={1.8} fill="#A78BFA" />
+        <rect x={8} y={25} width={116} height={51} rx={12} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {renderKeyGrid(30)}
+      </svg>
+    );
+  }
+
+  if (shape === 'bevel_hex') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* 45-degree Geometric Diamond Chamfer Corners */}
+        <polygon
+          points="20,7 112,7 124,19 124,76 8,76 8,19"
+          fill="#0F172A"
+          stroke="#22D3EE"
+          strokeWidth="1.6"
+        />
+        {[25, 45, 66, 87, 107].map((cx) => (
+          <rect key={cx} x={cx - 1.6} y={13.5} width={3.2} height={3.2} transform={`rotate(45 ${cx} 15.1)`} fill="#22D3EE" />
+        ))}
+        <line x1="12" y1="23" x2="120" y2="23" stroke="#1E293B" strokeWidth="1.2" />
+        {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
+  if (shape === 'floating_ribbon') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Slim Floating Ribbon Strip */}
+        <rect x={16} y={7} width={100} height={11} rx={5.5} fill="#0284C7" stroke="#7DD3FC" strokeWidth="1.4" />
+        {[30, 48, 66, 84, 102].map((cx) => (
+          <circle key={cx} cx={cx} cy={12.5} r={1.5} fill="#FFFFFF" />
+        ))}
+        <rect x={8} y={24} width={116} height={52} rx={10} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+        {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
+  if (shape === 'stepped_terrace') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Two-tier Stepped Terrace Deck */}
         <path
-          d="M8,76 L8,18 Q66,2 124,18 L124,76 Z"
+          d="M20,7 L112,7 L112,21 L124,21 L124,76 L8,76 L8,21 L20,21 Z"
           fill="#FFFFFF"
           stroke="#6366F1"
           strokeWidth="1.5"
         />
-        {[24, 45, 66, 87, 108].map((cx) => (
-          <circle key={cx} cx={cx} cy={16} r={1.8} fill="#6366F1" />
+        {[32, 49, 66, 83, 100].map((cx) => (
+          <circle key={cx} cx={cx} cy={14.5} r={1.7} fill="#6366F1" />
         ))}
-        <path d="M12,24 Q66,18 120,24" fill="none" stroke="#E2E8F0" strokeWidth="1.2" />
+        <line x1="12" y1="24" x2="120" y2="24" stroke="#E2E8F0" strokeWidth="1.1" />
         {renderKeyGrid(29)}
       </svg>
     );
   }
 
-  if (shape === 'chamfer_cyber') {
+  if (shape === 'concave_dip') {
     return (
       <svg viewBox="0 0 132 82" className="w-full h-20">
-        <polygon
-          points="19,7 113,7 124,18 124,76 8,76 8,18"
-          fill="#0F172A"
-          stroke="#22D3EE"
+        {/* Inward U-Curve Concave Dip Top Edge */}
+        <path
+          d="M8,76 L8,9 Q66,22 124,9 L124,76 Z"
+          fill="#FFFFFF"
+          stroke="#10B981"
+          strokeWidth="1.6"
+        />
+        {[22, 44, 66, 88, 110].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={i === 2 ? 20 : i === 1 || i === 3 ? 18 : 15} r={1.7} fill="#10B981" />
+        ))}
+        <path d="M12,24 Q66,29 120,24" fill="none" stroke="#D1FAE5" strokeWidth="1.2" />
+        {renderKeyGrid(30)}
+      </svg>
+    );
+  }
+
+  if (shape === 'bracket_wing') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Extended Winged Bracket Corners */}
+        <path
+          d="M4,10 L36,10 L44,18 L88,18 L96,10 L128,10 L124,23 L124,76 L8,76 L8,23 Z"
+          fill="#1E1B4B"
+          stroke="#A855F7"
           strokeWidth="1.5"
         />
-        {[24, 45, 66, 87, 108].map((cx) => (
-          <circle key={cx} cx={cx} cy={15.5} r={1.7} fill="#22D3EE" />
+        {[19, 48, 66, 84, 113].map((cx, i) => (
+          <circle key={cx} cx={cx} cy={i === 0 || i === 4 ? 15 : 22} r={1.6} fill="#E879F9" />
         ))}
-        <line x1="14" y1="23" x2="118" y2="23" stroke="#1E293B" strokeWidth="1.2" />
-        {renderKeyGrid(29)}
-      </svg>
-    );
-  }
-
-  if (shape === 'split_deck') {
-    return (
-      <svg viewBox="0 0 132 82" className="w-full h-20">
-        {/* Left Mini Toggle Capsule */}
-        <rect x={8} y={6} width={22} height={15} rx={6} fill="#FFFFFF" stroke="#8B5CF6" strokeWidth="1.5" />
-        <circle cx={19} cy={13.5} r={2} fill="#8B5CF6" />
-        {/* Right Action Strip */}
-        <rect x={34} y={6} width={90} height={15} rx={6} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-        {[48, 66, 84, 102, 114].map((cx) => (
-          <circle key={cx} cx={cx} cy={13.5} r={1.6} fill="#64748B" />
-        ))}
-        <rect x={8} y={26} width={116} height={50} rx={11} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-        {renderKeyGrid(31)}
-      </svg>
-    );
-  }
-
-  if (shape === 'floating_bar') {
-    return (
-      <svg viewBox="0 0 132 82" className="w-full h-20">
-        <rect x={12} y={6} width={108} height={15} rx={5.5} fill="#F8FAFC" stroke="#0EA5E9" strokeWidth="1.5" />
-        {[24, 45, 66, 87, 108].map((cx) => (
-          <circle key={cx} cx={cx} cy={13.5} r={1.7} fill="#0EA5E9" />
-        ))}
-        <rect x={8} y={26} width={116} height={50} rx={9} fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-        {renderKeyGrid(31)}
+        {renderKeyGrid(30)}
       </svg>
     );
   }

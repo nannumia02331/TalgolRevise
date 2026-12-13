@@ -92,28 +92,6 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
         </p>
       </div>
 
-      {/* Workspace Status Header */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-medium text-teal-700">TalGol Studio</p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-0.5 text-balance">
-            Customize your keyboard workspace
-          </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Active layout: <span className="font-medium text-slate-800">{mainLayout?.name ?? 'TalGol Bangla'}</span>
-            {' · '}
-            Theme: <span className="font-medium text-slate-800">{activeTheme?.name}</span>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => onSelectTab('layout_studio')}
-          className="px-4 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
-        >
-          Open Layout Editor Studio
-        </button>
-      </div>
-
       {/* 4-Column Circular Quick-Access Workspace Tabs Card */}
       <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
@@ -153,6 +131,28 @@ export const HomeCardGrid: React.FC<HomeCardGridProps> = ({ state, onSelectTab }
             );
           })}
         </div>
+      </div>
+
+      {/* Workspace Status Header */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-medium text-teal-700">TalGol Studio</p>
+          <h1 className="text-2xl font-bold text-slate-900 mt-0.5 text-balance">
+            Customize your keyboard workspace
+          </h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Active layout: <span className="font-medium text-slate-800">{mainLayout?.name ?? 'TalGol Bangla'}</span>
+            {' · '}
+            Theme: <span className="font-medium text-slate-800">{activeTheme?.name}</span>
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onSelectTab('layout_studio')}
+          className="px-4 py-2.5 rounded-xl bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+        >
+          Open Layout Editor Studio
+        </button>
       </div>
     </div>
   );
