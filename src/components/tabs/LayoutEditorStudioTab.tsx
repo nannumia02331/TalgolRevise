@@ -1760,12 +1760,11 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           </button>
         </div>
 
-        {/* Key Left/Right & Row Up/Down Move + Live Key Width & Row Height Sliders */}
+        {/* Key Left/Right & Row Up/Down Move + Live Key Width (Weight & px) & Row Height Sliders */}
         <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-bold text-slate-700 mr-1 flex items-center gap-1">
-              <GripHorizontal className="w-4 h-4 text-sky-600" />
-              Position:
+            <span className="p-1 rounded-lg bg-sky-50 text-sky-600 border border-sky-100 shrink-0" title="Move Key / Row">
+              <GripHorizontal className="w-4 h-4" />
             </span>
             <button
               type="button"
@@ -1805,85 +1804,232 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {/* Key Width Slider + Input */}
-            <div className="rounded-xl bg-white/80 border border-sky-200/75 p-2 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-800">Key Width (Weight)</span>
-                <input
-                  type="number"
-                  min={0.4}
-                  max={6}
-                  step={0.05}
-                  disabled={!selectedKey}
-                  value={Number((selectedKey?.width ?? 1).toFixed(2))}
-                  onChange={(e) => {
-                    const val = Math.max(0.4, Math.min(6, Number(e.target.value) || 1));
-                    mutateSelectedKey((k) => ({ ...k, width: val, widthPx: undefined }));
-                  }}
-                  className="w-20 rounded-xl border-2 border-sky-300/80 bg-white px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none focus:border-blue-500"
-                />
-              </div>
-              <input
-                type="range"
-                min={0.4}
-                max={6}
-                step={0.05}
-                disabled={!selectedKey}
-                value={selectedKey?.width ?? 1}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  mutateSelectedKey((k) => ({ ...k, width: val, widthPx: undefined }));
-                }}
-                className="w-full accent-blue-600"
-              />
-            </div>
+          {(() => {
+            const isPxWidth = Boolean(
+              selectedKey && selectedKey.widthPx !== undefined && selectedKey.widthPx > 0
+            );
+            const isWeightWidth = !isPxWidth;
 
-            {/* Row Height Slider + Input */}
-            <div className="rounded-xl bg-white/80 border border-sky-200/75 p-2 space-y-1">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-800">Row Height (px)</span>
-                <input
-                  type="number"
-                  min={28}
-                  max={96}
-                  step={1}
-                  disabled={!selectedKeyRow}
-                  value={selectedKeyRow?.heightPx ?? state.size.rowHeightPx}
-                  onChange={(e) => {
-                    const val = Math.max(28, Math.min(96, Number(e.target.value) || state.size.rowHeightPx));
-                    if (!selectedKeyRow) return;
-                    mutateLayout((l) => ({
-                      ...l,
-                      rows: l.rows.map((r) =>
-                        r.id === selectedKeyRow.id ? { ...r, heightPx: val } : r
-                      ),
-                    }));
-                  }}
-                  className="w-20 rounded-xl border-2 border-sky-300/80 bg-white px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none focus:border-blue-500"
-                />
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {/* Column 1: Key Width Sliders (Weight on top, px directly below) */}
+                <div className="space-y-2">
+                  {/* 1. Key Width (Weight) Slider */}
+                  <div
+                    className={`rounded-xl p-2 space-y-1 transition-all ${
+                      isWeightWidth
+                        ? 'bg-white/90 border border-blue-300 ring-1 ring-blue-400/20 shadow-xs'
+                        : 'bg-slate-100/70 border border-slate-200/80 opacity-55'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        disabled={!selectedKey}
+                        onClick={() => {
+                          if (!selectedKey) return;
+                          mutateSelectedKey((k) => ({
+                            ...k,
+                            width: k.width ?? 1,
+                            widthPx: undefined,
+                          }));
+                        }}
+                        className="flex items-center gap-1.5 text-left text-xs font-bold text-slate-800 disabled:opacity-50"
+                        title="Click to use Width (Weight)"
+                      >
+                        <span
+                          className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                            isWeightWidth
+                              ? 'border-blue-600 bg-blue-600'
+                              : 'border-slate-400 bg-white'
+                          }`}
+                        >
+                          {isWeightWidth && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        </span>
+                        <span>Key Width (Weight)</span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
+                            isWeightWidth
+                              ? 'bg-blue-100 text-blue-800'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          {isWeightWidth ? 'Active' : 'Deactivated'}
+                        </span>
+                      </button>
+
+                      <input
+                        type="number"
+                        min={0.4}
+                        max={6}
+                        step={0.05}
+                        disabled={!selectedKey || !isWeightWidth}
+                        value={Number((selectedKey?.width ?? 1).toFixed(2))}
+                        onChange={(e) => {
+                          const val = Math.max(0.4, Math.min(6, Number(e.target.value) || 1));
+                          mutateSelectedKey((k) => ({ ...k, width: val, widthPx: undefined }));
+                        }}
+                        className={`w-20 rounded-xl border-2 px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none ${
+                          isWeightWidth
+                            ? 'border-sky-300/80 bg-white text-slate-900 focus:border-blue-500'
+                            : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                        }`}
+                      />
+                    </div>
+                    <input
+                      type="range"
+                      min={0.4}
+                      max={6}
+                      step={0.05}
+                      disabled={!selectedKey || !isWeightWidth}
+                      value={selectedKey?.width ?? 1}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        mutateSelectedKey((k) => ({ ...k, width: val, widthPx: undefined }));
+                      }}
+                      className={`w-full ${
+                        isWeightWidth ? 'accent-blue-600 cursor-pointer' : 'accent-slate-400 cursor-not-allowed'
+                      }`}
+                    />
+                  </div>
+
+                  {/* 2. Key Width (px) Slider (Directly below Key Width (Weight)) */}
+                  <div
+                    className={`rounded-xl p-2 space-y-1 transition-all ${
+                      isPxWidth
+                        ? 'bg-white/90 border border-emerald-300 ring-1 ring-emerald-400/20 shadow-xs'
+                        : 'bg-slate-100/70 border border-slate-200/80 opacity-55'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        disabled={!selectedKey}
+                        onClick={() => {
+                          if (!selectedKey) return;
+                          const initialPx =
+                            selectedKey.widthPx ??
+                            Math.max(20, Math.min(240, Math.round((selectedKey.width ?? 1) * 36)));
+                          mutateSelectedKey((k) => ({
+                            ...k,
+                            widthPx: initialPx,
+                          }));
+                        }}
+                        className="flex items-center gap-1.5 text-left text-xs font-bold text-slate-800 disabled:opacity-50"
+                        title="Click to use Width (px)"
+                      >
+                        <span
+                          className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                            isPxWidth
+                              ? 'border-emerald-600 bg-emerald-600'
+                              : 'border-slate-400 bg-white'
+                          }`}
+                        >
+                          {isPxWidth && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                        </span>
+                        <span>Key Width (px)</span>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
+                            isPxWidth
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-slate-200 text-slate-600'
+                          }`}
+                        >
+                          {isPxWidth ? 'Active' : 'Deactivated'}
+                        </span>
+                      </button>
+
+                      <input
+                        type="number"
+                        min={20}
+                        max={240}
+                        step={1}
+                        disabled={!selectedKey || !isPxWidth}
+                        value={
+                          isPxWidth
+                            ? selectedKey?.widthPx ?? 36
+                            : Math.max(20, Math.min(240, Math.round((selectedKey?.width ?? 1) * 36)))
+                        }
+                        onChange={(e) => {
+                          const val = Math.max(20, Math.min(240, Number(e.target.value) || 36));
+                          mutateSelectedKey((k) => ({ ...k, widthPx: val }));
+                        }}
+                        className={`w-20 rounded-xl border-2 px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none ${
+                          isPxWidth
+                            ? 'border-emerald-300/80 bg-white text-slate-900 focus:border-emerald-500'
+                            : 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
+                        }`}
+                      />
+                    </div>
+                    <input
+                      type="range"
+                      min={20}
+                      max={240}
+                      step={1}
+                      disabled={!selectedKey || !isPxWidth}
+                      value={
+                        isPxWidth
+                          ? selectedKey?.widthPx ?? 36
+                          : Math.max(20, Math.min(240, Math.round((selectedKey?.width ?? 1) * 36)))
+                      }
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        mutateSelectedKey((k) => ({ ...k, widthPx: val }));
+                      }}
+                      className={`w-full ${
+                        isPxWidth ? 'accent-emerald-600 cursor-pointer' : 'accent-slate-400 cursor-not-allowed'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                {/* Column 2: Row Height Slider + Input */}
+                <div className="rounded-xl bg-white/80 border border-sky-200/75 p-2 space-y-1 h-fit">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-800">Row Height (px)</span>
+                    <input
+                      type="number"
+                      min={28}
+                      max={96}
+                      step={1}
+                      disabled={!selectedKeyRow}
+                      value={selectedKeyRow?.heightPx ?? state.size.rowHeightPx}
+                      onChange={(e) => {
+                        const val = Math.max(28, Math.min(96, Number(e.target.value) || state.size.rowHeightPx));
+                        if (!selectedKeyRow) return;
+                        mutateLayout((l) => ({
+                          ...l,
+                          rows: l.rows.map((r) =>
+                            r.id === selectedKeyRow.id ? { ...r, heightPx: val } : r
+                          ),
+                        }));
+                      }}
+                      className="w-20 rounded-xl border-2 border-sky-300/80 bg-white px-2 py-0.5 text-xs font-mono-tabular text-right font-bold focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    min={28}
+                    max={96}
+                    step={1}
+                    disabled={!selectedKeyRow}
+                    value={selectedKeyRow?.heightPx ?? state.size.rowHeightPx}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (!selectedKeyRow) return;
+                      mutateLayout((l) => ({
+                        ...l,
+                        rows: l.rows.map((r) =>
+                          r.id === selectedKeyRow.id ? { ...r, heightPx: val } : r
+                        ),
+                      }));
+                    }}
+                    className="w-full accent-emerald-600"
+                  />
+                </div>
               </div>
-              <input
-                type="range"
-                min={28}
-                max={96}
-                step={1}
-                disabled={!selectedKeyRow}
-                value={selectedKeyRow?.heightPx ?? state.size.rowHeightPx}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  if (!selectedKeyRow) return;
-                  mutateLayout((l) => ({
-                    ...l,
-                    rows: l.rows.map((r) =>
-                      r.id === selectedKeyRow.id ? { ...r, heightPx: val } : r
-                    ),
-                  }));
-                }}
-                className="w-full accent-emerald-600"
-              />
-            </div>
-          </div>
+            );
+          })()}
         </div>
       </div>
 
