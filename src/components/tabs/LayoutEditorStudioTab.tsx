@@ -1113,7 +1113,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-gradient-to-r from-sky-50/90 via-blue-50/75 to-indigo-50/80 border-sky-200`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100/80 border border-sky-200 px-2 py-0.5 rounded-full inline-block mb-0.5">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100/80 border border-sky-200 px-2 py-0.5 rounded-lg inline-block mb-0.5">
               Layout Editor Studio
             </span>
             <h2 className="text-base sm:text-lg font-extrabold bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-800 bg-clip-text text-transparent tracking-tight">
@@ -1221,7 +1221,6 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         {/* Create New Layout Inline Drawer */}
         {showCreatePanel && (
           <div className={`${GLASS_SUBCARD} p-2.5 space-y-2 border-amber-300/80 bg-amber-50/40`}>
-            <p className="text-xs font-bold text-slate-800">নতুন লেআউট তৈরি করুন</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input
                 type="text"
@@ -1263,7 +1262,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
           <label className="sm:col-span-7 block">
             <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
-              Name (লেআউটের নাম)
+              Name
             </span>
             <input
               type="text"
@@ -1283,7 +1282,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   editingLayout.languageTag === 'bn' ? GLOSS_BTN_BLUE : GLOSS_BTN_GLASS
                 }
               >
-                বাংলা (Bangla)
+                বাংলা
               </button>
               <button
                 type="button"
@@ -1301,7 +1300,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         {/* Layout Category (Horizontally Scrollable 9 Categories) */}
         <div>
           <span className="text-[11px] font-bold text-slate-700 block mb-1">
-            Layout Category (Scroll Horizontally)
+            Layout Category
           </span>
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {STUDIO_LAYOUT_CATEGORIES.map((cat) => {
@@ -1335,7 +1334,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end">
           <div className="md:col-span-5">
             <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
-              Layout Font Set (.ttf / .otf / .zip)
+              Layout Font Set
             </span>
             <div className="flex gap-1.5">
               <select
@@ -1397,7 +1396,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
           <div className="md:col-span-7">
             <span className="text-[11px] font-bold text-slate-700 block mb-0.5">
-              Layout Mode (Phonetic / Normal)
+              Layout Mode
             </span>
             <div className="grid grid-cols-2 gap-1.5">
               <button
@@ -1418,7 +1417,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                   editingLayout.inputMode === 'phonetic' ? GLOSS_BTN_EMERALD : GLOSS_BTN_GLASS
                 }
               >
-                Phonetic (ফোনেটিক)
+                Phonetic
               </button>
             </div>
           </div>
@@ -1428,7 +1427,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
         <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-800">
-              বর্ণমালা শ্রেণি নির্ধারণ (Consonant / Vowel / Karcinho)
+              Consonant / Vowel / Karcinho
             </span>
             <button
               type="button"
@@ -1457,7 +1456,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <label className="block">
               <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
-                Consonants (ব্যঞ্জনবর্ণ)
+                Consonants
               </span>
               <input
                 type="text"
@@ -1478,7 +1477,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
             </label>
             <label className="block">
               <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
-                Vowels (স্বরবর্ণ)
+                Vowels
               </span>
               <input
                 type="text"
@@ -1499,7 +1498,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
             </label>
             <label className="block">
               <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
-                Karcinho (কারচিহ্ন)
+                Karcinho
               </span>
               <input
                 type="text"
@@ -1525,14 +1524,9 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       {/* 3. KEYBOARD PREVIEW SECTION (Themed, Interactive Selection & Drag-and-Drop) */}
       <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-indigo-50/45 border-indigo-200`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-extrabold text-slate-900">
-              Keyboard Preview ({editingLayout.name})
-            </h3>
-            <p className="text-[11px] text-slate-600">
-              যেকোনো কী-তে ট্যাপ করে সিলেক্ট করুন অথবা ড্র্যাগ করে অন্য স্থানে/সারিতে বসান
-            </p>
-          </div>
+          <h3 className="text-sm font-extrabold text-slate-900">
+            Keyboard Preview ({editingLayout.name})
+          </h3>
           <span className="text-xs font-semibold px-2.5 py-1 rounded-xl bg-sky-50/90 border border-sky-200 text-sky-900">
             Selected: {selectedKey?.label || selectedKey?.tapAction || 'None'}
           </span>
@@ -1872,14 +1866,9 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
       {selectedKey && (
         <div className={`${GLASS_CARD} p-2.5 sm:p-3 space-y-2.5 bg-violet-50/45 border-violet-200`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                {isCharKey ? 'Character Key Selected' : 'Function Key Selected'}
-              </span>
-              <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                Key: {selectedKey.label || selectedKey.tapAction || 'Unassigned'}
-              </h3>
-            </div>
+            <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+              Key: {selectedKey.label || selectedKey.tapAction || 'Unassigned'}
+            </h3>
 
             {/* Switch Button: Key View vs Key Property */}
             <div className="inline-flex p-1 rounded-2xl bg-slate-200/75 border border-sky-200/80 shadow-inner">
@@ -1913,10 +1902,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
           {/* MODE B: KEY PROPERTY (6 Sliders + Inputs; hides Label & Action) */}
           {keyEditorMode === 'property' && (
             <div className="space-y-2 pt-0.5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-slate-700">
-                  Per-Key Geometry & Typography (Live Preview)
-                </p>
+              <div className="flex items-center justify-end">
                 <button
                   type="button"
                   onClick={() =>
@@ -2034,7 +2020,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
               >
                 <span className="flex items-center gap-2">
                   <Settings2 className="w-4 h-4 text-blue-600" />
-                  Label & Action ({isCharKey ? 'Character Key Rules' : 'Function Key Setup'})
+                  Label & Action
                 </span>
                 {labelActionExpanded ? (
                   <ChevronUp className="w-4 h-4 text-slate-600" />
@@ -2110,8 +2096,8 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
                           {charBehaviorMode === 'shift'
-                            ? 'Shift Base Press Outputs (Single / Double / Triple)'
-                            : 'Normal Base Press Outputs (Single / Double / Triple)'}
+                            ? 'Shift Base Press Outputs'
+                            : 'Normal Base Press Outputs'}
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <label className="block">
@@ -2183,7 +2169,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       {/* 1. শব্দের শুরুতে Single / Double / Triple */}
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
-                          ১. শব্দের শুরুতে (Word Start) — Single / Double / Triple
+                          Word Start
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <label className="block">
@@ -2241,7 +2227,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       {/* 2. After Karcinho Single / Double / Triple */}
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
-                          ২. After Karcinho (কারচিহ্নের পরে) — Single / Double / Triple
+                          After Karcinho
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                           <label className="block">
@@ -2296,7 +2282,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       {/* 3. After Consonant (S/D/T x Keep Prev vs Replace Prev) */}
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
-                          ৩. After Consonant (ব্যঞ্জনবর্ণের পরে) — আগের বর্ণ রাখা ও বদলানো
+                          After Consonant
                         </span>
                         {(['single', 'double', 'triple'] as const).map((tap) => {
                           const cond = activeBehavior.afterConsonantCond?.[tap];
@@ -2350,7 +2336,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       {/* 4. After Vowel (S/D/T x Keep Prev vs Replace Prev) */}
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <span className="text-xs font-extrabold text-slate-900 block">
-                          ৪. After Vowel (স্বরবর্ণের পরে) — আগের বর্ণ রাখা ও বদলানো
+                          After Vowel
                         </span>
                         {(['single', 'double', 'triple'] as const).map((tap) => {
                           const cond = activeBehavior.afterVowelCond?.[tap];
@@ -2400,7 +2386,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-slate-900">
-                            ৫. নির্দিষ্ট বর্ণ বা বর্ণসমষ্টির পরে (Specific Char/String — S/D/T)
+                            After Specific Char
                           </span>
                           <button
                             type="button"
@@ -2419,11 +2405,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           </button>
                         </div>
 
-                        {afterCharRules.length === 0 ? (
-                          <p className="text-xs text-slate-500 bg-white/75 rounded-xl p-2">
-                            নির্দিষ্ট পূর্ববর্তী বর্ণ (যেমন: ক,গ বা ক্ষ) দিয়ে Single/Double/Triple আউটপুট সেট করতে &ldquo;Add Rule&rdquo; চাপুন।
-                          </p>
-                        ) : (
+                        {afterCharRules.length > 0 && (
                           <div className="space-y-2">
                             {afterCharRules.map((rule, rIdx) => {
                               const updateRule = (patch: Partial<KeyAfterCharRule>) => {
@@ -2534,7 +2516,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-2`}>
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-slate-900">
-                            ৬. পরবর্তী বর্ণ ও Long Press Output / Action
+                            Before Next Char & Long Press
                           </span>
                           <button
                             type="button"
@@ -2594,7 +2576,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
                           <label className="block">
                             <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
-                              Long Press (আগের বর্ণ রেখে)
+                              Long Press (Keep Prev)
                             </span>
                             <input
                               type="text"
@@ -2616,7 +2598,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           </label>
                           <label className="block">
                             <span className="text-[11px] font-semibold text-slate-600 block mb-0.5">
-                              Long Press (আগের বর্ণসহ বদলে)
+                              Long Press (Replace Prev)
                             </span>
                             <input
                               type="text"
@@ -2670,14 +2652,14 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                       <div className={`${GLASS_SUBCARD} p-2.5 space-y-1.5`}>
                         <label className="block">
                           <span className="text-xs font-extrabold text-slate-900 block mb-1">
-                            Select Option (41 Function Keys)
+                            Function Key
                           </span>
                           <select
                             value={resolvedFuncId}
                             onChange={(e) => handleSelectFunctionPreset(e.target.value)}
                             className={`${studioInput('indigo')} font-bold`}
                           >
-                            <option value="">— Select Function Key Option (1–41) —</option>
+                            <option value="">— Select Function Key (1–41) —</option>
                             {(['Core', 'Editing', 'Navigation', 'Tools', 'Window'] as const).map(
                               (grp) => (
                                 <optgroup key={grp} label={`${grp} Functions`}>
@@ -2691,11 +2673,6 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             )}
                           </select>
                         </label>
-                        {!resolvedFuncId && (
-                          <p className="text-xs text-slate-600">
-                            উপর থেকে ৪১টি Function Key-এর যেকোনো একটি নির্বাচন করুন — নির্বাচন করলে বাকি ৬টি অপশন (Label, Icon, Image, CSS/XML Design, Long Press Action, Repeat) চালু হবে।
-                          </p>
-                        )}
                       </div>
 
                       {/* 6 Sub-options appear ONLY when a Function Key is selected */}
@@ -2705,7 +2682,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           <div className={`${GLASS_SUBCARD} p-2.5`}>
                             <label className="block">
                               <span className="text-xs font-extrabold text-slate-900 block mb-1">
-                                ১. Key Label
+                                Key Label
                               </span>
                               <input
                                 type="text"
@@ -2724,7 +2701,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                                 <Sparkles className="w-4 h-4 text-blue-600" />
-                                ২. Key Icon (5 Formats × 10 Styles)
+                                Key Icon
                               </span>
                               <div className="flex items-center gap-2">
                                 <button
@@ -2881,7 +2858,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             <div className="rounded-xl bg-white/80 border border-violet-200/80 p-2.5 space-y-2.5">
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <span className="text-xs font-extrabold text-slate-900">
-                                  Key Icon Scale, Position &amp; Alpha (আইকন স্কেল, অবস্থান ও স্বচ্ছতা)
+                                  Icon Scale, Position &amp; Alpha
                                 </span>
                                 <button
                                   type="button"
@@ -2904,7 +2881,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               {/* 7 Scale Type Options */}
                               <div className="space-y-1">
                                 <span className="text-[11px] font-bold text-slate-700 block">
-                                  Key Icon Scale Option:
+                                  Icon Scale
                                 </span>
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                   {SCALE_OPTIONS.map((opt) => {
@@ -2937,7 +2914,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
                                 <div className="space-y-1.5">
                                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                                    <span>Icon Position (ডানে-বামে / উপরে-নিচে)</span>
+                                    <span>Icon Position</span>
                                     <span className="font-mono-tabular text-violet-700">
                                       X:{selectedKey.iconOffsetX ?? 0}px · Y:{selectedKey.iconOffsetY ?? 0}px
                                     </span>
@@ -3003,7 +2980,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                   <div className="grid grid-cols-2 gap-2 pt-0.5">
                                     <label className="block">
                                       <span className="text-[10px] font-semibold text-slate-600 block">
-                                        Horizontal X ({selectedKey.iconOffsetX ?? 0}px) [-50..50]
+                                        Horizontal X ({selectedKey.iconOffsetX ?? 0}px)
                                       </span>
                                       <input
                                         type="range"
@@ -3022,7 +2999,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     </label>
                                     <label className="block">
                                       <span className="text-[10px] font-semibold text-slate-600 block">
-                                        Vertical Y ({selectedKey.iconOffsetY ?? 0}px) [-50..50]
+                                        Vertical Y ({selectedKey.iconOffsetY ?? 0}px)
                                       </span>
                                       <input
                                         type="range"
@@ -3045,7 +3022,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                 {/* Key Icon Alpha Control Slider */}
                                 <div className="rounded-xl bg-fuchsia-50/60 border border-fuchsia-200/80 p-2 space-y-1.5">
                                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-800">
-                                    <span>Key Icon Alpha (স্বচ্ছতা)</span>
+                                    <span>Icon Alpha</span>
                                     <span className="font-mono-tabular text-fuchsia-700">
                                       {Math.round((selectedKey.iconAlpha ?? 1) * 100)}%
                                     </span>
@@ -3065,9 +3042,9 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                                     className="w-full accent-fuchsia-600"
                                   />
                                   <div className="flex items-center justify-between text-[10px] text-slate-500">
-                                    <span>10% (হালকা)</span>
+                                    <span>10%</span>
                                     <span>50%</span>
-                                    <span>100% (সম্পূর্ণ)</span>
+                                    <span>100%</span>
                                   </div>
                                 </div>
                               </div>
@@ -3079,7 +3056,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                                 <ImageIcon className="w-4 h-4 text-emerald-600" />
-                                ৩. Key Image (Background / Artwork)
+                                Key Image
                               </span>
                               <div className="flex items-center gap-2">
                                 <button
@@ -3137,7 +3114,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
                                 <Palette className="w-4 h-4 text-indigo-600" />
-                                ৪. Key Design (CSS or XML)
+                                Key Design
                               </span>
                               <div className="inline-flex p-1 rounded-xl bg-slate-200/75">
                                 {(['css', 'xml'] as KeyDesignMode[]).map((m) => (
@@ -3232,7 +3209,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                           <div className={`${GLASS_SUBCARD} p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end`}>
                             <label className="sm:col-span-7 block">
                               <span className="text-xs font-extrabold text-slate-900 block mb-0.5">
-                                ৫. Long Press Action
+                                Long Press Action
                               </span>
                               <select
                                 value={selectedKey.longPressAction}
@@ -3254,7 +3231,7 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
 
                             <div className="sm:col-span-5">
                               <span className="text-xs font-extrabold text-slate-900 block mb-0.5">
-                                ৬. Long Press Action Repeat
+                                Long Press Repeat
                               </span>
                               <button
                                 type="button"
@@ -3325,27 +3302,22 @@ export const LayoutEditorStudioTab: React.FC<LayoutEditorStudioTabProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs sm:text-sm text-slate-600">
-              আপনি কোন ধরনের কী যুক্ত করতে চান? সিলেক্ট করা Row-এর শেষে নতুন কী যোগ হবে।
-            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={handleAddCharacterKey}
-                className="min-h-[96px] p-4 rounded-2xl bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 text-white border border-blue-200/80 shadow-lg flex flex-col items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+                className="min-h-[84px] p-4 rounded-2xl bg-gradient-to-b from-blue-400 via-blue-500 to-blue-700 text-white border border-blue-200/80 shadow-lg flex flex-col items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
               >
                 <Type className="w-7 h-7" />
                 <span className="text-sm font-extrabold">Character Key</span>
-                <span className="text-[11px] opacity-90">বর্ণ, কারচিহ্ন ও কন্ডিশন রুলস</span>
               </button>
               <button
                 type="button"
                 onClick={handleAddEmptyFunctionKey}
-                className="min-h-[96px] p-4 rounded-2xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-700 text-white border border-emerald-200/80 shadow-lg flex flex-col items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
+                className="min-h-[84px] p-4 rounded-2xl bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-700 text-white border border-emerald-200/80 shadow-lg flex flex-col items-center justify-center gap-2 hover:brightness-105 active:scale-[0.98] transition-all"
               >
                 <Settings2 className="w-7 h-7" />
                 <span className="text-sm font-extrabold">Function Key</span>
-                <span className="text-[11px] opacity-90">৪১টি অ্যাকশন, আইকন ও ডিজাইন</span>
               </button>
             </div>
           </div>
