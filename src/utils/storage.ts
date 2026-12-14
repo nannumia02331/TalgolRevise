@@ -254,6 +254,7 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
           'notch_capsule',
           'wave_crest',
           'double_bezel',
+          'toolbar_above_suggestion',
         ]);
         if (raw && valid.has(raw)) {
           return raw as import('../types/keyboard').KeyboardTopShape;
@@ -304,13 +305,21 @@ export function mergeWithDefaults(partial: Partial<TalGolState>): TalGolState {
         buddySlots: (
           partial.effect?.suggestionBarConfig?.buddySlots ??
           INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySlots!
-        ).map((slot) =>
-          slot.id === 'rgb_gamer_boy' ||
-          slot.id === 'cute_girl_typer' ||
-          slot.id === 'cute_cat_typer'
-            ? { ...slot, id: 'talgol_photo_boy' as const }
-            : slot
-        ),
+        ).map((slot) => {
+          const normalizedId =
+            slot.id === 'rgb_gamer_boy' ||
+            slot.id === 'cute_girl_typer' ||
+            slot.id === 'cute_cat_typer'
+              ? ('talgol_photo_boy' as const)
+              : slot.id;
+          const patchedColor =
+            slot.outfitColor === '#7C3AED'
+              ? normalizedId === 'talgol_3d_boy' || normalizedId === 'white_shirt_boy'
+                ? '#F8FAFC'
+                : '#DC2626'
+              : slot.outfitColor;
+          return { ...slot, id: normalizedId, outfitColor: patchedColor };
+        }),
         buddySelectedActivities:
           partial.effect?.suggestionBarConfig?.buddySelectedActivities ??
           INITIAL_TALGOL_STATE.effect.suggestionBarConfig!.buddySelectedActivities,

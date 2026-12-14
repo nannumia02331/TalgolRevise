@@ -415,5 +415,102 @@ const BackdropPatternOverlay: React.FC<{ pattern: NonNullable<LayoutBackgroundCo
     );
   }
 
+  if (pattern === 'nature_dewdrop_meadow') {
+    return (
+      <svg
+        viewBox="0 0 360 280"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="tg-ndm-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#38BDF8" />
+            <stop offset="28%" stopColor="#BAE6FD" />
+            <stop offset="56%" stopColor="#84CC16" />
+            <stop offset="78%" stopColor="#22C55E" />
+            <stop offset="100%" stopColor="#0284C7" />
+          </linearGradient>
+          <radialGradient id="tg-ndm-sun" cx="62%" cy="58%" r="48%">
+            <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.92" />
+            <stop offset="35%" stopColor="#BEF264" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#16A34A" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="tg-ndm-water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#7DD3FC" stopOpacity="0.55" />
+            <stop offset="50%" stopColor="#FEF08A" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="#0369A1" stopOpacity="0.78" />
+          </linearGradient>
+          <linearGradient id="tg-ndm-leaf" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#A3E635" />
+            <stop offset="100%" stopColor="#15803D" />
+          </linearGradient>
+        </defs>
+        <rect width="360" height="280" fill="url(#tg-ndm-sky)" />
+        <rect width="360" height="280" fill="url(#tg-ndm-sun)" />
+
+        {/* Soft meadow foliage & sunlit bokeh */}
+        <circle cx="48" cy="148" r="46" fill="#15803D" opacity="0.55" />
+        <circle cx="152" cy="142" r="40" fill="#65A30D" opacity="0.48" />
+        <circle cx="290" cy="136" r="52" fill="#16A34A" opacity="0.52" />
+        <circle cx="235" cy="95" r="22" fill="#FEF9C3" opacity="0.45" />
+        <circle cx="115" cy="82" r="18" fill="#E0F2FE" opacity="0.55" />
+
+        {/* Luminous water reflection band at bottom */}
+        <rect x="0" y="205" width="360" height="75" fill="url(#tg-ndm-water)" />
+        <ellipse cx="205" cy="242" rx="95" ry="18" fill="#FEF08A" opacity="0.42" />
+
+        {/* Top-right sunlit leaves */}
+        <g transform="translate(300, -4)">
+          <path d="M12,18 Q36,2 58,18 Q38,34 12,18 Z" fill="url(#tg-ndm-leaf)" />
+          <path d="M-8,8 Q16,-8 36,10 Q14,24 -8,8 Z" fill="#84CC16" opacity="0.9" />
+          <path d="M22,34 Q48,22 64,40 Q42,50 22,34 Z" fill="#22C55E" opacity="0.88" />
+        </g>
+
+        {/* Bottom-left lush leaves & dewdrops */}
+        <g transform="translate(0, 224)">
+          <path d="M-10,48 Q26,8 78,34 Q36,58 -10,48 Z" fill="url(#tg-ndm-leaf)" />
+          <path d="M18,52 Q72,18 128,44 Q82,66 18,52 Z" fill="#4ADE80" opacity="0.88" />
+          <path d="M90,56 Q142,20 176,48 Q132,68 90,56 Z" fill="#65A30D" opacity="0.9" />
+          <ellipse cx="132" cy="48" rx="7" ry="4.5" fill="#E0F2FE" opacity="0.72" stroke="#FFFFFF" strokeWidth="0.9" />
+        </g>
+
+        {/* Pink 5-petal flowers along bottom foliage */}
+        {[
+          { x: 26, y: 260, s: 1 },
+          { x: 184, y: 268, s: 0.92 },
+        ].map((fl, idx) => (
+          <g key={idx} transform={`translate(${fl.x}, ${fl.y}) scale(${fl.s})`}>
+            {[0, 72, 144, 216, 288].map((deg) => (
+              <ellipse
+                key={deg}
+                cx="0"
+                cy="-10"
+                rx="6.2"
+                ry="10.5"
+                fill="#F472B6"
+                stroke="#FCE7F3"
+                strokeWidth="0.8"
+                transform={`rotate(${deg})`}
+              />
+            ))}
+            <circle cx="0" cy="0" r="4.8" fill="#FACC15" stroke="#EA580C" strokeWidth="0.8" />
+          </g>
+        ))}
+
+        {/* Iridescent blue butterfly bottom-left */}
+        <g transform="translate(86, 246) rotate(-14)">
+          <path d="M0,0 C-14,-18 -24,-10 -18,4 C-13,12 -3,8 0,2 Z" fill="#0EA5E9" stroke="#0F172A" strokeWidth="1.5" />
+          <path d="M0,0 C14,-18 24,-10 18,4 C13,12 3,8 0,2 Z" fill="#38BDF8" stroke="#0F172A" strokeWidth="1.5" />
+          <path d="M-2,2 C-14,6 -16,18 -6,18 C-1,18 0,10 0,3 Z" fill="#0284C7" stroke="#0F172A" strokeWidth="1.3" />
+          <path d="M2,2 C14,6 16,18 6,18 C1,18 0,10 0,3 Z" fill="#2563EB" stroke="#0F172A" strokeWidth="1.3" />
+          <rect x="-1.5" y="-6" width="3" height="17" rx="1.5" fill="#0F172A" />
+          <circle cx="-11" cy="-6" r="1.4" fill="#FFFFFF" opacity="0.9" />
+          <circle cx="11" cy="-6" r="1.4" fill="#FFFFFF" opacity="0.9" />
+        </g>
+      </svg>
+    );
+  }
+
   return null;
 };

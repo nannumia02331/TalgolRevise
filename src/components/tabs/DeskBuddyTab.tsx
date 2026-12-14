@@ -90,7 +90,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
             id: (sugCfg.buddy as DeskBuddyId) || 'talgol_photo_boy',
             enabled: true,
             outfit: sugCfg.buddyOutfit || 'none',
-            outfitColor: sugCfg.buddyOutfitColor || '#7C3AED',
+            outfitColor: sugCfg.buddyOutfitColor || '#DC2626',
             primaryColor: sugCfg.buddyColor || '#38BDF8',
             hatEnabled: sugCfg.buddyHatEnabled || false,
             hat: sugCfg.buddyAccessory || 'cap',
@@ -156,7 +156,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
       id: nextId,
       enabled: true,
       outfit: 'none',
-      outfitColor: catalogItem?.defaultOutfitColor || '#7C3AED',
+      outfitColor: catalogItem?.defaultOutfitColor || '#DC2626',
       primaryColor: catalogItem?.defaultPrimaryColor || '#38BDF8',
       hatEnabled: false,
       hat: 'cap',
@@ -295,16 +295,65 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
             </h2>
           </div>
 
-          {currentSlots.length < 3 && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={handleAddSlot}
-              className="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+              onClick={() => {
+                updateSugCfg({
+                  buddyEnabled: true,
+                  buddyCount: 2,
+                  buddy: 'talgol_photo_boy',
+                  buddySlots: [
+                    {
+                      id: 'talgol_photo_boy',
+                      enabled: true,
+                      outfit: 'none',
+                      outfitColor: '#DC2626',
+                      primaryColor: '#38BDF8',
+                      hatEnabled: false,
+                      hat: 'cap',
+                      hatColor: '#F59E0B',
+                      glassesEnabled: false,
+                      glassesStyle: 'cool_shades',
+                      glassesColor: '#0F172A',
+                      extraAccessory: 'none',
+                      animationPreset: 'auto_smart',
+                    },
+                    {
+                      id: 'talgol_3d_boy',
+                      enabled: true,
+                      outfit: 'none',
+                      outfitColor: '#F8FAFC',
+                      primaryColor: '#06B6D4',
+                      hatEnabled: false,
+                      hat: 'cap',
+                      hatColor: '#F59E0B',
+                      glassesEnabled: false,
+                      glassesStyle: 'cool_shades',
+                      glassesColor: '#0F172A',
+                      extraAccessory: 'none',
+                      animationPreset: 'auto_smart',
+                    },
+                  ],
+                });
+                setActiveSlotIdx(0);
+              }}
+              className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-slate-800 hover:brightness-110 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Buddy Slot ({currentSlots.length}/3)</span>
+              <span>🔴 লাল + ⚪ সাদা ডুয়ো</span>
             </button>
-          )}
+
+            {currentSlots.length < 3 && (
+              <button
+                type="button"
+                onClick={handleAddSlot}
+                className="px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Buddy Slot ({currentSlots.length}/3)</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Slot Selection Pills */}
@@ -540,6 +589,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                   onClick={() =>
                     handleUpdateActiveSlot({
                       id: cat.id,
+                      outfitColor: cat.defaultOutfitColor,
                       primaryColor: cat.defaultPrimaryColor,
                       glassesEnabled: Boolean(cat.defaultHasSunglasses),
                     })
@@ -569,6 +619,7 @@ export const DeskBuddyTab: React.FC<DeskBuddyTabProps> = ({ state, onUpdateState
                       buddyId={cat.id}
                       sizePx={48}
                       primaryColor={cat.defaultPrimaryColor}
+                      outfitColor={cat.defaultOutfitColor}
                       isTyping={false}
                       typingSpeedCps={3}
                     />

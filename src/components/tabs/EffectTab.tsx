@@ -597,6 +597,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
                   { id: 'notch_capsule', title: 'নচ ক্যাপসুল ফ্রেম', desc: 'সেন্টার নচ ক্যাপসুল ও রিসেস ডেক', badge: 'Notch' },
                   { id: 'wave_crest', title: 'ওয়েভ ক্রেস্ট কার্ভ', desc: 'মসৃণ S-আকৃতির ঢেউ খেলানো টপ', badge: 'Wave' },
                   { id: 'double_bezel', title: 'ডাবল বেজেল ফ্রেম', desc: 'দ্বিস্তর ধাতব চ্যাম্ফার ফ্রেম', badge: 'Bezel' },
+                  { id: 'toolbar_above_suggestion', title: 'উপরে টুলবার ও নিচে বার', desc: 'উপরে গ্লাস টুলবার ও নিচে সাজেশন পিল', badge: 'Dual Bar' },
                 ] as Array<{ id: KeyboardTopShape; title: string; desc: string; badge: string }>
               ).map((item) => {
                 const active = topShape === item.id;

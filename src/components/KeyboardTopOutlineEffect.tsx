@@ -235,7 +235,7 @@ export const KeyboardTopOutlineEffect: React.FC<LiveTopOutlineProps> = ({
       ? 'rounded-none'
       : topShape === 'concave_dip'
       ? 'rounded-b-xl'
-      : topShape === 'rounded'
+      : topShape === 'rounded' || topShape === 'toolbar_above_suggestion'
       ? 'rounded-t-[26px]'
       : 'rounded-t-md';
 
@@ -1376,6 +1376,30 @@ export const TopShapeThumbnail: React.FC<{ shape: KeyboardTopShape }> = ({
           <circle key={cx} cx={cx} cy={16.5} r={1.6} fill="#E879F9" />
         ))}
         {renderKeyGrid(29)}
+      </svg>
+    );
+  }
+
+  if (shape === 'toolbar_above_suggestion') {
+    return (
+      <svg viewBox="0 0 132 82" className="w-full h-20">
+        {/* Top Glass Toolbar Bar */}
+        <rect x={8} y={4} width={116} height={13} rx={6.5} fill="#E0F2FE" stroke="#38BDF8" strokeWidth="1.3" />
+        <circle cx={16} cy={10.5} r={4} fill="#2563EB" />
+        <text x={24} y={12.5} fontSize="5.5" fontWeight="800" fill="#0F172A">
+          TalGol
+        </text>
+        {[72, 84, 96, 108, 118].map((cx) => (
+          <circle key={cx} cx={cx} cy={10.5} r={3.6} fill="#FFFFFF" stroke="#38BDF8" strokeWidth="0.9" />
+        ))}
+        {/* Lower Suggestion Pill Bar */}
+        <rect x={8} y={20} width={116} height={11} rx={5.5} fill="#BAE6FD" stroke="#0EA5E9" strokeWidth="1.2" />
+        <circle cx={14} cy={25.5} r={3} fill="#38BDF8" />
+        <text x={66} y={27.3} textAnchor="middle" fontSize="5" fontWeight="700" fill="#0F172A">
+          বাংলা  |  ভালো  |  সবাই
+        </text>
+        <circle cx={118} cy={25.5} r={3} fill="#38BDF8" />
+        {renderKeyGrid(35)}
       </svg>
     );
   }

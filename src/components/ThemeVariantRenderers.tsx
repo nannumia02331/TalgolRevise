@@ -602,6 +602,35 @@ export const SchemeMotifStickerSvg: React.FC<{
     );
   }
 
+  if (variant === 'nature_dewdrop_glass' && role === 'space') {
+    return (
+      <svg viewBox="0 0 140 34" className={className} aria-hidden="true">
+        <defs>
+          <linearGradient id="tg-ndg-sp-sky" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stopColor="#93C5FD" />
+            <stop offset="48%" stopColor="#EFF6FF" />
+            <stop offset="72%" stopColor="#FEF08A" />
+            <stop offset="100%" stopColor="#BAE6FD" />
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="138" height="32" rx="9" fill="url(#tg-ndg-sp-sky)" />
+        {/* Soft horizon foliage silhouettes */}
+        <path d="M2,33 L2,22 Q10,13 18,22 Q26,15 34,25 L34,33 Z" fill="#0284C7" opacity="0.55" />
+        <path d="M104,33 L104,24 Q114,14 122,22 Q130,12 138,22 L138,33 Z" fill="#16A34A" opacity="0.72" />
+        <path d="M2,33 Q38,26 72,30 Q106,33 138,27 L138,33 Z" fill="#4ADE80" opacity="0.78" />
+        <ellipse cx="70" cy="7" rx="52" ry="4" fill="#FFFFFF" opacity="0.48" />
+        <line x1="28" y1="14.5" x2="38" y2="14.5" stroke="#1D4ED8" strokeWidth="1.2" strokeLinecap="round" opacity="0.75" />
+        <text x="70" y="17.5" textAnchor="middle" fill="#1D4ED8" fontSize="12" fontWeight="900" fontStyle="italic">
+          TalGol
+        </text>
+        <line x1="102" y1="14.5" x2="112" y2="14.5" stroke="#1D4ED8" strokeWidth="1.2" strokeLinecap="round" opacity="0.75" />
+        <text x="70" y="27.5" textAnchor="middle" fill="#0F172A" fontSize="7.5" fontWeight="700">
+          Keyboard
+        </text>
+      </svg>
+    );
+  }
+
   return null;
 };
 
@@ -1219,6 +1248,125 @@ export function getThemeVariantKeyOverride(
         },
         stickerVariant: 'rose_hearts',
         stickerRole: key.role,
+      };
+    }
+  }
+
+  if (variant === 'nature_dewdrop_glass' && !hasCustomKeyImage) {
+    const isSpecial = key.role && key.role !== 'char';
+    const trimmed = (key.label || '').trim();
+
+    if (key.role === 'space') {
+      return {
+        stylePatch: {
+          backgroundColor: '#BAE6FD',
+          backgroundImage:
+            'linear-gradient(110deg, #93C5FD 0%, #E0F2FE 45%, #FEF08A 74%, #A7F3D0 100%)',
+          color: '#0F172A',
+          border: '1.6px solid rgba(255,255,255,0.92)',
+          boxShadow:
+            '0 3px 10px rgba(2, 132, 199, 0.25), 0 0 8px rgba(56, 189, 248, 0.45), inset 0 2px 3px rgba(255,255,255,0.9)',
+          padding: 0,
+        },
+        stickerVariant: 'nature_dewdrop_glass',
+        stickerRole: 'space',
+      };
+    }
+
+    if (key.role === 'shift') {
+      return {
+        stylePatch: {
+          backgroundColor: '#0EA5E9',
+          backgroundImage:
+            'linear-gradient(180deg, #BAE6FD 0%, #38BDF8 45%, #0284C7 100%)',
+          color: '#0F172A',
+          border: '1.5px solid rgba(255,255,255,0.92)',
+          boxShadow:
+            '0 2px 8px rgba(14,165,233,0.45), inset 0 2px 3px rgba(255,255,255,0.85)',
+        },
+      };
+    }
+
+    if (key.role === 'numpad' || trimmed === '123') {
+      return {
+        stylePatch: {
+          backgroundColor: '#E879F9',
+          backgroundImage:
+            'linear-gradient(180deg, #FAE8FF 0%, #E879F9 52%, #C026D3 100%)',
+          color: '#0F172A',
+          border: '1.5px solid rgba(255,255,255,0.92)',
+          boxShadow:
+            '0 2px 8px rgba(192,38,211,0.42), inset 0 2px 3px rgba(255,255,255,0.85)',
+        },
+      };
+    }
+
+    if (key.role === 'symbol' || trimmed === '?123' || trimmed === '#+=') {
+      return {
+        stylePatch: {
+          backgroundColor: '#38BDF8',
+          backgroundImage:
+            'linear-gradient(180deg, #E0F2FE 0%, #38BDF8 55%, #0284C7 100%)',
+          color: '#0F172A',
+          border: '1.5px solid rgba(255,255,255,0.92)',
+          boxShadow:
+            '0 2px 8px rgba(2,132,199,0.4), inset 0 2px 3px rgba(255,255,255,0.85)',
+        },
+      };
+    }
+
+    if (key.role === 'backspace') {
+      return {
+        stylePatch: {
+          backgroundColor: '#84CC16',
+          backgroundImage:
+            'linear-gradient(180deg, #ECFCCB 0%, #84CC16 52%, #4D7C0F 100%)',
+          color: '#0F172A',
+          border: '1.5px solid rgba(255,255,255,0.92)',
+          boxShadow:
+            '0 2px 8px rgba(101,163,13,0.45), inset 0 2px 3px rgba(255,255,255,0.85)',
+        },
+      };
+    }
+
+    if (key.role === 'enter') {
+      const usePurple = rowIdx >= 4;
+      return {
+        stylePatch: {
+          backgroundColor: usePurple ? '#C026D3' : '#84CC16',
+          backgroundImage: usePurple
+            ? 'linear-gradient(180deg, #F5D0FE 0%, #C026D3 52%, #7E22CE 100%)'
+            : 'linear-gradient(180deg, #ECFCCB 0%, #84CC16 52%, #4D7C0F 100%)',
+          color: usePurple ? '#FFFFFF' : '#0F172A',
+          border: '1.5px solid rgba(255,255,255,0.92)',
+          boxShadow: usePurple
+            ? '0 2px 9px rgba(168,85,247,0.48), inset 0 2px 3px rgba(255,255,255,0.85)'
+            : '0 2px 8px rgba(101,163,13,0.45), inset 0 2px 3px rgba(255,255,255,0.85)',
+        },
+      };
+    }
+
+    if (!isSpecial || key.role === 'lang' || key.role === 'action') {
+      const rainbowLeft =
+        keyIdx % 3 === 0
+          ? 'rgba(236, 72, 153, 0.55)'
+          : keyIdx % 3 === 1
+          ? 'rgba(56, 189, 248, 0.65)'
+          : 'rgba(168, 85, 247, 0.55)';
+      const rainbowRight =
+        keyIdx % 2 === 0
+          ? 'rgba(250, 204, 21, 0.6)'
+          : 'rgba(52, 211, 153, 0.6)';
+      return {
+        stylePatch: {
+          backgroundColor: 'rgba(255, 255, 255, 0.78)',
+          backgroundImage:
+            'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(219,241,254,0.68) 52%, rgba(255,255,255,0.88) 100%)',
+          color: '#0F172A',
+          border: '1.4px solid rgba(255, 255, 255, 0.94)',
+          boxShadow: `-1.5px 1px 6px ${rainbowLeft}, 1.5px 1px 6px ${rainbowRight}, 0 2px 4px rgba(15,23,42,0.16), inset 0 2px 3px rgba(255,255,255,0.96)`,
+          backdropFilter: 'blur(6px)',
+        },
       };
     }
   }

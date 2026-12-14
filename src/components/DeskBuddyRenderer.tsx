@@ -21,22 +21,21 @@ export interface DeskBuddyCatalogItem {
 export const DESK_BUDDY_CATALOG: DeskBuddyCatalogItem[] = [
   {
     id: 'talgol_photo_boy',
-    name: 'TalGol Photo Boy',
-    bnTitle: 'TalGol ডেস্ক ফটো বয়',
-    bnDesc: 'TalGol পেন কাপ, হাসিখুশি গাছ, 10:25 ঘড়ি ও রঙিন RGB কী-বোর্ডে লাইভ টাইপিং বয়',
-    badge: 'Photo Boy',
+    name: 'TalGol Red Shirt Buddy',
+    bnTitle: 'লাল পোশাকের TalGol বয়',
+    bnDesc: 'লাল শার্ট, TalGol পেন কাপ, হাসিখুশি গাছ, 10:25 ঘড়ি ও কমপ্যাক্ট RGB কীবোর্ডে বাম-ডান হাতে টাইপিং',
+    badge: 'লাল পোশাক',
     defaultPrimaryColor: '#38BDF8',
-    defaultOutfitColor: '#7C3AED',
+    defaultOutfitColor: '#DC2626',
   },
   {
     id: 'talgol_3d_boy',
-    name: 'TalGol 3D Boy',
-    bnTitle: 'সানগ্লাস ৩ডি TalGol বয়',
-    bnDesc: 'TalGol পেন কাপ, হাসিখুশি গাছ ও 10:25 ডিজিটাল ঘড়ি ডেস্কে টাইপিং বয়',
-    badge: 'New Boy 2',
+    name: 'TalGol White Shirt Buddy',
+    bnTitle: 'সাদা পোশাকের TalGol বয়',
+    bnDesc: 'সাদা শার্ট, TalGol পেন কাপ, হাসিখুশি গাছ, 10:25 ঘড়ি ও ফুল-সাইজ RGB নিয়ন ডেস্কে বাম-ডান হাতে টাইপিং',
+    badge: 'সাদা পোশাক',
     defaultPrimaryColor: '#06B6D4',
-    defaultOutfitColor: '#1E293B',
-    defaultHasSunglasses: true,
+    defaultOutfitColor: '#F8FAFC',
   },
 ];
 
@@ -122,8 +121,19 @@ export interface DeskBuddyRendererProps {
 }
 
 function normalizeBuddyId(id: DeskBuddyId): 'talgol_photo_boy' | 'talgol_3d_boy' {
-  if (id === 'talgol_3d_boy' || id === 'coder_girl') return 'talgol_3d_boy';
+  if (id === 'talgol_3d_boy' || id === 'white_shirt_boy' || id === 'coder_girl') {
+    return 'talgol_3d_boy';
+  }
   return 'talgol_photo_boy';
+}
+
+function isLightHex(hex: string): boolean {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return false;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b > 190;
 }
 
 export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
@@ -132,7 +142,7 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
   widthPx,
   primaryColor = '#38BDF8',
   outfit = 'none',
-  outfitColor = '#7C3AED',
+  outfitColor,
   hatEnabled = false,
   hat = 'cap',
   hatColor = '#F59E0B',
@@ -150,16 +160,26 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
 }) => {
   if (buddyId === 'none') return null;
   const kind = normalizeBuddyId(buddyId);
+  const isWhiteBuddy = kind === 'talgol_3d_boy';
   const speedScale = Math.max(0.45, Math.min(2.4, animationSpeed || 1));
   const tapSpeedMs = Math.max(
     110,
-    Math.round((isTyping ? Math.max(150, 440 - typingSpeedCps * 28) : 900) / speedScale)
+    Math.round((isTyping ? Math.max(145, 430 - typingSpeedCps * 28) : 900) / speedScale)
   );
+
+  // Position-aware left & right typing logic
   const leftHandTyping = isTyping && (typingZone === 'left' || typingZone === 'center');
   const rightHandTyping = isTyping && (typingZone === 'right' || typingZone === 'center');
-  const gazeShiftX = typingZone === 'left' ? -3.2 : typingZone === 'right' ? 3.2 : 0;
-  const handFocusOffset = typingZone === 'left' ? -7 : typingZone === 'right' ? 7 : 0;
+  const gazeShiftX = typingZone === 'left' ? -3.4 : typingZone === 'right' ? 3.4 : 0;
+  const bodyLeanDeg = isTyping
+    ? typingZone === 'left'
+      ? -2.2
+      : typingZone === 'right'
+      ? 2.2
+      : 0
+    : 0;
 
+  // Gesture categorization across all 37 activities & reactions
   const isDancing =
     activeActivity === 'dance' ||
     activeActivity === 'music_dance' ||
@@ -174,6 +194,32 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
   const isMusicIdle = !isTyping && activeActivity === 'idle' && idleSubState === 'music';
   const isCoffeeIdle = !isTyping && activeActivity === 'idle' && idleSubState === 'coffee';
 
+  const isRightArmWaveGesture =
+    activeActivity === 'welcome_wave' ||
+    activeActivity === 'offer_rose' ||
+    activeActivity === 'sing_mic' ||
+    activeActivity === 'magic' ||
+    activeActivity === 'gift_box' ||
+    activeActivity === 'smell_flower' ||
+    activeActivity === 'camera_pose' ||
+    activeActivity === 'water_plants';
+
+  const isBothArmsUpGesture =
+    activeActivity === 'heart_hands' ||
+    activeActivity === 'clap' ||
+    isDancing ||
+    activeActivity === 'confetti' ||
+    activeActivity === 'scatter_flowers' ||
+    activeActivity === 'butterflies' ||
+    activeActivity === 'rainbow';
+
+  const isThinkGesture = activeActivity === 'think';
+  const isFacepalmGesture = activeActivity === 'facepalm';
+  const isGuitarOrBook =
+    activeActivity === 'play_guitar' ||
+    activeActivity === 'play_drums' ||
+    activeActivity === 'read_book';
+
   const bodyAnimClass = isDancing
     ? 'animate-talgol-buddy-dance'
     : functionalReaction === 'enter' || functionalReaction === 'shift'
@@ -185,31 +231,98 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
     : '';
 
   const effectiveHat = hatEnabled && hat !== 'none' ? hat : 'none';
-  const showDefaultShades = kind === 'talgol_3d_boy' && !glassesEnabled;
-  const effectiveGlasses: DeskBuddyGlassesStyle | 'none' = glassesEnabled
-    ? glassesStyle
-    : showDefaultShades
-    ? 'cool_shades'
-    : 'none';
+  const effectiveGlasses: DeskBuddyGlassesStyle | 'none' = glassesEnabled ? glassesStyle : 'none';
 
-  const aspectW = 186;
-  const aspectH = 92;
+  const aspectW = 192;
+  const aspectH = 96;
   const renderedWidth =
     typeof widthPx === 'number' && widthPx > 0
       ? Math.round(widthPx)
       : Math.round((sizePx * aspectW) / aspectH);
 
-  // Outfit color override or character native clothing
+  // Explicit Red (#DC2626) for Red Buddy, White (#F8FAFC) for White Buddy (respecting custom outfitColor override if changed)
+  const resolvedOutfitColor =
+    outfitColor && outfitColor !== '#7C3AED'
+      ? outfitColor
+      : isWhiteBuddy
+      ? '#F8FAFC'
+      : '#DC2626';
+
+  const shirtColor = resolvedOutfitColor;
+  const isWhiteShirtVisual = isLightHex(shirtColor);
+  const shirtStroke = isWhiteShirtVisual ? '#94A3B8' : 'rgba(15, 23, 42, 0.45)';
+  const shirtSeamColor = isWhiteShirtVisual ? '#CBD5E1' : '#991B1B';
+  const shirtButtonColor = isWhiteShirtVisual ? '#475569' : '#FDE68A';
+
+  const skinColor = isWhiteBuddy ? '#F8CAA8' : '#EFC09E';
+  const skinShade = '#D99E79';
+
+  // Articulated arm transforms & reach targets
+  const leftArmGestureTransform = isBothArmsUpGesture
+    ? 'translate(7, -14) rotate(36 42 54)'
+    : isShy
+    ? 'translate(8, -22) rotate(48 42 54)'
+    : isGuitarOrBook
+    ? 'translate(10, -4) rotate(-14 42 54)'
+    : isTyping
+    ? typingZone === 'left'
+      ? 'translate(-13, 0) rotate(8 42 54)'
+      : typingZone === 'center'
+      ? 'translate(4, 1) rotate(-6 42 54)'
+      : 'translate(-2, 0)'
+    : '';
+
+  const rightArmGestureTransform = isRightArmWaveGesture
+    ? 'translate(5, -18) rotate(-42 84 54)'
+    : isBothArmsUpGesture
+    ? 'translate(-7, -14) rotate(-36 84 54)'
+    : isShy
+    ? 'translate(-8, -22) rotate(-48 84 54)'
+    : isThinkGesture || isFacepalmGesture
+    ? 'translate(-12, -26) rotate(-56 84 54)'
+    : isGuitarOrBook
+    ? 'translate(-10, -4) rotate(14 84 54)'
+    : isTyping
+    ? typingZone === 'right'
+      ? 'translate(13, 0) rotate(-8 84 54)'
+      : typingZone === 'center'
+      ? 'translate(-4, 1) rotate(6 84 54)'
+      : 'translate(2, 0)'
+    : '';
+
+  const leftArmAnimClass = isBothArmsUpGesture
+    ? activeActivity === 'clap' || activeActivity === 'heart_hands'
+      ? 'animate-talgol-buddy-arm-clap'
+      : 'animate-talgol-buddy-arm-cheer'
+    : leftHandTyping
+    ? 'animate-talgol-buddy-hand-left'
+    : '';
+
+  const rightArmAnimClass = isRightArmWaveGesture
+    ? 'animate-talgol-buddy-arm-wave'
+    : isBothArmsUpGesture
+    ? activeActivity === 'clap' || activeActivity === 'heart_hands'
+      ? 'animate-talgol-buddy-arm-clap'
+      : 'animate-talgol-buddy-arm-cheer'
+    : rightHandTyping
+    ? 'animate-talgol-buddy-hand-right'
+    : '';
+
+  const headTiltDeg = isThinkGesture
+    ? -6
+    : isSleeping
+    ? 8
+    : isLaughing
+    ? -4
+    : isTyping
+    ? typingZone === 'left'
+      ? -3.5
+      : typingZone === 'right'
+      ? 3.5
+      : 0
+    : 0;
+
   const hasCustomOutfit = outfit !== 'none';
-  const shirtColor = hasCustomOutfit
-    ? outfitColor
-    : kind === 'talgol_3d_boy'
-    ? '#181B24'
-    : '#5B1A78';
-
-  const skinColor = kind === 'talgol_3d_boy' ? '#F7C9AA' : '#ECC1A1';
-
-  const skinShade = '#DBA37E';
 
   return (
     <div
@@ -224,182 +337,217 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
       }
       aria-label={kind}
     >
-      {kind === 'talgol_photo_boy' && (
-        <div
-          className={`relative w-full h-full ${bodyAnimClass}`}
-          style={{
-            transform: isTyping
-              ? typingZone === 'left'
-                ? 'translate3d(-1.5px, 0, 0) rotate(-1.2deg)'
-                : typingZone === 'right'
-                ? 'translate3d(1.5px, 0, 0) rotate(1.2deg)'
-                : undefined
-              : undefined,
-            transition: 'transform 120ms ease-out',
-          }}
-        >
-          <img
-            src="/assets/images/buddy_talgol_boy.png"
-            alt="TalGol Photo Boy"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-fill select-none pointer-events-none drop-shadow-[0_3px_8px_rgba(2,6,23,0.45)]"
-            draggable={false}
-          />
-          {/* Left-hand key press ripple on keyboard */}
-          {leftHandTyping && (
-            <span
-              className="absolute bottom-[17%] left-[34%] w-[16%] h-[16%] rounded-full bg-cyan-300/75 blur-[3px] animate-talgol-buddy-hand-left pointer-events-none"
-              style={{ boxShadow: '0 0 10px #22D3EE' }}
-            />
-          )}
-          {/* Right-hand key press ripple on keyboard */}
-          {rightHandTyping && (
-            <span
-              className="absolute bottom-[17%] left-[52%] w-[16%] h-[16%] rounded-full bg-fuchsia-400/75 blur-[3px] animate-talgol-buddy-hand-right pointer-events-none"
-              style={{ boxShadow: '0 0 10px #E879F9' }}
-            />
-          )}
-        </div>
-      )}
-
       <svg
         viewBox={`0 0 ${aspectW} ${aspectH}`}
-        className={`${
-          kind === 'talgol_photo_boy' ? 'absolute inset-0' : ''
-        } w-full h-full overflow-visible`}
+        className="w-full h-full overflow-visible drop-shadow-[0_3px_8px_rgba(2,6,23,0.42)]"
         aria-hidden="true"
       >
         <defs>
           <linearGradient id={`rgbKb_${kind}`} x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#EC4899" />
-            <stop offset="25%" stopColor="#8B5CF6" />
-            <stop offset="52%" stopColor="#06B6D4" />
-            <stop offset="76%" stopColor="#22C55E" />
-            <stop offset="100%" stopColor="#F59E0B" />
+            <stop offset="0%" stopColor="#EF4444" />
+            <stop offset="22%" stopColor="#F59E0B" />
+            <stop offset="45%" stopColor="#22C55E" />
+            <stop offset="68%" stopColor="#06B6D4" />
+            <stop offset="86%" stopColor="#3B82F6" />
+            <stop offset="100%" stopColor="#EC4899" />
           </linearGradient>
           <linearGradient id={`deskNeon_${kind}`} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#0EA5E9" />
             <stop offset="50%" stopColor="#22D3EE" />
             <stop offset="100%" stopColor="#3B82F6" />
           </linearGradient>
+          <pattern id={`redPlaid_${kind}`} width="8" height="8" patternUnits="userSpaceOnUse">
+            <rect width="8" height="8" fill={shirtColor} />
+            <line x1="0" y1="2" x2="8" y2="2" stroke="#7F1D1D" strokeWidth="1.2" opacity="0.5" />
+            <line x1="0" y1="6" x2="8" y2="6" stroke="#FCA5A5" strokeWidth="0.6" opacity="0.4" />
+            <line x1="2" y1="0" x2="2" y2="8" stroke="#1E1B4B" strokeWidth="1.1" opacity="0.38" />
+            <line x1="6" y1="0" x2="6" y2="8" stroke="#FFFFFF" strokeWidth="0.5" opacity="0.32" />
+          </pattern>
         </defs>
 
-        {/* === CHARACTER GROUP (Centered cleanly in 186-wide viewBox) === */}
-        <g transform={`translate(${aspectW / 2 - 63}, 0)`}>
-          {kind !== 'talgol_photo_boy' && (
-          <>
-          {/* 1. Gaming Chair / Desk Backdrop */}
+        {/* === CHARACTER & DESK GROUP (Centered cleanly in 192x96) === */}
+        <g transform={`translate(${aspectW / 2 - 63}, 2)`}>
+          {/* 1. Gaming Chair Behind Character */}
           <g className={bodyAnimClass}>
-            {/* Racing Gaming Chair */}
             <path
-              d="M41,70 L43,34 Q44,24 63,24 Q82,24 83,34 L85,70 Z"
+              d="M40,72 L42,34 Q43,23 63,23 Q83,23 84,34 L86,72 Z"
               fill="#0F172A"
-              stroke="#0284C7"
-              strokeWidth="2.4"
+              stroke="#0EA5E9"
+              strokeWidth="2.5"
               strokeLinejoin="round"
             />
             <path
-              d="M46,35 Q48,29 63,29 Q78,29 80,35 L79,52 L47,52 Z"
+              d="M45,35 Q47,28 63,28 Q79,28 81,35 L79,53 L47,53 Z"
               fill="#1E293B"
             />
           </g>
 
-          {/* Extra Props behind / beside desk for TalGol 3D Boy (Wider Desk) */}
-          {kind === 'talgol_3d_boy' && (
-            <g>
-              {/* Glowing TalGol White/Cyan Wide Desk */}
-              <rect
-                x="-26"
-                y="75"
-                width="178"
-                height="11"
-                rx="5"
-                fill="#E2E8F0"
-                stroke="#38BDF8"
-                strokeWidth="1.2"
-              />
-              <rect
-                x="-24"
-                y="82"
-                width="174"
-                height="4.5"
-                rx="2.5"
-                fill={`url(#deskNeon_${kind})`}
-              />
-              {/* Left TalGol Pen Cup */}
-              <rect x="-22" y="54" width="13" height="21" rx="3.5" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="0.9" />
-              <line x1="-18" y1="54" x2="-19.5" y2="45" stroke="#0F172A" strokeWidth="1.8" strokeLinecap="round" />
-              <line x1="-15" y1="54" x2="-15" y2="44" stroke="#2563EB" strokeWidth="1.8" strokeLinecap="round" />
-              <line x1="-12" y1="54" x2="-10.5" y2="46" stroke="#F59E0B" strokeWidth="1.8" strokeLinecap="round" />
-              <text x="-15.5" y="66" textAnchor="middle" fontSize="3.8" fontWeight="800" fill="#0F172A">
-                TalGol
-              </text>
-              {/* Smiling Potted Plant */}
-              <rect x="-6" y="61" width="12" height="14" rx="3" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.9" />
-              <circle cx="-2" cy="67" r="0.9" fill="#0F172A" />
-              <circle cx="2" cy="67" r="0.9" fill="#0F172A" />
-              <path d="M-2,69.5 Q0,71.2 2,69.5" fill="none" stroke="#0F172A" strokeWidth="0.9" strokeLinecap="round" />
-              <path d="M0,61 Q-7,52 -4,48 Q1,52 0,61 Z" fill="#22C55E" />
-              <path d="M0,61 Q0,49 4,48 Q6,54 0,61 Z" fill="#16A34A" />
-              <path d="M0,61 Q7,54 8,51 Q6,59 0,61 Z" fill="#4ADE80" />
-              {/* Right Digital Clock 10:25 :) */}
-              <rect x="119" y="59" width="29" height="16" rx="4.5" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="1" />
-              <rect x="121.5" y="61.5" width="24" height="11" rx="3" fill="#090D16" />
-              <text x="130" y="69" textAnchor="middle" fontSize="6.2" fontWeight="700" fill="#22D3EE" fontFamily="monospace">
-                10:25
-              </text>
-              <circle cx="141" cy="65.5" r="0.7" fill="#22D3EE" />
-              <circle cx="143.5" cy="65.5" r="0.7" fill="#22D3EE" />
-              <path d="M140.5,68 Q142.2,70 144,68" fill="none" stroke="#22D3EE" strokeWidth="0.8" strokeLinecap="round" />
-            </g>
-          )}
+          {/* 2. Desk Surface & Left/Right Props (Both Buddies Share Authentic TalGol Desk) */}
+          <g>
+            {/* Desk Base Bar */}
+            <rect
+              x="-30"
+              y="75"
+              width="186"
+              height="13"
+              rx="6"
+              fill={isWhiteBuddy ? '#0F172A' : '#78350F'}
+              stroke="#38BDF8"
+              strokeWidth="1.3"
+            />
+            {/* Glowing Cyan Neon Rim */}
+            <rect
+              x="-28"
+              y="81"
+              width="182"
+              height="3.2"
+              rx="1.6"
+              fill={`url(#deskNeon_${kind})`}
+            />
+            {/* Front TalGol Keyboard Desk Badge */}
+            <rect x="33" y="81" width="60" height="8" rx="3" fill="#1E293B" stroke="#38BDF8" strokeWidth="0.8" />
+            <text
+              x="63"
+              y="86.8"
+              textAnchor="middle"
+              fontSize="5.2"
+              fontWeight="800"
+              fill="#FFFFFF"
+            >
+              TalGol Keyboard
+            </text>
 
-          {/* 2. Torso & Outfit */}
-          <g className={bodyAnimClass}>
-              <g>
-                {/* Shoulders & Shirt */}
-                <path
-                  d="M36,75 Q37,49 52,47 L74,47 Q89,49 90,75 Z"
-                  fill={shirtColor}
-                  stroke="rgba(15,23,42,0.35)"
-                  strokeWidth="1.1"
-                />
-                {/* Outfit Details */}
-                {(outfit === 'hoodie' || (!hasCustomOutfit && kind === 'talgol_3d_boy')) && (
-                  <>
-                    <path d="M51,48 Q63,56 75,48" fill="none" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.35" />
-                    <line x1="57" y1="52" x2="56.5" y2="63" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" />
-                    <line x1="69" y1="52" x2="69.5" y2="63" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" />
-                  </>
-                )}
-                {outfit === 'cape' && (
-                  <path d="M35,51 L27,76 L99,76 L91,51 Q63,56 35,51 Z" fill={outfitColor} opacity="0.85" />
-                )}
-                {outfit === 'scarf' && (
-                  <>
-                    <path d="M50,47 Q63,55 76,47 L77,53 Q63,59 49,53 Z" fill={outfitColor} />
-                    <path d="M65,52 L69,67 L62,67 Z" fill={outfitColor} />
-                  </>
-                )}
-                {outfit === 'bowtie' && (
-                  <g transform="translate(63,51)">
-                    <polygon points="-7,-3.5 0,0 -7,3.5" fill={outfitColor} />
-                    <polygon points="7,-3.5 0,0 7,3.5" fill={outfitColor} />
-                    <circle cx="0" cy="0" r="1.8" fill="#F8FAFC" />
-                  </g>
-                )}
-                {outfit === 'vest' && (
-                  <path d="M51,47 L57,74 L44,74 Z M75,47 L69,74 L82,74 Z" fill="#0F172A" opacity="0.55" />
-                )}
-                {outfit === 'kimono' && (
-                  <path d="M52,47 L69,74 M74,47 L57,74" stroke="#FFFFFF" strokeWidth="2" opacity="0.7" />
-                )}
+            {/* Left TalGol Pen Holder Cup */}
+            <rect
+              x="-24"
+              y="55"
+              width="14.5"
+              height="20"
+              rx="3.5"
+              fill="#F8FAFC"
+              stroke="#CBD5E1"
+              strokeWidth="0.9"
+            />
+            <line x1="-20.5" y1="55" x2="-22" y2="45" stroke="#0F172A" strokeWidth="1.9" strokeLinecap="round" />
+            <line x1="-17.5" y1="55" x2="-17.5" y2="44" stroke="#2563EB" strokeWidth="1.9" strokeLinecap="round" />
+            <line x1="-14.5" y1="55" x2="-13" y2="46" stroke="#EF4444" strokeWidth="1.7" strokeLinecap="round" />
+            <line x1="-12" y1="55" x2="-10" y2="47" stroke="#FACC15" strokeWidth="1.7" strokeLinecap="round" />
+            <text x="-16.8" y="65.5" textAnchor="middle" fontSize="3.8" fontWeight="900" fill="#1D4ED8">
+              TalGol
+            </text>
+            <text x="-16.8" y="69.5" textAnchor="middle" fontSize="2.7" fontWeight="800" fill="#0F172A">
+              Keyboard
+            </text>
 
-                {/* Neck */}
-                <rect x="58.5" y="40" width="9" height="9" rx="3" fill={skinShade} />
+            {/* Smiling Potted Plant */}
+            <rect
+              x="-7"
+              y="62"
+              width="13"
+              height="13"
+              rx="3.5"
+              fill="#FFFFFF"
+              stroke="#CBD5E1"
+              strokeWidth="0.9"
+            />
+            <circle cx="-3" cy="67.5" r="0.95" fill="#0F172A" />
+            <circle cx="2" cy="67.5" r="0.95" fill="#0F172A" />
+            <circle cx="-4.3" cy="69" r="0.8" fill="#FDA4AF" />
+            <circle cx="3.3" cy="69" r="0.8" fill="#FDA4AF" />
+            <path d="M-2.2,70 Q-0.5,72 1.2,70" fill="none" stroke="#0F172A" strokeWidth="0.9" strokeLinecap="round" />
+            <path d="M-0.5,62 Q-7.5,52 -4,47.5 Q1,52 -0.5,62 Z" fill="#22C55E" />
+            <path d="M-0.5,62 Q-0.5,48.5 3.5,47.5 Q6,54 -0.5,62 Z" fill="#16A34A" />
+            <path d="M-0.5,62 Q7,53 8.5,50 Q6,59 -0.5,62 Z" fill="#4ADE80" />
+
+            {/* Right Digital Clock 10:25 :) */}
+            <rect
+              x="120"
+              y="59.5"
+              width="31"
+              height="15.5"
+              rx="5"
+              fill="#E2E8F0"
+              stroke="#38BDF8"
+              strokeWidth="1.1"
+            />
+            <rect x="122.5" y="62" width="26" height="10.5" rx="3.2" fill="#060913" />
+            <text
+              x="132"
+              y="69.2"
+              textAnchor="middle"
+              fontSize="6.1"
+              fontWeight="800"
+              fill="#22D3EE"
+              fontFamily="monospace"
+            >
+              10:25
+            </text>
+            <circle cx="143" cy="65.8" r="0.7" fill="#22D3EE" />
+            <circle cx="145.5" cy="65.8" r="0.7" fill="#22D3EE" />
+            <path d="M142.5,68.2 Q144.2,70.2 146,68.2" fill="none" stroke="#22D3EE" strokeWidth="0.8" strokeLinecap="round" />
+          </g>
+
+          {/* 3. Torso, Collared Shirt & Head */}
+          <g
+            className={bodyAnimClass}
+            transform={`rotate(${bodyLeanDeg} 63 64)`}
+            style={{ transition: 'transform 120ms ease-out' }}
+          >
+            {/* Shoulders & Shirt */}
+            <path
+              d="M36,75 Q37,49 52,47 L74,47 Q89,49 90,75 Z"
+              fill={!isWhiteShirtVisual && resolvedOutfitColor === '#DC2626' ? `url(#redPlaid_${kind})` : shirtColor}
+              stroke={shirtStroke}
+              strokeWidth="1.1"
+            />
+            {/* Shirt Collar, Placket, Pocket & Buttons */}
+            <path d="M53,47 L63,54 L73,47" fill="none" stroke={shirtSeamColor} strokeWidth="1.3" strokeLinejoin="round" />
+            <line x1="63" y1="54" x2="63" y2="73" stroke={shirtSeamColor} strokeWidth="1" />
+            <circle cx="63" cy="58.5" r="0.95" fill={shirtButtonColor} />
+            <circle cx="63" cy="64" r="0.95" fill={shirtButtonColor} />
+            <circle cx="63" cy="69.5" r="0.95" fill={shirtButtonColor} />
+            <rect x="69" y="57.5" width="9" height="9" rx="1.2" fill="none" stroke={shirtSeamColor} strokeWidth="0.85" />
+
+            {/* Optional Custom Outfit Extras */}
+            {hasCustomOutfit && outfit === 'hoodie' && (
+              <>
+                <path d="M51,48 Q63,56 75,48" fill="none" stroke="#FFFFFF" strokeWidth="1.4" opacity="0.45" />
+                <line x1="57" y1="52" x2="56.5" y2="63" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" />
+                <line x1="69" y1="52" x2="69.5" y2="63" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" />
+              </>
+            )}
+            {outfit === 'cape' && (
+              <path d="M35,51 L27,76 L99,76 L91,51 Q63,56 35,51 Z" fill={shirtColor} opacity="0.85" />
+            )}
+            {outfit === 'scarf' && (
+              <>
+                <path d="M50,47 Q63,55 76,47 L77,53 Q63,59 49,53 Z" fill={primaryColor} />
+                <path d="M65,52 L69,67 L62,67 Z" fill={primaryColor} />
+              </>
+            )}
+            {outfit === 'bowtie' && (
+              <g transform="translate(63,51)">
+                <polygon points="-7,-3.5 0,0 -7,3.5" fill={primaryColor} />
+                <polygon points="7,-3.5 0,0 7,3.5" fill={primaryColor} />
+                <circle cx="0" cy="0" r="1.8" fill="#F8FAFC" />
               </g>
-            {/* 3. Head, Hair, Face & Expressions */}
-            <g transform={`translate(${gazeShiftX}, 0)`}>
+            )}
+            {outfit === 'vest' && (
+              <path d="M51,47 L57,74 L44,74 Z M75,47 L69,74 L82,74 Z" fill="#0F172A" opacity="0.55" />
+            )}
+            {outfit === 'kimono' && (
+              <path d="M52,47 L69,74 M74,47 L57,74" stroke="#FFFFFF" strokeWidth="2" opacity="0.7" />
+            )}
+
+            {/* Neck */}
+            <rect x="58.5" y="40" width="9" height="9" rx="3" fill={skinShade} />
+
+            {/* Head, Hair, Groomed Beard & Expressions */}
+            <g
+              transform={`translate(${gazeShiftX}, 0) rotate(${headTiltDeg} 63 32)`}
+              className={activeActivity === 'sing_song' || activeActivity === 'sing_mic' ? 'animate-talgol-buddy-head-nod' : ''}
+              style={{ transition: 'transform 130ms ease-out' }}
+            >
               {/* Ears */}
               <ellipse cx="47" cy="30.5" rx="2.8" ry="4" fill={skinShade} />
               <ellipse cx="79" cy="30.5" rx="2.8" ry="4" fill={skinShade} />
@@ -408,81 +556,92 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               <ellipse
                 cx="63"
                 cy="29.5"
-                rx={15.5}
+                rx={15.2}
                 ry={16.5}
                 fill={isAngry ? '#FCA5A5' : skinColor}
               />
 
-              {/* Hair by Character */}
-              {kind === 'talgol_3d_boy' && (
-                <path
-                  d="M46,27 Q45,11 63,9.5 Q81,11 80,27 Q76,19 69,21 Q62,15 56,21 Q50,19 46,27 Z"
-                  fill="#0F172A"
-                />
-              )}
+              {/* Styled Voluminous Dark Hair matching Reference */}
+              <path
+                d="M46.5,27 Q45,10 63,8.5 Q81,10 79.5,27 Q76,18 69,19.5 Q62.5,14 55.5,19.5 Q50,18 46.5,27 Z"
+                fill="#1C1412"
+              />
+              <path
+                d="M52,14 Q60,9 71,13"
+                fill="none"
+                stroke="#4A352E"
+                strokeWidth="1.2"
+                strokeLinecap="round"
+              />
+
+              {/* Stylish Groomed Beard & Mustache matching Reference */}
+              <path
+                d="M48.5,31 Q49,44 63,46 Q77,44 77.5,31 Q74.5,38.5 63,40.5 Q51.5,38.5 48.5,31 Z"
+                fill="#241917"
+                opacity="0.88"
+              />
+              <path
+                d="M57,35.8 Q63,34.2 69,35.8"
+                fill="none"
+                stroke="#241917"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
 
               {/* Cheeks / Blush */}
               <ellipse
                 cx="53"
-                cy="34"
+                cy="33.5"
                 rx="3"
                 ry="1.7"
                 fill={isAngry ? '#EF4444' : '#FB7185'}
-                opacity={isShy || isLaughing || isAngry ? 0.78 : 0.35}
+                opacity={isShy || isLaughing || isAngry ? 0.78 : 0.32}
               />
               <ellipse
                 cx="73"
-                cy="34"
+                cy="33.5"
                 rx="3"
                 ry="1.7"
                 fill={isAngry ? '#EF4444' : '#FB7185'}
-                opacity={isShy || isLaughing || isAngry ? 0.78 : 0.35}
+                opacity={isShy || isLaughing || isAngry ? 0.78 : 0.32}
               />
 
               {/* Eyes */}
               {isSleeping ? (
                 <g stroke="#1E293B" strokeWidth="1.6" fill="none" strokeLinecap="round">
-                  <path d="M53,29 Q56,31.5 59,29" />
-                  <path d="M67,29 Q70,31.5 73,29" />
+                  <path d="M53,28.5 Q56,31 59,28.5" />
+                  <path d="M67,28.5 Q70,31 73,28.5" />
                 </g>
               ) : isLaughing ? (
                 <g stroke="#1E293B" strokeWidth="1.8" fill="none" strokeLinecap="round">
-                  <path d="M53,29 Q56,26 59,29" />
-                  <path d="M67,29 Q70,26 73,29" />
+                  <path d="M53,28.5 Q56,25.5 59,28.5" />
+                  <path d="M67,28.5 Q70,25.5 73,28.5" />
                 </g>
               ) : (
                 <g>
-                  <ellipse cx="56" cy="28.5" rx="2.6" ry={isSurprised ? 3.2 : 2.5} fill="#0F172A" />
-                  <ellipse cx="70" cy="28.5" rx="2.6" ry={isSurprised ? 3.2 : 2.5} fill="#0F172A" />
+                  <ellipse cx="56" cy="28" rx="3" ry={isSurprised ? 3.2 : 2.3} fill="#FFFFFF" />
+                  <ellipse cx="70" cy="28" rx="3" ry={isSurprised ? 3.2 : 2.3} fill="#FFFFFF" />
                   <circle
-                    cx={activeActivity === 'eye_roll' ? 56 : 55.2}
-                    cy={activeActivity === 'eye_roll' ? 26.8 : 27.7}
-                    r="0.95"
-                    fill="#FFFFFF"
+                    cx={56 + gazeShiftX * 0.28}
+                    cy={activeActivity === 'eye_roll' ? 26.8 : 28}
+                    r="1.9"
+                    fill="#1C1412"
                   />
                   <circle
-                    cx={activeActivity === 'eye_roll' ? 70 : 69.2}
-                    cy={activeActivity === 'eye_roll' ? 26.8 : 27.7}
-                    r="0.95"
-                    fill="#FFFFFF"
+                    cx={70 + gazeShiftX * 0.28}
+                    cy={activeActivity === 'eye_roll' ? 26.8 : 28}
+                    r="1.9"
+                    fill="#1C1412"
                   />
+                  <circle cx={55.3 + gazeShiftX * 0.28} cy={27.3} r="0.7" fill="#FFFFFF" />
+                  <circle cx={69.3 + gazeShiftX * 0.28} cy={27.3} r="0.7" fill="#FFFFFF" />
                 </g>
               )}
 
               {/* Eyebrows */}
-              <g stroke="#1E293B" strokeWidth="1.4" strokeLinecap="round">
-                <line
-                  x1="52.5"
-                  y1={isAngry ? 25 : 24}
-                  x2="59"
-                  y2={isAngry ? 26.5 : 23.6}
-                />
-                <line
-                  x1="67"
-                  y1={isAngry ? 26.5 : 23.6}
-                  x2="73.5"
-                  y2={isAngry ? 25 : 24}
-                />
+              <g stroke="#1C1412" strokeWidth="1.45" strokeLinecap="round">
+                <line x1="52.2" y1={isAngry ? 25 : 23.8} x2="59.2" y2={isAngry ? 26.5 : 23.4} />
+                <line x1="66.8" y1={isAngry ? 26.5 : 23.4} x2="73.8" y2={isAngry ? 25 : 23.8} />
               </g>
 
               {/* Crying Animated Tears */}
@@ -494,42 +653,39 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               )}
 
               {/* Mouth */}
-
               {isSurprised ? (
-                <ellipse cx="63" cy="38.5" rx="2.5" ry="3.2" fill="#991B1B" />
+                <ellipse cx="63" cy="38.2" rx="2.4" ry="3.1" fill="#991B1B" />
               ) : isLaughing || activeActivity === 'sing_mic' || activeActivity === 'sing_song' ? (
-                <path d="M58.5,37 Q63,43.5 67.5,37 Z" fill="#EF4444" stroke="#7F1D1D" strokeWidth="0.9" />
+                <path d="M58.5,36.8 Q63,43 67.5,36.8 Z" fill="#EF4444" stroke="#7F1D1D" strokeWidth="0.9" />
               ) : isCrying || isAngry ? (
-                <path d="M59,40 Q63,37 67,40" fill="none" stroke="#7F1D1D" strokeWidth="1.5" strokeLinecap="round" />
+                <path d="M59,39.8 Q63,36.8 67,39.8" fill="none" stroke="#FCA5A5" strokeWidth="1.4" strokeLinecap="round" />
               ) : activeActivity === 'whistle' ? (
-                <circle cx="63" cy="39" r="1.8" fill="#BE123C" />
+                <circle cx="63" cy="38.5" r="1.7" fill="#FDA4AF" />
               ) : (
                 <path
-                  d="M59.5,38 Q63,41 66.5,38"
+                  d="M59.2,37.8 Q63,40.4 66.8,37.8"
                   fill="none"
-                  stroke="#7C2D12"
-                  strokeWidth="1.4"
+                  stroke="#FDE68A"
+                  strokeWidth="1.35"
                   strokeLinecap="round"
                 />
               )}
 
-              {/* Glasses Overlay */}
+              {/* Optional Glasses Overlay (Only when user turns on Glasses) */}
               {effectiveGlasses !== 'none' && (
                 <g>
                   {effectiveGlasses === 'cool_shades' && (
                     <g>
-                      <rect x="49.5" y="25.2" width="11.5" height="7" rx="2.4" fill={glassesColor} stroke="#E2E8F0" strokeWidth="0.8" />
-                      <rect x="65" y="25.2" width="11.5" height="7" rx="2.4" fill={glassesColor} stroke="#E2E8F0" strokeWidth="0.8" />
-                      <line x1="61" y1="27.5" x2="65" y2="27.5" stroke="#E2E8F0" strokeWidth="1.2" />
-                      <line x1="51" y1="26.8" x2="54.5" y2="30.5" stroke="#38BDF8" strokeWidth="0.9" opacity="0.55" />
-                      <line x1="66.5" y1="26.8" x2="70" y2="30.5" stroke="#38BDF8" strokeWidth="0.9" opacity="0.55" />
+                      <rect x="49.5" y="25" width="11.5" height="6.8" rx="2.4" fill={glassesColor} stroke="#E2E8F0" strokeWidth="0.8" />
+                      <rect x="65" y="25" width="11.5" height="6.8" rx="2.4" fill={glassesColor} stroke="#E2E8F0" strokeWidth="0.8" />
+                      <line x1="61" y1="27.2" x2="65" y2="27.2" stroke="#E2E8F0" strokeWidth="1.2" />
                     </g>
                   )}
                   {effectiveGlasses === 'reading_glasses' && (
                     <g fill="rgba(224,242,254,0.28)" stroke={glassesColor} strokeWidth="1.4">
-                      <circle cx="56" cy="28.5" r="5" />
-                      <circle cx="70" cy="28.5" r="5" />
-                      <line x1="61" y1="28.5" x2="65" y2="28.5" />
+                      <circle cx="56" cy="28" r="5" />
+                      <circle cx="70" cy="28" r="5" />
+                      <line x1="61" y1="28" x2="65" y2="28" />
                     </g>
                   )}
                   {effectiveGlasses === 'star_glasses' && (
@@ -555,13 +711,13 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
                 <g>
                   {effectiveHat === 'cap' && (
                     <g>
-                      <path d="M46,21 Q48,8 63,8 Q78,8 80,21 Z" fill={hatColor} />
-                      <path d="M45,20 Q64,17 85,22 Q68,24 45,20 Z" fill="#0F172A" opacity="0.82" />
+                      <path d="M46,20 Q48,7 63,7 Q78,7 80,20 Z" fill={hatColor} />
+                      <path d="M45,19 Q64,16 85,21 Q68,23 45,19 Z" fill="#0F172A" opacity="0.82" />
                     </g>
                   )}
                   {effectiveHat === 'crown' && (
                     <polygon
-                      points="51,16 53,6 59,12 63,4 67,12 73,6 75,16"
+                      points="51,15 53,5 59,11 63,3 67,11 73,5 75,15"
                       fill={hatColor}
                       stroke="#FEF08A"
                       strokeWidth="1.2"
@@ -570,110 +726,151 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
                   )}
                   {effectiveHat === 'wizard_hat' && (
                     <g>
-                      <ellipse cx="63" cy="17" rx="18" ry="3.5" fill={hatColor} />
-                      <polygon points="52,17 63,1 74,17" fill={hatColor} />
-                      <text x="63" y="13" textAnchor="middle" fontSize="5" fill="#FEF08A">★</text>
+                      <ellipse cx="63" cy="16" rx="18" ry="3.5" fill={hatColor} />
+                      <polygon points="52,16 63,0 74,16" fill={hatColor} />
+                      <text x="63" y="12" textAnchor="middle" fontSize="5" fill="#FEF08A">★</text>
                     </g>
                   )}
                   {effectiveHat === 'santa_hat' && (
                     <g>
-                      <path d="M48,18 Q60,3 77,13 L75,18 Z" fill={hatColor} />
-                      <rect x="47" y="15.5" width="30" height="4.2" rx="2" fill="#FFFFFF" />
-                      <circle cx="78" cy="13" r="3" fill="#FFFFFF" />
+                      <path d="M48,17 Q60,2 77,12 L75,17 Z" fill={hatColor} />
+                      <rect x="47" y="14.5" width="30" height="4.2" rx="2" fill="#FFFFFF" />
+                      <circle cx="78" cy="12" r="3" fill="#FFFFFF" />
                     </g>
                   )}
                   {effectiveHat === 'beret' && (
                     <g>
-                      <ellipse cx="61" cy="14" rx="15" ry="6" transform="rotate(-8 61 14)" fill={hatColor} />
-                      <line x1="61" y1="8" x2="62" y2="5.5" stroke={hatColor} strokeWidth="1.8" strokeLinecap="round" />
+                      <ellipse cx="61" cy="13" rx="15" ry="6" transform="rotate(-8 61 13)" fill={hatColor} />
+                      <line x1="61" y1="7" x2="62" y2="4.5" stroke={hatColor} strokeWidth="1.8" strokeLinecap="round" />
                     </g>
                   )}
                   {effectiveHat === 'bunny_ears' && (
                     <g fill="#FFFFFF" stroke={hatColor} strokeWidth="1.4">
-                      <ellipse cx="55" cy="7" rx="3.2" ry="9" transform="rotate(-8 55 7)" />
-                      <ellipse cx="71" cy="7" rx="3.2" ry="9" transform="rotate(8 71 7)" />
+                      <ellipse cx="55" cy="6" rx="3.2" ry="9" transform="rotate(-8 55 6)" />
+                      <ellipse cx="71" cy="6" rx="3.2" ry="9" transform="rotate(8 71 6)" />
                     </g>
                   )}
                   {effectiveHat === 'halo' && (
-                    <ellipse cx="63" cy="6.5" rx="12" ry="2.8" fill="none" stroke={hatColor} strokeWidth="2.4" />
+                    <ellipse cx="63" cy="5.5" rx="12" ry="2.8" fill="none" stroke={hatColor} strokeWidth="2.4" />
                   )}
                 </g>
               )}
             </g>
           </g>
 
-          {/* 4. Wide Sleek Cyan TalGol Keyboard */}
-          <g transform="translate(9, 70)">
-            <g>
-              <rect x="0" y="0" width="108" height="14" rx="3.5" fill="#090D16" stroke="#22D3EE" strokeWidth="1.4" />
-              <g fill="#1E293B" stroke="#38BDF8" strokeWidth="0.45">
-                {[4, 12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 99].map((kx) => (
-                  <rect key={kx} x={kx} y="2.5" width="5.5" height="3.2" rx="0.8" />
-                ))}
-                {[6, 14, 22, 30, 38, 46, 54, 62, 70, 78, 86, 94].map((kx) => (
-                  <rect key={kx} x={kx} y="6.8" width="5.5" height="3" rx="0.8" />
-                ))}
-                <rect x="28" y="10.4" width="52" height="2.2" rx="1" fill="#0EA5E9" />
-              </g>
-              {isTyping && (
-                <circle
-                  cx={typingZone === 'left' ? 22 : typingZone === 'right' ? 86 : 54}
-                  cy="7"
-                  r="7"
-                  fill="#22D3EE"
-                  opacity="0.52"
-                />
-              )}
+          {/* 4. Illuminated RGB Mechanical Keyboard (Compact Mat for Red Buddy, Full Width for White Buddy) */}
+          <g transform={isWhiteBuddy ? 'translate(8, 69)' : 'translate(18, 69)'}>
+            {!isWhiteBuddy && (
+              <rect x="-5" y="2" width="100" height="12" rx="3" fill="#0F172A" stroke="#38BDF8" strokeWidth="0.9" />
+            )}
+            <rect
+              x="0"
+              y="0"
+              width={isWhiteBuddy ? 110 : 90}
+              height="13.5"
+              rx="3"
+              fill="#090D16"
+              stroke={`url(#rgbKb_${kind})`}
+              strokeWidth="1.5"
+            />
+            {/* RGB Keys Matrix */}
+            <g fill={`url(#rgbKb_${kind})`} opacity="0.85">
+              {Array.from({ length: isWhiteBuddy ? 13 : 10 }).map((_, idx) => (
+                <rect key={`r1-${idx}`} x={4 + idx * 8.1} y="2.2" width="6" height="2.8" rx="0.7" />
+              ))}
+              {Array.from({ length: isWhiteBuddy ? 12 : 9 }).map((_, idx) => (
+                <rect key={`r2-${idx}`} x={6 + idx * 8.1} y="5.8" width="6" height="2.8" rx="0.7" />
+              ))}
+              <rect x={isWhiteBuddy ? 28 : 24} y="9.4" width={isWhiteBuddy ? 54 : 42} height="2.3" rx="1" />
             </g>
+            {/* Active Left/Center/Right Press Glow */}
+            {isTyping && (
+              <circle
+                cx={
+                  typingZone === 'left'
+                    ? isWhiteBuddy
+                      ? 22
+                      : 18
+                    : typingZone === 'right'
+                    ? isWhiteBuddy
+                      ? 88
+                      : 72
+                    : isWhiteBuddy
+                    ? 55
+                    : 45
+                }
+                cy="7"
+                r="7.5"
+                fill={typingZone === 'left' ? '#22D3EE' : typingZone === 'right' ? '#F472B6' : '#A855F7'}
+                opacity="0.65"
+              />
+            )}
           </g>
 
-          {/* 5. Independent Left/Right Animated Typing Arms & Hands */}
+          {/* 5. Articulated Left & Right Arms + Hands (Position-Aware Typing & Expressive Gestures) */}
           <g>
-            {/* Left Arm + Hand: animates when LEFT key or CENTER key is pressed */}
-            <g transform={`translate(${leftHandTyping && typingZone === 'left' ? -12 : 0}, 0)`}>
-              <g className={leftHandTyping ? 'animate-talgol-buddy-hand-left' : ''}>
+            {/* LEFT ARM + HAND */}
+            <g
+              transform={leftArmGestureTransform}
+              style={{ transition: 'transform 140ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+            >
+              <g className={leftArmAnimClass}>
+                {/* Forearm */}
                 <path
-                  d="M42,57 Q34,68 44,74"
+                  d="M40,56 Q33,66 43,72"
                   fill="none"
                   stroke={skinColor}
-                  strokeWidth="7.5"
+                  strokeWidth="7.4"
                   strokeLinecap="round"
                 />
+                {/* Rolled Sleeve */}
                 <path
-                  d="M42,53 Q39,60 40,63"
+                  d="M41,51 Q37,59 38,63"
                   fill="none"
-                  stroke={shirtColor}
-                  strokeWidth="9"
+                  stroke={!isWhiteShirtVisual && resolvedOutfitColor === '#DC2626' ? '#DC2626' : shirtColor}
+                  strokeWidth="9.5"
                   strokeLinecap="round"
                 />
-                <ellipse cx="46" cy="74" rx="5.2" ry="3.6" fill={skinColor} stroke={skinShade} strokeWidth="0.9" />
+                {/* Hand + Fingers */}
+                <ellipse cx="45" cy="72.5" rx="5.5" ry="3.6" fill={skinColor} stroke={skinShade} strokeWidth="0.9" />
+                <line x1="42" y1="74.5" x2="42" y2="76" stroke={skinShade} strokeWidth="0.8" />
+                <line x1="45" y1="74.8" x2="45" y2="76.3" stroke={skinShade} strokeWidth="0.8" />
+                <line x1="48" y1="74.5" x2="48" y2="76" stroke={skinShade} strokeWidth="0.8" />
               </g>
             </g>
 
-            {/* Right Arm + Hand: animates when RIGHT key or CENTER key is pressed */}
-            <g transform={`translate(${rightHandTyping && typingZone === 'right' ? 12 : 0}, 0)`}>
-              <g className={rightHandTyping ? 'animate-talgol-buddy-hand-right' : ''}>
+            {/* RIGHT ARM + SMARTWATCH + HAND */}
+            <g
+              transform={rightArmGestureTransform}
+              style={{ transition: 'transform 140ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+            >
+              <g className={rightArmAnimClass}>
+                {/* Forearm */}
                 <path
-                  d="M84,57 Q92,68 82,74"
+                  d="M86,56 Q93,66 83,72"
                   fill="none"
                   stroke={skinColor}
-                  strokeWidth="7.5"
+                  strokeWidth="7.4"
                   strokeLinecap="round"
                 />
+                {/* Rolled Sleeve */}
                 <path
-                  d="M84,53 Q87,60 86,63"
+                  d="M85,51 Q89,59 88,63"
                   fill="none"
-                  stroke={shirtColor}
-                  strokeWidth="9"
+                  stroke={!isWhiteShirtVisual && resolvedOutfitColor === '#DC2626' ? '#DC2626' : shirtColor}
+                  strokeWidth="9.5"
                   strokeLinecap="round"
                 />
-                <rect x="81" y="68" width="5.5" height="3.2" rx="1" fill="#0F172A" stroke="#38BDF8" strokeWidth="0.5" />
-                <ellipse cx="80" cy="74" rx="5.2" ry="3.6" fill={skinColor} stroke={skinShade} strokeWidth="0.9" />
+                {/* Smartwatch on Wrist */}
+                <rect x="82.5" y="66.5" width="5.6" height="3.4" rx="1.1" fill="#0F172A" stroke="#38BDF8" strokeWidth="0.55" />
+                {/* Hand + Fingers */}
+                <ellipse cx="81" cy="72.5" rx="5.5" ry="3.6" fill={skinColor} stroke={skinShade} strokeWidth="0.9" />
+                <line x1="78" y1="74.5" x2="78" y2="76" stroke={skinShade} strokeWidth="0.8" />
+                <line x1="81" y1="74.8" x2="81" y2="76.3" stroke={skinShade} strokeWidth="0.8" />
+                <line x1="84" y1="74.5" x2="84" y2="76" stroke={skinShade} strokeWidth="0.8" />
               </g>
             </g>
           </g>
-          </>
-          )}
 
           {/* 6. Idle States (Coffee Sip / Music Notes) */}
           {isCoffeeIdle && (
@@ -744,9 +941,9 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
             <g>
               {activeActivity === 'magic' && (
                 <g>
-                  <line x1="87" y1="62" x2="104" y2="34" stroke="#1E1B4B" strokeWidth="2.6" strokeLinecap="round" />
-                  <circle cx="104" cy="34" r="3" fill="#FACC15" />
-                  <text x="95" y="24" fontSize="11">✨</text>
+                  <line x1="92" y1="54" x2="108" y2="28" stroke="#1E1B4B" strokeWidth="2.6" strokeLinecap="round" />
+                  <circle cx="108" cy="28" r="3" fill="#FACC15" />
+                  <text x="98" y="20" fontSize="11">✨</text>
                   <text x="19" y="26" fontSize="10">🪄</text>
                   <text x="56" y="9" fontSize="9">⭐</text>
                 </g>
@@ -771,7 +968,7 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               )}
               {(activeActivity === 'sing_song' || activeActivity === 'sing_mic') && (
                 <g>
-                  {activeActivity === 'sing_mic' && <text x="78" y="54" fontSize="15">🎤</text>}
+                  {activeActivity === 'sing_mic' && <text x="85" y="48" fontSize="15">🎤</text>}
                   <text x="20" y="22" fontSize="12" fill="#EC4899">🎵</text>
                   <text x="88" y="19" fontSize="13" fill="#8B5CF6">🎶</text>
                   <text x="58" y="9" fontSize="10" fill="#06B6D4">♪</text>
@@ -779,15 +976,15 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               )}
               {activeActivity === 'play_guitar' && (
                 <g>
-                  <text x="72" y="64" fontSize="22">🎸</text>
+                  <text x="54" y="65" fontSize="22">🎸</text>
                   <text x="22" y="24" fontSize="11">🎶</text>
                 </g>
               )}
               {activeActivity === 'play_drums' && (
                 <g>
-                  <text x="84" y="64" fontSize="19">🥁</text>
-                  <line x1="40" y1="68" x2="54" y2="56" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
-                  <line x1="86" y1="68" x2="72" y2="56" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
+                  <text x="54" y="66" fontSize="19">🥁</text>
+                  <line x1="42" y1="68" x2="55" y2="57" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
+                  <line x1="84" y1="68" x2="71" y2="57" stroke="#F59E0B" strokeWidth="2.2" strokeLinecap="round" />
                 </g>
               )}
               {(activeActivity === 'dance' || activeActivity === 'music_dance') && (
@@ -869,11 +1066,7 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
                 </g>
               )}
               {activeActivity === 'shy' && (
-                <g>
-                  <ellipse cx="53" cy="34" rx="5.5" ry="6.5" fill={skinColor} stroke={skinShade} strokeWidth="0.9" />
-                  <ellipse cx="73" cy="34" rx="5.5" ry="6.5" fill={skinColor} stroke={skinShade} strokeWidth="0.9" />
-                  <text x="86" y="25" fontSize="11">💗</text>
-                </g>
+                <text x="86" y="25" fontSize="11">💗</text>
               )}
               {(activeActivity === 'yawn_sneeze' || activeActivity === 'yawn' || activeActivity === 'sneeze') && (
                 <g>
@@ -883,13 +1076,10 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               )}
               {activeActivity === 'clap' && (
                 <g>
-                  <text x="53" y="56" fontSize="16">👏</text>
+                  <text x="53" y="54" fontSize="16">👏</text>
                   <text x="24" y="25" fontSize="10">✨</text>
                   <text x="90" y="25" fontSize="10">✨</text>
                 </g>
-              )}
-              {activeActivity === 'facepalm' && (
-                <ellipse cx="63" cy="27" rx="6" ry="7.5" fill={skinColor} stroke={skinShade} strokeWidth="1" transform="rotate(-14 63 27)" />
               )}
               {activeActivity === 'eye_roll' && (
                 <text x="86" y="24" fontSize="11">🙄</text>
@@ -905,8 +1095,8 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               )}
               {activeActivity === 'smell_flower' && (
                 <g>
-                  <text x="72" y="45" fontSize="14">🌷</text>
-                  <text x="86" y="28" fontSize="10">✨</text>
+                  <text x="80" y="42" fontSize="14">🌷</text>
+                  <text x="92" y="28" fontSize="10">✨</text>
                 </g>
               )}
               {activeActivity === 'snowfall' && (
@@ -928,14 +1118,12 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               )}
               {activeActivity === 'offer_rose' && (
                 <g>
-                  <text x="78" y="54" fontSize="19">🌹</text>
-                  <text x="93" y="34" fontSize="11">💖</text>
+                  <text x="86" y="48" fontSize="19">🌹</text>
+                  <text x="96" y="30" fontSize="11">💖</text>
                 </g>
               )}
               {activeActivity === 'welcome_wave' && (
-                <g>
-                  <text x="84" y="34" fontSize="16" className="animate-bounce">👋</text>
-                </g>
+                <text x="92" y="30" fontSize="16" className="animate-bounce">👋</text>
               )}
               {activeActivity === 'think' && (
                 <g>
@@ -948,15 +1136,15 @@ export const DeskBuddyRenderer: React.FC<DeskBuddyRendererProps> = ({
               )}
               {activeActivity === 'camera_pose' && (
                 <g>
-                  <text x="74" y="48" fontSize="16">📸</text>
-                  <circle cx="94" cy="30" r="6" fill="#FEF08A" opacity="0.7" />
+                  <text x="82" y="45" fontSize="16">📸</text>
+                  <circle cx="98" cy="28" r="6" fill="#FEF08A" opacity="0.7" />
                 </g>
               )}
               {activeActivity === 'gift_box' && (
                 <g>
-                  <text x="78" y="60" fontSize="18">🎁</text>
-                  <text x="88" y="34" fontSize="12">✨</text>
-                  <text x="72" y="32" fontSize="11">🎉</text>
+                  <text x="82" y="54" fontSize="18">🎁</text>
+                  <text x="92" y="30" fontSize="12">✨</text>
+                  <text x="76" y="28" fontSize="11">🎉</text>
                 </g>
               )}
               {activeActivity === 'laugh' && (

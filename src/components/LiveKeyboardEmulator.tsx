@@ -115,6 +115,23 @@ import {
   AppGearSvg,
   CalcGemSvg,
   ColorfulEmojiGifSvg,
+  DewdropCalcSvg,
+  DewdropClipboardBubbleSvg,
+  DewdropEditSvg,
+  DewdropEmojiBubbleSvg,
+  DewdropEraserSparkSvg,
+  DewdropGifBubbleSvg,
+  DewdropLayoutBlocksSvg,
+  DewdropMagicWandSvg,
+  DewdropNumpad2Svg,
+  DewdropNumpadSvg,
+  DewdropPaletteBubbleSvg,
+  DewdropResizeSvg,
+  DewdropSettingsBubbleSvg,
+  DewdropSymbol1Svg,
+  DewdropSymbol2Svg,
+  DewdropTalGolEmblemSvg,
+  DewdropVoiceWaveSvg,
   EditNibSvg,
   EraserSparkSvg,
   LayoutBlocksSvg,
@@ -2611,9 +2628,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
         setBuddyTypingSpeed(cps);
       }
     }
-    if (computedPos) {
-      if (computedPos.xPct < 46) setBuddyTypingZone('left');
-      else if (computedPos.xPct > 54) setBuddyTypingZone('right');
+    if (key.role === 'space') {
+      setBuddyTypingZone('center');
+    } else if (computedPos) {
+      if (computedPos.xPct < 44) setBuddyTypingZone('left');
+      else if (computedPos.xPct > 56) setBuddyTypingZone('right');
       else setBuddyTypingZone('center');
     }
     setIsBuddyTyping(true);
@@ -3461,6 +3480,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               ...DEFAULT_TOOLBAR_OUTLINE_CONFIG,
               ...(state.effect.toolbarOutline ?? {}),
             };
+            const isDualTopBar = topShape === 'toolbar_above_suggestion';
             const isDetachedTop =
               topShape === 'pill_gap' ||
               topShape === 'twin_pods' ||
@@ -3480,7 +3500,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               ? 'bg-transparent overflow-visible'
               : topShape === 'crown_arch' || topShape === 'scallop_lace'
               ? 'rounded-t-[44px] overflow-hidden'
-              : topShape === 'rounded'
+              : topShape === 'rounded' || isDualTopBar
               ? 'rounded-t-[26px] overflow-hidden'
               : topShape === 'stepped_terrace' || topShape === 'wave_crest'
               ? 'rounded-t-2xl overflow-hidden'
@@ -3771,6 +3791,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ? 'rounded-lg hover:brightness-110'
                   : 'rounded-xl hover:brightness-105';
 
+              const isDewdropStyle =
+                activeTheme.suggestionBar.iconStyle === 'dewdrop_glass' ||
+                activeTheme.themeVariant === 'nature_dewdrop_glass' ||
+                sugCfg.themeId === 'dewdrop_glass';
+
               const detachedBarSideMargin =
                 topShape === 'notch_capsule'
                   ? Math.max(26, topSideInsetPx + 22)
@@ -3778,40 +3803,45 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   ? Math.max(18, topSideInsetPx + 14)
                   : topSideInsetPx;
               const detachedBarRadius =
-                topShape === 'notch_capsule'
+                topShape === 'notch_capsule' || isDualTopBar
                   ? 999
                   : topShape === 'pill_gap' || topShape === 'floating_ribbon' || topShape === 'twin_pods'
                   ? Math.max(18, topRadiusPx)
                   : Math.min(20, topRadiusPx);
 
-              const detachedBarEnhancement: React.CSSProperties = isDetachedTop
-                ? {
-                    marginLeft: `${detachedBarSideMargin}px`,
-                    marginRight: `${detachedBarSideMargin}px`,
-                    marginBottom: `${topGapPx}px`,
-                    ...(topShape === 'floating_ribbon'
-                      ? {
-                          height: `${Math.max(24, suggestionBarH - 6)}px`,
-                          minHeight: `${Math.max(24, suggestionBarH - 6)}px`,
-                        }
-                      : {}),
-                    borderRadius: `${detachedBarRadius}px`,
-                    border: useAccentRim
-                      ? `1.5px solid ${activeTheme.accentColor}99`
-                      : '1px solid rgba(255,255,255,0.24)',
-                    boxShadow: useAccentRim
-                      ? `0 6px 18px rgba(2,6,23,0.28), 0 0 12px ${activeTheme.accentColor}38, inset 0 1px 0 rgba(255,255,255,0.34)`
-                      : useGlassTint
-                      ? '0 8px 20px rgba(2,6,23,0.24), inset 0 1px 0 rgba(255,255,255,0.28)'
-                      : '0 4px 12px rgba(2,6,23,0.18)',
-                    ...(useGlassTint
-                      ? {
-                          backdropFilter: 'blur(16px) saturate(160%)',
-                          WebkitBackdropFilter: 'blur(16px) saturate(160%)',
-                        }
-                      : {}),
-                  }
-                : {};
+              const detachedBarEnhancement: React.CSSProperties =
+                isDetachedTop || isDualTopBar
+                  ? {
+                      marginLeft: `${detachedBarSideMargin}px`,
+                      marginRight: `${detachedBarSideMargin}px`,
+                      marginBottom: `${topGapPx}px`,
+                      ...(topShape === 'floating_ribbon'
+                        ? {
+                            height: `${Math.max(24, suggestionBarH - 6)}px`,
+                            minHeight: `${Math.max(24, suggestionBarH - 6)}px`,
+                          }
+                        : {}),
+                      borderRadius: `${detachedBarRadius}px`,
+                      border: isDewdropStyle
+                        ? '1.6px solid rgba(255, 255, 255, 0.92)'
+                        : useAccentRim
+                        ? `1.5px solid ${activeTheme.accentColor}99`
+                        : '1px solid rgba(255,255,255,0.24)',
+                      boxShadow: isDewdropStyle
+                        ? '0 4px 16px rgba(14, 165, 233, 0.28), inset 0 1.5px 0 rgba(255,255,255,0.92)'
+                        : useAccentRim
+                        ? `0 6px 18px rgba(2,6,23,0.28), 0 0 12px ${activeTheme.accentColor}38, inset 0 1px 0 rgba(255,255,255,0.34)`
+                        : useGlassTint
+                        ? '0 8px 20px rgba(2,6,23,0.24), inset 0 1px 0 rgba(255,255,255,0.28)'
+                        : '0 4px 12px rgba(2,6,23,0.18)',
+                      ...(useGlassTint
+                        ? {
+                            backdropFilter: 'blur(16px) saturate(160%)',
+                            WebkitBackdropFilter: 'blur(16px) saturate(160%)',
+                          }
+                        : {}),
+                    }
+                  : {};
 
               const renderSugParticles = () => {
                 const pk = sugVisuals.particleKind;
@@ -3894,6 +3924,122 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
 
               return (
               <>
+              {/* Upper Glass Toolbar Pill (when toolbar_above_suggestion is active) */}
+              {isDualTopBar && (
+                <div
+                  className="relative z-10 flex items-center justify-between gap-2 px-2.5"
+                  style={{
+                    height: `${Math.max(36, Math.round(suggestionBarH + 4))}px`,
+                    marginLeft: `${detachedBarSideMargin}px`,
+                    marginRight: `${detachedBarSideMargin}px`,
+                    marginTop: `${Math.max(4, Math.round(topGapPx * 0.75))}px`,
+                    marginBottom: `${topGapPx}px`,
+                    borderRadius: '999px',
+                    background: isDewdropStyle
+                      ? 'linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(186,230,253,0.62) 55%, rgba(224,242,254,0.82) 100%)'
+                      : barContainerStyle.background,
+                    border: isDewdropStyle
+                      ? '1.6px solid rgba(255,255,255,0.94)'
+                      : `1.4px solid ${activeTheme.accentColor}88`,
+                    boxShadow: isDewdropStyle
+                      ? '0 4px 16px rgba(14,165,233,0.26), inset 0 1.5px 0 rgba(255,255,255,0.95)'
+                      : '0 4px 14px rgba(2,6,23,0.24), inset 0 1px 0 rgba(255,255,255,0.35)',
+                    backdropFilter: 'blur(14px) saturate(165%)',
+                    WebkitBackdropFilter: 'blur(14px) saturate(165%)',
+                  }}
+                >
+                  {/* Brand Emblem + TalGol Keyboard + Vertical Divider */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (activeSubPanel !== 'none' || activeLayout.category !== 'custom') {
+                        setActiveSubPanel('none');
+                        setToolsVisible(false);
+                        switchLayoutByCategory('main');
+                      } else {
+                        setToolsVisible((v) => !v);
+                      }
+                    }}
+                    className="flex items-center gap-2 shrink-0 pr-2.5 border-r border-blue-900/25 hover:opacity-90 transition-opacity"
+                    title="TalGol Keyboard · Tools & Main Layout"
+                  >
+                    <DewdropTalGolEmblemSvg className="w-7 h-7" />
+                    <div className="leading-tight text-left">
+                      <div className="text-[13px] font-black italic tracking-tight text-blue-700">
+                        Tal<span className="text-orange-500 not-italic">Gol</span>
+                      </div>
+                      <div
+                        className="text-[9px] font-bold -mt-0.5"
+                        style={{ color: isDewdropStyle ? '#0F172A' : sugVisuals.textColor }}
+                      >
+                        Keyboard
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Right Dewdrop Bubble Action Buttons */}
+                  <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setToolsVisible(false);
+                        executeAction('Open emoji');
+                      }}
+                      className="group w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
+                      title="Emoji"
+                    >
+                      <DewdropEmojiBubbleSvg className="w-7 h-7" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setToolsVisible(false);
+                        executeAction('Open emoji');
+                      }}
+                      className="group w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
+                      title="GIF & Stickers"
+                    >
+                      <DewdropGifBubbleSvg className="w-7 h-7" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setToolsVisible(false);
+                        executeAction('Open Clipboard');
+                      }}
+                      className="group w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
+                      title="Clipboard"
+                    >
+                      <DewdropClipboardBubbleSvg className="w-7 h-7" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (imeOnlyMode) {
+                          switchLayoutByCategory(
+                            activeLayout.category === 'phone' ? 'main' : 'phone'
+                          );
+                        } else {
+                          onNavigateTab('talgol_themes');
+                        }
+                      }}
+                      className="group w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
+                      title="Themes & Palette"
+                    >
+                      <DewdropPaletteBubbleSvg className="w-7 h-7" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab('home')}
+                      className="group w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center shrink-0"
+                      title="Keyboard Settings & Home"
+                    >
+                      <DewdropSettingsBubbleSvg className="w-7 h-7" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div
                 onPointerDown={(e) => {
                   if (!state.settings.deskBarCursorGestureEnabled) return;
@@ -3934,7 +4080,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   deskBarGestureRef.current = null;
                 }}
                 className={`relative z-10 flex items-center gap-1.5 px-2 ${
-                  isDetachedTop
+                  isDetachedTop || isDualTopBar
                     ? 'overflow-visible'
                     : topShape === 'crown_arch' || topShape === 'scallop_lace'
                     ? 'rounded-t-[44px] overflow-hidden'
@@ -3959,7 +4105,7 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
               >
               {renderSugParticles()}
               {/* Animated Top Border / Outline Connector */}
-              {outlineCfg.enabled && (
+              {outlineCfg.enabled && !isDualTopBar && (
                 <KeyboardTopOutlineEffect config={outlineCfg} topShape={topShape} />
               )}
 
@@ -4007,15 +4153,23 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                     }
                     style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
                     className={`group relative z-10 flex items-center justify-center shrink-0 transition-all ${
-                      topShape === 'twin_pods'
+                      isDualTopBar
+                        ? 'rounded-full bg-gradient-to-br from-sky-400 to-blue-500 text-white border border-white/80 shadow-sm'
+                        : topShape === 'twin_pods'
                         ? 'rounded-full bg-white/20 border border-white/30 shadow-sm px-2'
                         : 'rounded-lg'
                     } ${
-                      isLightBar ? 'hover:bg-black/10' : 'hover:bg-white/15'
+                      isDualTopBar
+                        ? 'hover:brightness-110'
+                        : isLightBar
+                        ? 'hover:bg-black/10'
+                        : 'hover:bg-white/15'
                     }`}
                   >
                     {canReturnToMain || toolsVisible ? (
                       <ChevronLeft className={`w-4 h-4 ${iconStrokeClass}`} />
+                    ) : isDualTopBar ? (
+                      <ChevronRight className="w-4 h-4 stroke-[2.6]" />
                     ) : sugCfg.colorfulIcons ? (
                       <MagicWandSvg className="w-4 h-4" />
                     ) : (
@@ -4152,7 +4306,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               className="group w-8 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0"
                               title="Start Voice Input (Bangla / English)"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropVoiceWaveSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <VoiceWaveSvg className="w-4 h-4" />
                               ) : (
                                 <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4168,7 +4324,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               className="group w-8 h-7 rounded-lg bg-white/10 hover:bg-rose-500/30 flex items-center justify-center shrink-0"
                               title="Voice Text Eraser (Delete new voice text)"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropEraserSparkSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <EraserSparkSvg className="w-4 h-4" />
                               ) : (
                                 <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4189,7 +4347,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Emoji"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropEmojiBubbleSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <ColorfulEmojiGifSvg className="w-4 h-4" />
                               ) : (
                                 <Smile className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4210,7 +4370,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Clipboard"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropClipboardBubbleSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <VibrantClipboardSvg className="w-4 h-4" />
                               ) : (
                                 <ClipboardList className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4236,7 +4398,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Numpad"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropNumpadSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <NumpadGridSvg className="w-4 h-4" />
                               ) : (
                                 <Hash className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4254,17 +4418,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 )
                               }
                               className={`group h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                                sugCfg.colorfulIcons ? 'w-8' : 'px-2'
+                                sugCfg.colorfulIcons || isDewdropStyle ? 'w-8' : 'px-2'
                               } ${
                                 activeLayout.subCategory === 'numpad_bengali'
                                   ? 'bg-white/25'
-                                  : sugCfg.colorfulIcons
+                                  : sugCfg.colorfulIcons || isDewdropStyle
                                   ? 'hover:bg-white/15'
                                   : 'bg-white/10 hover:bg-white/20'
                               }`}
                               title="Numpad 2 (Bangla)"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropNumpad2Svg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <Numpad2BanglaSvg className="w-4 h-4" />
                               ) : (
                                 '১২৩'
@@ -4284,17 +4450,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 )
                               }
                               className={`group h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                                sugCfg.colorfulIcons ? 'w-8' : 'px-2'
+                                sugCfg.colorfulIcons || isDewdropStyle ? 'w-8' : 'px-2'
                               } ${
                                 activeLayout.category === 'symbol' && activeLayout.subCategory !== 'symbol_2'
                                   ? 'bg-white/25'
-                                  : sugCfg.colorfulIcons
+                                  : sugCfg.colorfulIcons || isDewdropStyle
                                   ? 'hover:bg-white/15'
                                   : 'bg-white/10 hover:bg-white/20'
                               }`}
                               title="Symbol 1"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropSymbol1Svg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <SymbolPrimarySvg className="w-4 h-4" />
                               ) : (
                                 '#+='
@@ -4312,17 +4480,19 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                                 )
                               }
                               className={`group h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                                sugCfg.colorfulIcons ? 'w-8' : 'px-2'
+                                sugCfg.colorfulIcons || isDewdropStyle ? 'w-8' : 'px-2'
                               } ${
                                 activeLayout.subCategory === 'symbol_2'
                                   ? 'bg-white/25'
-                                  : sugCfg.colorfulIcons
+                                  : sugCfg.colorfulIcons || isDewdropStyle
                                   ? 'hover:bg-white/15'
                                   : 'bg-white/10 hover:bg-white/20'
                               }`}
                               title="Symbol 2"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropSymbol2Svg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <SymbolExtendedSvg className="w-4 h-4" />
                               ) : (
                                 '★☆'
@@ -4366,7 +4536,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Keyboard Themes"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropPaletteBubbleSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <ThemePaletteSvg className="w-4 h-4" />
                               ) : (
                                 <Palette className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4390,7 +4562,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Calculator"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropCalcSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <CalcGemSvg className="w-4 h-4" />
                               ) : (
                                 <Calculator className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4412,7 +4586,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Text Edit Pad"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropEditSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <EditNibSvg className="w-4 h-4" />
                               ) : (
                                 <PenTool className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4435,7 +4611,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Layout Picker"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropLayoutBlocksSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <LayoutBlocksSvg className="w-4 h-4" />
                               ) : (
                                 <Grid className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4458,7 +4636,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Text Shortcuts"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropMagicWandSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <MagicWandSvg className="w-4 h-4" />
                               ) : (
                                 <Zap className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4476,7 +4656,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               }`}
                               title="Resize Keyboard"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropResizeSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <ResizeKeyboardSvg className="w-4 h-4" />
                               ) : (
                                 <Maximize2 className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4492,7 +4674,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                               className="group w-8 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0"
                               title="App Home Menu"
                             >
-                              {sugCfg.colorfulIcons ? (
+                              {isDewdropStyle ? (
+                                <DewdropSettingsBubbleSvg className="w-6 h-6" />
+                              ) : sugCfg.colorfulIcons ? (
                                 <AppGearSvg className="w-4 h-4" />
                               ) : (
                                 <Settings className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4556,7 +4740,11 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                   </div>
                 ) : (
                   /* Default Clean Typing State: Animated Predictions + Ambient Primary Shimmer */
-                  <div className="flex items-center gap-1.5 min-w-max py-0.5">
+                  <div
+                    className={`flex items-center gap-1.5 py-0.5 ${
+                      isDualTopBar && isDewdropStyle ? 'w-full' : 'min-w-max'
+                    }`}
+                  >
                     {sugCfg.buddyEnabled !== false && sugCfg.buddyPlacement === 'beside' && (() => {
                       const allSlots =
                         sugCfg.buddySlots && sugCfg.buddySlots.length > 0
@@ -4611,7 +4799,42 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         </div>
                       );
                     })()}
-                    {suggestions.map((word, sIdx) => {
+                    {isDualTopBar && isDewdropStyle ? (
+                      <div className="flex-1 flex items-center justify-evenly gap-1 min-w-0">
+                        {suggestions.slice(0, 4).map((word, sIdx) => {
+                          const canReplaceTyped = currentTypedWord.length > 0;
+                          const isBanglaWord = /[\u0980-\u09FF]/.test(word);
+                          const wordFontFamily = isBanglaWord ? bnSugFont : enSugFont;
+                          return (
+                            <React.Fragment key={`${currentTypedWord}:${word}`}>
+                              {sIdx > 0 && (
+                                <span className="text-sky-700/45 text-xs select-none">|</span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (state.sound.enabled && state.sound.suggestionSoundId) {
+                                    playBuiltInSound('pop', state.sound.volume / 100);
+                                  }
+                                  insertStringAtCursor(
+                                    word + ' ',
+                                    canReplaceTyped ? currentTypedWord.length : 0
+                                  );
+                                }}
+                                style={{
+                                  ...(wordFontFamily ? { fontFamily: wordFontFamily } : {}),
+                                  ...(customSugFontSize ? { fontSize: `${customSugFontSize}px` } : {}),
+                                }}
+                                className="px-2 py-0.5 font-bold text-slate-900 hover:bg-white/45 rounded-full transition-colors whitespace-nowrap truncate"
+                              >
+                                {word}
+                              </button>
+                            </React.Fragment>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      suggestions.map((word, sIdx) => {
                       const canReplaceTyped = currentTypedWord.length > 0;
                       const isPrimary = sIdx === 0;
                       const isTapped = tappedSuggestionWord === word;
@@ -4697,13 +4920,26 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                           <span className="relative z-10">{word}</span>
                         </button>
                       );
-                    })}
+                    }))}
                   </div>
                 )}
               </div>
 
-              {/* Right Quick Icons: Hide Emoji & Clipboard when tools are collapsed; only show Voice and Eraser */}
+              {/* Right Quick Icons: Dual Top Bar shows Collapse Chevron Pill; Standard shows Voice/Eraser */}
               {!isListening && !voiceError && !toolsVisible && (() => {
+                if (isDualTopBar) {
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => executeAction('Hide keyboard')}
+                      style={{ width: `${barBtnSize}px`, height: `${barBtnSize}px` }}
+                      className="relative z-10 rounded-full bg-gradient-to-br from-sky-400 to-blue-500 text-white border border-white/80 shadow-sm flex items-center justify-center shrink-0 hover:brightness-110"
+                      title="Collapse Keyboard"
+                    >
+                      <span className="text-[11px] font-black leading-none rotate-90">&rsaquo;</span>
+                    </button>
+                  );
+                }
                 return (
                   <div className="relative z-10 flex items-center gap-0.5 shrink-0">
                     <button
@@ -4713,7 +4949,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                       className="group rounded-lg hover:bg-white/15 flex items-center justify-center"
                       title="Voice Input"
                     >
-                      {sugCfg.colorfulIcons ? (
+                      {isDewdropStyle ? (
+                        <DewdropVoiceWaveSvg className="w-6 h-6" />
+                      ) : sugCfg.colorfulIcons ? (
                         <VoiceWaveSvg className="w-4 h-4" />
                       ) : (
                         <Mic className={`w-3.5 h-3.5 ${iconStrokeClass}`} />
@@ -4727,7 +4965,9 @@ export const LiveKeyboardEmulator: React.FC<LiveKeyboardEmulatorProps> = ({
                         className="group rounded-lg hover:bg-rose-500/30 flex items-center justify-center"
                         title="Erase newly voice-dictated text"
                       >
-                        {sugCfg.colorfulIcons ? (
+                        {isDewdropStyle ? (
+                          <DewdropEraserSparkSvg className="w-6 h-6" />
+                        ) : sugCfg.colorfulIcons ? (
                           <EraserSparkSvg className="w-4 h-4" />
                         ) : (
                           <Eraser className={`w-3.5 h-3.5 ${iconStrokeClass}`} />

@@ -491,3 +491,143 @@ export const DewdropSettingsBubbleSvg: React.FC<IconProps> = ({ className = 'w-7
     <circle cx="16" cy="16" r="1.8" fill="#FFFFFF" />
   </svg>
 );
+
+const DewdropBubbleShell: React.FC<{
+  className?: string;
+  gradId: string;
+  rimColorA?: string;
+  rimColorB?: string;
+  children: React.ReactNode;
+}> = ({
+  className = 'w-7 h-7',
+  gradId,
+  rimColorA = '#38BDF8',
+  rimColorB = '#A7F3D0',
+  children,
+}) => (
+  <svg
+    viewBox="0 0 32 32"
+    fill="none"
+    className={`${className} transition-transform duration-200 group-hover:scale-110`}
+  >
+    <defs>
+      <radialGradient id={`${gradId}-bg`} cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.88" />
+        <stop offset="55%" stopColor="#BAE6FD" stopOpacity="0.58" />
+        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.38" />
+      </radialGradient>
+      <linearGradient id={`${gradId}-rim`} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+        <stop offset="50%" stopColor={rimColorA} stopOpacity="0.85" />
+        <stop offset="100%" stopColor={rimColorB} stopOpacity="0.8" />
+      </linearGradient>
+    </defs>
+    <circle
+      cx="16"
+      cy="16"
+      r="14.5"
+      fill={`url(#${gradId}-bg)`}
+      stroke={`url(#${gradId}-rim)`}
+      strokeWidth="1.6"
+    />
+    <ellipse cx="16" cy="8.5" rx="8" ry="4" fill="#FFFFFF" fillOpacity="0.58" />
+    {children}
+  </svg>
+);
+
+export const DewdropVoiceWaveSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-mic" rimColorA="#0EA5E9" rimColorB="#34D399">
+    <rect x="13" y="9" width="6" height="9" rx="3" fill="#0F172A" />
+    <path d="M10.5 15.5C10.5 18.8 13 21 16 21C19 21 21.5 18.8 21.5 15.5" stroke="#0F172A" strokeWidth="1.9" strokeLinecap="round" />
+    <line x1="16" y1="21" x2="16" y2="24" stroke="#0F172A" strokeWidth="1.9" strokeLinecap="round" />
+  </DewdropBubbleShell>
+);
+
+export const DewdropEraserSparkSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-era" rimColorA="#FB7185" rimColorB="#FBBF24">
+    <path d="M9.5 19.5L16.8 11.5L22.5 17.2L16.5 22.8H11.8L9.5 19.5Z" fill="#0F172A" />
+    <path d="M13 15.5L18.5 21" stroke="#FFFFFF" strokeWidth="1.5" />
+  </DewdropBubbleShell>
+);
+
+export const DewdropNumpadSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-num" rimColorA="#38BDF8" rimColorB="#F472B6">
+    <text x="16" y="19" textAnchor="middle" fill="#0F172A" fontSize="9.5" fontWeight="900">
+      123
+    </text>
+  </DewdropBubbleShell>
+);
+
+export const DewdropNumpad2Svg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-num2" rimColorA="#34D399" rimColorB="#38BDF8">
+    <text x="16" y="19.5" textAnchor="middle" fill="#0F172A" fontSize="9.5" fontWeight="900">
+      ১২৩
+    </text>
+  </DewdropBubbleShell>
+);
+
+export const DewdropSymbol1Svg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-sym1" rimColorA="#F472B6" rimColorB="#818CF8">
+    <text x="16" y="19.2" textAnchor="middle" fill="#0F172A" fontSize="9" fontWeight="900">
+      #+=
+    </text>
+  </DewdropBubbleShell>
+);
+
+export const DewdropSymbol2Svg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-sym2" rimColorA="#FBBF24" rimColorB="#F472B6">
+    <text x="16" y="19.5" textAnchor="middle" fill="#0F172A" fontSize="9.5" fontWeight="900">
+      ★☆
+    </text>
+  </DewdropBubbleShell>
+);
+
+export const DewdropCalcSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-calc" rimColorA="#0EA5E9" rimColorB="#A7F3D0">
+    <rect x="10.5" y="9" width="11" height="14" rx="2" fill="none" stroke="#0F172A" strokeWidth="1.7" />
+    <rect x="12.5" y="11" width="7" height="2.8" rx="0.8" fill="#0284C7" />
+    <circle cx="13.2" cy="16.5" r="1" fill="#0F172A" />
+    <circle cx="16" cy="16.5" r="1" fill="#0F172A" />
+    <circle cx="18.8" cy="16.5" r="1" fill="#0F172A" />
+    <circle cx="13.2" cy="19.8" r="1" fill="#0F172A" />
+    <circle cx="16" cy="19.8" r="1" fill="#0F172A" />
+    <circle cx="18.8" cy="19.8" r="1" fill="#0F172A" />
+  </DewdropBubbleShell>
+);
+
+export const DewdropEditSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-edit" rimColorA="#818CF8" rimColorB="#38BDF8">
+    <path d="M11 21L12.2 16.5L18.8 9.9C19.5 9.2 20.6 9.2 21.3 9.9L22.1 10.7C22.8 11.4 22.8 12.5 22.1 13.2L15.5 19.8L11 21Z" fill="#0F172A" />
+    <path d="M17.5 11.2L20.8 14.5" stroke="#FFFFFF" strokeWidth="1.4" />
+  </DewdropBubbleShell>
+);
+
+export const DewdropLayoutBlocksSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-lay" rimColorA="#38BDF8" rimColorB="#818CF8">
+    <rect x="10" y="10" width="5" height="5" rx="1.2" fill="#0F172A" />
+    <rect x="17" y="10" width="5" height="5" rx="1.2" fill="#0284C7" />
+    <rect x="10" y="17" width="5" height="5" rx="1.2" fill="#0284C7" />
+    <rect x="17" y="17" width="5" height="5" rx="1.2" fill="#0F172A" />
+  </DewdropBubbleShell>
+);
+
+export const DewdropMagicWandSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-wand" rimColorA="#F472B6" rimColorB="#FBBF24">
+    <path d="M10 22L18.5 13.5" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+    <polygon points="20,9 21,11.5 23.5,12.5 21,13.5 20,16 19,13.5 16.5,12.5 19,11.5" fill="#F59E0B" />
+  </DewdropBubbleShell>
+);
+
+export const DewdropResizeSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-res" rimColorA="#34D399" rimColorB="#38BDF8">
+    <path d="M11 15V11H15M21 17V21H17M11.5 11.5L20.5 20.5" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </DewdropBubbleShell>
+);
+
+export const DewdropGlobeBubbleSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <DewdropBubbleShell className={className} gradId="tg-dew-globe" rimColorA="#38BDF8" rimColorB="#34D399">
+    <circle cx="16" cy="16" r="6.5" fill="none" stroke="#0F172A" strokeWidth="1.6" />
+    <ellipse cx="16" cy="16" rx="3.2" ry="6.5" fill="none" stroke="#0F172A" strokeWidth="1.3" />
+    <line x1="9.5" y1="16" x2="22.5" y2="16" stroke="#0F172A" strokeWidth="1.3" />
+  </DewdropBubbleShell>
+);

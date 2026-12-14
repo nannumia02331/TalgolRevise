@@ -12,6 +12,14 @@ import { KeyIconRenderer } from '../KeyIconRenderer';
 import { PandoraAnimatedOverlay } from '../PandoraAnimatedOverlay';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
 import { getThemeVariantKeyOverride, SchemeMotifStickerSvg } from '../ThemeVariantRenderers';
+import {
+  DewdropClipboardBubbleSvg,
+  DewdropEmojiBubbleSvg,
+  DewdropGifBubbleSvg,
+  DewdropPaletteBubbleSvg,
+  DewdropSettingsBubbleSvg,
+  DewdropTalGolEmblemSvg,
+} from '../SuggestionBarIcons';
 
 interface CompactKeyboardPreviewModalProps {
   open: boolean;
@@ -123,23 +131,70 @@ export const CompactKeyboardPreviewModal: React.FC<CompactKeyboardPreviewModalPr
             </div>
           )}
 
-          {/* Suggestion Bar */}
-          <div
-            className="relative z-10 h-9 px-3 flex items-center justify-between gap-2 text-xs font-medium border-b border-white/10"
-            style={{
-              backgroundColor: theme.suggestionBar.backgroundColor,
-              color: theme.suggestionBar.textColor,
-            }}
-          >
-            <div className="flex items-center gap-3 overflow-x-auto no-scrollbar">
-              {['বাংলা', 'TalGol', 'ধন্যবাদ', 'সুন্দর'].map((word) => (
-                <span key={word} className="px-2 py-0.5 whitespace-nowrap shrink-0">
-                  {word}
+          {/* Suggestion Bar (or Dual Glass Bar for Nature Dewdrop Glass) */}
+          {theme.themeVariant === 'nature_dewdrop_glass' ||
+          theme.recommendedEffect?.keyboardTopShape === 'toolbar_above_suggestion' ? (
+            <div className="relative z-10 px-2 pt-2 space-y-1.5">
+              <div
+                className="h-9 px-2.5 rounded-full flex items-center justify-between border border-white/85 shadow-md"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(255,255,255,0.75) 0%, rgba(186,230,253,0.62) 100%)',
+                  backdropFilter: 'blur(12px)',
+                }}
+              >
+                <div className="flex items-center gap-2">
+                  <DewdropTalGolEmblemSvg className="w-6 h-6" />
+                  <div className="leading-none">
+                    <div className="text-xs font-black italic text-blue-700">
+                      Tal<span className="text-orange-500 not-italic">Gol</span>
+                    </div>
+                    <div className="text-[8px] font-bold text-slate-900">Keyboard</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1">
+                  <DewdropEmojiBubbleSvg className="w-6 h-6" />
+                  <DewdropGifBubbleSvg className="w-6 h-6" />
+                  <DewdropClipboardBubbleSvg className="w-6 h-6" />
+                  <DewdropPaletteBubbleSvg className="w-6 h-6" />
+                  <DewdropSettingsBubbleSvg className="w-6 h-6" />
+                </div>
+              </div>
+              <div
+                className="h-8 px-2.5 rounded-full flex items-center justify-between text-xs font-bold border border-white/85 shadow-sm"
+                style={{
+                  background:
+                    'linear-gradient(180deg, rgba(224,242,254,0.92) 0%, rgba(125,211,252,0.78) 100%)',
+                  color: '#0F172A',
+                }}
+              >
+                <span className="w-5 h-5 rounded-full bg-sky-500/85 text-white flex items-center justify-center text-[10px]">
+                  &gt;
                 </span>
-              ))}
+                <span>বাংলা &nbsp;|&nbsp; ভালো &nbsp;|&nbsp; সুন্দর &nbsp;|&nbsp; সবাই</span>
+                <span className="w-5 h-5 rounded-full bg-sky-500/85 text-white flex items-center justify-center text-[10px]">
+                  v
+                </span>
+              </div>
             </div>
-            <Delete className="w-3.5 h-3.5 opacity-80 shrink-0" />
-          </div>
+          ) : (
+            <div
+              className="relative z-10 h-9 px-3 flex items-center justify-between gap-2 text-xs font-medium border-b border-white/10"
+              style={{
+                backgroundColor: theme.suggestionBar.backgroundColor,
+                color: theme.suggestionBar.textColor,
+              }}
+            >
+              <div className="flex items-center gap-3 overflow-x-auto no-scrollbar">
+                {['বাংলা', 'TalGol', 'ধন্যবাদ', 'সুন্দর'].map((word) => (
+                  <span key={word} className="px-2 py-0.5 whitespace-nowrap shrink-0">
+                    {word}
+                  </span>
+                ))}
+              </div>
+              <Delete className="w-3.5 h-3.5 opacity-80 shrink-0" />
+            </div>
+          )}
 
           {/* Interactive Keys Grid */}
           <div

@@ -268,7 +268,8 @@ export type BackdropPatternType =
   | 'plaid_red'
   | 'omnom_green'
   | 'scrapbook_pastel'
-  | 'petal_hearts';
+  | 'petal_hearts'
+  | 'nature_dewdrop_meadow';
 
 export interface LayoutBackgroundConfig {
   type: BackgroundMediaType;
@@ -284,7 +285,7 @@ export interface LayoutBackgroundConfig {
 }
 
 export type SuggestionAnimationType = 'none' | 'shimmer' | 'slide' | 'pulse_glow' | 'wave';
-export type SuggestionIconStyle = 'minimal' | 'duotone' | 'outline' | 'classic';
+export type SuggestionIconStyle = 'minimal' | 'duotone' | 'outline' | 'classic' | 'dewdrop_glass';
 
 export interface SuggestionBarStyle {
   backgroundColor: string;
@@ -373,7 +374,8 @@ export type ThemeVariantId =
   | 'kpop_galaxy'
   | 'kpop_dream'
   | 'kpop_sunny'
-  | 'rose_hearts';
+  | 'rose_hearts'
+  | 'nature_dewdrop_glass';
 
 export type KeyShapeType =
   | 'standard'
@@ -403,6 +405,8 @@ export interface KeyboardTheme {
   themeVariant?: ThemeVariantId;
   disableVariantStickers?: boolean;
   isFavorite: boolean;
+  category?: 'nature' | 'animated' | 'colorful' | '3d_glassy' | 'gradient' | 'cute_cartoon' | 'premium';
+  recommendedEffect?: Partial<EffectSettings>;
   keyShape?: KeyShapeType;
   defaultBackground: LayoutBackgroundConfig;
   perLayoutBackgrounds: Record<string, LayoutBackgroundConfig>; // keyed by layoutId or category
@@ -503,7 +507,8 @@ export type KeyboardTopShape =
   | 'chevron_crown'
   | 'notch_capsule'
   | 'wave_crest'
-  | 'double_bezel';
+  | 'double_bezel'
+  | 'toolbar_above_suggestion';
 
 export type ToolbarOutlineStyle =
   | 'aurora_silk'
@@ -706,6 +711,7 @@ export type SuggestionBarThemeId =
   | 'live_sunset_lava'
   | 'live_blossom_float'
   | 'live_prism_wave'
+  | 'dewdrop_glass'
   | (string & {});
 
 export type SuggestionEntranceAnimation =
@@ -731,8 +737,10 @@ export type SuggestionTapEffect =
 export type DeskBuddyId =
   | 'none'
   | 'talgol_photo_boy'
+  | 'red_shirt_boy'
   | 'rgb_gamer_boy'
   | 'talgol_3d_boy'
+  | 'white_shirt_boy'
   | 'cute_girl_typer'
   | 'cute_cat_typer'
   | 'fluffy_chick'

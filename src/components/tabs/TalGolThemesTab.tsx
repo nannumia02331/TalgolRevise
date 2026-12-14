@@ -27,6 +27,14 @@ import { parseExternalPlayStoreTheme } from '../../utils/playStoreThemeBridge';
 import { downloadJsonFile } from '../../utils/storage';
 import { ThemeBackgroundLayer } from '../ThemeBackgroundLayer';
 import { getThemeVariantKeyOverride, SchemeMotifStickerSvg } from '../ThemeVariantRenderers';
+import {
+  DewdropClipboardBubbleSvg,
+  DewdropEmojiBubbleSvg,
+  DewdropGifBubbleSvg,
+  DewdropPaletteBubbleSvg,
+  DewdropSettingsBubbleSvg,
+  DewdropTalGolEmblemSvg,
+} from '../SuggestionBarIcons';
 import { PandoraAnimatedTab, PandoraWorldPreset } from './PandoraAnimatedTab';
 import { CompactKeyboardPreviewModal } from './CompactKeyboardPreviewModal';
 
@@ -181,20 +189,67 @@ const PandoraMiniKeyboardCardPreview: React.FC<{
   const rows =
     theme.themeVariant === 'neon_rgb_edge' ? MINI_PREVIEW_ROWS.slice(1) : MINI_PREVIEW_ROWS;
 
+  const isDewdropDual =
+    theme.themeVariant === 'nature_dewdrop_glass' ||
+    theme.recommendedEffect?.keyboardTopShape === 'toolbar_above_suggestion';
+
   return (
     <div className="relative rounded-xl overflow-hidden border border-slate-200/80 p-2 space-y-1">
       <ThemeBackgroundLayer config={theme.defaultBackground} />
 
-      <div
-        className="relative z-10 h-5 px-2 rounded-md flex items-center justify-between text-[10px] font-medium"
-        style={{
-          backgroundColor: theme.suggestionBar.backgroundColor,
-          color: theme.suggestionBar.textColor,
-        }}
-      >
-        <span>আমি · TalGol · বাংলা</span>
-        <span className="opacity-70">{theme.name}</span>
-      </div>
+      {isDewdropDual ? (
+        <div className="relative z-10 space-y-1">
+          <div
+            className="h-6 px-2 rounded-full flex items-center justify-between border border-white/85 shadow-sm"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(186,230,253,0.65) 100%)',
+              backdropFilter: 'blur(8px)',
+            }}
+          >
+            <div className="flex items-center gap-1">
+              <DewdropTalGolEmblemSvg className="w-4 h-4" />
+              <span className="text-[9px] font-black italic text-blue-700 leading-none">
+                Tal<span className="text-orange-500 not-italic">Gol</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-0.5">
+              <DewdropEmojiBubbleSvg className="w-4 h-4" />
+              <DewdropGifBubbleSvg className="w-4 h-4" />
+              <DewdropClipboardBubbleSvg className="w-4 h-4" />
+              <DewdropPaletteBubbleSvg className="w-4 h-4" />
+              <DewdropSettingsBubbleSvg className="w-4 h-4" />
+            </div>
+          </div>
+          <div
+            className="h-5 px-2 rounded-full flex items-center justify-between text-[9px] font-bold border border-white/85 shadow-sm"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(224,242,254,0.9) 0%, rgba(125,211,252,0.78) 100%)',
+              color: '#0F172A',
+            }}
+          >
+            <span className="w-3.5 h-3.5 rounded-full bg-sky-500/85 text-white flex items-center justify-center text-[8px]">
+              &gt;
+            </span>
+            <span className="tracking-tight">বাংলা  |  ভালো  |  সুন্দর  |  সবাই</span>
+            <span className="w-3.5 h-3.5 rounded-full bg-sky-500/85 text-white flex items-center justify-center text-[8px]">
+              v
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div
+          className="relative z-10 h-5 px-2 rounded-md flex items-center justify-between text-[10px] font-medium"
+          style={{
+            backgroundColor: theme.suggestionBar.backgroundColor,
+            color: theme.suggestionBar.textColor,
+          }}
+        >
+          <span>আমি · TalGol · বাংলা</span>
+          <span className="opacity-70">{theme.name}</span>
+        </div>
+      )}
 
       <div className="relative z-10 space-y-1">
         {rows.map((row, rIdx) => (
@@ -307,11 +362,49 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
     return state.themes;
   }, [state.themes, subFilter]);
 
+  const natureThemes = useMemo(() => {
+    const natureIds = new Set([
+      'theme-nature-dewdrop-glass',
+      'theme-scheme-17',
+      'theme-scheme-3',
+      'theme-scheme-4',
+      'theme-emerald-silk',
+      'theme-bengal-linen',
+      'theme-aurora-live',
+    ]);
+    const list = state.themes.filter(
+      (t) => t.category === 'nature' || natureIds.has(t.id)
+    );
+    return list.sort((a, b) => {
+      if (a.id === 'theme-nature-dewdrop-glass') return -1;
+      if (b.id === 'theme-nature-dewdrop-glass') return 1;
+      return 0;
+    });
+  }, [state.themes]);
+
   const applyTheme = (theme: KeyboardTheme) => {
-    onUpdateState((prev) => ({
-      ...prev,
-      activeThemeId: theme.id,
-    }));
+    onUpdateState((prev) => {
+      const nextEffect = { ...prev.effect };
+      if (theme.recommendedEffect) {
+        Object.assign(nextEffect, theme.recommendedEffect);
+      }
+      if (
+        theme.themeVariant === 'nature_dewdrop_glass' ||
+        theme.suggestionBar.iconStyle === 'dewdrop_glass'
+      ) {
+        nextEffect.suggestionBarConfig = {
+          ...DEFAULT_SUGGESTION_BAR_CONFIG,
+          ...(prev.effect.suggestionBarConfig ?? {}),
+          themeId: 'dewdrop_glass',
+          colorfulIcons: true,
+        };
+      }
+      return {
+        ...prev,
+        activeThemeId: theme.id,
+        effect: nextEffect,
+      };
+    });
     setPreviewThemeId(theme.id);
     flash(`Applied "${theme.name}" to TalGol Keyboard`);
   };
@@ -831,14 +924,149 @@ export const TalGolThemesTab: React.FC<TalGolThemesTabProps> = ({
         />
       )}
 
-      {/* Categories 3–13: Empty Store Categories Ready for Future Packs */}
-      {selectedCategory !== 'pandora_classic' && selectedCategory !== 'pandora_animated' && (
+      {/* Category 3: Nature Themes */}
+      {selectedCategory === 'nature' && (
+        <div className="space-y-4">
+          <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-emerald-950">Nature Themes Collection</h2>
+              <p className="text-xs text-emerald-800/80">
+                প্রকৃতি, শিশির বিন্দু গ্লাস, সবুজ বন ও সমুদ্র থিম — Apply করলে Dual Toolbar ও Dewdrop Icons সহ সেট হবে
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold">
+              {natureThemes.length} Nature Themes
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {natureThemes.map((theme) => {
+              const isActive = theme.id === state.activeThemeId;
+              const isPreviewSelected = theme.id === selectedPreviewTheme.id;
+              return (
+                <div
+                  key={theme.id}
+                  onClick={() => selectForPreview(theme)}
+                  className={`cursor-pointer bg-white rounded-2xl border p-4 flex flex-col justify-between gap-4 transition-all ${
+                    isActive
+                      ? 'border-teal-600 ring-2 ring-teal-500/20'
+                      : isPreviewSelected
+                      ? 'border-indigo-500 ring-2 ring-indigo-500/15'
+                      : 'border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-bold text-slate-900 truncate">
+                            {theme.name}
+                          </h3>
+                          {theme.id === 'theme-nature-dewdrop-glass' && (
+                            <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px] font-bold">
+                              Dual Dewdrop
+                            </span>
+                          )}
+                          {isActive ? (
+                            <span className="text-[11px] font-semibold text-teal-700 whitespace-nowrap">
+                              · Active
+                            </span>
+                          ) : isPreviewSelected ? (
+                            <span className="text-[11px] font-semibold text-indigo-700 whitespace-nowrap">
+                              · Previewing
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFavorite(theme.id);
+                        }}
+                        className={`p-2 rounded-xl border transition-colors shrink-0 ${
+                          theme.isFavorite
+                            ? 'text-rose-500 bg-rose-50 border-rose-200'
+                            : 'text-slate-400 border-slate-200 hover:text-rose-500'
+                        }`}
+                        title="Toggle Favorite"
+                      >
+                        <Heart className={`w-4 h-4 ${theme.isFavorite ? 'fill-current' : ''}`} />
+                      </button>
+                    </div>
+
+                    <PandoraMiniKeyboardCardPreview theme={theme} tall />
+                  </div>
+
+                  <div
+                    className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => duplicateScheme(theme)}
+                      className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      title="Save editable copy"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      Copy
+                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectForPreview(theme);
+                          setFullScreenPreviewTarget({
+                            theme,
+                            particleOverlay: 'none',
+                          });
+                        }}
+                        className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        Preview
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => applyTheme(theme)}
+                        className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[40px] transition-colors ${
+                          isActive
+                            ? 'bg-teal-600 text-white'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white'
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        {isActive ? 'Applied' : 'Apply'}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Categories 4–13: Store Categories */}
+      {selectedCategory !== 'pandora_classic' &&
+        selectedCategory !== 'pandora_animated' &&
+        selectedCategory !== 'nature' && (
         <div className="bg-violet-50/45 border border-dashed border-violet-300 rounded-2xl p-8 text-center space-y-3">
           <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
             <Layers className="w-6 h-6" />
           </div>
           <h2 className="text-base font-bold text-slate-900">{activeCategoryMeta.label}</h2>
           <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('nature')}
+              className="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
+            >
+              Nature
+            </button>
             <button
               type="button"
               onClick={() => setSelectedCategory('pandora_classic')}
