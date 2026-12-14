@@ -327,3 +327,167 @@ export const EraserSparkSvg: React.FC<IconProps> = ({ className = 'w-4 h-4' }) =
     <path d="M6 19.5H19" stroke="#FB7185" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
+
+// ======================== Dewdrop Glass / Nature Theme Tool Icons ========================
+
+export const DewdropTalGolEmblemSvg: React.FC<IconProps> = ({ className = 'w-8 h-8' }) => (
+  <svg
+    viewBox="0 0 36 36"
+    fill="none"
+    className={`${className} drop-shadow-[0_2px_6px_rgba(2,132,199,0.4)] shrink-0`}
+  >
+    <defs>
+      <radialGradient id="tg-emblem-grad" cx="30%" cy="25%" r="75%">
+        <stop offset="0%" stopColor="#38BDF8" />
+        <stop offset="35%" stopColor="#2563EB" />
+        <stop offset="70%" stopColor="#C026D3" />
+        <stop offset="100%" stopColor="#FF6B00" />
+      </radialGradient>
+      <linearGradient id="tg-emblem-ring" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
+        <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#F472B6" stopOpacity="0.9" />
+      </linearGradient>
+    </defs>
+    {/* Outer refraction ring */}
+    <circle cx="18" cy="18" r="17" fill="none" stroke="url(#tg-emblem-ring)" strokeWidth="1.8" />
+    {/* Inner orb body */}
+    <circle cx="18" cy="18" r="15" fill="url(#tg-emblem-grad)" />
+    {/* Top glass reflection gloss */}
+    <ellipse cx="18" cy="10" rx="9" ry="5" fill="#FFFFFF" fillOpacity="0.45" />
+    {/* Stylized White 'T' with Orange flame swoop */}
+    <path
+      d="M10 12.5H26C26 14.5 24 15.5 21.5 15.5H20.5V25C20.5 27 18.5 27 16.5 26.5V15.5H12C10 15.5 10 13.5 10 12.5Z"
+      fill="#FFFFFF"
+    />
+    <path
+      d="M21 13C23.5 14 26 17 24.5 21C23 18 21.5 16 21 13Z"
+      fill="#FFB703"
+    />
+  </svg>
+);
+
+export const DewdropEmojiBubbleSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 32 32" fill="none" className={`${className} transition-transform duration-200 group-hover:scale-110`}>
+    <defs>
+      <radialGradient id="tg-dew-drop-bg" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+        <stop offset="55%" stopColor="#BAE6FD" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.35" />
+      </radialGradient>
+      <linearGradient id="tg-dew-drop-rim" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+        <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#A7F3D0" stopOpacity="0.7" />
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="14.5" fill="url(#tg-dew-drop-bg)" stroke="url(#tg-dew-drop-rim)" strokeWidth="1.6" />
+    <ellipse cx="16" cy="8.5" rx="8" ry="4" fill="#FFFFFF" fillOpacity="0.55" />
+    {/* Smiley eyes & smile */}
+    <circle cx="11.5" cy="14" r="1.8" fill="#0F172A" />
+    <circle cx="20.5" cy="14" r="1.8" fill="#0F172A" />
+    <path d="M11 18.5C12.5 21.5 19.5 21.5 21 18.5" stroke="#0F172A" strokeWidth="2.2" strokeLinecap="round" />
+  </svg>
+);
+
+export const DewdropGifBubbleSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 32 32" fill="none" className={`${className} transition-transform duration-200 group-hover:scale-110`}>
+    <defs>
+      <radialGradient id="tg-dew-drop-bg2" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+        <stop offset="55%" stopColor="#BAE6FD" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.35" />
+      </radialGradient>
+      <linearGradient id="tg-dew-drop-rim2" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+        <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#F472B6" stopOpacity="0.7" />
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="14.5" fill="url(#tg-dew-drop-bg2)" stroke="url(#tg-dew-drop-rim2)" strokeWidth="1.6" />
+    <ellipse cx="16" cy="8.5" rx="8" ry="4" fill="#FFFFFF" fillOpacity="0.55" />
+    <text x="16" y="19" textAnchor="middle" fill="#0F172A" fontSize="9.5" fontWeight="900" letterSpacing="-0.3">
+      GIF
+    </text>
+  </svg>
+);
+
+export const DewdropClipboardBubbleSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 32 32" fill="none" className={`${className} transition-transform duration-200 group-hover:scale-110`}>
+    <defs>
+      <radialGradient id="tg-dew-drop-bg3" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+        <stop offset="55%" stopColor="#BAE6FD" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.35" />
+      </radialGradient>
+      <linearGradient id="tg-dew-drop-rim3" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+        <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#818CF8" stopOpacity="0.7" />
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="14.5" fill="url(#tg-dew-drop-bg3)" stroke="url(#tg-dew-drop-rim3)" strokeWidth="1.6" />
+    <ellipse cx="16" cy="8.5" rx="8" ry="4" fill="#FFFFFF" fillOpacity="0.55" />
+    {/* Clipboard */}
+    <rect x="10.5" y="10.5" width="11" height="13.5" rx="2.5" fill="none" stroke="#0F172A" strokeWidth="1.8" />
+    <rect x="13.5" y="9" width="5" height="3" rx="1.2" fill="#0284C7" />
+    <line x1="14" y1="15" x2="18.5" y2="15" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+    <line x1="14" y1="18.5" x2="18.5" y2="18.5" stroke="#0F172A" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="12.5" cy="15" r="0.7" fill="#0F172A" />
+    <circle cx="12.5" cy="18.5" r="0.7" fill="#0F172A" />
+  </svg>
+);
+
+export const DewdropPaletteBubbleSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 32 32" fill="none" className={`${className} transition-transform duration-200 group-hover:scale-110`}>
+    <defs>
+      <radialGradient id="tg-dew-drop-bg4" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+        <stop offset="55%" stopColor="#BAE6FD" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.35" />
+      </radialGradient>
+      <linearGradient id="tg-dew-drop-rim4" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+        <stop offset="50%" stopColor="#F472B6" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#FBBF24" stopOpacity="0.7" />
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="14.5" fill="url(#tg-dew-drop-bg4)" stroke="url(#tg-dew-drop-rim4)" strokeWidth="1.6" />
+    <ellipse cx="16" cy="8.5" rx="8" ry="4" fill="#FFFFFF" fillOpacity="0.55" />
+    {/* Artist Palette */}
+    <path
+      d="M16 10C11.5 10 9 13 9 17C9 20.5 11.5 22.5 14.5 22.5C15.8 22.5 16.5 21.8 17.5 21.8C18.5 21.8 19 22.5 20.5 22.5C22.5 22.5 24 20.5 24 17C24 13 20.5 10 16 10Z"
+      fill="#0F172A"
+    />
+    <circle cx="12.5" cy="14" r="1.2" fill="#F472B6" />
+    <circle cx="16" cy="13" r="1.2" fill="#FBBF24" />
+    <circle cx="19.5" cy="14" r="1.2" fill="#38BDF8" />
+    <circle cx="14" cy="17.5" r="1.2" fill="#34D399" />
+    <circle cx="19.5" cy="18" r="1.4" fill="#FFFFFF" />
+  </svg>
+);
+
+export const DewdropSettingsBubbleSvg: React.FC<IconProps> = ({ className = 'w-7 h-7' }) => (
+  <svg viewBox="0 0 32 32" fill="none" className={`${className} transition-transform duration-300 group-hover:rotate-45`}>
+    <defs>
+      <radialGradient id="tg-dew-drop-bg5" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.85" />
+        <stop offset="55%" stopColor="#BAE6FD" stopOpacity="0.55" />
+        <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.35" />
+      </radialGradient>
+      <linearGradient id="tg-dew-drop-rim5" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+        <stop offset="50%" stopColor="#38BDF8" stopOpacity="0.8" />
+        <stop offset="100%" stopColor="#818CF8" stopOpacity="0.7" />
+      </linearGradient>
+    </defs>
+    <circle cx="16" cy="16" r="14.5" fill="url(#tg-dew-drop-bg5)" stroke="url(#tg-dew-drop-rim5)" strokeWidth="1.6" />
+    <ellipse cx="16" cy="8.5" rx="8" ry="4" fill="#FFFFFF" fillOpacity="0.55" />
+    {/* Gear */}
+    <path
+      d="M16 12.8A3.2 3.2 0 1 0 16 19.2A3.2 3.2 0 1 0 16 12.8ZM21.8 16.8L22.8 15.6L21.8 14.4L22 12.8L20.4 12.1L19.9 10.5L18.3 10.7L17.2 9.5L16.2 10.3L15.2 9.5L14.1 10.7L12.5 10.5L12 12.1L10.4 12.8L10.6 14.4L9.6 15.6L10.6 16.8L10.4 18.4L12 19.1L12.5 20.7L14.1 20.5L15.2 21.7L16.2 20.9L17.2 21.7L18.3 20.5L19.9 20.7L20.4 19.1L22 18.4L21.8 16.8Z"
+      fill="#0F172A"
+    />
+    <circle cx="16" cy="16" r="1.8" fill="#FFFFFF" />
+  </svg>
+);

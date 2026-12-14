@@ -157,7 +157,7 @@ export const EffectTab: React.FC<EffectTabProps> = ({ state, onUpdateState }) =>
     top_shape: false,
     toolbar_outline: false,
     effect_3d: false,
-    popup: true,
+    popup: false,
   });
   const [testPopupActive, setTestPopupActive] = useState<boolean>(true);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
